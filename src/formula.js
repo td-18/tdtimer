@@ -40,6 +40,9 @@ function buildFormulaUI() {
         const subTab = document.createElement("div");
         subTab.className = "subTab";
         const subContentWrap = document.createElement("div");
+        const puzzleType = puzzleKey === "2x2" ? "2x2x2" : "3x3x3";
+        const renders = [];
+        let activeCat = 0;
 
         Object.keys(puzzleData).forEach((catKey, catIdx) => {
             const subBtn = document.createElement("button");
@@ -50,13 +53,21 @@ function buildFormulaUI() {
             const listDiv = document.createElement("div");
             listDiv.style.display = catIdx === 0 ? "block" : "none";
 
-            renderFormulaList(puzzleData[catKey], listDiv, puzzleKey === "2x2" ? "2x2x2" : "3x3x3");
+            // 懒渲染：切到该分类时才生成列表（1LLL 有 3000+ 条）
+            const ensureRendered = () => {
+                if (listDiv.dataset.rendered === "1") return;
+                renderFormulaList(puzzleData[catKey], listDiv, puzzleType);
+                listDiv.dataset.rendered = "1";
+            };
+            renders.push(ensureRendered);
 
             subBtn.onclick = () => {
+                activeCat = catIdx;
                 Array.from(subTab.children).forEach((c) => c.classList.remove("active"));
                 subBtn.classList.add("active");
                 Array.from(subContentWrap.children).forEach((c) => (c.style.display = "none"));
                 listDiv.style.display = "block";
+                ensureRendered();
             };
             subTab.appendChild(subBtn);
             subContentWrap.appendChild(listDiv);
@@ -70,7 +81,11 @@ function buildFormulaUI() {
             modBtn.classList.add("active");
             Array.from(contentArea.children).forEach((c) => (c.style.display = "none"));
             puzzleDiv.style.display = "block";
+            if (renders[activeCat]) renders[activeCat]();
         };
+
+        // 默认模块先把第一个分类渲染出来
+        if (idx === 0 && renders[0]) renders[0]();
 
         moduleTab.appendChild(modBtn);
         contentArea.appendChild(puzzleDiv);

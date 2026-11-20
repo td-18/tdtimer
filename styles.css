@@ -108,7 +108,7 @@ h1{text-align:center; font-size:22px; font-weight:800; color:#0f2341; margin-bot
 .subTab button.active { background: #1b5eb5; color: #fff; border-color: #1b5eb5;}
 
 .formulaItem { background: #fff; padding: 15px; margin-bottom: 10px; border-radius: 10px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
-.formulaItem b { color: #0f2341; display: inline-block; width: 80px;}
+.formulaItem b { color: #0f2341; display: inline-block; min-width: 80px; margin-right: 4px;}
 .twistContainer { margin-top: 10px; height: 200px; display: flex; justify-content: center;}
 
 @media (max-width: 768px) {

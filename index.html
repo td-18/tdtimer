@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>TDtimer</title>
+<link rel="stylesheet" href="styles.css">
+<script src="formulas.js"></script>
+<script type="module" src="https://cdn.cubing.net/v0/js/cubing/twisty"></script>
+</head>
+<body>
+<header>
+    <h1>TDtimer</h1>
+    <div class="top-bar">
+        <button id="navBluetooth" title="蓝牙">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f2341" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 7l10 10-5 5V2l5 5L7 17"></path>
+            </svg>
+        </button>
+        <div class="puzzleDropdownWrap">
+            <button type="button" id="puzzleMainBtn" aria-haspopup="menu" aria-expanded="false">三阶</button>
+            <div id="puzzleDropdownList" role="menu">
+                <div class="puzzleOption active" role="menuitem" tabindex="0">三阶</div>
+                <div class="puzzleOption" role="menuitem" tabindex="0">二阶</div>
+                <div class="puzzleOption" role="menuitem" tabindex="0">四阶</div>
+                <div class="puzzleOption" role="menuitem" tabindex="0">金字塔</div>
+                <div class="puzzleOption" role="menuitem" tabindex="0">斜转</div>
+            </div>
+        </div>
+    </div>
+    <nav class="tab" role="navigation">
+        <button type="button" data-tab="timer" class="active" aria-controls="timer">计时</button>
+        <button type="button" data-tab="formula" aria-controls="formula">公式库</button>
+    </nav>
+</header>
+
+<main>
+    <!-- 计时页面 -->
+    <section id="timer" class="page">
+        <div class="timer-layout">
+            <!-- 左侧：观察 + 统计/成绩 (不触发计时) -->
+            <div class="left-col">
+                <div class="observe-wrap">
+                    <label>
+                        <input type="checkbox" id="observeCheckbox">
+                        15S观察
+                    </label>
+                </div>
+
+                <div class="panel-toggle">
+                    <button type="button" id="btnStatTab" class="active">统计</button>
+                    <button type="button" id="btnHistoryTab">成绩</button>
+                </div>
+
+                <div id="statPanel">
+                    <table>
+                        <tr><th>单次</th><th>当前</th><th>最佳</th></tr>
+                        <tr><td>单次</td><td id="curSingle">-</td><td id="bestSingle">-</td></tr>
+                        <tr><td>mo3</td><td id="mo3">-</td><td id="bestMo3">-</td></tr>
+                        <tr><td>ao5</td><td id="ao5">-</td><td id="bestAo5">-</td></tr>
+                        <tr><td>ao12</td><td id="ao12">-</td><td id="bestAo12">-</td></tr>
+                    </table>
+                </div>
+
+                <div id="historyPanel">
+                    <div class="history-head">
+                        <span style="font-size:13px; color:#888;">点击记录查看打乱</span>
+                        <button type="button" id="clearRecordsBtn">清空</button>
+                    </div>
+                    <div id="historyList"></div>
+                </div>
+            </div>
+
+            <!-- 右侧：打乱 + 计时 + 3D -->
+            <div class="right-col">
+                <div class="scramble-wrap">
+                    <div id="scrambleText" class="scramble">加载中...</div>
+                    <button type="button" id="newScrambleBtn">next</button>
+                    <div id="warnMsg" class="warn-text" style="color:#c82423;font-size:12px;margin-top:5px;display:none;"></div>
+                </div>
+
+                <div id="timerWrap">
+                    <div id="timeDisplay">0.00</div>
+                    <p id="tipText"></p>
+                </div>
+
+                <div id="scrambleViewer">
+                    <twisty-player id="scrambleCube" puzzle="3x3x3" background="none" control-panel="none"></twisty-player>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 详情弹窗 -->
+    <div id="detailModal">
+        <button class="detail-close" id="closeDetailBtn">×</button>
+        <h3 style="color:#0f2341; font-size:18px;">成绩详情</h3>
+        <div class="detail-scramble" id="detailScramble">打乱公式...</div>
+        <div class="detail-date" id="detailDate">日期...</div>
+        <div id="detailPenaltyBtns">
+            <button type="button" class="penalty-btn" data-act="p2">+2</button>
+            <button type="button" class="penalty-btn" data-act="dnf">DNF</button>
+            <button type="button" class="penalty-btn" data-act="clear">清除</button>
+            <button type="button" class="del-btn" data-act="del">删除</button>
+        </div>
+    </div>
+
+    <!-- 公式库 -->
+    <section id="formula" class="page" style="display:none">
+        <div class="trainerPanel">
+            <button type="button" id="btnTrainOLL">训练三阶OLL</button>
+            <button type="button" id="btnTrainPLL">训练三阶PLL</button>
+            <button type="button" id="btnTrain2x2">训练二阶</button>
+            <button type="button" id="btnStopTrain" class="stop-btn">停止训练</button>
+        </div>
+        <div id="dynamicFormulaUI"></div>
+    </section>
+
+    <section id="bluetooth" class="page" style="display:none">
+        <h3 style="text-align:center; color:#555; padding:50px;">蓝牙功能待开发...</h3>
+    </section>
+</main>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

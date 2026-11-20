@@ -112,14 +112,15 @@ function renderFormulaList(raw, containerDiv, puzzleType) {
                 el.dataset.open = "false";
             });
 
-            const cleanAlg = alg.replace(/[xyz]\s*['2]?/gi, "").replace(/['’]2/g, "2").trim();
-            const setup = invertAlg(cleanAlg);
+            // 保留整体旋转（x/y/z），twisty-player 可以直接演示
+            const displayAlg = alg.replace(/['’]2/g, "2").trim();
+            const setup = invertAlg(displayAlg);
 
             try {
                 const player = document.createElement("twisty-player");
                 player.setAttribute("puzzle", puzzleType);
                 player.setAttribute("experimental-setup-alg", setup);
-                player.setAttribute("alg", cleanAlg);
+                player.setAttribute("alg", displayAlg);
                 player.setAttribute("control-panel", "playback");
                 player.setAttribute("autoplay", "false");
                 box.appendChild(player);

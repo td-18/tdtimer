@@ -62,6 +62,13 @@ export function renderHist() {
         const row = document.createElement("div");
         row.className = "history-item";
 
+        const left = document.createElement("span");
+        left.className = "history-left";
+
+        const num = document.createElement("span");
+        num.className = "history-index";
+        num.textContent = String(r.length - i);
+
         const time = document.createElement("span");
         time.className = "history-time";
         time.textContent = x.penalty === "DNF"
@@ -82,11 +89,14 @@ export function renderHist() {
             }
         }
 
+        left.appendChild(num);
+        left.appendChild(time);
+
         const date = document.createElement("span");
         date.className = "date-text";
         date.textContent = x.date;
 
-        row.appendChild(time);
+        row.appendChild(left);
         row.appendChild(date);
 
         row.onclick = () => {

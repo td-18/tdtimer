@@ -36,7 +36,8 @@ export function renderStats(records) {
         curEl.textContent = cur === null ? "-" : (cur === Infinity ? "DNF" : (cur / 1000).toFixed(2));
     }
     setStat("bestSingle", records.length ? Math.min(...records.map(recTime)) : null);
-    [["mo3", "bestMo3", 3], ["ao5", "bestAo5", 5], ["ao12", "bestAo12", 12]].forEach(([id, bid, n]) => {
+    [["mo3", "bestMo3", 3], ["ao5", "bestAo5", 5], ["ao12", "bestAo12", 12],
+     ["ao50", "bestAo50", 50], ["ao100", "bestAo100", 100]].forEach(([id, bid, n]) => {
         setStat(id, calcA(records, n));
         setStat(bid, bestA(records, n));
     });

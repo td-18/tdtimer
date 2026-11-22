@@ -6,7 +6,8 @@ import { renderStats } from "./stats.js";
 let activeHistoryIdx = null;
 
 export function recordsKey() {
-    const scope = state.trainMode ? state.trainMode.join("_") : state.puzzle.key;
+    // 整个分组：[puzzle, group]；单套：[puzzle, group, cat]
+    const scope = state.trainMode ? state.trainMode.filter(Boolean).join("_") : state.puzzle.key;
     return "td_records_" + scope;
 }
 

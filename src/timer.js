@@ -130,11 +130,14 @@ export function initTimer() {
         return target.closest("button") ||
             target.closest("input") ||
             target.closest("label") ||
+            target.closest("#puzzleDropdownList") ||
             target.closest(".puzzleOption") ||
             target.closest("#detailModal") ||
+            target.closest("#settingsModal") ||
             target.closest(".left-col") ||
             target.closest("#formula") ||
-            target.closest("#bluetooth") ||
+            target.closest("#bluetoothModal") ||
+            target.closest("#trainBar") ||
             target.closest("#scrambleViewer") ||
             target.closest("twisty-player");
     }

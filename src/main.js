@@ -18,6 +18,8 @@ initTimer();
 
 document.getElementById("observeCheckbox").onchange = (e) => {
     state.observe = e.target.checked;
+    // 计时页只展示开启状态，标识本身不参与任何交互
+    document.getElementById("observeBadge").hidden = !state.observe;
 };
 
 document.getElementById("newScrambleBtn").onclick = () => genScr();

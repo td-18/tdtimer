@@ -6,6 +6,7 @@
 <title>TDtimer</title>
 <link rel="stylesheet" href="styles.css">
 <script src="data/cuberoot.js"></script>
+<script src="data/lsll.js"></script>
 <script src="formulas.js"></script>
 <script type="module" src="https://cdn.cubing.net/v0/js/cubing/twisty"></script>
 </head>
@@ -13,21 +14,21 @@
 <header>
     <h1>TDtimer</h1>
     <div class="top-bar">
-        <button id="navBluetooth" title="蓝牙">
+        <button id="navBluetooth" title="蓝牙" aria-label="蓝牙" aria-haspopup="dialog" aria-expanded="false">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f2341" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M7 7l10 10-5 5V2l5 5L7 17"></path>
             </svg>
         </button>
         <div class="puzzleDropdownWrap">
             <button type="button" id="puzzleMainBtn" aria-haspopup="menu" aria-expanded="false">三阶</button>
-            <div id="puzzleDropdownList" role="menu">
-                <div class="puzzleOption active" role="menuitem" tabindex="0">三阶</div>
-                <div class="puzzleOption" role="menuitem" tabindex="0">二阶</div>
-                <div class="puzzleOption" role="menuitem" tabindex="0">四阶</div>
-                <div class="puzzleOption" role="menuitem" tabindex="0">金字塔</div>
-                <div class="puzzleOption" role="menuitem" tabindex="0">斜转</div>
-            </div>
+            <div id="puzzleDropdownList" role="menu"></div>
         </div>
+        <button id="navSettings" title="设置" aria-label="设置" aria-haspopup="dialog" aria-expanded="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f2341" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+        </button>
     </div>
     <nav class="tab" role="navigation">
         <button type="button" data-tab="timer" class="active" aria-controls="timer">计时</button>
@@ -38,16 +39,14 @@
 <main>
     <!-- 计时页面 -->
     <section id="timer" class="page">
+        <div id="trainBar">
+            <span id="trainBarText">训练中</span>
+            <button type="button" id="btnExitTrain">退出训练</button>
+        </div>
         <div class="timer-layout">
             <!-- 左侧：观察 + 统计/成绩 (不触发计时) -->
             <div class="left-col">
-                <div class="observe-wrap">
-                    <label>
-                        <input type="checkbox" id="observeCheckbox">
-                        15S观察
-                    </label>
-                </div>
-
+                <div id="observeBadge" class="observe-badge" hidden>15 秒观察已开启</div>
                 <div class="panel-toggle">
                     <button type="button" id="btnStatTab" class="active">统计</button>
                     <button type="button" id="btnHistoryTab">成绩</button>
@@ -111,17 +110,39 @@
     <!-- 公式库 -->
     <section id="formula" class="page" style="display:none">
         <div class="trainerPanel">
-            <button type="button" id="btnTrainOLL">训练三阶OLL</button>
-            <button type="button" id="btnTrainPLL">训练三阶PLL</button>
-            <button type="button" id="btnTrain2x2">训练二阶</button>
+            <span class="trainer-label">分组训练</span>
+            <select id="trainGroupSelect" aria-label="选择训练分组">
+                <option value="">选择分组</option>
+            </select>
+            <select id="trainSetSelect" aria-label="选择训练套" disabled>
+                <option value="">整个分组</option>
+            </select>
+            <button type="button" id="btnStartTrain" disabled>开始训练</button>
             <button type="button" id="btnStopTrain" class="stop-btn">停止训练</button>
         </div>
         <div id="dynamicFormulaUI"></div>
     </section>
 
-    <section id="bluetooth" class="page" style="display:none">
-        <h3 style="text-align:center; color:#555; padding:50px;">蓝牙功能待开发...</h3>
-    </section>
+    <!-- 蓝牙卡片弹窗 -->
+    <div id="bluetoothModal" class="modal-card-overlay" role="dialog" aria-modal="true" aria-labelledby="bluetoothTitle">
+        <div class="modal-card">
+            <button type="button" class="modal-card-close" id="closeBluetoothBtn" aria-label="关闭蓝牙">×</button>
+            <h3 id="bluetoothTitle">蓝牙</h3>
+            <p class="modal-card-body">蓝牙功能待开发...</p>
+        </div>
+    </div>
+
+    <!-- 设置卡片弹窗 -->
+    <div id="settingsModal" class="modal-card-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="modal-card">
+            <button type="button" class="modal-card-close" id="closeSettingsBtn" aria-label="关闭设置">×</button>
+            <h3 id="settingsTitle">设置</h3>
+            <label class="setting-item">
+                <span>15秒观察</span>
+                <input type="checkbox" id="observeCheckbox">
+            </label>
+        </div>
+    </div>
 </main>
 
 <script type="module" src="src/main.js"></script>

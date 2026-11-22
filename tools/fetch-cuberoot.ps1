@@ -1,5 +1,9 @@
-# 从 CubeRoot API 重新拉取二阶/三阶公式，生成 data/cuberoot.js
+﻿# 从 CubeRoot API 重新拉取公式，生成 data/cuberoot.js
 # 用法：在仓库根目录执行 powershell -ExecutionPolicy Bypass -File tools/fetch-cuberoot.ps1
+# 盲拧、魔表、单手项目暂不拉取；其余项目按 CubeRoot 现有套导入。
+param(
+    [switch]$Refresh
+)
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
@@ -55,8 +59,53 @@ $sets = [ordered]@{
         @("LS9", "ls9"),
         @("TEG2+", "teg2-plus")
     )
+    "4x4" = @(
+        @("OLL Parity", "oll-parity"),
+        @("PLL Parity", "pll-parity")
+    )
+    "5x5" = @(
+        @("L2C", "l2c"),
+        @("L2E", "l2e")
+    )
+    "6x6" = @(
+        @("L2C", "l2c"),
+        @("L2E", "l2e")
+    )
+    "fto" = @(
+        @("1L3T", "1l3t"),
+        @("TCP", "tcp"),
+        @("PF", "pf"),
+        @("TL", "tl"),
+        @("LT", "lt")
+    )
+    "megaminx" = @(
+        @("CO", "co"),
+        @("CP", "cp"),
+        @("EO", "eo"),
+        @("EP", "ep"),
+        @("PLL", "full-pll")
+    )
+    "pyraminx" = @(
+        @("L3E", "l3e"),
+        @("L4E", "l4e")
+    )
+    "skewb" = @(
+        ,@("Sarah Advanced", "sarahs-advanced")
+    )
+    "sq1" = @(
+        @("CS", "cs"),
+        @("CO", "co"),
+        @("CP", "cp"),
+        @("EO", "eo"),
+        @("EP", "ep"),
+        @("CSP", "csp"),
+        @("PBL", "pbl"),
+        @("OBL", "obl"),
+        @("Parity", "parity")
+    )
 }
 
+# 3x3 / 2x2 的原始清洗规则：保持既有数据格式不变
 function Clean-Alg([string]$a) {
     $t = $a -replace '[\u2191\u2193\u00b7]', ' '
     $t = $t -replace '[\u2018\u2019]', "'"
@@ -71,6 +120,23 @@ function Clean-Alg([string]$a) {
     $t = [regex]::Replace($t, "([UDLRFBudlrfbMESxyz]'?)(?=[UDLRFBudlrfbMESxyz])", '$1 ')
     $t = $t -replace "R4'?", 'R'
     $t = $t -replace "L4'?", "L'"
+    # 部分公式用 R3 / L3' 表示 R^3 / (L^3)'，等同于 R' / L，先转成标准写法
+    $t = $t -replace "R3'", 'R'
+    $t = $t -replace 'R3', "R'"
+    $t = $t -replace "L3'", 'L'
+    $t = $t -replace 'L3', "L'"
+    $t = $t -replace '\s+', ' '
+    return $t.Trim()
+}
+
+# 其余项目保留 CubeRoot 的记法，只做字符和空格整理；
+# 具体的记法转换放在前端 3D 展示层，避免改动原始数据。
+function Clean-Alg-Generic([string]$a, [string]$puzzle) {
+    $t = $a -replace '[\u2191\u2193\u00b7]', ' '
+    $t = $t -replace '[\u2018\u2019]', "'"
+    if ($puzzle -ne "sq1") {
+        $t = $t -replace '[()]', ' '
+    }
     $t = $t -replace '\s+', ' '
     return $t.Trim()
 }
@@ -78,6 +144,9 @@ function Clean-Alg([string]$a) {
 function Esc([string]$s) {
     return $s.Replace('\', '\\').Replace('"', '\"')
 }
+
+$cacheDir = Join-Path $env:TEMP "tdtimer-cuberoot-cache"
+New-Item -ItemType Directory -Force -Path $cacheDir | Out-Null
 
 $tokenRe = '^[UDLRFBudlrfbMESxyz]w?(?:2''?|'')?$'
 $total = 0
@@ -91,8 +160,23 @@ foreach ($puzzle in $sets.Keys) {
         $label = $pair[0]
         $slug = $pair[1]
         $url = "https://api.cuberoot.me/v1/alg/sets/$puzzle/$slug"
-        $resp = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 60
-        $json = [System.Text.Encoding]::UTF8.GetString($resp.RawContentStream.ToArray()) | ConvertFrom-Json
+        $cachePath = Join-Path $cacheDir ("{0}_{1}.json" -f $puzzle, $slug)
+        if ((-not $Refresh) -and (Test-Path -LiteralPath $cachePath)) {
+            $json = [System.Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($cachePath)) | ConvertFrom-Json
+        } else {
+            $resp = $null
+            for ($try = 1; $try -le 6; $try++) {
+                try {
+                    $resp = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 60
+                    break
+                } catch {
+                    if ($try -eq 6) { throw }
+                    Start-Sleep -Seconds (3 * $try)
+                }
+            }
+            [IO.File]::WriteAllBytes($cachePath, $resp.RawContentStream.ToArray())
+            $json = [System.Text.Encoding]::UTF8.GetString($resp.RawContentStream.ToArray()) | ConvertFrom-Json
+        }
 
         $caseParts = New-Object System.Collections.Generic.List[string]
         $sortedCases = $json.cases | Sort-Object { [regex]::Replace($_.name, '\d+', { param($m) $m.Value.PadLeft(6, '0') }) }
@@ -102,13 +186,20 @@ foreach ($puzzle in $sets.Keys) {
                 $raw = $c.algs[0][0].alg
             }
             if (-not $raw) { continue }
-            $alg = Clean-Alg $raw
-            $total++
-            $badTokens = @($alg.Split(' ') | Where-Object { $_ -ne '' -and $_ -notmatch $tokenRe })
-            if ($badTokens.Count -gt 0) {
-                $invalid++
-                if ($invalidSamples.Count -lt 30) { $invalidSamples.Add("$puzzle/$slug $($c.name): $alg") }
-                continue
+
+            if ($puzzle -eq "3x3" -or $puzzle -eq "2x2") {
+                $alg = Clean-Alg $raw
+                $total++
+                $badTokens = @($alg.Split(' ') | Where-Object { $_ -ne '' -and $_ -notmatch $tokenRe })
+                if ($badTokens.Count -gt 0) {
+                    $invalid++
+                    if ($invalidSamples.Count -lt 30) { $invalidSamples.Add("$puzzle/$slug $($c.name): $alg") }
+                    continue
+                }
+            } else {
+                $alg = Clean-Alg-Generic $raw $puzzle
+                if (-not $alg) { continue }
+                $total++
             }
             $caseParts.Add('["' + (Esc $c.name) + '","' + (Esc $alg) + '"]')
         }

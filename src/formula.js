@@ -3,6 +3,20 @@ import { state } from "./state.js";
 import { genScr, invertAlg, resetScrambleCache } from "./scramble.js";
 import { showTab } from "./ui.js";
 import { renderHist } from "./records.js";
+import { normalizeCategories, groupCategories, getGroupCategories, HIDDEN_PUZZLES } from "./formulaSets.js";
+import { getPuzzleMeta, getTwistyPuzzle, normalizeFormulaAlg } from "./algNotation.js";
+import { applyAlgToFacelets, cubeThumbSVG, isTopLayerOnly } from "./cubeThumb.js";
+
+// LSLL 一步 / 两步的列表统一每页 50 条，翻页只替换列表内容。
+const FORMULA_PAGE_SIZE = 50;
+
+// 由 buildFormulaUI 注册：两步列表里点击 ZBLL 名称时跳到 ZB 分类查看公式。
+let zbllJumpHandler = null;
+
+// 平面图格子 9px；3D 立方体投影色块边长也 9px。
+function lsllStateThumbSVG(facelets, flatSize = 45, cubeSize = 54) {
+    return cubeThumbSVG(facelets, isTopLayerOnly(facelets) ? flatSize : cubeSize);
+}
 
 function buildFormulaUI() {
     const container = document.getElementById("dynamicFormulaUI");
@@ -25,54 +39,126 @@ function buildFormulaUI() {
     const moduleTab = document.createElement("div");
     moduleTab.className = "moduleTab";
     const contentArea = document.createElement("div");
-    const puzzleNames = { "3x3": "三阶公式库", "2x2": "二阶公式库", "lsll": "LSLL 公式库" };
 
-    Object.keys(db).forEach((puzzleKey, idx) => {
+    Object.keys(db)
+        .filter((puzzleKey) => HIDDEN_PUZZLES.indexOf(puzzleKey) === -1)
+        .forEach((puzzleKey, idx) => {
         const modBtn = document.createElement("button");
         modBtn.type = "button";
-        modBtn.textContent = puzzleNames[puzzleKey] || (puzzleKey + " 公式库");
+        modBtn.textContent = getPuzzleMeta(puzzleKey).title;
         if (idx === 0) modBtn.classList.add("active");
 
-        const puzzleData = db[puzzleKey];
+        const puzzleData = normalizeCategories(puzzleKey, db[puzzleKey]);
+        const groups = groupCategories(puzzleKey, puzzleData);
         const puzzleDiv = document.createElement("div");
         puzzleDiv.style.display = idx === 0 ? "block" : "none";
 
+        const groupTab = document.createElement("div");
+        groupTab.className = "groupTab";
         const subTab = document.createElement("div");
         subTab.className = "subTab";
         const subContentWrap = document.createElement("div");
-        const puzzleType = puzzleKey === "2x2" ? "2x2x2" : "3x3x3";
-        const renders = [];
-        let activeCat = 0;
+        const puzzleType = getTwistyPuzzle(puzzleKey);
 
-        Object.keys(puzzleData).forEach((catKey, catIdx) => {
-            const subBtn = document.createElement("button");
-            subBtn.type = "button";
-            subBtn.textContent = catKey;
-            if (catIdx === 0) subBtn.classList.add("active");
+        const listMap = {};
+        const catCounts = {};
+        let activeGroup = 0;
 
+        // 所有分类容器先建好，切换时只改显示并按需渲染
+        puzzleData.forEach((cat) => {
+            const oneStepTotal = cat.key === "LSLL 一步" ? lsllOneStepTotal() : 0;
+            catCounts[cat.key] = oneStepTotal || cat.cases.length;
             const listDiv = document.createElement("div");
-            listDiv.style.display = catIdx === 0 ? "block" : "none";
+            listDiv.style.display = "none";
 
             // 懒渲染：切到该分类时才生成列表（1LLL 有 3000+ 条）
             const ensureRendered = () => {
                 if (listDiv.dataset.rendered === "1") return;
-                renderFormulaList(puzzleData[catKey], listDiv, puzzleType);
+                const api = renderFormulaList(cat.cases, listDiv, puzzleKey, puzzleType, cat.key);
+                listMap[cat.key].api = api;
                 listDiv.dataset.rendered = "1";
             };
-            renders.push(ensureRendered);
 
-            subBtn.onclick = () => {
-                activeCat = catIdx;
-                Array.from(subTab.children).forEach((c) => c.classList.remove("active"));
-                subBtn.classList.add("active");
-                Array.from(subContentWrap.children).forEach((c) => (c.style.display = "none"));
-                listDiv.style.display = "block";
-                ensureRendered();
-            };
-            subTab.appendChild(subBtn);
+            listMap[cat.key] = { div: listDiv, ensure: ensureRendered };
             subContentWrap.appendChild(listDiv);
         });
 
+        const showCategory = (catKey) => {
+            Object.keys(listMap).forEach((key) => {
+                listMap[key].div.style.display = key === catKey ? "block" : "none";
+            });
+            Array.from(subTab.children).forEach((btn) => {
+                btn.classList.toggle("active", btn.dataset.cat === catKey);
+            });
+            if (listMap[catKey]) listMap[catKey].ensure();
+        };
+
+        const showGroup = (groupIdx) => {
+            const group = groups[groupIdx];
+            if (!group) return;
+            activeGroup = groupIdx;
+
+            Array.from(groupTab.children).forEach((btn, i) => {
+                btn.classList.toggle("active", i === groupIdx);
+            });
+
+            // 分类按钮随当前大类重建
+            while (subTab.firstChild) subTab.removeChild(subTab.firstChild);
+            group.cats.forEach((catKey) => {
+                const subBtn = document.createElement("button");
+                subBtn.type = "button";
+                subBtn.appendChild(document.createTextNode(catKey));
+                const countEl = document.createElement("span");
+                countEl.className = "catCount";
+                countEl.textContent = (Number(catCounts[catKey]) || 0).toLocaleString();
+                subBtn.appendChild(countEl);
+                subBtn.dataset.cat = catKey;
+                subBtn.onclick = () => showCategory(catKey);
+                subTab.appendChild(subBtn);
+            });
+
+            showCategory(group.cats[0]);
+        };
+
+        // 从两步 LSLL 流程跳到 ZB 分类里的具体公式行：切模块、切大类、切分类，
+        // 再滚动到对应 case 并短暂高亮，不重新打开页面。
+        const jumpToCase = (catKey, caseName) => {
+            modBtn.click();
+            let groupIdx = groups.findIndex((group) => group.cats.indexOf(catKey) !== -1);
+            if (groupIdx < 0) groupIdx = 0;
+            showGroup(groupIdx);
+            showCategory(catKey);
+
+            // 新的状态列表会直接打开该 case 的公式详情；旧列表则退回滚动高亮。
+            const entry = listMap[catKey];
+            if (entry && entry.api && typeof entry.api.openCase === "function") {
+                if (entry.api.openCase(caseName)) return;
+            }
+
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                const list = listMap[catKey] && listMap[catKey].div;
+                if (!list) return;
+                const target = Array.from(list.querySelectorAll(".formulaItem"))
+                    .find((item) => item.dataset.caseName === caseName);
+                if (!target) return;
+                target.classList.add("formulaHighlight");
+                target.scrollIntoView({ block: "center", behavior: "smooth" });
+                setTimeout(() => target.classList.remove("formulaHighlight"), 2600);
+            }));
+        };
+        if (puzzleKey === "3x3") {
+            zbllJumpHandler = (catKey, caseName) => jumpToCase(catKey, caseName);
+        }
+
+        groups.forEach((group, groupIdx) => {
+            const groupBtn = document.createElement("button");
+            groupBtn.type = "button";
+            groupBtn.textContent = group.name;
+            groupBtn.onclick = () => showGroup(groupIdx);
+            groupTab.appendChild(groupBtn);
+        });
+
+        puzzleDiv.appendChild(groupTab);
         puzzleDiv.appendChild(subTab);
         puzzleDiv.appendChild(subContentWrap);
 
@@ -81,11 +167,11 @@ function buildFormulaUI() {
             modBtn.classList.add("active");
             Array.from(contentArea.children).forEach((c) => (c.style.display = "none"));
             puzzleDiv.style.display = "block";
-            if (renders[activeCat]) renders[activeCat]();
+            showGroup(activeGroup);
         };
 
-        // 默认模块先把第一个分类渲染出来
-        if (idx === 0 && renders[0]) renders[0]();
+        // 默认模块先把第一个大类/分类渲染出来
+        if (idx === 0) showGroup(0);
 
         moduleTab.appendChild(modBtn);
         contentArea.appendChild(puzzleDiv);
@@ -95,11 +181,653 @@ function buildFormulaUI() {
     container.appendChild(contentArea);
 }
 
-function renderFormulaList(raw, containerDiv, puzzleType) {
-    raw.forEach(([name, alg]) => {
+// LSLL 的 case 名带 CubeRoot 的大类字母（如 A+ / S / F），列表里按大类插一条分组标题，
+// 方便对照 CubeRoot 的 41 个已列大类。其他分类不显示标题。
+function lsllFamilyLabel(catKey, name) {
+    if (catKey.indexOf("LSLL") !== 0) return "";
+    const m = name.match(/^(ZBLS|LSLL) ([A-Z][+-]?|S|T|F) /);
+    if (m) return `${m[1]} · ${m[2]}`;
+    if (name.indexOf("ZBLL ") === 0) return "ZBLL · 第二眼";
+    if (name.indexOf("PLL ") === 0) return "PLL · 第二眼";
+    return "";
+}
+
+// 一步 LSLL 按 CubeRoot 的 41 个大类出缩略图，点进去再按需加载该大类的公式文件。
+// 缩略图和计数来自 data/lsll.js 的 families；每类公式单独放在
+// data/lsll-one-step/<slug>.js，避免首屏加载 57 万条公式。
+function lsllOneStepFamilies() {
+    const meta = (window.LSLLDB && Array.isArray(window.LSLLDB.families)) ? window.LSLLDB.families : [];
+    return meta
+        .filter((family) => family && family.key && family.slug && family.file)
+        .map((family) => ({
+            key: family.key,
+            slug: family.slug,
+            file: family.file,
+            facelets: family.facelets || "",
+            count: Number(family.count) || 0,
+        }));
+}
+
+function lsllOneStepTotal(families = lsllOneStepFamilies()) {
+    return families.reduce((sum, family) => sum + family.count, 0);
+}
+
+const lsllFamilyLoads = {};
+function loadLsllOneStepFamily(family) {
+    if (window.LSLLOneStep && Array.isArray(window.LSLLOneStep[family.slug])) {
+        return Promise.resolve(window.LSLLOneStep[family.slug]);
+    }
+    if (lsllFamilyLoads[family.slug]) return lsllFamilyLoads[family.slug];
+
+    lsllFamilyLoads[family.slug] = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = family.file;
+        script.async = true;
+        script.onload = () => {
+            const rows = window.LSLLOneStep && window.LSLLOneStep[family.slug];
+            if (Array.isArray(rows)) resolve(rows);
+            else reject(new Error(`LSLL ${family.key} 数据为空`));
+        };
+        script.onerror = () => reject(new Error(`LSLL ${family.key} 加载失败`));
+        document.head.appendChild(script);
+    }).catch((err) => {
+        delete lsllFamilyLoads[family.slug];
+        throw err;
+    });
+
+    return lsllFamilyLoads[family.slug];
+}
+
+let lsllAllLoadPromise = null;
+function loadAllLsllOneStep() {
+    if (lsllAllLoadPromise) return lsllAllLoadPromise;
+
+    lsllAllLoadPromise = (async () => {
+        const families = lsllOneStepFamilies();
+        const rows = [];
+        for (let i = 0; i < families.length; i += 4) {
+            const batch = families.slice(i, i + 4);
+            const loaded = await Promise.all(batch.map(loadLsllOneStepFamily));
+            loaded.forEach((list) => rows.push(...list));
+        }
+        if (window.FormulaDB && window.FormulaDB["3x3"]) {
+            window.FormulaDB["3x3"]["LSLL 一步"] = rows;
+        }
+        return rows;
+    })().catch((err) => {
+        lsllAllLoadPromise = null;
+        throw err;
+    });
+
+    return lsllAllLoadPromise;
+}
+
+function renderLsllOneStep(raw, containerDiv, puzzleKey, puzzleType) {
+    const families = lsllOneStepFamilies();
+
+    // 兼容没有 family 元数据的数据文件：退回一次性渲染。
+    if (!families.length) {
+        renderFormulaRows(raw, containerDiv, puzzleKey, puzzleType);
+        return;
+    }
+
+    const showGrid = (scroll = false) => {
+        while (containerDiv.firstChild) containerDiv.removeChild(containerDiv.firstChild);
+
+        const intro = document.createElement("div");
+        intro.className = "lsllFamilyIntro";
+        const introTitle = document.createElement("b");
+        introTitle.textContent = "LSLL 一步";
+        const introNote = document.createElement("span");
+        introNote.textContent = `按大类选择 LS 状态 · ${families.length} 类 / ${lsllOneStepTotal(families).toLocaleString()} 条`;
+        intro.appendChild(introTitle);
+        intro.appendChild(introNote);
+
+        const grid = document.createElement("div");
+        grid.className = "lsllFamilyGrid";
+        families.forEach((family) => {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "lsllFamilyCard";
+            card.title = `查看 LSLL ${family.key} 的公式`;
+
+            const thumb = document.createElement("span");
+            thumb.className = "lsllFamilyThumb";
+            thumb.innerHTML = cubeThumbSVG(family.facelets, 54);
+            const name = document.createElement("span");
+            name.className = "lsllFamilyName";
+            name.textContent = family.key;
+            const count = document.createElement("span");
+            count.className = "lsllFamilyCount";
+            count.textContent = `${family.count.toLocaleString()} 条`;
+
+            card.appendChild(thumb);
+            card.appendChild(name);
+            card.appendChild(count);
+            card.onclick = () => showCases(family);
+            grid.appendChild(card);
+        });
+
+        containerDiv.appendChild(intro);
+        containerDiv.appendChild(grid);
+        if (scroll) requestAnimationFrame(() => intro.scrollIntoView({ block: "start" }));
+    };
+
+    const showCases = async (family) => {
+        while (containerDiv.firstChild) containerDiv.removeChild(containerDiv.firstChild);
+
+        const bar = document.createElement("div");
+        bar.className = "lsllFamilyBar";
+        const back = document.createElement("button");
+        back.type = "button";
+        back.className = "lsllBackBtn";
+        back.textContent = "← 返回大类";
+        back.onclick = () => showGrid(true);
+        const title = document.createElement("span");
+        title.className = "lsllFamilyTitle";
+        title.textContent = `LSLL ${family.key}`;
+        bar.appendChild(back);
+        bar.appendChild(title);
+        containerDiv.appendChild(bar);
+
+        const note = document.createElement("div");
+        note.className = "lsllFamilyNote";
+        note.textContent = `该大类共 ${family.count.toLocaleString()} 条一步公式；每页 ${FORMULA_PAGE_SIZE} 个状态，点击状态查看公式。`;
+        containerDiv.appendChild(note);
+
+        const listDiv = document.createElement("div");
+        containerDiv.appendChild(listDiv);
+        const loading = document.createElement("div");
+        loading.className = "lsllFamilyNote";
+        loading.textContent = `正在加载 LSLL ${family.key} 公式…`;
+        listDiv.appendChild(loading);
+
+        try {
+            const cases = await loadLsllOneStepFamily(family);
+            if (!listDiv.isConnected) return; // 用户已经返回大类网格
+            while (listDiv.firstChild) listDiv.removeChild(listDiv.firstChild);
+            renderCaseStateList(cases, listDiv, puzzleKey, puzzleType, "LSLL 一步");
+        } catch (err) {
+            if (listDiv.isConnected) loading.textContent = "⚠️ 公式加载失败，请刷新页面重试";
+        }
+        requestAnimationFrame(() => bar.scrollIntoView({ block: "start" }));
+    };
+
+    showGrid();
+}
+
+// 两步 LSLL：LS 状态大类 → ZBLS 状态 → ZBLL/PLL 名称。
+// 前两层只展示状态/名称，不展开公式；第二层名称再跳到对应分类查看公式。
+function renderLsllTwoStep(raw, containerDiv, puzzleKey, puzzleType) {
+    const families = lsllOneStepFamilies();
+    const zblsByFamily = {};
+    const zbllRows = [];
+    raw.forEach((row) => {
+        const [name] = row;
+        const match = name.match(/^ZBLS (\S+) (.+)$/);
+        if (match) {
+            if (!zblsByFamily[match[1]]) zblsByFamily[match[1]] = [];
+            zblsByFamily[match[1]].push({ name, caseName: match[2], alg: row[1] });
+        } else if (name.indexOf("ZBLL ") === 0 || name.indexOf("PLL ") === 0) {
+            zbllRows.push(row);
+        }
+    });
+
+    // 没有大类元数据时退回平铺列表，至少保持每页 50 条的分页。
+    if (!families.length) {
+        renderFormulaRows(raw, containerDiv, puzzleKey, puzzleType, "LSLL 两步", { pageSize: FORMULA_PAGE_SIZE });
+        return;
+    }
+
+    const zblsTotal = Object.keys(zblsByFamily)
+        .reduce((sum, key) => sum + zblsByFamily[key].length, 0);
+
+    const showLsGrid = (scroll = false) => {
+        while (containerDiv.firstChild) containerDiv.removeChild(containerDiv.firstChild);
+
+        const intro = document.createElement("div");
+        intro.className = "lsllFamilyIntro";
+        const introTitle = document.createElement("b");
+        introTitle.textContent = "LSLL 两步 · LS 状态";
+        const introNote = document.createElement("span");
+        introNote.textContent = `先选 LS 状态 · ${families.length} 类 / ${zblsTotal} 个 ZBLS`;
+        intro.appendChild(introTitle);
+        intro.appendChild(introNote);
+
+        const grid = document.createElement("div");
+        grid.className = "lsllFamilyGrid";
+        families.forEach((family) => {
+            const states = zblsByFamily[family.key] || [];
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "lsllFamilyCard";
+            card.title = `查看 LS ${family.key} 的 ZBLS 状态`;
+
+            const thumb = document.createElement("span");
+            thumb.className = "lsllFamilyThumb";
+            thumb.innerHTML = cubeThumbSVG(family.facelets, 54);
+            const name = document.createElement("span");
+            name.className = "lsllFamilyName";
+            name.textContent = family.key;
+            const count = document.createElement("span");
+            count.className = "lsllFamilyCount";
+            count.textContent = `${states.length} 个 ZBLS`;
+
+            card.appendChild(thumb);
+            card.appendChild(name);
+            card.appendChild(count);
+            card.onclick = () => showZblsStates(family, states);
+            grid.appendChild(card);
+        });
+
+        containerDiv.appendChild(intro);
+        containerDiv.appendChild(grid);
+        if (scroll) requestAnimationFrame(() => intro.scrollIntoView({ block: "start" }));
+    };
+
+    const showZblsStates = (family, states) => {
+        while (containerDiv.firstChild) containerDiv.removeChild(containerDiv.firstChild);
+
+        const bar = document.createElement("div");
+        bar.className = "lsllFamilyBar";
+        const back = document.createElement("button");
+        back.type = "button";
+        back.className = "lsllBackBtn";
+        back.textContent = "← 返回 LS 状态";
+        back.onclick = () => showLsGrid(true);
+        const title = document.createElement("span");
+        title.className = "lsllFamilyTitle";
+        title.textContent = `LS ${family.key} · ZBLS`;
+        bar.appendChild(back);
+        bar.appendChild(title);
+        containerDiv.appendChild(bar);
+
+        const note = document.createElement("div");
+        note.className = "lsllFamilyNote";
+        note.textContent = "这里只显示 ZBLS 状态和名称，不展开公式；点击状态继续查看 ZBLL/PLL。";
+        containerDiv.appendChild(note);
+
+        const grid = document.createElement("div");
+        grid.className = "lsllCaseGrid";
+        states.forEach((state) => {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "lsllCaseCard";
+            card.title = `查看 ${state.name} 之后的 ZBLL/PLL`;
+
+            const thumb = document.createElement("span");
+            thumb.className = "lsllCaseThumb";
+            const displayAlg = normalizeFormulaAlg(puzzleKey, state.alg);
+            const stateFacelets = displayAlg ? applyAlgToFacelets(invertAlg(displayAlg)) : "";
+            thumb.innerHTML = lsllStateThumbSVG(stateFacelets || family.facelets);
+            const main = document.createElement("span");
+            main.className = "lsllCaseMain";
+            main.textContent = state.caseName;
+            const sub = document.createElement("span");
+            sub.className = "lsllCaseSub";
+            sub.textContent = state.name;
+
+            card.appendChild(thumb);
+            card.appendChild(main);
+            card.appendChild(sub);
+            card.onclick = () => showZbllList(family, state);
+            grid.appendChild(card);
+        });
+
+        containerDiv.appendChild(grid);
+        requestAnimationFrame(() => bar.scrollIntoView({ block: "start" }));
+    };
+
+    const showZbllList = (family, state) => {
+        while (containerDiv.firstChild) containerDiv.removeChild(containerDiv.firstChild);
+
+        const bar = document.createElement("div");
+        bar.className = "lsllFamilyBar";
+        const back = document.createElement("button");
+        back.type = "button";
+        back.className = "lsllBackBtn";
+        back.textContent = "← 返回 ZBLS";
+        const states = zblsByFamily[family.key] || [];
+        back.onclick = () => showZblsStates(family, states);
+        const title = document.createElement("span");
+        title.className = "lsllFamilyTitle";
+        title.textContent = `${state.name} → ZBLL/PLL`;
+        bar.appendChild(back);
+        bar.appendChild(title);
+        containerDiv.appendChild(bar);
+
+        const available = zbllCategoryNames();
+        const missingCount = zbllRows.filter(([name]) => !available.has(name)).length;
+
+        const note = document.createElement("div");
+        note.className = "lsllFamilyNote";
+        note.textContent = "ZBLS 之后可能接到任意 ZBLL/PLL。仅顶面 case 使用平面图，其余折成 3D；点击名称跳到 ZB / PLL 分类查看公式。"
+            + (missingCount ? `（${missingCount} 个 case 在公式库暂无公式，已标灰）` : "");
+        containerDiv.appendChild(note);
+
+        const listDiv = document.createElement("div");
+        containerDiv.appendChild(listDiv);
+        renderPagedButtons(zbllRows, listDiv, {
+            gridClass: "zbllNameGrid",
+            pageSize: FORMULA_PAGE_SIZE,
+            unit: "个 ZBLL/PLL",
+            renderItem: ([name, alg]) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "zbllNameBtn";
+                const thumb = document.createElement("span");
+                thumb.className = "zbllNameThumb";
+                const displayAlg = normalizeFormulaAlg(puzzleKey, alg);
+                const stateFacelets = displayAlg ? applyAlgToFacelets(invertAlg(displayAlg)) : "";
+                if (stateFacelets) thumb.innerHTML = lsllStateThumbSVG(stateFacelets);
+                const label = document.createElement("span");
+                label.className = "zbllNameText";
+                label.textContent = name;
+                btn.appendChild(thumb);
+                btn.appendChild(label);
+                if (available.has(name)) {
+                    const target = available.get(name);
+                    btn.title = `跳到 ${target.catKey === "PLL" ? "PLL" : "ZB · ZBLL"} 查看公式`;
+                    btn.onclick = () => jumpToZbFormula(target.catKey, target.caseName);
+                } else {
+                    btn.disabled = true;
+                    btn.classList.add("zbllNameMissing");
+                    btn.title = "公式库暂无该 case 的公式";
+                }
+                return btn;
+            },
+        });
+        requestAnimationFrame(() => bar.scrollIntoView({ block: "start" }));
+    };
+
+    showLsGrid();
+}
+
+function jumpToZbFormula(catKey, caseName) {
+    showTab("formula");
+    if (zbllJumpHandler) zbllJumpHandler(catKey, caseName);
+}
+
+// ZB / PLL 分类里实际可跳转的第二层 case（两步名称 → 分类 + 分类内 case 名）。
+// 两步数据里的第二层公式来自 CubeRoot 的 ZBLL + PLL 两个集合；
+// ZBLL 分类名称自带前缀，PLL 分类名称不带，因此这里统一成两步数据里的写法。
+function zbllCategoryNames() {
+    const db = window.FormulaDB;
+    const map = new Map();
+    const add = (catKey, prefix) => {
+        const rows = db && db["3x3"] && db["3x3"][catKey];
+        (Array.isArray(rows) ? rows : []).forEach(([name]) => {
+            map.set(prefix + name, { catKey, caseName: name });
+        });
+    };
+    add("ZBLL", "");
+    add("PLL", "PLL ");
+    return map;
+}
+
+// 通用分页条：首页 / 上一页 / 页码信息 / 下一页 / 末页。
+function buildPager(page, totalPages, total, onChange, unit = "条") {
+    const wrap = document.createElement("div");
+    wrap.className = "formulaPager";
+
+    const addBtn = (label, target, disabled) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "formulaPageBtn";
+        btn.textContent = label;
+        btn.disabled = disabled;
+        if (!disabled) btn.onclick = () => onChange(target);
+        wrap.appendChild(btn);
+    };
+
+    addBtn("« 首页", 1, page === 1);
+    addBtn("‹ 上一页", page - 1, page === 1);
+
+    const info = document.createElement("span");
+    info.className = "formulaPageInfo";
+    info.textContent = `第 ${page} / ${totalPages} 页 · 共 ${total.toLocaleString()} ${unit}`;
+    wrap.appendChild(info);
+
+    addBtn("下一页 ›", page + 1, page === totalPages);
+    addBtn("末页 »", totalPages, page === totalPages);
+    return wrap;
+}
+
+// 按页渲染一组按钮/卡片；翻页时只替换网格内容，不跳转页面。
+function renderPagedButtons(items, containerDiv, options) {
+    const pageSize = Number(options.pageSize) || FORMULA_PAGE_SIZE;
+    const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+    let page = 1;
+
+    const grid = document.createElement("div");
+    grid.className = options.gridClass || "";
+    const footer = document.createElement("div");
+    footer.className = "formulaPagerWrap";
+    containerDiv.appendChild(grid);
+    containerDiv.appendChild(footer);
+
+    const draw = (targetPage, scroll) => {
+        page = Math.min(Math.max(1, targetPage), totalPages);
+        while (grid.firstChild) grid.removeChild(grid.firstChild);
+
+        const start = (page - 1) * pageSize;
+        items.slice(start, start + pageSize).forEach((item, i) => {
+            grid.appendChild(options.renderItem(item, start + i));
+        });
+
+        while (footer.firstChild) footer.removeChild(footer.firstChild);
+        if (totalPages > 1) {
+            footer.appendChild(buildPager(page, totalPages, items.length, (next) => draw(next, true), options.unit));
+        }
+        if (scroll) requestAnimationFrame(() => grid.scrollIntoView({ block: "start", behavior: "smooth" }));
+    };
+
+    draw(1, false);
+}
+
+function makeTwistyPlayer(puzzleType, setup, alg, options = {}) {
+    const player = document.createElement("twisty-player");
+    player.setAttribute("puzzle", puzzleType);
+    if (options.visualization) player.setAttribute("visualization", options.visualization);
+    if (setup) player.setAttribute("experimental-setup-alg", setup);
+    if (alg) player.setAttribute("alg", alg);
+    player.setAttribute("control-panel", options.controlPanel || "none");
+    player.setAttribute("background", "none");
+    player.setAttribute("hint-facelets", "none");
+    player.setAttribute("autoplay", "false");
+    return player;
+}
+
+// 通用「单分类状态」列表：先用 2D 状态卡片展示每个 case，点卡片再看公式。
+function renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey) {
+    const pageSize = FORMULA_PAGE_SIZE;
+    const totalPages = Math.max(1, Math.ceil(raw.length / pageSize));
+    let page = 1;
+
+    const createCard = (row) => {
+        const [name, alg] = row;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "caseStateCard";
+        card.dataset.caseName = name;
+        card.title = `查看 ${name} 的公式`;
+        const useLsllThumb = puzzleKey === "3x3" && String(catKey || "").indexOf("LSLL") === 0;
+        if (useLsllThumb) card.classList.add("lsllStateCard");
+
+        const thumb = document.createElement("span");
+        thumb.className = "caseStateThumb";
+        if (useLsllThumb) thumb.classList.add("lsllStateThumb");
+        const displayAlg = normalizeFormulaAlg(puzzleKey, alg);
+        if (useLsllThumb) {
+            const stateFacelets = displayAlg ? applyAlgToFacelets(invertAlg(displayAlg)) : "";
+            if (stateFacelets) {
+                thumb.innerHTML = lsllStateThumbSVG(stateFacelets);
+            } else {
+                thumb.textContent = "状态";
+                thumb.classList.add("caseStateThumbEmpty");
+            }
+        } else if (displayAlg) {
+            try {
+                const visualization = puzzleKey === "skewb" ? "2D" : "3D";
+                const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), "", { visualization });
+                player.className = "caseStatePlayer";
+                thumb.appendChild(player);
+            } catch (err) {
+                thumb.textContent = "状态";
+                thumb.classList.add("caseStateThumbEmpty");
+            }
+        } else {
+            thumb.textContent = "状态";
+            thumb.classList.add("caseStateThumbEmpty");
+        }
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "caseStateName";
+        nameEl.textContent = name;
+
+        card.appendChild(thumb);
+        card.appendChild(nameEl);
+        card.onclick = () => openDetail(row);
+        return card;
+    };
+
+    const openDetail = (row) => {
+        const [name, alg] = row;
+        while (containerDiv.firstChild) containerDiv.removeChild(containerDiv.firstChild);
+
+        const bar = document.createElement("div");
+        bar.className = "lsllFamilyBar";
+        const back = document.createElement("button");
+        back.type = "button";
+        back.className = "lsllBackBtn";
+        back.textContent = "← 返回状态列表";
+        back.onclick = () => drawGrid(page, true);
+        const title = document.createElement("span");
+        title.className = "lsllFamilyTitle";
+        title.textContent = name;
+        bar.appendChild(back);
+        bar.appendChild(title);
+        containerDiv.appendChild(bar);
+
+        const detail = document.createElement("div");
+        detail.className = "formulaDetail";
+        detail.dataset.open = "true";
+
+        const label = document.createElement("div");
+        label.className = "formulaDetailLabel";
+        label.textContent = "公式";
+        const algEl = document.createElement("div");
+        algEl.className = "formulaDetailAlg";
+        algEl.textContent = alg;
+
+        const viewer = document.createElement("div");
+        viewer.className = "formulaDetailViewer";
+        const displayAlg = normalizeFormulaAlg(puzzleKey, alg);
+        if (displayAlg) {
+            try {
+                const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), displayAlg, { controlPanel: "bottom-row" });
+                player.className = "formulaDetailPlayer";
+                viewer.appendChild(player);
+                watchPlayerForErrors(player, viewer, detail);
+            } catch (err) {
+                viewer.textContent = "⚠️ 当前环境不支持3D渲染";
+            }
+        }
+
+        detail.appendChild(label);
+        detail.appendChild(algEl);
+        detail.appendChild(viewer);
+        containerDiv.appendChild(detail);
+        requestAnimationFrame(() => bar.scrollIntoView({ block: "start" }));
+    };
+
+    const drawGrid = (targetPage = page, scroll = false) => {
+        page = Math.min(Math.max(1, targetPage), totalPages);
+        while (containerDiv.firstChild) containerDiv.removeChild(containerDiv.firstChild);
+
+        const intro = document.createElement("div");
+        intro.className = "caseStateIntro";
+        const introTitle = document.createElement("b");
+        introTitle.textContent = "单分类状态";
+        const introNote = document.createElement("span");
+        introNote.textContent = `共 ${raw.length.toLocaleString()} 个 case · 点击状态查看公式`;
+        intro.appendChild(introTitle);
+        intro.appendChild(introNote);
+        containerDiv.appendChild(intro);
+
+        if (!raw.length) {
+            const empty = document.createElement("div");
+            empty.className = "lsllFamilyNote";
+            empty.textContent = "该分类暂无公式。";
+            containerDiv.appendChild(empty);
+            return;
+        }
+
+        const grid = document.createElement("div");
+        grid.className = "caseStateGrid";
+        const start = (page - 1) * pageSize;
+        raw.slice(start, start + pageSize).forEach((row) => grid.appendChild(createCard(row)));
+        containerDiv.appendChild(grid);
+
+        if (totalPages > 1) {
+            const footer = document.createElement("div");
+            footer.className = "formulaPagerWrap";
+            footer.appendChild(buildPager(page, totalPages, raw.length, (next) => drawGrid(next, true), "个 case"));
+            containerDiv.appendChild(footer);
+        }
+        if (scroll) requestAnimationFrame(() => intro.scrollIntoView({ block: "start", behavior: "smooth" }));
+    };
+
+    // 供两步 LSLL 跳转使用：切到对应页并直接打开公式详情。
+    const openCase = (caseName) => {
+        const index = raw.findIndex(([name]) => name === caseName);
+        if (index < 0) return false;
+        page = Math.floor(index / pageSize) + 1;
+        openDetail(raw[index]);
+        return true;
+    };
+
+    drawGrid(1, false);
+    return { openCase };
+}
+
+function renderFormulaList(raw, containerDiv, puzzleKey, puzzleType, catKey = "") {
+    if (catKey === "LSLL 一步") {
+        renderLsllOneStep(raw, containerDiv, puzzleKey, puzzleType);
+        return null;
+    }
+    if (catKey === "LSLL 两步") {
+        renderLsllTwoStep(raw, containerDiv, puzzleKey, puzzleType);
+        return null;
+    }
+    return renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey);
+}
+
+function renderFormulaRows(raw, containerDiv, puzzleKey, puzzleType, catKey = "", options = {}) {
+    const pageSize = Number(options.pageSize) || 0;
+    const totalPages = pageSize ? Math.max(1, Math.ceil(raw.length / pageSize)) : 1;
+    let lastFamily = "";
+
+    const rowsDiv = document.createElement("div");
+    const pagerWrap = document.createElement("div");
+    pagerWrap.className = "formulaPagerWrap";
+    containerDiv.appendChild(rowsDiv);
+    containerDiv.appendChild(pagerWrap);
+
+    const appendRow = ([name, alg]) => {
+        const family = lsllFamilyLabel(catKey, name);
+        if (family && family !== lastFamily) {
+            lastFamily = family;
+            const heading = document.createElement("div");
+            heading.className = "formulaFamily";
+            heading.textContent = family;
+            rowsDiv.appendChild(heading);
+        }
+
         const item = document.createElement("div");
         item.className = "formulaItem";
         item.dataset.open = "false";
+        item.dataset.caseName = name;
 
         const nameEl = document.createElement("b");
         nameEl.textContent = name;
@@ -127,8 +855,8 @@ function renderFormulaList(raw, containerDiv, puzzleType) {
                 el.dataset.open = "false";
             });
 
-            // 保留整体旋转（x/y/z），twisty-player 可以直接演示
-            const displayAlg = alg.replace(/['’]2/g, "2").trim();
+            // 只在展示层转换 CubeRoot 的原始记法，不回写公式数据
+            const displayAlg = normalizeFormulaAlg(puzzleKey, alg);
             const setup = invertAlg(displayAlg);
 
             try {
@@ -136,31 +864,216 @@ function renderFormulaList(raw, containerDiv, puzzleType) {
                 player.setAttribute("puzzle", puzzleType);
                 player.setAttribute("experimental-setup-alg", setup);
                 player.setAttribute("alg", displayAlg);
-                player.setAttribute("control-panel", "playback");
+                player.setAttribute("control-panel", "bottom-row");
                 player.setAttribute("autoplay", "false");
                 box.appendChild(player);
+                watchPlayerForErrors(player, box, item);
             } catch (err) {
                 box.textContent = "⚠️ 当前环境不支持3D渲染";
             }
             item.dataset.open = "true";
         };
 
-        containerDiv.appendChild(item);
+        rowsDiv.appendChild(item);
+    };
+
+    const drawPage = (page, scroll) => {
+        while (rowsDiv.firstChild) rowsDiv.removeChild(rowsDiv.firstChild);
+        while (pagerWrap.firstChild) pagerWrap.removeChild(pagerWrap.firstChild);
+        lastFamily = "";
+
+        const start = pageSize ? (page - 1) * pageSize : 0;
+        const end = pageSize ? Math.min(start + pageSize, raw.length) : raw.length;
+        for (let i = start; i < end; i++) appendRow(raw[i]);
+
+        if (pageSize && totalPages > 1) {
+            pagerWrap.appendChild(buildPager(page, totalPages, raw.length, (next) => drawPage(next, true), options.unit || "条"));
+        }
+        if (scroll) requestAnimationFrame(() => rowsDiv.scrollIntoView({ block: "start", behavior: "smooth" }));
+    };
+
+    drawPage(1, false);
+}
+
+// twisty-player 是异步校验公式的；如果原始记法在对应魔方上无法解析，
+// 移除空白播放器并给出提示，避免留下一个不动的 3D 区域。
+function watchPlayerForErrors(player, box, item) {
+    const model = player.experimentalModel;
+    if (!model || !model.puzzleAlg || !model.puzzleSetupAlg) return;
+
+    Promise.all([model.puzzleAlg.get(), model.puzzleSetupAlg.get()])
+        .then(([algProp, setupProp]) => {
+            if (item.dataset.open !== "true" || !box.isConnected) return;
+            if (player.parentNode !== box) return; // 已被收起或重新展开
+            const errors = []
+                .concat((algProp && algProp.issues && algProp.issues.errors) || [])
+                .concat((setupProp && setupProp.issues && setupProp.issues.errors) || []);
+            if (!errors.length) return;
+
+            while (box.firstChild) box.removeChild(box.firstChild);
+            const tip = document.createElement("div");
+            tip.className = "twistUnsupported";
+            tip.textContent = describePlayerErrors(errors);
+            box.appendChild(tip);
+        })
+        .catch(() => {
+            // 校验失败不拦截用户查看公式文本
+        });
+}
+
+// 把 cubing.js 的英文报错提炼成用户能看懂的提示，方便定位原始记法问题。
+function describePlayerErrors(errors) {
+    const text = errors.join(" | ");
+    const badMoves = Array.from(new Set(
+        Array.from(text.matchAll(/Bad move ([^\s,)]+)/g), (m) => m[1])
+            .concat(Array.from(text.matchAll(/Could not split ([^\s,)]+) into face names/g), (m) => m[1]))
+    ));
+    if (badMoves.length) {
+        return `⚠️ 该公式含暂不支持的动作：${badMoves.join("、")}`;
+    }
+    if (/Unexpected character|internal parsing error|unexpected parsing/i.test(text)) {
+        return "⚠️ 该公式的原始记法不完整或格式异常，暂不支持 3D 演示";
+    }
+    return "⚠️ 该公式的原始记法暂不支持 3D 演示";
+}
+
+function resetSetSelect() {
+    const select = document.getElementById("trainSetSelect");
+    if (!select) return;
+    while (select.firstChild) select.removeChild(select.firstChild);
+
+    const all = document.createElement("option");
+    all.value = "";
+    all.textContent = "整个分组";
+    select.appendChild(all);
+    select.disabled = true;
+}
+
+// 单套选择：整个分组 + 当前分组下的每个分类
+function fillSetOptions(puzzle, group, selected = "") {
+    const select = document.getElementById("trainSetSelect");
+    if (!select) return;
+    while (select.firstChild) select.removeChild(select.firstChild);
+
+    const all = document.createElement("option");
+    all.value = "";
+    all.textContent = "整个分组";
+    select.appendChild(all);
+
+    getGroupCategories(puzzle, group).forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat.key;
+        opt.textContent = cat.key;
+        select.appendChild(opt);
+    });
+
+    select.disabled = false;
+    select.value = selected;
+}
+
+function readTrainGroup() {
+    const value = document.getElementById("trainGroupSelect").value;
+    if (!value) return null;
+    const sep = value.indexOf("|");
+    return { puzzle: value.slice(0, sep), group: value.slice(sep + 1) };
+}
+
+function syncTrainUI() {
+    const mode = state.trainMode;
+    const groupSel = document.getElementById("trainGroupSelect");
+    const setSel = document.getElementById("trainSetSelect");
+    const startBtn = document.getElementById("btnStartTrain");
+    const stopBtn = document.getElementById("btnStopTrain");
+    const bar = document.getElementById("trainBar");
+
+    if (mode) {
+        groupSel.value = mode[0] + "|" + mode[1];
+        fillSetOptions(mode[0], mode[1], mode[2] || "");
+        groupSel.disabled = true;
+        setSel.disabled = true;
+        startBtn.style.display = "none";
+        stopBtn.style.display = "inline-block";
+
+        const puzzleName = getPuzzleMeta(mode[0]).short;
+        const scope = mode[2] || "整个分组";
+        document.getElementById("trainBarText").textContent = `训练中：${puzzleName} · ${mode[1]} · ${scope}`;
+        bar.classList.add("show");
+    } else {
+        groupSel.value = "";
+        groupSel.disabled = false;
+        resetSetSelect();
+        startBtn.style.display = "inline-block";
+        startBtn.disabled = true;
+        stopBtn.style.display = "none";
+        bar.classList.remove("show");
+    }
+}
+
+// 用公式库的大类填充训练下拉框
+function fillTrainGroups() {
+    const select = document.getElementById("trainGroupSelect");
+    if (!select) return;
+    while (select.firstChild) select.removeChild(select.firstChild);
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "选择分组";
+    select.appendChild(placeholder);
+
+    const db = window.FormulaDB;
+    if (!db) return;
+
+    Object.keys(db)
+        .filter((puzzleKey) => HIDDEN_PUZZLES.indexOf(puzzleKey) === -1)
+        .forEach((puzzleKey) => {
+        const cats = normalizeCategories(puzzleKey, db[puzzleKey]);
+        const groups = groupCategories(puzzleKey, cats);
+        if (!groups.length) return;
+
+        const optgroup = document.createElement("optgroup");
+        optgroup.label = getPuzzleMeta(puzzleKey).short;
+
+        groups.forEach((group) => {
+            const opt = document.createElement("option");
+            opt.value = puzzleKey + "|" + group.name;
+            opt.textContent = group.name;
+            optgroup.appendChild(opt);
+        });
+
+        select.appendChild(optgroup);
     });
 }
 
-function syncTrainButtons() {
-    const mode = state.trainMode;
-    document.getElementById("btnTrainOLL").classList.toggle("active", !!mode && mode[0] === "3x3" && mode[1] === "OLL");
-    document.getElementById("btnTrainPLL").classList.toggle("active", !!mode && mode[0] === "3x3" && mode[1] === "PLL");
-    document.getElementById("btnTrain2x2").classList.toggle("active", !!mode && mode[0] === "2x2");
-    document.getElementById("btnStopTrain").style.display = mode ? "inline-block" : "none";
-}
+export async function startTraining(puzzle, group, cat = "") {
+    // 一步 LSLL 的公式按大类存放在独立文件里；训练前先把整套加载进来。
+    const needsOneStep = puzzle === "3x3" && group === "LSLL" && (!cat || cat === "LSLL 一步");
+    if (needsOneStep) {
+        const startBtn = document.getElementById("btnStartTrain");
+        const oldText = startBtn ? startBtn.textContent : "";
+        if (startBtn) {
+            startBtn.disabled = true;
+            startBtn.textContent = "加载一步公式中…";
+        }
+        try {
+            await loadAllLsllOneStep();
+        } catch (err) {
+            const warn = document.getElementById("warnMsg");
+            if (warn) {
+                warn.style.display = "block";
+                warn.textContent = "⚠️ 一步 LSLL 公式加载失败，请刷新页面重试";
+            }
+            return;
+        } finally {
+            if (startBtn) {
+                startBtn.disabled = false;
+                startBtn.textContent = oldText || "开始训练";
+            }
+        }
+    }
 
-export function startTraining(puzzle, category) {
-    state.trainMode = [puzzle, category];
+    state.trainMode = [puzzle, group, cat];
     state.trainCase = "";
-    syncTrainButtons();
+    syncTrainUI();
     showTab("timer");
     resetScrambleCache();
     renderHist();
@@ -170,7 +1083,7 @@ export function startTraining(puzzle, category) {
 export function stopTraining() {
     state.trainMode = null;
     state.trainCase = "";
-    syncTrainButtons();
+    syncTrainUI();
     const cube = document.getElementById("scrambleCube");
     if (cube) cube.setAttribute("puzzle", state.puzzle.puzzle || state.puzzle.key);
     resetScrambleCache();
@@ -180,10 +1093,30 @@ export function stopTraining() {
 
 export function initFormulaUI() {
     buildFormulaUI();
-    syncTrainButtons();
+    fillTrainGroups();
+    syncTrainUI();
 
-    document.getElementById("btnTrainOLL").onclick = () => startTraining("3x3", "OLL");
-    document.getElementById("btnTrainPLL").onclick = () => startTraining("3x3", "PLL");
-    document.getElementById("btnTrain2x2").onclick = () => startTraining("2x2", "OLL");
+    const groupSel = document.getElementById("trainGroupSelect");
+    const setSel = document.getElementById("trainSetSelect");
+    const startBtn = document.getElementById("btnStartTrain");
+
+    groupSel.onchange = () => {
+        const selected = readTrainGroup();
+        if (!selected) {
+            resetSetSelect();
+            startBtn.disabled = true;
+            return;
+        }
+        fillSetOptions(selected.puzzle, selected.group);
+        startBtn.disabled = false;
+    };
+
+    startBtn.onclick = async () => {
+        const selected = readTrainGroup();
+        if (!selected) return;
+        await startTraining(selected.puzzle, selected.group, setSel.value || "");
+    };
+
     document.getElementById("btnStopTrain").onclick = () => stopTraining();
+    document.getElementById("btnExitTrain").onclick = () => stopTraining();
 }

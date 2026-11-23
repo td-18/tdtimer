@@ -43,6 +43,17 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
 - 使用方式：cubing.js 的依赖；当前通过 cubing.js CDN 间接加载。
 - 如果离线打包 cubing.js，需要同时保留 three.js 的 MIT 声明。
 
+## Cubing Icons（WCA 官方项目图标）
+
+- 来源：https://github.com/cubing/icons / https://icons.cubing.net
+- 版权：Copyright (c) 2015 Devin Corr-Robinett
+- 许可：MIT
+- 使用方式：`index.html` 从 `https://cdn.cubing.net/v0/css/@cubing/icons/css`
+  加载图标字体；公式库顶部切换按钮和项目选择卡片使用其中的
+  WCA 官方比赛项目平面图标（`event-333`、`event-222` 等）。
+- 说明：该图标集与 WCA 官网使用的项目图标一致。MIT 许可允许随项目分发；
+  如果后续改为离线内置，需要保留上述版权与许可声明。
+
 ## CubeRoot 公式数据
 
 - 来源：https://cuberoot.me / `https://api.cuberoot.me`

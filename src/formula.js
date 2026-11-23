@@ -5,16 +5,58 @@ import { showTab } from "./ui.js";
 import { renderHist } from "./records.js";
 import { normalizeCategories, groupCategories, getGroupCategories, HIDDEN_PUZZLES } from "./formulaSets.js";
 import { getPuzzleMeta, getTwistyPuzzle, normalizeFormulaAlg } from "./algNotation.js";
-import { applyAlgToFacelets, cubeThumbSVG, isTopLayerOnly } from "./cubeThumb.js";
+import { applyAlgToFacelets, applyAlgToFaceletsForPuzzle, cubeThumbSVG, isTopLayerOnly } from "./cubeThumb.js";
+import { puzzleIconHTML } from "./puzzleIcons.js";
 
 // LSLL 一步 / 两步的列表统一每页 50 条，翻页只替换列表内容。
 const FORMULA_PAGE_SIZE = 50;
 
+// 可以按「只有顶层未还原」自动切换到平面图的立方体项目。
+// 二阶默认也适用，只有 PBL / EG 系列保持 3D；5x5 全部保持 3D。
+const FLAT_CUBE_PUZZLES = ["2x2", "3x3", "4x4", "6x6", "7x7"];
+const KEEP_3D_CATS = { "2x2": ["PBL", "EG"] };
+function keepCategory3D(puzzleKey, catKey) {
+    const list = KEEP_3D_CATS[puzzleKey] || [];
+    const key = String(catKey || "");
+    return list.some((prefix) => key === prefix || key.indexOf(prefix) === 0);
+}
+
+// 3D 缩略图的整体尺寸与同项目平面图对齐：(阶数 + 2) × 每格 10px，再加 15px。
+const CUBE_ORDER = { "2x2": 2, "3x3": 3, "4x4": 4, "5x5": 5, "6x6": 6, "7x7": 7 };
+function cubeThumbSide(order) {
+    return (order + 2) * 10 + 15;
+}
+
+// 状态卡片数量可能很大（取消分页后一次展示全部）。缩略图改为进入视口前再创建，
+// 避免一次创建成百上千个 twisty-player 或平面 SVG。
+let cardThumbObserver = null;
+function lazyMountThumb(el, mount) {
+    if (typeof IntersectionObserver === "undefined") {
+        mount();
+        return;
+    }
+    if (!cardThumbObserver) {
+        cardThumbObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const fn = entry.target._mountThumb;
+                if (fn) fn();
+                cardThumbObserver.unobserve(entry.target);
+            });
+        }, { rootMargin: "400px 0px" });
+    }
+    el._mountThumb = () => {
+        el._mountThumb = null;
+        mount();
+    };
+    cardThumbObserver.observe(el);
+}
+
 // 由 buildFormulaUI 注册：两步列表里点击 ZBLL 名称时跳到 ZB 分类查看公式。
 let zbllJumpHandler = null;
 
-// 平面图格子 9px；3D 立方体投影色块边长也 9px。
-function lsllStateThumbSVG(facelets, flatSize = 45, cubeSize = 54) {
+// 平面图每格 10px；3D 立方体投影色块边长 9px。
+function lsllStateThumbSVG(facelets, flatSize = 50, cubeSize = 54) {
     return cubeThumbSVG(facelets, isTopLayerOnly(facelets) ? flatSize : cubeSize);
 }
 
@@ -36,22 +78,101 @@ function buildFormulaUI() {
         return;
     }
 
-    const moduleTab = document.createElement("div");
-    moduleTab.className = "moduleTab";
     const contentArea = document.createElement("div");
+    const puzzleKeys = Object.keys(db)
+        .filter((puzzleKey) => HIDDEN_PUZZLES.indexOf(puzzleKey) === -1);
+    const modules = new Map();
 
-    Object.keys(db)
-        .filter((puzzleKey) => HIDDEN_PUZZLES.indexOf(puzzleKey) === -1)
-        .forEach((puzzleKey, idx) => {
-        const modBtn = document.createElement("button");
-        modBtn.type = "button";
-        modBtn.textContent = getPuzzleMeta(puzzleKey).title;
-        if (idx === 0) modBtn.classList.add("active");
+    // 顶部只展示当前项目（图标 + 名称），点开后用卡片切换其他项目公式库。
+    const pickerBtn = document.getElementById("formulaLibraryBtn");
+    const pickerIcon = document.getElementById("formulaLibraryIcon");
+    const pickerName = document.getElementById("formulaLibraryName");
+    const libraryModal = document.getElementById("formulaLibraryModal");
+    const libraryGrid = document.getElementById("formulaLibraryGrid");
+    const libraryCloseBtn = document.getElementById("closeFormulaLibraryBtn");
 
+    const closeLibraryModal = () => {
+        if (!libraryModal) return;
+        libraryModal.classList.remove("show");
+        if (pickerBtn) pickerBtn.setAttribute("aria-expanded", "false");
+    };
+
+    const openLibraryModal = () => {
+        if (!libraryModal) return;
+        libraryModal.classList.add("show");
+        if (pickerBtn) pickerBtn.setAttribute("aria-expanded", "true");
+        const active = libraryGrid && libraryGrid.querySelector(".formulaLibraryOption.active");
+        if (active) active.scrollIntoView({ block: "nearest" });
+    };
+
+    const syncPicker = (puzzleKey) => {
+        const meta = getPuzzleMeta(puzzleKey);
+        if (pickerIcon) pickerIcon.innerHTML = puzzleIconHTML(puzzleKey, 30);
+        if (pickerName) pickerName.textContent = meta.short;
+        if (pickerBtn) pickerBtn.setAttribute("aria-label", `当前公式库：${meta.short}，点击切换`);
+        if (libraryGrid) {
+            Array.from(libraryGrid.querySelectorAll(".formulaLibraryOption")).forEach((btn) => {
+                const isActive = btn.dataset.puzzle === puzzleKey;
+                btn.classList.toggle("active", isActive);
+                btn.setAttribute("aria-checked", String(isActive));
+            });
+        }
+    };
+
+    const activatePuzzle = (puzzleKey) => {
+        const entry = modules.get(puzzleKey);
+        if (!entry) return;
+        modules.forEach((mod, key) => {
+            mod.div.style.display = key === puzzleKey ? "block" : "none";
+        });
+        entry.showGroup(entry.activeGroup);
+        syncPicker(puzzleKey);
+    };
+
+    if (libraryGrid) {
+        while (libraryGrid.firstChild) libraryGrid.removeChild(libraryGrid.firstChild);
+        puzzleKeys.forEach((puzzleKey) => {
+            const meta = getPuzzleMeta(puzzleKey);
+            const opt = document.createElement("button");
+            opt.type = "button";
+            opt.className = "formulaLibraryOption";
+            opt.dataset.puzzle = puzzleKey;
+            opt.setAttribute("role", "menuitemradio");
+            opt.setAttribute("aria-checked", "false");
+
+            const icon = document.createElement("span");
+            icon.className = "formulaLibraryOptionIcon";
+            icon.innerHTML = puzzleIconHTML(puzzleKey, 46);
+            const label = document.createElement("span");
+            label.className = "formulaLibraryOptionName";
+            label.textContent = meta.short;
+
+            opt.appendChild(icon);
+            opt.appendChild(label);
+            opt.onclick = () => {
+                closeLibraryModal();
+                activatePuzzle(puzzleKey);
+            };
+            libraryGrid.appendChild(opt);
+        });
+    }
+
+    if (pickerBtn) pickerBtn.onclick = openLibraryModal;
+    if (libraryCloseBtn) libraryCloseBtn.onclick = closeLibraryModal;
+    if (libraryModal) {
+        libraryModal.onclick = (e) => {
+            if (e.target === libraryModal) closeLibraryModal();
+        };
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && libraryModal.classList.contains("show")) closeLibraryModal();
+        });
+    }
+
+    puzzleKeys.forEach((puzzleKey) => {
         const puzzleData = normalizeCategories(puzzleKey, db[puzzleKey]);
         const groups = groupCategories(puzzleKey, puzzleData);
         const puzzleDiv = document.createElement("div");
-        puzzleDiv.style.display = idx === 0 ? "block" : "none";
+        puzzleDiv.style.display = "none";
 
         const groupTab = document.createElement("div");
         groupTab.className = "groupTab";
@@ -123,7 +244,7 @@ function buildFormulaUI() {
         // 从两步 LSLL 流程跳到 ZB 分类里的具体公式行：切模块、切大类、切分类，
         // 再滚动到对应 case 并短暂高亮，不重新打开页面。
         const jumpToCase = (catKey, caseName) => {
-            modBtn.click();
+            activatePuzzle(puzzleKey);
             let groupIdx = groups.findIndex((group) => group.cats.indexOf(catKey) !== -1);
             if (groupIdx < 0) groupIdx = 0;
             showGroup(groupIdx);
@@ -162,23 +283,20 @@ function buildFormulaUI() {
         puzzleDiv.appendChild(subTab);
         puzzleDiv.appendChild(subContentWrap);
 
-        modBtn.onclick = () => {
-            Array.from(moduleTab.children).forEach((c) => c.classList.remove("active"));
-            modBtn.classList.add("active");
-            Array.from(contentArea.children).forEach((c) => (c.style.display = "none"));
-            puzzleDiv.style.display = "block";
-            showGroup(activeGroup);
-        };
-
-        // 默认模块先把第一个大类/分类渲染出来
-        if (idx === 0) showGroup(0);
-
-        moduleTab.appendChild(modBtn);
+        modules.set(puzzleKey, {
+            div: puzzleDiv,
+            showGroup,
+            get activeGroup() {
+                return activeGroup;
+            },
+        });
         contentArea.appendChild(puzzleDiv);
     });
 
-    container.appendChild(moduleTab);
     container.appendChild(contentArea);
+
+    // 默认展示第一个项目（数据顺序为三阶 → 二阶 → …）
+    if (puzzleKeys.length) activatePuzzle(puzzleKeys[0]);
 }
 
 // LSLL 的 case 名带 CubeRoot 的大类字母（如 A+ / S / F），列表里按大类插一条分组标题，
@@ -640,8 +758,10 @@ function makeTwistyPlayer(puzzleType, setup, alg, options = {}) {
 
 // 通用「单分类状态」列表：先用 2D 状态卡片展示每个 case，点卡片再看公式。
 function renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey) {
-    const pageSize = FORMULA_PAGE_SIZE;
-    const totalPages = Math.max(1, Math.ceil(raw.length / pageSize));
+    // 只有 LSLL 一步 / 两步保留分页；其他分类一次性展示全部状态。
+    const paginate = String(catKey || "").indexOf("LSLL") === 0;
+    const pageSize = paginate ? FORMULA_PAGE_SIZE : Math.max(1, raw.length);
+    const totalPages = paginate ? Math.max(1, Math.ceil(raw.length / pageSize)) : 1;
     let page = 1;
 
     const createCard = (row) => {
@@ -658,6 +778,9 @@ function renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey) {
         thumb.className = "caseStateThumb";
         if (useLsllThumb) thumb.classList.add("lsllStateThumb");
         const displayAlg = normalizeFormulaAlg(puzzleKey, alg);
+        const cubeOrder = CUBE_ORDER[puzzleKey];
+        const useCubeFrame = Boolean(cubeOrder) && !useLsllThumb;
+        if (useCubeFrame) thumb.style.height = `${cubeThumbSide(cubeOrder)}px`;
         if (useLsllThumb) {
             const stateFacelets = displayAlg ? applyAlgToFacelets(invertAlg(displayAlg)) : "";
             if (stateFacelets) {
@@ -667,15 +790,38 @@ function renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey) {
                 thumb.classList.add("caseStateThumbEmpty");
             }
         } else if (displayAlg) {
-            try {
-                const visualization = puzzleKey === "skewb" ? "2D" : "3D";
-                const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), "", { visualization });
-                player.className = "caseStatePlayer";
-                thumb.appendChild(player);
-            } catch (err) {
-                thumb.textContent = "状态";
-                thumb.classList.add("caseStateThumbEmpty");
-            }
+            lazyMountThumb(thumb, () => {
+                // 2x2 / 3x3 / 4x4 / 6x6 / 7x7：只有顶层未还原时用平面图；PBL / EG、5x5 保持 3D。
+                if (FLAT_CUBE_PUZZLES.indexOf(puzzleKey) !== -1 && !keepCategory3D(puzzleKey, catKey)) {
+                    const stateFacelets = applyAlgToFaceletsForPuzzle(puzzleKey, invertAlg(displayAlg));
+                    if (stateFacelets && isTopLayerOnly(stateFacelets)) {
+                        // 每格固定 10px；4x4 / 6x6 等按项目阶数一一对应，整体尺寸随阶数增加。
+                        const order = Math.round(Math.sqrt(stateFacelets.length / 6));
+                        const flatSize = (order + 2) * 10;
+                        // 空白框缩到平面图实际高度。
+                        if (useCubeFrame) thumb.style.height = `${flatSize}px`;
+                        thumb.innerHTML = cubeThumbSVG(stateFacelets, flatSize);
+                        return;
+                    }
+                }
+                try {
+                    const visualization = puzzleKey === "skewb" ? "2D" : "3D";
+                    const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), "", { visualization });
+                    player.className = "caseStatePlayer";
+                    // 3D 缩略图整体尺寸与同项目平面图齐平后再加 15px；平面图每格仍为 10px。
+                    const order = CUBE_ORDER[puzzleKey];
+                    if (order) {
+                        const side = cubeThumbSide(order);
+                        player.style.width = `${side}px`;
+                        player.style.height = `${side}px`;
+                        thumb.style.height = `${side}px`;
+                    }
+                    thumb.appendChild(player);
+                } catch (err) {
+                    thumb.textContent = "状态";
+                    thumb.classList.add("caseStateThumbEmpty");
+                }
+            });
         } else {
             thumb.textContent = "状态";
             thumb.classList.add("caseStateThumbEmpty");

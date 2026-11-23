@@ -151,9 +151,46 @@ h1{text-align:center; font-size:22px; font-weight:800; color:#0f2341; margin-bot
 .trainerPanel select:disabled { opacity: 0.55; cursor: not-allowed;}
 .trainerPanel button:disabled { opacity: 0.5; cursor: not-allowed;}
 
-.moduleTab { display: flex; gap: 10px; margin-bottom: 15px; justify-content: center;}
-.moduleTab button { padding: 10px 25px; border: 2px solid #cbdceb; background: #fff; color: #0f2341; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer;}
-.moduleTab button.active { background: #0f2341; color: #fff; border-color: #0f2341;}
+/* 公式库项目选择：图标 + 名称，点开卡片切换 */
+.formulaLibraryBar { display: flex; justify-content: center; margin: 0 0 16px; }
+.formulaLibraryBtn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 7px 15px 7px 10px;
+    border: 1px solid #cbdceb; border-radius: 16px;
+    background: #fff; color: #0f2341; cursor: pointer;
+    font-size: 17px; font-weight: 800; letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(15,35,65,0.06);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+.formulaLibraryBtn:hover { border-color: #8db6dd; box-shadow: 0 5px 16px rgba(15,35,65,0.10); }
+.formulaLibraryBtn:active { transform: scale(0.98); }
+.formulaLibraryBtn:focus-visible { outline: 2px solid #1b5eb5; outline-offset: 2px; }
+.formulaLibraryIcon { display: flex; width: 30px; height: 30px; flex-shrink: 0; align-items: center; justify-content: center; color: #0f2341; }
+.formulaLibraryIcon .puzzleIcon { line-height: 1; }
+.formulaLibraryIcon .puzzleIcon::before { vertical-align: 0; }
+.formulaLibraryName { line-height: 1; white-space: nowrap; }
+.formulaLibraryChevron { width: 14px; height: 14px; color: #6b7c90; transition: transform 0.2s; }
+.formulaLibraryBtn[aria-expanded="true"] .formulaLibraryChevron { transform: rotate(180deg); }
+
+.formula-library-card { max-width: 420px; max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain; }
+.formula-library-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.formulaLibraryOption {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 9px 4px 8px;
+    border: 1px solid #e2ecf6; border-radius: 12px;
+    background: #fff; color: #0f2341; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.formulaLibraryOption:hover { border-color: #b9d3ee; background: #f7fbff; transform: translateY(-1px); box-shadow: 0 5px 14px rgba(15,35,65,0.08); }
+.formulaLibraryOption:focus-visible { outline: 2px solid #1b5eb5; outline-offset: 2px; }
+.formulaLibraryOption.active { border-color: #1b5eb5; background: #eef6ff; box-shadow: 0 0 0 2px rgba(27,94,181,0.12); }
+.formulaLibraryOptionIcon { display: flex; width: 42px; height: 42px; align-items: center; justify-content: center; color: #0f2341; }
+.formulaLibraryOptionIcon .puzzleIcon { line-height: 1; }
+.formulaLibraryOptionIcon .puzzleIcon::before { vertical-align: 0; }
+.formulaLibraryOptionName { font-size: 13px; font-weight: bold; line-height: 1.2; white-space: nowrap; }
+@media (max-width: 380px) {
+    .formula-library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 .groupTab { display: flex; gap: 8px; margin-bottom: 4px; justify-content: center; flex-wrap: wrap;}
 .groupTab button { padding: 7px 18px; border: 1px solid #cbdceb; background: #f8fbff; color: #0f2341; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer;}
@@ -196,6 +233,8 @@ h1{text-align:center; font-size:22px; font-weight:800; color:#0f2341; margin-bot
 .caseStateIntro b { color: #0f2341; font-size: 16px;}
 .caseStateGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;}
 .caseStateCard { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 8px 12px; background: #fff; border: 1px solid #e2ecf6; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;}
+/* 取消分页后，大分类一次渲染全部卡片；跳过视口外卡片的布局与绘制。 */
+.caseStateCard:not(.lsllStateCard) { content-visibility: auto; contain-intrinsic-size: auto 120px; }
 .caseStateCard:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(15,35,65,0.10); border-color: #b9d3ee;}
 .caseStateThumb { width: 100%; height: 132px; display: flex; align-items: center; justify-content: center; overflow: hidden;}
 .caseStateThumb.lsllStateThumb { width: 54px; height: 54px; margin: 0 auto; overflow: visible;}

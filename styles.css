@@ -204,13 +204,18 @@ h1{text-align:center; font-size:22px; font-weight:800; color:#0f2341; margin-bot
 /* LSLL 一步：大类卡片 */
 .lsllFamilyIntro { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 4px 0 14px; color: #6b7c90; font-size: 13px;}
 .lsllFamilyIntro b { color: #0f2341; font-size: 16px;}
-.lsllFamilyGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;}
-.lsllFamilyCard { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 8px 10px; background: #fff; border: 1px solid #e2ecf6; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;}
-.lsllFamilyCard:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(15,35,65,0.10); border-color: #b9d3ee;}
+.lsllFamilyGrid, .formulaFamilyGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;}
+.lsllFamilyCard, .formulaFamilyCard { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 8px 10px; background: #fff; border: 1px solid #e2ecf6; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;}
+.lsllFamilyCard:hover, .formulaFamilyCard:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(15,35,65,0.10); border-color: #b9d3ee;}
 .lsllFamilyThumb { width: 54px; height: 54px; display: flex; align-items: center; justify-content: center;}
+.formulaFamilyThumb { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;}
 .lsllFamilyThumb svg { display: block; width: 100%; height: 100%;}
-.lsllFamilyName { color: #0f2341; font-size: 16px; font-weight: bold; line-height: 1.2;}
+.formulaFamilyThumb svg { display: block; width: 54px; height: 54px;}
+.formulaFamilyThumb twisty-player, .formulaFamilyPlayer { width: 64px; height: 64px; pointer-events: none;}
+.lsllFamilyName, .formulaFamilyName { color: #0f2341; font-size: 16px; font-weight: bold; line-height: 1.2;}
 .lsllFamilyCount { display: none; color: #8593a3; font-size: 12px;}
+.formulaFamilyCount { color: #8593a3; font-size: 12px; font-variant-numeric: tabular-nums;}
+.formulaFamilyThumbEmpty { color: #8593a3; font-size: 13px;}
 .lsllFamilyBar { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; padding-bottom: 10px; border-bottom: 1px dashed #e2ecf6;}
 .lsllBackBtn { border: 1px solid #cbdceb; background: #fff; color: #0f2341; border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: bold;}
 .lsllBackBtn:hover { background: #f3f8ff;}
@@ -226,13 +231,14 @@ h1{text-align:center; font-size:22px; font-weight:800; color:#0f2341; margin-bot
 .lsllCaseThumb twisty-player, .lsllCasePlayer { width: 100%; height: 100%; pointer-events: none;}
 .lsllCaseMain { color: #0f2341; font-size: 16px; font-weight: bold; line-height: 1.2; text-align: center;}
 .lsllCaseSub { display: none; color: #8593a3; font-size: 12px; line-height: 1.25; text-align: center; word-break: break-word;}
-.lsllFamilyCard, .lsllStateCard, .lsllCaseCard, .zbllNameBtn { min-height: 100px; justify-content: center;}
+.lsllFamilyCard, .formulaFamilyCard, .lsllStateCard, .lsllCaseCard, .zbllNameBtn { min-height: 100px; justify-content: center;}
 
 /* 通用公式库：单分类状态卡片（2D 状态） */
 .caseStateIntro { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 4px 0 14px; color: #6b7c90; font-size: 13px;}
 .caseStateIntro b { color: #0f2341; font-size: 16px;}
 .caseStateGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;}
-.caseStateCard { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 8px 12px; background: #fff; border: 1px solid #e2ecf6; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;}
+.caseStateCard { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 8px 12px; background: #fff; border: 1px solid #e2ecf6; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;}
+.caseStateBadge { position: absolute; top: 6px; right: 6px; min-width: 20px; height: 20px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; background: #1b5eb5; color: #fff; border-radius: 10px; font-size: 11px; font-weight: bold; line-height: 1;}
 /* 取消分页后，大分类一次渲染全部卡片；跳过视口外卡片的布局与绘制。 */
 .caseStateCard:not(.lsllStateCard) { content-visibility: auto; contain-intrinsic-size: auto 120px; }
 .caseStateCard:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(15,35,65,0.10); border-color: #b9d3ee;}
@@ -240,6 +246,14 @@ h1{text-align:center; font-size:22px; font-weight:800; color:#0f2341; margin-bot
 .caseStateThumb.lsllStateThumb { width: 54px; height: 54px; margin: 0 auto; overflow: visible;}
 .caseStateThumb twisty-player, .caseStatePlayer { width: 100%; height: 100%; pointer-events: none;}
 .caseStateThumbEmpty { color: #8593a3; font-size: 13px;}
+/* SQ1：CS 只看形状，CO / EO / OBL 只看黑白朝向。 */
+.sq1Shape { filter: grayscale(1); }
+.sq1Mono { filter: grayscale(1) contrast(2.2); }
+.sq1TopBar { display: flex; justify-content: center; margin: 0 0 8px; }
+.sq1TopBtn { padding: 6px 14px; border: 1px solid #cbdceb; background: #fff; color: #0f2341; border-radius: 8px; font-weight: bold; cursor: pointer; }
+.sq1TopBtn:hover { background: #f3f8ff; }
+.sq1BlackTop .caseStatePlayer,
+.sq1BlackTop .formulaFamilyPlayer { filter: grayscale(1) contrast(2.2); }
 .caseStateName { color: #0f2341; font-size: 13px; font-weight: bold; line-height: 1.25; text-align: center; word-break: break-word;}
 
 /* 公式详情：点击状态后显示 */
@@ -272,8 +286,8 @@ h1{text-align:center; font-size:22px; font-weight:800; color:#0f2341; margin-bot
     12%, 72% { box-shadow: 0 0 0 3px rgba(255,187,0,0.65), 0 7px 20px rgba(15,35,65,0.12); border-color: #ffbb00;}
 }
 
-@media (max-width: 900px) { .lsllFamilyGrid { grid-template-columns: repeat(4, minmax(0, 1fr));} .caseStateGrid { grid-template-columns: repeat(4, minmax(0, 1fr));} .zbllNameGrid { grid-template-columns: repeat(4, minmax(0, 1fr));}}
-@media (max-width: 640px) { .lsllFamilyGrid { grid-template-columns: repeat(2, minmax(0, 1fr));} .lsllFamilyThumb { width: 54px; height: 54px;} .lsllCaseGrid { grid-template-columns: repeat(2, minmax(0, 1fr));} .caseStateGrid { grid-template-columns: repeat(2, minmax(0, 1fr));} .caseStateThumb { height: 112px;} .caseStateThumb.lsllStateThumb { width: 54px; height: 54px;} .zbllNameGrid { grid-template-columns: repeat(2, minmax(0, 1fr));}}
+@media (max-width: 900px) { .lsllFamilyGrid, .formulaFamilyGrid { grid-template-columns: repeat(4, minmax(0, 1fr));} .caseStateGrid { grid-template-columns: repeat(4, minmax(0, 1fr));} .zbllNameGrid { grid-template-columns: repeat(4, minmax(0, 1fr));}}
+@media (max-width: 640px) { .lsllFamilyGrid, .formulaFamilyGrid { grid-template-columns: repeat(2, minmax(0, 1fr));} .lsllFamilyThumb { width: 54px; height: 54px;} .formulaFamilyThumb { width: 64px; height: 64px;} .formulaFamilyThumb svg { width: 54px; height: 54px;} .lsllCaseGrid { grid-template-columns: repeat(2, minmax(0, 1fr));} .caseStateGrid { grid-template-columns: repeat(2, minmax(0, 1fr));} .caseStateThumb { height: 112px;} .caseStateThumb.lsllStateThumb { width: 54px; height: 54px;} .zbllNameGrid { grid-template-columns: repeat(2, minmax(0, 1fr));}}
 .formulaFamily { margin: 18px 0 8px; padding: 7px 12px; background: #eef5ff; border-left: 4px solid #1b5eb5; border-radius: 6px; color: #0f2341; font-size: 14px; font-weight: bold;}
 .formulaItem { background: #fff; padding: 15px; margin-bottom: 10px; border-radius: 10px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
 .formulaItem b { color: #0f2341; display: inline-block; min-width: 80px; margin-right: 4px;}

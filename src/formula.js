@@ -4,8 +4,9 @@ import { genScr, invertAlg, resetScrambleCache } from "./scramble.js";
 import { showTab } from "./ui.js";
 import { renderHist } from "./records.js";
 import { normalizeCategories, groupCategories, getGroupCategories, HIDDEN_PUZZLES } from "./formulaSets.js";
+import { getFormulaFamilies } from "./formulaFamilies.js";
 import { getPuzzleMeta, getTwistyPuzzle, normalizeFormulaAlg } from "./algNotation.js";
-import { applyAlgToFacelets, applyAlgToFaceletsForPuzzle, cubeThumbSVG, isTopLayerOnly } from "./cubeThumb.js";
+import { applyAlgToFacelets, applyAlgToFaceletsForPuzzle, cubeThumbSVG, isTopLayerOnly, topFacePatternSVG } from "./cubeThumb.js";
 import { puzzleIconHTML } from "./puzzleIcons.js";
 
 // LSLL 一步 / 两步的列表统一每页 50 条，翻页只替换列表内容。
@@ -21,11 +22,194 @@ function keepCategory3D(puzzleKey, catKey) {
     return list.some((prefix) => key === prefix || key.indexOf(prefix) === 0);
 }
 
-// 3D 缩略图的整体尺寸与同项目平面图对齐：(阶数 + 2) × 每格 10px，再加 15px。
-const CUBE_ORDER = { "2x2": 2, "3x3": 3, "4x4": 4, "5x5": 5, "6x6": 6, "7x7": 7 };
-function cubeThumbSide(order) {
-    return (order + 2) * 10 + 15;
+// 固定缩略图视角的分类：
+// 桥式 CMLL 只看顶层角块，不需要看底层，统一画平面图；
+// LSE 涉及中层/底层棱块，平面图会漏信息，统一画 3D。
+const FORCE_FLAT_CATS = {
+    "3x3": ["CMLL", "2-Look CMLL", "OH CMLL", "WV", "VLS", "SV"],
+    "4x4": ["PLL Parity"],
+};
+const FORCE_3D_CATS = {
+    "3x3": ["LSE-EOLR", "ZBLS", "F2L", "非标", "伪槽", "FRUF", "CLS"],
+};
+
+// 这些分类只看当前步骤的定向，不显示 PLL（最后一层位置）状态。
+const STATE_STICKERING = {
+    "3x3": {
+        CLS: "CLS",
+    },
+    "2x2": {
+        OLL: "OLL",
+        PBL: "PBL",
+        CLL: "OCLL",
+        EG1: "OCLL",
+        EG2: "OCLL",
+        LEG1: "OCLL",
+        "TCLL+": "OCLL",
+        "TCLL-": "OCLL",
+        "TEG2+": "OCLL",
+        LS1: "OCLL",
+        LS2: "OCLL",
+        LS3: "OCLL",
+        LS4: "OCLL",
+        LS5: "OCLL",
+        LS6: "OCLL",
+        LS7: "OCLL",
+        LS8: "OCLL",
+        LS9: "OCLL",
+    },
+    "4x4": {
+        "OLL Parity": "OLL",
+    },
+    "5x5": {
+        L2C: "L2C",
+    },
+    "6x6": {
+        L2C: "L2C",
+    },
+    "megaminx": {
+        CO: "OCLL",
+        CP: "CPLL",
+        EO: "EOLL",
+        EP: "EPLL",
+        PLL: "PLL",
+    },
+};
+function stateStickering(puzzleKey, catKey) {
+    return (STATE_STICKERING[puzzleKey] || {})[catKey] || "";
 }
+
+// F2L / 非标 / 伪槽 / FRUF：已还原部分保持原样，只隐藏顶层的其他块。
+// 需要入槽的 FR 角块 CORNERS[4] / 棱块 EDGES[8] 即使在顶层也保持显示。
+const F2L_PAIR_MASK = {
+    orbits: {
+        CORNERS: {
+            pieces: Array.from({ length: 8 }, (_, i) => ({
+                facelets: Array(5).fill(i < 4 ? "ignored" : "regular"),
+            })),
+        },
+        EDGES: {
+            pieces: Array.from({ length: 12 }, (_, i) => ({
+                facelets: Array(5).fill(i < 4 ? "ignored" : "regular"),
+            })),
+        },
+        CENTERS: {
+            pieces: Array.from({ length: 6 }, () => ({
+                facelets: Array(5).fill("regular"),
+            })),
+        },
+    },
+};
+function isF2LPairOnly(puzzleKey, catKey) {
+    return puzzleKey === "3x3"
+        && (catKey === "F2L" || catKey === "非标" || catKey === "伪槽" || catKey === "FRUF");
+}
+
+// SQ1：不需要显示中间层（EQUATOR），只保留顶/底层的 WEDGES。
+// 定向步骤（CO / EO / OBL）只显示朝向贴纸，位置步骤保留完整颜色。
+const SQ1_LAYER_FULL = {
+    orbits: {
+        WEDGES: {
+            pieces: Array.from({ length: 24 }, () => ({
+                facelets: Array(5).fill("regular"),
+            })),
+        },
+        EQUATOR: {
+            pieces: Array.from({ length: 2 }, () => ({
+                facelets: Array(5).fill("ignored"),
+            })),
+        },
+    },
+};
+const SQ1_LAYER_ORIENT = {
+    orbits: {
+        WEDGES: {
+            pieces: Array.from({ length: 24 }, () => ({
+                facelets: ["regular", "ignored", "ignored", "ignored", "ignored"],
+            })),
+        },
+        EQUATOR: {
+            pieces: Array.from({ length: 2 }, () => ({
+                facelets: Array(5).fill("ignored"),
+            })),
+        },
+    },
+};
+function sq1StickeringMask(catKey) {
+    if (catKey === "CS" || catKey === "CSP") return null;
+    if (catKey === "CO" || catKey === "EO" || catKey === "OBL") return SQ1_LAYER_ORIENT;
+    if (catKey === "CP" || catKey === "EP" || catKey === "PBL" || catKey === "Parity") {
+        return SQ1_LAYER_FULL;
+    }
+    return null;
+}
+function categoryViewMode(puzzleKey, catKey) {
+    const key = String(catKey || "");
+    if ((FORCE_FLAT_CATS[puzzleKey] || []).indexOf(key) !== -1) return "flat";
+    if ((FORCE_3D_CATS[puzzleKey] || []).indexOf(key) !== -1) return "3d";
+    return "";
+}
+
+// 家族卡片的特殊缩略图：
+// - oll-state：只画对应的 OLL 状态（ZBLL / COLL / OLLCP / 1LLL）
+// - top-yellow：只画顶面黄色状态（二阶 CLL / EG）
+// - zbls-3d：3D 保留已还原部分原色，未还原区域只显示黄色/深灰（ZBLS）
+const FAMILY_THUMB_MODES = {
+    "3x3": {
+        ZBLL: "oll-state",
+        COLL: "oll-state",
+        OLLCP: "oll-state",
+        "1LLL": "oll-state",
+        ZBLS: "zbls-3d",
+    },
+    "2x2": {
+        CLL: "top-yellow",
+        EG1: "top-yellow",
+        EG2: "top-yellow",
+    },
+};
+function familyThumbMode(puzzleKey, catKey) {
+    return (FAMILY_THUMB_MODES[puzzleKey] || {})[catKey] || "";
+}
+
+// ZBLL / COLL 的 7 个家族对应的十字 OLL 编号。
+const OCLL_BY_FAMILY = { AS: 26, H: 21, L: 25, Pi: 22, S: 27, T: 24, U: 23 };
+let ollRowsByName = null;
+function getOllRow(name) {
+    if (!ollRowsByName) {
+        ollRowsByName = new Map();
+        const rows = (window.FormulaDB && window.FormulaDB["3x3"] && window.FormulaDB["3x3"]["OLL"]) || [];
+        rows.forEach((row) => {
+            if (row && row[0]) ollRowsByName.set(row[0], row);
+        });
+    }
+    return ollRowsByName.get(name) || null;
+}
+function familyOllRow(puzzleKey, catKey, familyKey) {
+    if (puzzleKey !== "3x3") return null;
+    let number = 0;
+    if (catKey === "ZBLL" || catKey === "COLL") {
+        number = OCLL_BY_FAMILY[familyKey] || 0;
+    } else if (catKey === "OLLCP" || catKey === "1LLL") {
+        const match = String(familyKey).match(/^OLL (\d+)$/);
+        number = match ? Number(match[1]) : 0;
+    }
+    return number ? getOllRow(`OLL ${number}`) : null;
+}
+
+// OLL / OLL Parity 的状态卡片只看黄色贴纸（顶面 + 侧面标签），不需要其他颜色。
+const YELLOW_ONLY_CATS = {
+    "3x3": ["OLL"],
+    "2x2": ["OLL", "CLL", "EG1", "EG2"],
+    "4x4": ["OLL Parity"],
+};
+function yellowOnlyCategory(puzzleKey, catKey) {
+    return (YELLOW_ONLY_CATS[puzzleKey] || []).indexOf(String(catKey || "")) !== -1;
+}
+
+// 所有 3D 缩略图统一使用这个尺寸，避免 2x2 / 3x3 / 4x4 之间大小不一致。
+const THUMB_3D_SIZE = 64;
+const CUBE_ORDER = { "2x2": 2, "3x3": 3, "4x4": 4, "5x5": 5, "6x6": 6, "7x7": 7 };
 
 // 状态卡片数量可能很大（取消分页后一次展示全部）。缩略图改为进入视口前再创建，
 // 避免一次创建成百上千个 twisty-player 或平面 SVG。
@@ -211,7 +395,12 @@ function buildFormulaUI() {
             Array.from(subTab.children).forEach((btn) => {
                 btn.classList.toggle("active", btn.dataset.cat === catKey);
             });
-            if (listMap[catKey]) listMap[catKey].ensure();
+            const entry = listMap[catKey];
+            if (entry) {
+                entry.ensure();
+                // 家族视图每次从分类入口进入都回到家族网格，避免停留在上次点开的家族里。
+                if (entry.api && typeof entry.api.reset === "function") entry.api.reset();
+            }
         };
 
         const showGroup = (groupIdx) => {
@@ -278,6 +467,26 @@ function buildFormulaUI() {
             groupBtn.onclick = () => showGroup(groupIdx);
             groupTab.appendChild(groupBtn);
         });
+
+        if (puzzleKey === "sq1") {
+            const topBar = document.createElement("div");
+            topBar.className = "sq1TopBar";
+            const topBtn = document.createElement("button");
+            topBtn.type = "button";
+            topBtn.className = "sq1TopBtn";
+            let blackTop = false;
+            const syncTop = () => {
+                topBtn.textContent = blackTop ? "顶面：黑" : "顶面：黄";
+                puzzleDiv.classList.toggle("sq1BlackTop", blackTop);
+            };
+            topBtn.onclick = () => {
+                blackTop = !blackTop;
+                syncTop();
+            };
+            syncTop();
+            topBar.appendChild(topBtn);
+            puzzleDiv.appendChild(topBar);
+        }
 
         puzzleDiv.appendChild(groupTab);
         puzzleDiv.appendChild(subTab);
@@ -743,10 +952,31 @@ function renderPagedButtons(items, containerDiv, options) {
     draw(1, false);
 }
 
+// cubing.js 的 stickering 预设会把无关块统一设为 dim。这里把 dim 恢复成 regular，
+// 已还原部分保持原色；预设里 ignored / ignoreNonPrimary 的部分仍然不显示。
+function keepSolvedStickers(player) {
+    const scene = player.experimentalModel && player.experimentalModel.twistySceneModel;
+    if (!scene || !scene.stickeringMask) return;
+    scene.stickeringMask.get().then((mask) => {
+        const fixed = JSON.parse(JSON.stringify(mask));
+        Object.keys(fixed.orbits || {}).forEach((orbitKey) => {
+            const pieces = fixed.orbits[orbitKey].pieces || [];
+            pieces.forEach((piece) => {
+                piece.facelets = (piece.facelets || []).map((mode) => (
+                    mode === "dim" ? "regular" : mode
+                ));
+            });
+        });
+        player.experimentalStickeringMaskOrbits = fixed;
+    }).catch(() => {});
+}
+
 function makeTwistyPlayer(puzzleType, setup, alg, options = {}) {
     const player = document.createElement("twisty-player");
     player.setAttribute("puzzle", puzzleType);
     if (options.visualization) player.setAttribute("visualization", options.visualization);
+    if (options.stickering) player.setAttribute("experimental-stickering", options.stickering);
+    if (options.mask) player.experimentalStickeringMaskOrbits = options.mask;
     if (setup) player.setAttribute("experimental-setup-alg", setup);
     if (alg) player.setAttribute("alg", alg);
     player.setAttribute("control-panel", options.controlPanel || "none");
@@ -757,9 +987,12 @@ function makeTwistyPlayer(puzzleType, setup, alg, options = {}) {
 }
 
 // 通用「单分类状态」列表：先用 2D 状态卡片展示每个 case，点卡片再看公式。
-function renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey) {
+// options.paginate 默认沿用旧规则（只有 LSLL 分页）；options.header 用于家族视图的返回栏。
+function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, options = {}) {
     // 只有 LSLL 一步 / 两步保留分页；其他分类一次性展示全部状态。
-    const paginate = String(catKey || "").indexOf("LSLL") === 0;
+    const paginate = options.paginate !== undefined
+        ? options.paginate
+        : String(catKey || "").indexOf("LSLL") === 0;
     const pageSize = paginate ? FORMULA_PAGE_SIZE : Math.max(1, raw.length);
     const totalPages = paginate ? Math.max(1, Math.ceil(raw.length / pageSize)) : 1;
     let page = 1;
@@ -772,6 +1005,11 @@ function renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey) {
         card.dataset.caseName = name;
         card.title = `查看 ${name} 的公式`;
         const useLsllThumb = puzzleKey === "3x3" && String(catKey || "").indexOf("LSLL") === 0;
+        const viewMode = categoryViewMode(puzzleKey, catKey);
+        const yellowOnly = yellowOnlyCategory(puzzleKey, catKey);
+        const pairOnly = isF2LPairOnly(puzzleKey, catKey);
+        const stickering = stateStickering(puzzleKey, catKey);
+        const sq1Mask = puzzleKey === "sq1" ? sq1StickeringMask(catKey) : null;
         if (useLsllThumb) card.classList.add("lsllStateCard");
 
         const thumb = document.createElement("span");
@@ -780,7 +1018,7 @@ function renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey) {
         const displayAlg = normalizeFormulaAlg(puzzleKey, alg);
         const cubeOrder = CUBE_ORDER[puzzleKey];
         const useCubeFrame = Boolean(cubeOrder) && !useLsllThumb;
-        if (useCubeFrame) thumb.style.height = `${cubeThumbSide(cubeOrder)}px`;
+        if (useCubeFrame) thumb.style.height = `${THUMB_3D_SIZE}px`;
         if (useLsllThumb) {
             const stateFacelets = displayAlg ? applyAlgToFacelets(invertAlg(displayAlg)) : "";
             if (stateFacelets) {
@@ -791,32 +1029,77 @@ function renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey) {
             }
         } else if (displayAlg) {
             lazyMountThumb(thumb, () => {
+                const stateFacelets = applyAlgToFaceletsForPuzzle(puzzleKey, invertAlg(displayAlg));
+                const thumbSide = () => {
+                    const order = Math.round(Math.sqrt(stateFacelets.length / 6));
+                    return (order + 2) * 10;
+                };
+                const drawFlat = () => {
+                    // 每格固定 10px；4x4 / 6x6 等按项目阶数一一对应，整体尺寸随阶数增加。
+                    const flatSize = thumbSide();
+                    // 空白框缩到平面图实际高度。
+                    if (useCubeFrame) thumb.style.height = `${flatSize}px`;
+                    thumb.innerHTML = cubeThumbSVG(stateFacelets, flatSize, { forceFlat: true });
+                };
+                const addZblsOBadge = () => {
+                    if (card.querySelector(".caseStateBadge")) return;
+                    const badge = document.createElement("span");
+                    badge.className = "caseStateBadge";
+                    badge.textContent = "O";
+                    badge.title = "CubeRoot ZBLS O 组：最后一组已入槽，只剩顶层";
+                    card.appendChild(badge);
+                };
+
+                // OLL / OLL Parity 只看顶面黄色块。
+                if (yellowOnly && stateFacelets) {
+                    const flatSize = thumbSide();
+                    if (useCubeFrame) thumb.style.height = `${flatSize}px`;
+                    thumb.innerHTML = topFacePatternSVG(stateFacelets, flatSize, {
+                        label: puzzleKey === "2x2" ? "顶面状态" : "OLL 状态",
+                    });
+                    return;
+                }
+
+                // 三阶 ZBLS 固定 3D；O 组（最后一组已入槽）额外标 O。
+                if (puzzleKey === "3x3" && catKey === "ZBLS" && stateFacelets && isTopLayerOnly(stateFacelets)) {
+                    addZblsOBadge();
+                }
+
+                // CMLL 系列固定平面图：只关心顶层，不看底层。
+                if (viewMode === "flat" && stateFacelets) {
+                    drawFlat();
+                    return;
+                }
+
                 // 2x2 / 3x3 / 4x4 / 6x6 / 7x7：只有顶层未还原时用平面图；PBL / EG、5x5 保持 3D。
-                if (FLAT_CUBE_PUZZLES.indexOf(puzzleKey) !== -1 && !keepCategory3D(puzzleKey, catKey)) {
-                    const stateFacelets = applyAlgToFaceletsForPuzzle(puzzleKey, invertAlg(displayAlg));
-                    if (stateFacelets && isTopLayerOnly(stateFacelets)) {
-                        // 每格固定 10px；4x4 / 6x6 等按项目阶数一一对应，整体尺寸随阶数增加。
-                        const order = Math.round(Math.sqrt(stateFacelets.length / 6));
-                        const flatSize = (order + 2) * 10;
-                        // 空白框缩到平面图实际高度。
-                        if (useCubeFrame) thumb.style.height = `${flatSize}px`;
-                        thumb.innerHTML = cubeThumbSVG(stateFacelets, flatSize);
-                        return;
-                    }
+                // LSE、ZBLS 固定 3D，避免平面图漏掉中层/最后一组的信息。
+                if (viewMode !== "3d"
+                    && FLAT_CUBE_PUZZLES.indexOf(puzzleKey) !== -1
+                    && !keepCategory3D(puzzleKey, catKey)
+                    && stateFacelets
+                    && isTopLayerOnly(stateFacelets)) {
+                    drawFlat();
+                    return;
                 }
                 try {
                     const visualization = puzzleKey === "skewb" ? "2D" : "3D";
-                    const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), "", { visualization });
+                    const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), "", {
+                        visualization,
+                        stickering,
+                        mask: pairOnly ? F2L_PAIR_MASK : sq1Mask,
+                    });
                     player.className = "caseStatePlayer";
-                    // 3D 缩略图整体尺寸与同项目平面图齐平后再加 15px；平面图每格仍为 10px。
-                    const order = CUBE_ORDER[puzzleKey];
-                    if (order) {
-                        const side = cubeThumbSide(order);
-                        player.style.width = `${side}px`;
-                        player.style.height = `${side}px`;
-                        thumb.style.height = `${side}px`;
+                    if (puzzleKey === "sq1") {
+                        if (catKey === "CS") player.classList.add("sq1Shape");
+                        else if (catKey === "CO" || catKey === "EO" || catKey === "OBL") {
+                            player.classList.add("sq1Mono");
+                        }
                     }
+                    player.style.width = `${THUMB_3D_SIZE}px`;
+                    player.style.height = `${THUMB_3D_SIZE}px`;
+                    thumb.style.height = `${THUMB_3D_SIZE}px`;
                     thumb.appendChild(player);
+                    if (stickering) keepSolvedStickers(player);
                 } catch (err) {
                     thumb.textContent = "状态";
                     thumb.classList.add("caseStateThumbEmpty");
@@ -891,12 +1174,29 @@ function renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey) {
         page = Math.min(Math.max(1, targetPage), totalPages);
         while (containerDiv.firstChild) containerDiv.removeChild(containerDiv.firstChild);
 
+        if (options.header) {
+            const bar = document.createElement("div");
+            bar.className = "lsllFamilyBar";
+            const back = document.createElement("button");
+            back.type = "button";
+            back.className = "lsllBackBtn";
+            back.textContent = options.header.backLabel || "← 返回分类";
+            back.onclick = options.header.onBack;
+            const title = document.createElement("span");
+            title.className = "lsllFamilyTitle";
+            title.textContent = options.header.title;
+            bar.appendChild(back);
+            bar.appendChild(title);
+            containerDiv.appendChild(bar);
+        }
+
         const intro = document.createElement("div");
         intro.className = "caseStateIntro";
         const introTitle = document.createElement("b");
-        introTitle.textContent = "单分类状态";
+        introTitle.textContent = options.introTitle || "单分类状态";
         const introNote = document.createElement("span");
-        introNote.textContent = `共 ${raw.length.toLocaleString()} 个 case · 点击状态查看公式`;
+        introNote.textContent = options.introNote
+            || `共 ${raw.length.toLocaleString()} 个 case · 点击状态查看公式`;
         intro.appendChild(introTitle);
         intro.appendChild(introNote);
         containerDiv.appendChild(intro);
@@ -935,6 +1235,153 @@ function renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey) {
 
     drawGrid(1, false);
     return { openCase };
+}
+
+// 分类入口：名称里带家族信息的分类先展示「家族卡片」（ZBLL → AS/H/L…），
+// 点进家族后再列出该家族的所有 case；没有家族信息的分类保持原来的平铺列表。
+function renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey) {
+    const families = getFormulaFamilies(puzzleKey, catKey, raw);
+    if (families.length > 1) {
+        return renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzleType, catKey);
+    }
+    return renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey);
+}
+
+function renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzleType, catKey) {
+    let activeApi = null;
+
+    const showGrid = (scroll = false) => {
+        activeApi = null;
+        while (containerDiv.firstChild) containerDiv.removeChild(containerDiv.firstChild);
+
+        const intro = document.createElement("div");
+        intro.className = "caseStateIntro";
+        const introTitle = document.createElement("b");
+        introTitle.textContent = `${catKey} · 分类`;
+        const introNote = document.createElement("span");
+        introNote.textContent = `共 ${families.length} 组 / ${raw.length.toLocaleString()} 个 case · 点击分类查看公式`;
+        intro.appendChild(introTitle);
+        intro.appendChild(introNote);
+
+        const viewMode = categoryViewMode(puzzleKey, catKey);
+        const thumbMode = familyThumbMode(puzzleKey, catKey);
+        const stickering = stateStickering(puzzleKey, catKey);
+        const grid = document.createElement("div");
+        grid.className = "formulaFamilyGrid";
+        families.forEach((family) => {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "formulaFamilyCard";
+            card.title = `查看 ${catKey} · ${family.key} 的公式`;
+
+            const thumb = document.createElement("span");
+            thumb.className = "formulaFamilyThumb";
+            const sample = family.cases[0];
+            const displayAlg = sample ? normalizeFormulaAlg(puzzleKey, sample[1]) : "";
+            const facelets = displayAlg ? applyAlgToFaceletsForPuzzle(puzzleKey, invertAlg(displayAlg)) : "";
+
+            const mountPlayer = () => {
+                lazyMountThumb(thumb, () => {
+                    try {
+                        const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), "", {
+                            visualization: "3D",
+                            stickering,
+                        });
+                        player.className = "formulaFamilyPlayer";
+                        thumb.appendChild(player);
+                        if (stickering) keepSolvedStickers(player);
+                    } catch (err) {
+                        thumb.textContent = "分类";
+                        thumb.classList.add("formulaFamilyThumbEmpty");
+                    }
+                });
+            };
+
+            if (facelets) {
+                if (thumbMode === "oll-state") {
+                    const ollRow = familyOllRow(puzzleKey, catKey, family.key);
+                    const ollAlg = ollRow ? normalizeFormulaAlg(puzzleKey, ollRow[1]) : "";
+                    const ollFacelets = ollAlg
+                        ? applyAlgToFaceletsForPuzzle(puzzleKey, invertAlg(ollAlg))
+                        : "";
+                    thumb.innerHTML = topFacePatternSVG(ollFacelets || facelets, 54);
+                } else if (thumbMode === "top-yellow") {
+                    thumb.innerHTML = topFacePatternSVG(facelets, 54, { label: "顶面状态" });
+                } else if (thumbMode === "zbls-3d") {
+                    lazyMountThumb(thumb, () => {
+                        try {
+                            const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), "", { visualization: "3D" });
+                            player.setAttribute("experimental-stickering", "ZBLS");
+                            player.className = "formulaFamilyPlayer";
+                            thumb.appendChild(player);
+                            keepSolvedStickers(player);
+                        } catch (err) {
+                            thumb.textContent = "分类";
+                            thumb.classList.add("formulaFamilyThumbEmpty");
+                        }
+                    });
+                } else if (viewMode === "3d") {
+                    mountPlayer();
+                } else if (viewMode === "flat" || isTopLayerOnly(facelets)) {
+                    thumb.innerHTML = cubeThumbSVG(facelets, 54, { forceFlat: true });
+                } else {
+                    mountPlayer();
+                }
+            } else {
+                thumb.textContent = "分类";
+                thumb.classList.add("formulaFamilyThumbEmpty");
+            }
+
+            const name = document.createElement("span");
+            name.className = "formulaFamilyName";
+            name.textContent = family.key;
+            const count = document.createElement("span");
+            count.className = "formulaFamilyCount";
+            count.textContent = `${family.cases.length} 条`;
+
+            card.appendChild(thumb);
+            card.appendChild(name);
+            card.appendChild(count);
+            card.onclick = () => showCases(family, true);
+            grid.appendChild(card);
+        });
+
+        containerDiv.appendChild(intro);
+        containerDiv.appendChild(grid);
+        if (scroll) requestAnimationFrame(() => intro.scrollIntoView({ block: "start" }));
+    };
+
+    const showCases = (family, scroll = false) => {
+        activeApi = renderCaseGrid(family.cases, containerDiv, puzzleKey, puzzleType, catKey, {
+            paginate: false,
+            introTitle: "状态列表",
+            header: {
+                title: `${catKey} · ${family.key}`,
+                backLabel: "← 返回分类",
+                onBack: () => showGrid(true),
+            },
+        });
+        if (scroll) requestAnimationFrame(() => {
+            const bar = containerDiv.querySelector(".lsllFamilyBar");
+            if (bar) bar.scrollIntoView({ block: "start" });
+        });
+    };
+
+    showGrid();
+
+    return {
+        // 回到分类入口的家族网格。
+        reset() {
+            showGrid(false);
+        },
+        // 供 LSLL 两步跳转：先定位家族，再打开该家族里的具体 case。
+        openCase(caseName) {
+            const family = families.find((item) => item.cases.some(([name]) => name === caseName));
+            if (!family) return false;
+            showCases(family, false);
+            return activeApi ? activeApi.openCase(caseName) : false;
+        },
+    };
 }
 
 function renderFormulaList(raw, containerDiv, puzzleKey, puzzleType, catKey = "") {

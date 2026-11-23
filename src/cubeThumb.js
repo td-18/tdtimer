@@ -262,6 +262,57 @@ export function applyAlgToFaceletsForPuzzle(puzzleKey, alg) {
     return applyAlg(alg, solvedFacelets(n), n);
 }
 
+// 平面图统一按「黄顶」显示：如果公式带整体旋转导致 U 面不是黄色，
+// 用整体旋转把黄色中心转回 U、绿色中心转回 F。只用于平面图，不影响 3D。
+let ORIENTATION_SEQUENCES = null;
+function orientationSequences() {
+    if (ORIENTATION_SEQUENCES) return ORIENTATION_SEQUENCES;
+    const queue = [{ seq: "", fd: SOLVED_FACELETS }];
+    const seen = new Set([SOLVED_FACELETS]);
+    const out = [];
+    while (queue.length) {
+        const item = queue.shift();
+        out.push(item.seq);
+        ["x", "x'", "y", "y'"].forEach((move) => {
+            const seq = item.seq ? item.seq + " " + move : move;
+            const fd = applyAlgToFacelets(seq);
+            if (seen.has(fd)) return;
+            seen.add(fd);
+            queue.push({ seq, fd });
+        });
+    }
+    ORIENTATION_SEQUENCES = out;
+    return out;
+}
+
+function centerSticker(fd, faceIndex, n) {
+    const base = faceIndex * n * n;
+    const mid = Math.floor(n / 2);
+    return fd[base + mid * n + mid];
+}
+
+export function normalizeYellowTop(facelets) {
+    const fd = String(facelets || "");
+    const n = orderFromFacelets(fd);
+    // 2x2 没有中心块，不能用中心颜色判断朝向。
+    if (!n || n < 3) return fd;
+    if (centerSticker(fd, 0, n) === "u" && centerSticker(fd, 2, n) === "f") return fd;
+
+    const sequences = orientationSequences();
+    for (const seq of sequences) {
+        const rotated = applyAlgToFacelets(seq, fd);
+        if (centerSticker(rotated, 0, n) === "u" && centerSticker(rotated, 2, n) === "f") {
+            return rotated;
+        }
+    }
+    // 中心未完全还原（如高阶 L2C）时，至少保证黄色中心在顶面。
+    for (const seq of sequences) {
+        const rotated = applyAlgToFacelets(seq, fd);
+        if (centerSticker(rotated, 0, n) === "u") return rotated;
+    }
+    return fd;
+}
+
 function lowerRowsSolved(fd, def, n) {
     const reference = fd[def.base + n];
     for (let r = 1; r < n; r++) {
@@ -296,62 +347,71 @@ function colorOf(fd, index) {
 }
 
 const SEPARATOR_COLOR = "#111111";
-const FLAT_SEPARATOR_COLOR = "#000000";
 
-function separatorWidth(cell) {
-    return Math.max(0.2, cell * 0.0275);
-}
-
-// ---- 2D 平面：顶面 N×N + 周围一圈 ----
+// ---- 2D 平面：顶面 N×N + 半格外圈；角块平行四边形，棱块梯形 ----
 function flatTopSVG(fd, size, n) {
-    const cell = 100 / (n + 2);
-    const stroke = separatorWidth(cell);
-    const separator = `stroke="${FLAT_SEPARATOR_COLOR}" stroke-width="${stroke.toFixed(2)}" stroke-linecap="round"`;
-    const x = (col) => col * cell;
-    const y = (row) => row * cell;
-    const layout = new Map();
-    const add = (col, row, index) => layout.set(`${row},${col}`, { col, row, index });
+    fd = normalizeYellowTop(fd);
+    const cell = 100 / (n + 1);
+    const edge = cell / 2;
+    const skew = cell * 0.08;
+    const taper = cell * 0.06;
+    const stroke = Math.max(0.35, cell * 0.04);
+    const parts = [];
 
-    // 上（B 面的顶行，从右往左）
-    for (let c = n - 1, col = 1; c >= 0; c--, col++) add(col, 0, 5 * n * n + c);
-    // 左（L 面的顶行，从后往前）
-    for (let c = 0; c < n; c++) add(0, 1 + c, 4 * n * n + c);
-    // 顶面
-    for (let r = 0; r < n; r++) {
-        for (let c = 0; c < n; c++) add(1 + c, 1 + r, r * n + c);
-    }
-    // 右（R 面的顶行，从后往前）
-    for (let c = n - 1, row = 1; c >= 0; c--, row++) add(n + 1, row, n * n + c);
-    // 下（F 面的顶行，从左往右）
-    for (let c = 0; c < n; c++) add(1 + c, n + 1, 2 * n * n + c);
-
-    const cells = [];
-    const lines = [];
-    const addLine = (x1, y1, x2, y2) => {
-        lines.push(`<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}"`
-            + ` x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" ${separator}/>`);
+    const addRect = (x, y, w, h, fill) => {
+        parts.push(`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}"`
+            + ` width="${w.toFixed(2)}" height="${h.toFixed(2)}"`
+            + ` fill="${fill}" stroke="#111111" stroke-width="${stroke.toFixed(2)}"/>`);
     };
-    layout.forEach(({ col, row, index }) => {
-        const x0 = x(col);
-        const y0 = y(row);
-        const x1 = x0 + cell;
-        const y1 = y0 + cell;
-        cells.push(`<rect x="${x0.toFixed(2)}" y="${y0.toFixed(2)}"`
-            + ` width="${cell.toFixed(2)}" height="${cell.toFixed(2)}"`
-            + ` fill="${colorOf(fd, index)}"/>`);
-        // 格子之间的分割线。
-        if (layout.has(`${row},${col + 1}`)) addLine(x1, y0, x1, y1);
-        if (layout.has(`${row + 1},${col}`)) addLine(x0, y1, x1, y1);
-        // 四周外轮廓线。
-        if (!layout.has(`${row - 1},${col}`)) addLine(x0, y0, x1, y0);
-        if (!layout.has(`${row + 1},${col}`)) addLine(x0, y1, x1, y1);
-        if (!layout.has(`${row},${col - 1}`)) addLine(x0, y0, x0, y1);
-        if (!layout.has(`${row},${col + 1}`)) addLine(x1, y0, x1, y1);
-    });
+    const addPoly = (points, fill) => {
+        const text = points.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
+        parts.push(`<polygon points="${text}" fill="${fill}"`
+            + ` stroke="#111111" stroke-width="${stroke.toFixed(2)}"/>`);
+    };
+
+    // 顶面本体。
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            addRect(edge + c * cell, edge + r * cell, cell, cell, colorOf(fd, r * n + c));
+        }
+    }
+
+    const addHorizontal = (side, indexOf) => {
+        const innerY = side === "top" ? edge : 100 - edge;
+        const outerY = side === "top" ? 0 : 100;
+        for (let c = 0; c < n; c++) {
+            const x0 = edge + c * cell;
+            const x1 = x0 + cell;
+            const isCorner = n <= 2 || c === 0 || c === n - 1;
+            const dx0 = isCorner ? (c === 0 ? skew : -skew) : taper;
+            const dx1 = isCorner ? (c === n - 1 ? -skew : skew) : -taper;
+            addPoly([
+                [x0, innerY], [x1, innerY], [x1 + dx1, outerY], [x0 + dx0, outerY],
+            ], colorOf(fd, indexOf(c)));
+        }
+    };
+    const addVertical = (side, indexOf) => {
+        const innerX = side === "left" ? edge : 100 - edge;
+        const outerX = side === "left" ? 0 : 100;
+        for (let r = 0; r < n; r++) {
+            const y0 = edge + r * cell;
+            const y1 = y0 + cell;
+            const isCorner = n <= 2 || r === 0 || r === n - 1;
+            const dy0 = isCorner ? (r === 0 ? skew : -skew) : taper;
+            const dy1 = isCorner ? (r === n - 1 ? -skew : skew) : -taper;
+            addPoly([
+                [innerX, y0], [innerX, y1], [outerX, y1 + dy1], [outerX, y0 + dy0],
+            ], colorOf(fd, indexOf(r)));
+        }
+    };
+
+    addHorizontal("top", (c) => 5 * n * n + (n - 1 - c));
+    addHorizontal("bottom", (c) => 2 * n * n + c);
+    addVertical("left", (r) => 4 * n * n + r);
+    addVertical("right", (r) => n * n + (n - 1 - r));
 
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" style="overflow:visible" role="img" aria-label="LSLL 顶面状态">`
-        + cells.join("")
-        + lines.join("")
+        + parts.join("")
         + `</svg>`;
 }
 
@@ -386,7 +446,7 @@ const FACES = {
     R: (u, v) => bilinear(FRONT, RIGHT, RIGHT_BOTTOM, FRONT_BOTTOM, u, v),
 };
 
-function stickerPolygon(face, row, col, fd, index, n) {
+function stickerPolygon(face, row, col, fill, n) {
     const u0 = col / n;
     const u1 = (col + 1) / n;
     const v0 = row / n;
@@ -394,26 +454,40 @@ function stickerPolygon(face, row, col, fd, index, n) {
     const points = [face(u0, v0), face(u1, v0), face(u1, v1), face(u0, v1)]
         .map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`)
         .join(" ");
-    return `<polygon points="${points}" fill="${colorOf(fd, index)}"/>`;
+    return `<polygon points="${points}" fill="${fill}"/>`;
 }
 
-function foldedCubeSVG(fd, size, n) {
+// 3D 折叠图可只保留棱块：edgesOnly 去掉四个角；orientationOnly 把黄/非黄压成
+// 黄色与灰色，专门看棱块色相；unsolved 可以让指定区域只显示黄色/深灰。
+function stickerFill(fd, index, options, faceKey, row, col, n) {
+    if (options.unsolved && options.unsolved(faceKey, row, col, n)) {
+        return fd[index] === "u" ? COLORS.u : (options.muted || "#4d4d4d");
+    }
+    if (options.orientationOnly) {
+        return fd[index] === "u" ? COLORS.u : (options.muted || "#e7edf5");
+    }
+    return colorOf(fd, index);
+}
+
+function foldedCubeSVG(fd, size, n, options = {}) {
     const cells = [];
-    for (let row = 0; row < n; row++) {
-        for (let col = 0; col < n; col++) {
-            cells.push(stickerPolygon(FACES.U, row, col, fd, row * n + col, n));
+    const addFace = (face, base, faceKey) => {
+        for (let row = 0; row < n; row++) {
+            for (let col = 0; col < n; col++) {
+                if (options.edgesOnly && n === 3
+                    && (row === 0 || row === n - 1)
+                    && (col === 0 || col === n - 1)) {
+                    continue;
+                }
+                const index = base + row * n + col;
+                cells.push(stickerPolygon(face, row, col,
+                    stickerFill(fd, index, options, faceKey, row, col, n), n));
+            }
         }
-    }
-    for (let row = 0; row < n; row++) {
-        for (let col = 0; col < n; col++) {
-            cells.push(stickerPolygon(FACES.F, row, col, fd, 2 * n * n + row * n + col, n));
-        }
-    }
-    for (let row = 0; row < n; row++) {
-        for (let col = 0; col < n; col++) {
-            cells.push(stickerPolygon(FACES.R, row, col, fd, n * n + row * n + col, n));
-        }
-    }
+    };
+    addFace(FACES.U, 0, "U");
+    addFace(FACES.F, 2 * n * n, "F");
+    addFace(FACES.R, n * n, "R");
 
     // 面内格子分隔线、面与面折线，以及最外层轮廓。
     const lines = [];
@@ -444,14 +518,103 @@ function foldedCubeSVG(fd, size, n) {
         + `</svg>`;
 }
 
-// 传入 facelets，按状态自动选择平面或 3D；阶数由长度自动识别。
-export function cubeThumbSVG(facelets, size = 96) {
+// OLL 状态图：顶面 N×N 用黄色/深灰画出朝上的贴纸，四周只把朝向侧面的黄色贴纸
+// 画成与顶面同样大小的黄色块。这样能同时看清顶面形状和侧面黄色贴纸的位置。
+// options.label 可覆盖无障碍标签（二阶 CLL / EG 用「顶面状态」）。
+export function topFacePatternSVG(facelets, size = 96, options = {}) {
     let fd = String(facelets || "");
     let n = orderFromFacelets(fd);
     if (!n) {
         n = 3;
         fd = fd.padEnd(54, "o");
     }
+    fd = normalizeYellowTop(fd);
+    // 中间 n×n 是顶面，外圈只留半格厚度：侧面黄色块沿顶面边的宽度与中心格相同，
+    // 向外只伸出半格，正好贴在对应中心格的外侧。
+    const cell = 100 / (n + 1);
+    const edge = cell / 2;
+    // 幅度要小：只让角块/棱块有一点点斜度，远看仍像贴合的方块。
+    const skew = cell * 0.08;
+    const taper = cell * 0.06;
+    const stroke = Math.max(0.35, cell * 0.04);
+    const yellow = COLORS.u;
+    const muted = options.muted || "#4d4d4d";
+    const cells = [];
+
+    const addRect = (x, y, w, h, fill) => {
+        cells.push(`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}"`
+            + ` width="${w.toFixed(2)}" height="${h.toFixed(2)}"`
+            + ` fill="${fill}" stroke="#111111" stroke-width="${stroke.toFixed(2)}"/>`);
+    };
+    const addPoly = (points) => {
+        const text = points.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
+        cells.push(`<polygon points="${text}" fill="${yellow}"`
+            + ` stroke="#111111" stroke-width="${stroke.toFixed(2)}"/>`);
+    };
+
+    // 顶面本体：黄色表示已朝上，深灰表示黄色贴纸在侧面。
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            addRect(edge + c * cell, edge + r * cell, cell, cell,
+                fd[r * n + c] === "u" ? yellow : muted);
+        }
+    }
+
+    // 侧面顶行里朝向侧面的黄色贴纸：只画黄色，不画其他颜色。
+    // 沿顶面边的宽度与中心格一致，向外只伸出半格；角块做成轻微平行四边形，
+    // 棱块做成轻微梯形，模拟外侧翻折的透视感。
+    const isCorner = (index) => n <= 2 || index === 0 || index === n - 1;
+
+    for (let c = 0; c < n; c++) {
+        if (fd[5 * n * n + (n - 1 - c)] !== "u") continue;
+        const x0 = edge + c * cell;
+        const x1 = x0 + cell;
+        const dx0 = isCorner(c) ? (c === 0 ? skew : -skew) : taper;
+        const dx1 = isCorner(c) ? (c === n - 1 ? -skew : skew) : -taper;
+        addPoly([[x0, edge], [x1, edge], [x1 + dx1, 0], [x0 + dx0, 0]]);
+    }
+    for (let c = 0; c < n; c++) {
+        if (fd[2 * n * n + c] !== "u") continue;
+        const x0 = edge + c * cell;
+        const x1 = x0 + cell;
+        const dx0 = isCorner(c) ? (c === 0 ? skew : -skew) : taper;
+        const dx1 = isCorner(c) ? (c === n - 1 ? -skew : skew) : -taper;
+        addPoly([[x0, 100 - edge], [x1, 100 - edge], [x1 + dx1, 100], [x0 + dx0, 100]]);
+    }
+    for (let r = 0; r < n; r++) {
+        if (fd[4 * n * n + r] !== "u") continue;
+        const y0 = edge + r * cell;
+        const y1 = y0 + cell;
+        const dy0 = isCorner(r) ? (r === 0 ? skew : -skew) : taper;
+        const dy1 = isCorner(r) ? (r === n - 1 ? -skew : skew) : -taper;
+        addPoly([[edge, y0], [edge, y1], [0, y1 + dy1], [0, y0 + dy0]]);
+    }
+    for (let r = 0; r < n; r++) {
+        if (fd[n * n + (n - 1 - r)] !== "u") continue;
+        const y0 = edge + r * cell;
+        const y1 = y0 + cell;
+        const dy0 = isCorner(r) ? (r === 0 ? skew : -skew) : taper;
+        const dy1 = isCorner(r) ? (r === n - 1 ? -skew : skew) : -taper;
+        addPoly([[100 - edge, y0], [100 - edge, y1], [100, y1 + dy1], [100, y0 + dy0]]);
+    }
+
+    const label = options.label || "OLL 状态";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" style="overflow:visible" role="img" aria-label="${label}">`
+        + cells.join("")
+        + `</svg>`;
+}
+
+// 传入 facelets，按状态自动选择平面或 3D；阶数由长度自动识别。
+// options.forceFlat / options.force3D 用于分类固定视角（如 CMLL 只看顶层、LSE 必须看立体）。
+export function cubeThumbSVG(facelets, size = 96, options = {}) {
+    let fd = String(facelets || "");
+    let n = orderFromFacelets(fd);
+    if (!n) {
+        n = 3;
+        fd = fd.padEnd(54, "o");
+    }
+    if (options.forceFlat) return flatTopSVG(fd, size, n);
+    if (options.force3D) return foldedCubeSVG(fd, size, n, options);
     if (isTopLayerOnly(fd)) return flatTopSVG(fd, size, n);
-    return foldedCubeSVG(fd, size, n);
+    return foldedCubeSVG(fd, size, n, options);
 }

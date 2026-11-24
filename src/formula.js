@@ -7,6 +7,7 @@ import { normalizeCategories, groupCategories, getGroupCategories, HIDDEN_PUZZLE
 import { getFormulaFamilies } from "./formulaFamilies.js";
 import { getPuzzleMeta, getTwistyPuzzle, normalizeFormulaAlg } from "./algNotation.js";
 import { applyAlgToFacelets, applyAlgToFaceletsForPuzzle, cubeThumbSVG, isTopLayerOnly, topFacePatternSVG } from "./cubeThumb.js";
+import { sq1ThumbSVG, sq1OrientationSVG, sq1PiecesFromAlg } from "./sq1Thumb.js";
 import { puzzleIconHTML } from "./puzzleIcons.js";
 
 // LSLL 一步 / 两步的列表统一每页 50 条，翻页只替换列表内容。
@@ -105,43 +106,13 @@ function isF2LPairOnly(puzzleKey, catKey) {
         && (catKey === "F2L" || catKey === "非标" || catKey === "伪槽" || catKey === "FRUF");
 }
 
-// SQ1：不需要显示中间层（EQUATOR），只保留顶/底层的 WEDGES。
-// 定向步骤（CO / EO / OBL）只显示朝向贴纸，位置步骤保留完整颜色。
-const SQ1_LAYER_FULL = {
-    orbits: {
-        WEDGES: {
-            pieces: Array.from({ length: 24 }, () => ({
-                facelets: Array(5).fill("regular"),
-            })),
-        },
-        EQUATOR: {
-            pieces: Array.from({ length: 2 }, () => ({
-                facelets: Array(5).fill("ignored"),
-            })),
-        },
-    },
-};
-const SQ1_LAYER_ORIENT = {
-    orbits: {
-        WEDGES: {
-            pieces: Array.from({ length: 24 }, () => ({
-                facelets: ["regular", "ignored", "ignored", "ignored", "ignored"],
-            })),
-        },
-        EQUATOR: {
-            pieces: Array.from({ length: 2 }, () => ({
-                facelets: Array(5).fill("ignored"),
-            })),
-        },
-    },
-};
-function sq1StickeringMask(catKey) {
-    if (catKey === "CS" || catKey === "CSP") return null;
-    if (catKey === "CO" || catKey === "EO" || catKey === "OBL") return SQ1_LAYER_ORIENT;
-    if (catKey === "CP" || catKey === "EP" || catKey === "PBL" || catKey === "Parity") {
-        return SQ1_LAYER_FULL;
-    }
-    return null;
+// SQ1 状态卡片改用自绘 3D：CS 只看形状，CO/EO/OBL 只看顶面朝向，
+// 其余分类显示完整颜色。黑顶由外层 .sq1BlackTop 的 CSS 只覆盖顶面。
+const SQ1_THUMB_SIZE = 96;
+function sq1ThumbMode(catKey) {
+    if (catKey === "CS") return "shape";
+    if (catKey === "CO" || catKey === "EO" || catKey === "OBL") return "orientation";
+    return "full";
 }
 function categoryViewMode(puzzleKey, catKey) {
     const key = String(catKey || "");
@@ -1009,7 +980,6 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
         const yellowOnly = yellowOnlyCategory(puzzleKey, catKey);
         const pairOnly = isF2LPairOnly(puzzleKey, catKey);
         const stickering = stateStickering(puzzleKey, catKey);
-        const sq1Mask = puzzleKey === "sq1" ? sq1StickeringMask(catKey) : null;
         if (useLsllThumb) card.classList.add("lsllStateCard");
 
         const thumb = document.createElement("span");
@@ -1027,6 +997,28 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
                 thumb.textContent = "状态";
                 thumb.classList.add("caseStateThumbEmpty");
             }
+        } else if (puzzleKey === "sq1" && displayAlg) {
+            lazyMountThumb(thumb, async () => {
+                try {
+                    const setup = normalizeFormulaAlg("sq1", invertAlg(displayAlg));
+                    const pieces = await sq1PiecesFromAlg(setup);
+                    const sq1Mode = sq1ThumbMode(catKey);
+                    if (sq1Mode === "orientation") {
+                        // CO / EO / OBL：上下层分开的平面黑白图，不再受「顶面：黑」影响。
+                        thumb.innerHTML = sq1OrientationSVG(pieces, 170, {
+                            showEdges: catKey !== "CO",
+                        });
+                        thumb.classList.add("sq1FlatThumbWrap");
+                    } else {
+                        thumb.innerHTML = sq1ThumbSVG(pieces, SQ1_THUMB_SIZE, {
+                            mode: sq1Mode,
+                        });
+                    }
+                } catch (err) {
+                    thumb.textContent = "状态";
+                    thumb.classList.add("caseStateThumbEmpty");
+                }
+            });
         } else if (displayAlg) {
             lazyMountThumb(thumb, () => {
                 const stateFacelets = applyAlgToFaceletsForPuzzle(puzzleKey, invertAlg(displayAlg));
@@ -1086,15 +1078,9 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
                     const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), "", {
                         visualization,
                         stickering,
-                        mask: pairOnly ? F2L_PAIR_MASK : sq1Mask,
+                        mask: pairOnly ? F2L_PAIR_MASK : null,
                     });
                     player.className = "caseStatePlayer";
-                    if (puzzleKey === "sq1") {
-                        if (catKey === "CS") player.classList.add("sq1Shape");
-                        else if (catKey === "CO" || catKey === "EO" || catKey === "OBL") {
-                            player.classList.add("sq1Mono");
-                        }
-                    }
                     player.style.width = `${THUMB_3D_SIZE}px`;
                     player.style.height = `${THUMB_3D_SIZE}px`;
                     thumb.style.height = `${THUMB_3D_SIZE}px`;

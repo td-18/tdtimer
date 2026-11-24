@@ -246,14 +246,16 @@ h1{text-align:center; font-size:22px; font-weight:800; color:#0f2341; margin-bot
 .caseStateThumb.lsllStateThumb { width: 54px; height: 54px; margin: 0 auto; overflow: visible;}
 .caseStateThumb twisty-player, .caseStatePlayer { width: 100%; height: 100%; pointer-events: none;}
 .caseStateThumbEmpty { color: #8593a3; font-size: 13px;}
-/* SQ1：CS 只看形状，CO / EO / OBL 只看黑白朝向。 */
-.sq1Shape { filter: grayscale(1); }
-.sq1Mono { filter: grayscale(1) contrast(2.2); }
 .sq1TopBar { display: flex; justify-content: center; margin: 0 0 8px; }
 .sq1TopBtn { padding: 6px 14px; border: 1px solid #cbdceb; background: #fff; color: #0f2341; border-radius: 8px; font-weight: bold; cursor: pointer; }
 .sq1TopBtn:hover { background: #f3f8ff; }
-.sq1BlackTop .caseStatePlayer,
-.sq1BlackTop .formulaFamilyPlayer { filter: grayscale(1) contrast(2.2); }
+/* SQ1 自绘 3D 缩略图：黑顶只覆盖顶面贴纸，侧面颜色保持不变。 */
+/* 图形按 116px 渲染，正好撑满 132px 高的状态卡片白框（四周留 8px 呼吸位）。 */
+.caseStateThumb .sq1Thumb { display: block; width: 116px; height: 116px; max-width: 100%; }
+/* CO / EO / OBL 的上下层平面黑白图：横向排布，保持 2:1 比例。 */
+.caseStateThumb .sq1FlatThumb { display: block; width: 170px; height: auto; max-width: 100%; }
+.sq1BlackTop .sq1Thumb .sq1TopU,
+.sq1BlackTop .sq1Thumb .sq1TopD { fill: #1C1C1C; stroke: #4A4A4A; }
 .caseStateName { color: #0f2341; font-size: 13px; font-weight: bold; line-height: 1.25; text-align: center; word-break: break-word;}
 
 /* 公式详情：点击状态后显示 */
@@ -287,7 +289,7 @@ h1{text-align:center; font-size:22px; font-weight:800; color:#0f2341; margin-bot
 }
 
 @media (max-width: 900px) { .lsllFamilyGrid, .formulaFamilyGrid { grid-template-columns: repeat(4, minmax(0, 1fr));} .caseStateGrid { grid-template-columns: repeat(4, minmax(0, 1fr));} .zbllNameGrid { grid-template-columns: repeat(4, minmax(0, 1fr));}}
-@media (max-width: 640px) { .lsllFamilyGrid, .formulaFamilyGrid { grid-template-columns: repeat(2, minmax(0, 1fr));} .lsllFamilyThumb { width: 54px; height: 54px;} .formulaFamilyThumb { width: 64px; height: 64px;} .formulaFamilyThumb svg { width: 54px; height: 54px;} .lsllCaseGrid { grid-template-columns: repeat(2, minmax(0, 1fr));} .caseStateGrid { grid-template-columns: repeat(2, minmax(0, 1fr));} .caseStateThumb { height: 112px;} .caseStateThumb.lsllStateThumb { width: 54px; height: 54px;} .zbllNameGrid { grid-template-columns: repeat(2, minmax(0, 1fr));}}
+@media (max-width: 640px) { .lsllFamilyGrid, .formulaFamilyGrid { grid-template-columns: repeat(2, minmax(0, 1fr));} .lsllFamilyThumb { width: 54px; height: 54px;} .formulaFamilyThumb { width: 64px; height: 64px;} .formulaFamilyThumb svg { width: 54px; height: 54px;} .lsllCaseGrid { grid-template-columns: repeat(2, minmax(0, 1fr));} .caseStateGrid { grid-template-columns: repeat(2, minmax(0, 1fr));} .caseStateThumb { height: 112px;} .caseStateThumb .sq1Thumb { width: 96px; height: 96px;} .caseStateThumb.lsllStateThumb { width: 54px; height: 54px;} .zbllNameGrid { grid-template-columns: repeat(2, minmax(0, 1fr));}}
 .formulaFamily { margin: 18px 0 8px; padding: 7px 12px; background: #eef5ff; border-left: 4px solid #1b5eb5; border-radius: 6px; color: #0f2341; font-size: 14px; font-weight: bold;}
 .formulaItem { background: #fff; padding: 15px; margin-bottom: 10px; border-radius: 10px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
 .formulaItem b { color: #0f2341; display: inline-block; min-width: 80px; margin-right: 4px;}

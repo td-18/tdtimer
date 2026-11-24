@@ -39,7 +39,7 @@ function redundant(lastMove, move) {
     return false;
 }
 
-function findPhase1(start, targetDepth, tables, maxSolutions, ctx) {
+export function findPhase1Solutions(start, targetDepth, tables, maxSolutions, ctx) {
     const solutions = [];
     const path = new Array(targetDepth);
 
@@ -159,7 +159,7 @@ export function solveCube(startCube, tables, options = {}) {
     for (let depth1 = firstDepth; depth1 <= maxPhase1Depth; depth1++) {
         if (depth1 >= bestTotal) break;
 
-        const solutions = findPhase1(start, depth1, tables, maxPhase1Solutions, ctx);
+        const solutions = findPhase1Solutions(start, depth1, tables, maxPhase1Solutions, ctx);
         for (const phase1 of solutions) {
             if (ctx.aborted) break;
 

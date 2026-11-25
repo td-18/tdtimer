@@ -90,10 +90,11 @@ test("two-step second-look names all have ZBLL/PLL formulas", () => {
     assert.equal(secondLook.length, 493);
     assert.equal(secondLook.filter(([name]) => name.startsWith("ZBLL ")).length, 472);
     assert.equal(secondLook.filter(([name]) => name.startsWith("PLL ")).length, 21);
-    assert.deepEqual(
-        secondLook.filter(([name]) => !lookup.has(name)).map(([name]) => name),
-        []
+    // secondLook 来自 vm realm，先转成主 realm 的数组，避免 deepEqual 比较原型。
+    const missing = Array.from(secondLook, ([name]) => name).filter(
+        (name) => !lookup.has(name)
     );
+    assert.deepEqual(missing, [], `缺少公式：${missing.join(", ")}`);
     for (const [name, alg] of secondLook) {
         assert.ok(alg.trim().length > 0, name);
         assert.doesNotMatch(alg, /[RL]3'?/, name);

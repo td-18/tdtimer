@@ -52,12 +52,6 @@ const CATS = [
     ["cm", "C-", "SS", 2, 1],
 ];
 
-// One computed side per mirror pair. S, T and F are self-mirroring.
-const SOURCES = [
-    "ap", "bm", "cm", "dm", "ep", "f", "gp", "hm", "ip", "jm", "km",
-    "lp", "mp", "pp", "qp", "rm", "s", "t", "up", "vp", "wp", "xm",
-];
-
 const SOURCE_BY_TARGET = {
     "A+": "ap", "A-": "ap", "B+": "bm", "B-": "bm",
     "C+": "cm", "C-": "cm", "D+": "dm", "D-": "dm",

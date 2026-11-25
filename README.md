@@ -26,6 +26,15 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
 # 打开 http://127.0.0.1:8903/index.html
 ```
 
+安装开发依赖并做静态检查（仅开发期，不影响 `index.html` 直接运行）：
+
+```bash
+npm install
+npm run lint
+```
+
+静态检查需要 Node 20.19+（22.13+ 或 24+）。
+
 纯逻辑测试：
 
 ```bash

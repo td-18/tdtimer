@@ -8,6 +8,10 @@
   3D `twisty-player`、公式状态计算和部分打乱兜底，必须有降级。
 - 目标环境：手机 Chrome / Safari，触控优先；桌面可用。
 - 测试：Node 内置 `node --test`，不安装额外测试框架。
+- 静态检查：ESLint（仅开发期，`npm run lint`），只做正确性检查，不参与
+  前端构建。
+- 云端能力（暂缓，条件触发）：Cloudflare Workers + D1 + KV + R2；前端仍无构建，
+  后端独立目录部署。方案见 [`cloud-plan.md`](./cloud-plan.md)。
 
 ## 目录与模块
 
@@ -36,8 +40,20 @@ src/
   sq1Thumb.js         SQ1 自绘缩略图与黑白平面图
   puzzleIcons.js      WCA 项目图标
   scramble/wca/       本地 WCA 打乱引擎
+  solver/             求解器：公式候选生成 + 任意起止完整解
+    index.js          候选生成入口、端点解析（公式 / 类别 / CubieCube）
+    bidirectional.js  动作族内双向 BFS
+    complete.js       任意 A→B 完整解，复用 333 二阶段求解器
+    dr.js             任意状态 → DR（G1）的最短解
+    capacity.js       搜索规模估算与长度上限
+    moveset.js        动作集解析与化简
+    filter.js         候选筛选（允许面 / 长度）
+    cases.js          公式与状态互转
+    llcases.js        顶层状态类别（OLL / PLL / COLL / ELL）
+    selftest.js       solver.html 自检
 tests/                node:test 纯逻辑测试
 tools/                本地静态服务器、数据抓取、浏览器冒烟页
+worker/               云端 API（暂缓，不参与前端构建）
 docs/                 项目文档与 AI 文档库
 ```
 
@@ -72,6 +88,28 @@ docs/                 项目文档与 AI 文档库
 - 分页只用于 LSLL；其他分类一次展示全部状态。
 - 详细绘制规则见 [`../formula-thumbnails.md`](../formula-thumbnails.md)。
 
+### 求解器
+
+- 候选生成：`generateCandidates()` 在指定动作族和长度内做双向 BFS，
+  结果用块模型逐条复核；端点支持动作串、状态类别和 CubieCube。
+- 完整解：`solveBetween(A, B)` 面向任意两个合法状态。先求相对状态
+  `B⁻¹·A`，交给 `src/scramble/wca/puzzles/333/` 的二阶段求解器，
+  再把解作用到 A 上复核。首次调用会建表（约 1–2 秒），之后复用。
+- DR（Domino Reduction）：`solveToDR(A)` 复用二阶段 Phase 1，从启发式
+  下界开始逐层加深，返回最短 DR 解和同长候选；判定标准是
+  `twist / flip / slice` 全为 0，每条解都写回块模型复核。
+- 三者职责分开：候选生成只回答“族内、限长能算出什么”；完整解不保证短，
+  也不受动作族 / 筛选限制；DR 只负责到达 G1，不继续解完。
+  `solver.html` 的“产出类型”用来切换。
+
+### 云端能力（暂缓，条件触发）
+
+- 背景：会员制 + 服务端求解的可选分支，当前不做；求解能力保留在客户端。
+- 请求链路：前端 → Worker API →（D1 配额 / R2 表）→ 二阶段求解 → 校验 →
+  返回。算法复用 `src/scramble/wca/puzzles/333/`，Worker 只做协议、配额和校验。
+- 免费层（计时、打乱、公式库、本地成绩、逆序解）保持匿名可用。
+- 详细 API、表结构、阶段和合规前提见 [`cloud-plan.md`](./cloud-plan.md)。
+
 ## 不能碰的地方
 
 - `LICENSE`、`licenses/`、`THIRD_PARTY_NOTICES.md` 中的授权记录。
@@ -79,6 +117,8 @@ docs/                 项目文档与 AI 文档库
 - 统计规则、观察罚时规则（改动前必须确认）。
 - cubing.js 失败时的本地兜底路径。
 - `data/lsll-one-step/` 的按类拆分结构（会直接影响首屏体积）。
+- 免费层能力（计时 / 打乱 / 公式库 / 本地成绩 / 逆序解）不因会员方案被限制。
+- 客户端不打包新增的收费求解入口；现有本地打乱引擎保持原样。
 
 ## 常用命令
 
@@ -88,6 +128,9 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
 
 # 纯逻辑测试
 node --test tests/*.test.mjs
+
+# 静态检查（首次先 npm install）
+npm run lint
 
 # 刷新一步 LSLL 全量数据
 node tools/fetch-lsll-full.mjs

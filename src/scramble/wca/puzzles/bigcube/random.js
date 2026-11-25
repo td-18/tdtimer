@@ -24,7 +24,7 @@ function formatMove(face, layer, power) {
     return `${base}${suffix}`;
 }
 
-export function generateBigCubeScramble({ size, moves, maxLayers }, randomInt) {
+export function generateBigCubeScramble({ size: _size, moves, maxLayers }, randomInt) {
     if (typeof randomInt !== "function") throw new TypeError("randomInt 必须是函数");
     if (!Number.isInteger(moves) || moves < 2) {
         throw new RangeError("moves 必须是 >=2 的整数");

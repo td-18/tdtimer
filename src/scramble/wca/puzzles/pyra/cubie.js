@@ -209,7 +209,7 @@ for (let index = 0; index < CO_COUNT; index++) {
 }
 
 export function encodeState(state) {
-    let epIndex = 0;
+    let epIndex;
     // 直接用块编号数组求 rank；状态本身很小，没必要走查表。
     epIndex = rankPerm(state.ep);
 

@@ -19,7 +19,6 @@ import {
     invertMove,
     moveInto,
     movesToString,
-    simplifyMoves,
 } from "../scramble/wca/puzzles/333/cubie.js";
 import { faceOf, resolveMoveSet, simplifyToFixed } from "./moveset.js";
 

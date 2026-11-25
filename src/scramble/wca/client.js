@@ -223,7 +223,7 @@ export class ScrambleService {
         } = options;
 
         const allowFallback = fallback !== false;
-        let workerError = null;
+        let workerError;
 
         try {
             const result = await this._request(

@@ -8,6 +8,7 @@
 | 文件 | 内容 |
 | --- | --- |
 | `architecture.md` | 技术栈、模块职责、数据流、边界、术语 |
+| `bluetooth.md` | 蓝牙设备：协议、MAC 策略、计时联动、M1 范围与验证 |
 | `decisions.md` | TDtimer 的项目决策，只追加 |
 | `cloud-plan.md` | 会员、服务端求解、API 与数据表规划（暂缓，条件触发） |
 | `preferences.md` | 已迁移到资料库，仅保留入口 |

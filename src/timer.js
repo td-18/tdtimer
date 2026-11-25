@@ -124,6 +124,38 @@ export function initTimer() {
         }
     }
 
+    // 外部设备（蓝牙计时器）控制：只影响状态机，不改键盘 / 触控路径
+    function externalArm() {
+        if (tState === "running") return;
+        clearTimers();
+        tState = "ready";
+        over = false;
+        tDom.className = "go";
+        tDom.textContent = "0.00";
+    }
+
+    function externalStart() {
+        if (tState === "running") return;
+        startTimer();
+    }
+
+    function externalStop() {
+        if (tState !== "running") return;
+        stopTimer();
+    }
+
+    function externalCancelReady() {
+        if (tState !== "ready" && tState !== "readyCount") return;
+        clearTimers();
+        tState = "idle";
+        tDom.className = "";
+    }
+
+    function externalReset() {
+        if (tState === "running") return;
+        reset();
+    }
+
     // 左侧面板、3D 魔方、弹窗、按钮都不触发计时
     function isInteractive(target) {
         if (!target || typeof target.closest !== "function") return false;
@@ -195,5 +227,12 @@ export function initTimer() {
 
     return {
         isRunning: () => tState === "running",
+        external: {
+            arm: externalArm,
+            start: externalStart,
+            stop: externalStop,
+            cancelReady: externalCancelReady,
+            reset: externalReset,
+        },
     };
 }

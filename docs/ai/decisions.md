@@ -18,6 +18,27 @@
 - 相关文件：
 ```
 
+## 2026-11-25 蓝牙 M1：GAN 计时器闭环 + 手输 MAC
+
+- 状态：已采纳（M1，分支 `蓝牙尝试`，验证后合入）
+- 背景：智能魔方 / 计时器资料已核对，需要最小可用版本验证协议与交互；
+  Web Bluetooth 拿不到设备 MAC，而 GAN 魔方密钥必须用 MAC 参与派生。
+- 决定：
+  - M1 先打通 GAN 智能计时器（只读 `fff5`，无密钥），同时把手输 MAC 的
+    GAN 魔方连通探测做出来；广播包反推 MAC 留到 M2。
+  - 继续零依赖：协议改写为原生 ES Module，AES 用同步实现，避开
+    WebCrypto 异步队列导致的通知乱序。
+  - 计时器连上即接管（手放上 ready / 手离开开始 / 停止帧停表），
+    但仍只调用新加的 `timer.external` 钩子，键盘与触控路径不变。
+  - 成绩时间继续取本机 `performance.now()`，设备上报时间只显示；
+    改用设备时间属于计时规则变更，需要单独确认。
+- 影响：新增 `src/hardware/` 与蓝牙弹窗；不连接时行为与原来一致；
+  新增 `localStorage["td_hw_mac_v1"]`，不影响既有成绩 / 设置 key。
+  未做真机联调，帧格式以公开实现和源码核对为准。
+- 相关文件：`src/hardware/*`、`src/timer.js`、`src/main.js`、`index.html`、
+  `styles.css`、`tests/hardware-*.test.mjs`、`docs/ai/bluetooth.md`、
+  `THIRD_PARTY_NOTICES.md`。
+
 ## 2026-11-25 引入 ESLint 开发期检查
 
 - 状态：已采纳

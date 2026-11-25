@@ -51,6 +51,14 @@ src/
     cases.js          公式与状态互转
     llcases.js        顶层状态类别（OLL / PLL / COLL / ELL）
     selftest.js       solver.html 自检
+  hardware/           蓝牙设备（M1：GAN 计时器 + GAN 魔方）
+    transport.js      Web Bluetooth 封装：请求 / 连接 / 订阅 / 写队列
+    registry.js       名称前缀 + 服务 UUID → 设备画像
+    session.js        连接流程、事件流、设备状态汇总
+    mac.js            MAC 解析与 localStorage 缓存
+    aes.js            同步 AES-128-CBC
+    protocols/        gan-timer.js、gan.js
+    ui.js             蓝牙弹窗与计时联动
 tests/                node:test 纯逻辑测试
 tools/                本地静态服务器、数据抓取、浏览器冒烟页
 worker/               云端 API（暂缓，不参与前端构建）
@@ -102,6 +110,17 @@ docs/                 项目文档与 AI 文档库
   也不受动作族 / 筛选限制；DR 只负责到达 G1，不继续解完。
   `solver.html` 的“产出类型”用来切换。
 
+### 蓝牙设备（M1）
+
+- 入口：`index.html` 的 `#bluetoothModal`，装配在 `src/hardware/ui.js`。
+- 连接：`session.connect()` 先 `requestDevice`，再按 primary service UUID
+  交给 `registry.detectProfile()` 判定是 GAN 计时器还是 Gen2/3/4 魔方。
+- 计时器：订阅 `fff5`，解析 0xFE 帧；状态变化经 `timer.external`
+  驱动 ready / start / stop，不改键盘与触控路径。
+- 魔方：手输 MAC → 倒序盐派生 AES key/iv → 解密通知 → `gan.js` 解码
+  硬件 / 电量 / 面片 / 转动，汇总到 `session.cube`。
+- 未连接时完全不介入计时；协议细节见 [`bluetooth.md`](./bluetooth.md)。
+
 ### 云端能力（暂缓，条件触发）
 
 - 背景：会员制 + 服务端求解的可选分支，当前不做；求解能力保留在客户端。
@@ -128,6 +147,9 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
 
 # 纯逻辑测试
 node --test tests/*.test.mjs
+
+# 蓝牙协议测试（不出现在测试真机，只验证解码）
+node --test tests/hardware-*.test.mjs
 
 # 静态检查（首次先 npm install）
 npm run lint

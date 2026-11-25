@@ -5,6 +5,7 @@ import { initTimer } from "./timer.js";
 import { initRecordsUI, renderHist } from "./records.js";
 import { initFormulaUI, stopTraining } from "./formula.js";
 import { genScr, loadCubing, resetScrambleCache } from "./scramble.js";
+import { initHardwareUI } from "./hardware/ui.js";
 
 window.onerror = function (msg) {
     console.log("防崩捕获:", msg);
@@ -14,7 +15,8 @@ window.onerror = function (msg) {
 initNav();
 initRecordsUI();
 initFormulaUI();
-initTimer();
+const timer = initTimer();
+initHardwareUI(timer);
 
 document.getElementById("observeCheckbox").onchange = (e) => {
     state.observe = e.target.checked;

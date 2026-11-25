@@ -22,6 +22,7 @@ import {
     listPrimaryServices,
     requestDevice,
     subscribe,
+    watchForMac,
 } from "./transport.js";
 import { detectProfile, requestOptions } from "./registry.js";
 import {
@@ -44,7 +45,7 @@ import {
     parseRecordedTimes,
     parseTimerFrame,
 } from "./protocols/gan-timer.js";
-import { getCachedMac, normalizeMac, saveMac } from "./mac.js";
+import { clearMac, getDeviceMac, normalizeMac, resolveMac, saveMac } from "./mac.js";
 
 const CUBE_ENDPOINTS = {
     2: {
@@ -72,6 +73,7 @@ export class HardwareSession extends EventTarget {
         this.device = null;
         this.profile = null;
         this.mac = "";
+        this.macSource = "";
         this.services = [];
         this.driver = null;
         this.encrypter = null;
@@ -92,6 +94,7 @@ export class HardwareSession extends EventTarget {
         this._frames = 0;
         this._decodedFrames = 0;
         this._garbageWarned = false;
+        this._macSaved = false;
     }
 
     get connected() {
@@ -129,12 +132,18 @@ export class HardwareSession extends EventTarget {
 
         this.device = device;
         const deviceName = device.name || "未命名设备";
+        const typedMac = normalizeMac(macInput);
+        const cachedMac = getDeviceMac(device.name || "");
+        // 设备连上后通常不再广播，必须在 gatt.connect() 之前开始监听；
+        // 已有输入或缓存时只等很短的时间，避免每次连接都卡住
+        const macWatch = typedMac ? { mac: Promise.resolve(null), stop() {} } : watchForMac(device, cachedMac ? 1500 : 4000);
         this._emit("status", { phase: "connecting", message: `正在连接 ${deviceName}…` });
 
         let server;
         try {
             server = await connectGatt(device);
         } catch (err) {
+            macWatch.stop();
             this.device = null;
             const detail = `${err.name || "Error"}${err.message ? `：${err.message}` : ""}`;
             err.displayMessage = `连接失败：设备可能已断电、距离过远或被其它应用占用（${detail}）`;
@@ -153,6 +162,7 @@ export class HardwareSession extends EventTarget {
         try {
             services = await listPrimaryServices(server);
         } catch (err) {
+            macWatch.stop();
             await this.disconnect();
             throw err;
         }
@@ -160,6 +170,7 @@ export class HardwareSession extends EventTarget {
 
         const profile = detectProfile(services.map((service) => service.uuid));
         if (!profile) {
+            macWatch.stop();
             const list = services.map((service) => service.uuid).join(", ");
             const err = new Error("unsupported-device");
             err.code = "UNSUPPORTED";
@@ -172,11 +183,19 @@ export class HardwareSession extends EventTarget {
 
         try {
             if (profile.kind === "gan-timer") {
+                macWatch.stop();
                 await this._attachTimer(services);
             } else {
-                await this._attachCube(services, profile.gen, macInput);
+                const advertised = await macWatch.mac;
+                await this._attachCube(services, profile.gen, {
+                    typed: macInput,
+                    advertised,
+                    cached: cachedMac,
+                    deviceName: device.name || "",
+                });
             }
         } catch (err) {
+            macWatch.stop();
             await this.disconnect();
             if (!err.displayMessage) {
                 const detail = `${err.name || "Error"}${err.message ? `：${err.message}` : ""}`;
@@ -193,8 +212,9 @@ export class HardwareSession extends EventTarget {
             profile,
             deviceName,
             mac: this.mac,
+            macSource: this.macSource,
         });
-        return { profile, deviceName, mac: this.mac };
+        return { profile, deviceName, mac: this.mac, macSource: this.macSource };
     }
 
     async _attachTimer(services) {
@@ -218,24 +238,30 @@ export class HardwareSession extends EventTarget {
         }
     }
 
-    async _attachCube(services, gen, macInput) {
+    async _attachCube(services, gen, ctx) {
         const endpoints = CUBE_ENDPOINTS[gen];
         const service = findService(services, endpoints.service);
         if (!service) throw new Error(`找不到 GAN Gen${gen} 服务`);
 
-        const deviceName = this.device.name || "";
-        const mac = normalizeMac(macInput) || getCachedMac(deviceName);
-        if (!mac) {
+        const resolved = resolveMac({
+            typed: ctx.typed,
+            advertised: ctx.advertised,
+            deviceName: ctx.deviceName,
+            cached: ctx.cached,
+        });
+        if (!resolved.mac) {
             const err = new Error("missing-mac");
             err.code = "MAC_REQUIRED";
-            err.displayMessage = "GAN 魔方需要 MAC：请先在下方输入 12 位十六进制地址（见魔方卡片或官方 App）";
+            err.displayMessage = "GAN 魔方需要 MAC：浏览器没提供广播地址，请手输 12 位十六进制（见魔方卡片或官方 App）";
             this._emit("status", { phase: "error", message: err.displayMessage });
             throw err;
         }
-        this.mac = mac;
-        saveMac(deviceName, mac);
+        this.mac = resolved.mac;
+        this.macSource = resolved.source;
+        // 等第一帧成功解出再写缓存，避免把错误 MAC 存下来
+        this._macSaved = false;
 
-        this.encrypter = createEncrypter(mac);
+        this.encrypter = createEncrypter(resolved.mac);
         this.driver = createDriver(gen);
 
         const commandChar = await getCharacteristic(service, endpoints.command);
@@ -290,19 +316,32 @@ export class HardwareSession extends EventTarget {
         } catch (err) {
             events = [];
         }
-        if (events.length > 0) this._decodedFrames++;
+        if (events.length > 0) {
+            this._decodedFrames++;
+            // 第一帧成功解码才落缓存：错误的 MAC 解不出事件，不会污染下次连接
+            if (!this._macSaved) {
+                this._macSaved = true;
+                saveMac(this.device && this.device.name, this.mac);
+            }
+        }
 
         events.forEach((event) => this._applyCubeEvent(event));
 
         // 解不出任何事件时，大概率是 MAC 错了：密钥不对只会静默产出垃圾
         if (!this._garbageWarned && this._frames >= GARBAGE_FRAME_LIMIT && this._decodedFrames === 0) {
             this._garbageWarned = true;
+            // 缓存 / 设备名来的地址可能过期或本来就不对，直接清掉让用户重输
+            const fromGuess = this.macSource === "cache" || this.macSource === "name";
+            if (fromGuess) clearMac(this.device && this.device.name);
             this._emit("status", {
                 phase: "warning",
-                message: "收到数据但解析不出事件，MAC 可能不正确，请核对后重新连接",
+                message: fromGuess
+                    ? "收到数据但解析不出事件：已清除这台设备的 MAC 缓存，请重新输入 MAC 后连接"
+                    : "收到数据但解析不出事件，MAC 可能不正确，请核对后重新连接",
                 profile: this.profile,
                 deviceName: this.device && this.device.name,
                 mac: this.mac,
+                macSource: this.macSource,
             });
         }
     }
@@ -345,6 +384,8 @@ export class HardwareSession extends EventTarget {
         }
         this.device = null;
         this.profile = null;
+        this.mac = "";
+        this.macSource = "";
         this.driver = null;
         this.encrypter = null;
         this.services = [];

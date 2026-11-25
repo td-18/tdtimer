@@ -117,8 +117,8 @@ docs/                 项目文档与 AI 文档库
   交给 `registry.detectProfile()` 判定是 GAN 计时器还是 Gen2/3/4 魔方。
 - 计时器：订阅 `fff5`，解析 0xFE 帧；状态变化经 `timer.external`
   驱动 ready / start / stop，不改键盘与触控路径。
-- 魔方：手输 MAC → 倒序盐派生 AES key/iv → 解密通知 → `gan.js` 解码
-  硬件 / 电量 / 面片 / 转动，汇总到 `session.cube`。
+- 魔方：MAC 解析链（手输 / 广播包 / 设备名 / 缓存）→ 倒序盐派生 AES key/iv
+  → 解密通知 → `gan.js` 解码硬件 / 电量 / 面片 / 转动，汇总到 `session.cube`。
 - 未连接时完全不介入计时；协议细节见 [`bluetooth.md`](./bluetooth.md)。
 
 ### 云端能力（暂缓，条件触发）

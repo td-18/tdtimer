@@ -9,6 +9,7 @@ import {
     GAN_GEN4_SERVICE,
 } from "./protocols/gan.js";
 import { GAN_TIMER_SERVICE } from "./protocols/gan-timer.js";
+import { GAN_CIC_LIST } from "./transport.js";
 
 export const NAME_PREFIXES = ["GAN", "Gan", "gan", "MG", "AiCube"];
 
@@ -41,6 +42,8 @@ export function requestOptions() {
     return {
         filters: NAME_PREFIXES.map((namePrefix) => ({ namePrefix })),
         optionalServices: OPTIONAL_SERVICES,
+        // 只有带这个才能收到厂商广播数据；CIC 覆盖 0x0001..0xFF01
+        optionalManufacturerData: GAN_CIC_LIST,
     };
 }
 

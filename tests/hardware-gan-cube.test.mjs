@@ -10,7 +10,7 @@ import {
     toKociembaFacelets,
 } from "../src/hardware/protocols/gan.js";
 import { GAN_TIMER_SERVICE } from "../src/hardware/protocols/gan-timer.js";
-import { detectProfile } from "../src/hardware/registry.js";
+import { detectProfile, requestOptions } from "../src/hardware/registry.js";
 
 function bitWriter(length = 16) {
     const bits = new Uint8Array(length * 8);
@@ -38,6 +38,15 @@ test("服务 UUID 识别：魔方代际优先于计时器", () => {
     assert.equal(detectProfile([GAN_GEN3_SERVICE]).gen, 3);
     assert.deepEqual(detectProfile([GAN_TIMER_SERVICE]), { kind: "gan-timer", label: "GAN 智能计时器" });
     assert.equal(detectProfile(["0000180a-0000-1000-8000-00805f9b34fb"]), null);
+});
+
+test("请求参数：提前申请厂商数据，覆盖 GAN 的 CIC 段", () => {
+    const options = requestOptions();
+    assert.equal(Array.isArray(options.optionalManufacturerData), true);
+    assert.equal(options.optionalManufacturerData.length, 256);
+    assert.equal(options.optionalManufacturerData[0], 0x0001);
+    assert.equal(options.optionalManufacturerData[255], 0xff01);
+    assert.equal(options.filters.length > 0, true);
 });
 
 test("BitReader 与 DataView 小端一致", () => {

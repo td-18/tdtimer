@@ -10,6 +10,13 @@ import { GAN_TIMER_STATE } from "./protocols/gan-timer.js";
 
 const LOG_LIMIT = 40;
 
+const MAC_SOURCE_LABEL = {
+    manual: "手输",
+    advertisement: "广播包（自动）",
+    name: "设备名（自动）",
+    cache: "本地缓存",
+};
+
 export function initHardwareUI(timer) {
     const modal = document.getElementById("bluetoothModal");
     if (!modal) return null;
@@ -67,6 +74,7 @@ export function initHardwareUI(timer) {
         addInfoRow("设备", session.device && session.device.name);
         addInfoRow("类型", session.profile.label);
         addInfoRow("MAC", session.mac);
+        addInfoRow("MAC 来源", MAC_SOURCE_LABEL[session.macSource]);
         if (session.profile.kind === "gan-cube") {
             addInfoRow("型号", session.cube.hardwareName);
             addInfoRow("固件", session.cube.softwareVersion);

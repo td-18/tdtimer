@@ -90,6 +90,100 @@ export function describeRequestError(err, elapsedMs = Number.POSITIVE_INFINITY) 
     return { cancelled: false, message: `${friendly}（${detail}）`, detail };
 }
 
+// ===== 广播包里的 MAC =====
+// GAN 把 MAC 放在厂商数据（CIC 低字节 0x01）的末尾 6 字节，倒序存放；
+// 浏览器不保证一定给广播数据，所以这里全部按「尽力而为」处理。
+
+export const GAN_CIC_LIST = Array.from({ length: 256 }, (_v, i) => (i << 8) | 0x01);
+
+function macFromManufacturerBytes(view) {
+    if (!view) return null;
+    let bytes;
+    if (view instanceof DataView) {
+        bytes = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
+    } else if (view instanceof Uint8Array) {
+        bytes = view;
+    } else if (view && view.buffer) {
+        bytes = new Uint8Array(view.buffer);
+    } else {
+        return null;
+    }
+    // 有的实现（Bluefy）前面多带 2 字节，按 GAN 的 9 字节布局截断
+    if (bytes.length >= 11) {
+        bytes = bytes.slice(2, 11);
+    } else if (bytes.length > 9) {
+        bytes = bytes.slice(0, 9);
+    }
+    if (bytes.length < 6) return null;
+    const parts = [];
+    for (let i = bytes.length - 1; i >= bytes.length - 6; i--) {
+        parts.push(bytes[i].toString(16).toUpperCase().padStart(2, "0"));
+    }
+    return parts.join(":");
+}
+
+export function extractMacFromManufacturerData(manufacturerData) {
+    if (!manufacturerData) return null;
+    // Bluefy 直接给 DataView，Chrome 给 Map<CIC, DataView>
+    if (typeof DataView !== "undefined" && manufacturerData instanceof DataView) {
+        return macFromManufacturerBytes(manufacturerData);
+    }
+    if (typeof manufacturerData.forEach !== "function") return null;
+    let mac = null;
+    manufacturerData.forEach((value, key) => {
+        if (mac || (key & 0xff) !== 0x01) return;
+        mac = macFromManufacturerBytes(value);
+    });
+    return mac;
+}
+
+// 监听广播，返回 { mac, stop }
+// 必须在 gatt.connect() 之前开始监听：设备连上后通常不再广播。
+export function watchForMac(device, timeoutMs = 4000) {
+    const noop = { mac: Promise.resolve(null), stop() {} };
+    if (!device || typeof device.watchAdvertisements !== "function") return noop;
+
+    let finishResolve;
+    let stopped = false;
+    let timer = null;
+    let controller = null;
+    const mac = new Promise((resolve) => {
+        finishResolve = resolve;
+    });
+
+    const finish = (value) => {
+        if (stopped) return;
+        stopped = true;
+        if (timer) clearTimeout(timer);
+        if (controller) {
+            try {
+                controller.abort();
+            } catch (err) {}
+        }
+        device.removeEventListener("advertisementreceived", onAdvertisement);
+        finishResolve(value);
+    };
+
+    const onAdvertisement = (event) => {
+        const found = extractMacFromManufacturerData(event.manufacturerData);
+        if (found) finish(found);
+    };
+
+    try {
+        controller = typeof AbortController === "function" ? new AbortController() : null;
+        device.addEventListener("advertisementreceived", onAdvertisement);
+        const watching = controller
+            ? device.watchAdvertisements({ signal: controller.signal })
+            : device.watchAdvertisements();
+        Promise.resolve(watching).catch(() => finish(null));
+        timer = setTimeout(() => finish(null), timeoutMs);
+    } catch (err) {
+        finish(null);
+    }
+
+    return { mac, stop: () => finish(null) };
+}
+
 // 通知订阅：返回取消函数
 export async function subscribe(characteristic, handler) {
     const listener = (event) => {

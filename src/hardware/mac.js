@@ -46,11 +46,42 @@ function writeCache(cache) {
     } catch (e) {}
 }
 
-// 设备名优先，其次用上一次成功连接的地址
+// 设备名里的完整地址：只接受 12 位十六进制，不拿 3-4 位后缀去猜 OUI
+export function macFromDeviceName(name) {
+    if (typeof name !== "string") return null;
+    const upper = name.toUpperCase();
+    const grouped = upper.match(/(?:[0-9A-F]{2}[:-]){5}[0-9A-F]{2}/);
+    if (grouped) return normalizeMac(grouped[0]);
+    const plain = upper.match(/[0-9A-F]{12}/g);
+    if (!plain) return null;
+    return normalizeMac(plain[plain.length - 1]);
+}
+
+// MAC 解析顺序：手输 > 广播包 > 设备名 > 本地缓存
+// 手输放最前，用户才有机会纠正错误的缓存
+export function resolveMac({ typed, advertised, deviceName, cached } = {}) {
+    const manual = normalizeMac(typed);
+    if (manual) return { mac: manual, source: "manual" };
+    const fromAdvertisement = normalizeMac(advertised);
+    if (fromAdvertisement) return { mac: fromAdvertisement, source: "advertisement" };
+    const fromName = macFromDeviceName(deviceName);
+    if (fromName) return { mac: fromName, source: "name" };
+    const saved = normalizeMac(cached);
+    if (saved) return { mac: saved, source: "cache" };
+    return { mac: "", source: "none" };
+}
+
+// 设备名优先，其次用上一次成功连接的地址（给弹窗预填用）
 export function getCachedMac(deviceName) {
     const cache = readCache();
     if (deviceName && cache.byName[deviceName]) return cache.byName[deviceName];
     return cache.last || "";
+}
+
+// 只取这台设备的缓存，不用 last 兜底：换一台魔方时 last 很可能是错的
+export function getDeviceMac(deviceName) {
+    if (!deviceName) return "";
+    return readCache().byName[deviceName] || "";
 }
 
 export function saveMac(deviceName, mac) {
@@ -61,6 +92,14 @@ export function saveMac(deviceName, mac) {
     if (deviceName) cache.byName[deviceName] = normalized;
     writeCache(cache);
     return normalized;
+}
+
+export function clearMac(deviceName) {
+    const cache = readCache();
+    const removed = deviceName ? cache.byName[deviceName] : "";
+    if (deviceName && removed) delete cache.byName[deviceName];
+    if (removed && cache.last === removed) cache.last = "";
+    writeCache(cache);
 }
 
 export function clearMacCache() {

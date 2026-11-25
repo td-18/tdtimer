@@ -20,7 +20,27 @@ export const GAN_TIMER_STATE = {
     IDLE: 5,
     HANDS_ON: 6,
     FINISHED: 7,
+    GAN_RESET: 9,
 };
+
+// byte3 是「状态索引」，不是上面的常量序号：
+// 索引 5 对应 GAN_RESET（常量 9），不是 IDLE（常量 5）。
+// 越界索引按 DISCONNECT 处理，与 csTimer 的 `|| 0` 行为一致。
+export const GAN_TIMER_STATE_TABLE = [
+    0, // DISCONNECT
+    1, // GET_SET
+    2, // HANDS_OFF
+    3, // RUNNING
+    4, // STOPPED
+    9, // GAN_RESET
+    6, // HANDS_ON
+    7, // FINISHED
+];
+
+export function decodeTimerState(rawIndex) {
+    const state = GAN_TIMER_STATE_TABLE[rawIndex];
+    return state === undefined ? 0 : state;
+}
 
 export const GAN_TIMER_STATE_NAME = {
     0: "已断开",
@@ -31,6 +51,7 @@ export const GAN_TIMER_STATE_NAME = {
     5: "空闲",
     6: "手放上",
     7: "已完成",
+    9: "设备复位",
 };
 
 // CRC-16/CCITT-FALSE：初值 0xFFFF，多项式 0x1021
@@ -74,12 +95,14 @@ export function readTimerTime(bytes, offset) {
     );
 }
 
-// 返回 { state, stateName, recordedTime }；非法帧返回 null
+// 返回 { state, rawState, stateName, recordedTime }；非法帧返回 null
 export function parseTimerFrame(bytes) {
     if (!isTimerFrame(bytes)) return null;
-    const state = bytes[3];
+    const rawState = bytes[3];
+    const state = decodeTimerState(rawState);
     const frame = {
         state,
+        rawState,
         stateName: GAN_TIMER_STATE_NAME[state] || `未知(${state})`,
         recordedTime: null,
     };

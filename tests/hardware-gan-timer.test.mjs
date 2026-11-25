@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
     GAN_TIMER_STATE,
     crc16ccitt,
+    decodeTimerState,
     formatTimerTime,
     isTimerFrame,
     makeTimerTime,
@@ -35,6 +36,27 @@ test("计时器帧：CRC 通过才能解析", () => {
     broken[4] ^= 0xff;
     assert.equal(isTimerFrame(broken), false);
     assert.equal(parseTimerFrame(broken), null);
+});
+
+test("状态字节按索引表映射：原始 5 是设备复位，不是空闲", () => {
+    assert.equal(GAN_TIMER_STATE.IDLE, 5);
+    assert.equal(GAN_TIMER_STATE.GAN_RESET, 9);
+
+    const reset = parseTimerFrame(buildFrame([5]));
+    assert.equal(reset.rawState, 5);
+    assert.equal(reset.state, GAN_TIMER_STATE.GAN_RESET);
+    assert.equal(reset.stateName, "设备复位");
+    assert.notEqual(reset.state, GAN_TIMER_STATE.IDLE);
+
+    assert.equal(decodeTimerState(0), 0);
+    assert.equal(decodeTimerState(4), 4);
+    assert.equal(decodeTimerState(6), 6);
+    assert.equal(decodeTimerState(7), 7);
+
+    // 状态索引只有 0-7，越界不能当成未知状态继续用
+    assert.equal(decodeTimerState(8), GAN_TIMER_STATE.DISCONNECT);
+    assert.equal(decodeTimerState(9), GAN_TIMER_STATE.DISCONNECT);
+    assert.equal(parseTimerFrame(buildFrame([9])).stateName, "已断开");
 });
 
 test("计时器帧：STOPPED 携带分 / 秒 / 毫秒（毫秒小端）", () => {

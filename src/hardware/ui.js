@@ -100,6 +100,13 @@ export function initHardwareUI(timer) {
             case GAN_TIMER_STATE.STOPPED:
                 timer.external.stop();
                 break;
+            case GAN_TIMER_STATE.GAN_RESET:
+                // 设备复位是硬件动作，不能当成 IDLE 去清计时界面
+                timer.external.cancelReady();
+                break;
+            case GAN_TIMER_STATE.DISCONNECT:
+                timer.external.cancelReady();
+                break;
             case GAN_TIMER_STATE.IDLE:
                 timer.external.reset();
                 break;

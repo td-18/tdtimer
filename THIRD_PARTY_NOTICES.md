@@ -87,8 +87,6 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
 
 - `data/cuberoot.js`、`formulas.js` 中的公式文本可能包含第三方作者提交的算法；
   如后续发现需要单独署名的来源，请补充到本文件。
-- `wca-m0-code.md`、`wca-m1-code.md` 及对应 zip 是开发快照，
-  其中包含的代码同样受本文件和项目 GPLv3 约束。
 
 ## 项目版权
 

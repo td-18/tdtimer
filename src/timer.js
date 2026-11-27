@@ -1,7 +1,7 @@
 // 计时状态机：idle → readyCount(0.8s) → ready → running；支持 15s 观察
 import { state } from "./state.js";
 import { addRecord } from "./records.js";
-import { genScr } from "./scramble.js";
+import { genScr, prefetchNextScramble } from "./scramble.js";
 
 const HOLD_MS = 800;
 const OBSERVE_MS = 15000;
@@ -38,6 +38,8 @@ export function initTimer() {
         clearTimers();
         startAt = performance.now();
         tState = "running";
+        // 计时期间预取下一把打乱（不占准备阶段的带宽/主线程）
+        prefetchNextScramble();
         tDom.className = "";
         const loop = () => {
             if (tState !== "running") return;

@@ -105,6 +105,30 @@ function prefetchLocal(puzzle) {
     localPrefetchPromises.set(puzzleKey, promise);
 }
 
+// 计时期间预取下一把（由 timer.js 在开始计时时调用）。
+// 放在计时中做，是为了不和「准备阶段」的交互抢主线程/带宽；
+// 用户解完停表时 genScr() 直接命中缓存，看起来是瞬时的。
+export function prefetchNextScramble() {
+    if (state.trainMode) return;
+    const puzzle = state.puzzle;
+    if (!puzzle || !getLocalEventId(puzzle)) return;
+    prefetchLocal(puzzle);
+}
+
+// 项目被选中时只加载该项目的实现体（不生成打乱）。
+// 这样 11 个 provider 不必在首条打乱前一起下载，切项目才付该项目的成本。
+export function preloadLocalProvider(puzzle) {
+    const eventId = getLocalEventId(puzzle);
+    if (!eventId) return Promise.resolve(false);
+    return getScrambleService()
+        .init(eventId, { timeoutMs: 30000 })
+        .then(() => true)
+        .catch((e) => {
+            console.log(`本地 ${eventId} 预热失败`, e);
+            return false;
+        });
+}
+
 async function takeLocal(puzzle, token, onProgress) {
     const eventId = getLocalEventId(puzzle);
     if (!eventId) return null;
@@ -236,7 +260,7 @@ export async function genScr() {
         if (token !== genToken) return;
         if (local) {
             setScramble(local, false, puzzleKey);
-            prefetchLocal(puzzle);
+            // 预取已挪到计时期间（见 prefetchNextScramble），这里不再抢带宽
             return;
         }
     }

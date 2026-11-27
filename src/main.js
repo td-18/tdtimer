@@ -4,7 +4,7 @@ import { initNav, initPuzzleDropdown } from "./ui.js";
 import { initTimer } from "./timer.js";
 import { initRecordsUI, renderHist } from "./records.js";
 import { initFormulaUI, stopTraining } from "./formula.js";
-import { genScr, loadCubing, resetScrambleCache } from "./scramble.js";
+import { genScr, loadCubing, resetScrambleCache, preloadLocalProvider } from "./scramble.js";
 import { initHardwareUI } from "./hardware/ui.js";
 
 window.onerror = function (msg) {
@@ -28,6 +28,8 @@ document.getElementById("newScrambleBtn").onclick = () => genScr();
 
 initPuzzleDropdown(async (puzzle) => {
     state.puzzle = puzzle;
+    // 选中即只加载该项目自己的 provider（其余项目保持未下载）
+    preloadLocalProvider(puzzle);
     if (state.trainMode) {
         stopTraining();
     } else {

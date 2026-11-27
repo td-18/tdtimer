@@ -27,14 +27,15 @@
 
 ### 2. 项目被选中即只加载该项目
 
-`src/main.js`：切换项目时调用 `preloadLocalProvider(puzzle)` →
+`src/timer-entry.js`：切换项目时调用 `preloadLocalProvider(puzzle)` →
 `ScrambleService.init(eventId)` → worker 内 `import()` 该项目 + 建表，不生成打乱。
 
 ### 3. 预取从「生成完就打」挪到「计时期间」
 
 - `src/scramble.js`：去掉 `genScr()` 里的 `prefetchLocal(puzzle)`，新增导出
   `prefetchNextScramble()`；
-- `src/timer.js`：`startTimer()` 里调用 `prefetchNextScramble()`。
+- `src/timer-entry.js`：通过 `initTimer({ onStart, onStop })` 把计时页的回调
+  接到 `prefetchNextScramble()` 和 `genScr()`；`src/timer.js` 本身不再依赖打乱模块。
 
 效果：准备阶段不再有后台请求抢带宽/主线程；用户解完停表时 `genScr()` 命中
 `localPrefetch` 缓存，下一把是瞬时的。
@@ -69,7 +70,8 @@ git branch -D feat/lazy-providers-prefetch   # 直接丢弃本地分支
 ```
 
 改动只涉及 4 个源文件 + 1 个新测试，无配置/数据变更，回退不需要迁移：
-`src/scramble/wca/puzzles/index.js`、`src/scramble.js`、`src/timer.js`、`src/main.js`。
+`src/scramble/wca/puzzles/index.js`、`src/scramble.js`、`src/timer.js`、
+`src/timer-entry.js`。
 
 ## 已知取舍
 

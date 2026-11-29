@@ -282,8 +282,8 @@ twisty-player[data-td-fallback] {
 .sixFaceModes button.active { border-color:#1b5eb5; background:#1b5eb5; color:#fff; }
 .sixQuestionCard { padding:20px; border-radius:14px; background:#f8fbff; }
 .sixQuestionPrompt { margin-bottom:16px; color:#0f2341; font-size:17px; font-weight:800; text-align:center; }
-.sixStickerDiagram { min-height:120px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-.sixStickerDiagram svg { display:block; width:min(100%, 220px); height:auto; }
+.sixStickerDiagram { min-height:76px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.sixStickerDiagram svg { display:block; width:66px; height:66px; }
 .sixStickerAnswers { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:18px; }
 .sixAnswerBtn {
     padding:13px 16px; border:1px solid #cbdceb; border-radius:10px;

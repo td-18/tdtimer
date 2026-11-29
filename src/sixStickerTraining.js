@@ -83,11 +83,11 @@ export function buildSixStickerQuestion(cases, options = {}) {
 export function pllObservationCells(facelets, faceOrder) {
     const fd = String(facelets || "");
     const indices = {
-        // 与公式库 flatTopSVG 的侧面朝向保持一致。
-        5: [53, 52, 51],
+        // 四个面都取朝向顶层的那一行；仅按展开图方向调整读取顺序。
+        5: [47, 46, 45],
         2: [18, 19, 20],
-        4: [36, 39, 42],
-        1: [11, 10, 9],
+        4: [38, 37, 36],
+        1: [9, 10, 11],
     };
     return faceOrder.map((faceIndex) => ({
         face: faceIndex,

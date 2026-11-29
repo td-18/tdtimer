@@ -87,3 +87,17 @@ test("平面图使用中心 3×3 顶面并只绘制可见侧面外圈", () => {
         assert.match(svg, /width="220" height="220"/);
     }
 });
+
+test("四面题中心九格黄色，外圈红橙蓝绿各三格", () => {
+    const question = buildSixStickerQuestion(MANY_CASES, {
+        visibleFaces: 4,
+        random: () => 0.3,
+    });
+    const cells = pllObservationCells(question.facelets, question.faceOrder)
+        .flatMap((face) => face.cells);
+    const counts = Object.fromEntries(
+        ["r", "f", "b", "l"].map((color) => [color, cells.filter((cell) => cell === color).length])
+    );
+    assert.deepEqual(counts, { r: 3, f: 3, b: 3, l: 3 });
+    assert.equal(question.facelets.slice(0, 9), "uuuuuuuuu");
+});

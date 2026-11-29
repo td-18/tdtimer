@@ -62,6 +62,7 @@ function syncTrainUI() {
     const setSel = document.getElementById("trainSetSelect");
     const startBtn = document.getElementById("btnStartTrain");
     const stopBtn = document.getElementById("btnStopTrain");
+    const specialBtn = document.getElementById("btnSpecialTrain");
     const bar = document.getElementById("trainBar");
 
     if (mode) {
@@ -71,6 +72,7 @@ function syncTrainUI() {
         setSel.disabled = true;
         startBtn.style.display = "none";
         stopBtn.style.display = "inline-block";
+        specialBtn.style.display = "none";
 
         const puzzleName = getPuzzleMeta(mode[0]).short;
         const scope = mode[2] || "整个分组";
@@ -83,6 +85,7 @@ function syncTrainUI() {
         startBtn.style.display = "inline-block";
         startBtn.disabled = true;
         stopBtn.style.display = "none";
+        specialBtn.style.display = "inline-block";
         bar.classList.remove("show");
     }
 }

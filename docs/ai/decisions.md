@@ -233,3 +233,16 @@
   `twisty-player`，失败时仍显示平面图，不影响页面入口。
 - 相关文件：`src/cubeThumb.js`、`src/formula.js`、`src/twistyView.js`、
   `tests/cube-net.test.mjs`、`styles.css`、`README.md`、`docs/ai/architecture.md`。
+
+## 2026-11-29 增加六格 PLL 观察特殊训练
+
+- 状态：已采纳
+- 背景：现有分组训练是执行公式；需要增加只看顶层侧面贴纸识别 PLL 的题型，
+  从完整信息逐步降低到二面六格。
+- 决定：在训练选择旁增加“特殊训练”入口，目前只提供“六格观察训练”。
+  题库来自三阶 PLL 的 21 个位次；每题随机应用 U / U' / U2 改变方向，
+  按 4 / 3 / 2 个相邻侧面显示顶行，二面严格为 6 格。
+  答案使用四选一，选择后立即显示正确 / 错误并锁定选项；“下一题”生成新题。
+- 影响：特殊训练不使用计时成绩，不改动普通分组训练和 localStorage 数据结构。
+- 相关文件：`training.html`、`src/training-entry.js`、`src/training.js`、
+  `src/sixStickerTraining.js`、`styles.css`、`tests/six-sticker-training.test.mjs`。

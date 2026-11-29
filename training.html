@@ -27,7 +27,33 @@
         </select>
         <button type="button" id="btnStartTrain" disabled>开始训练</button>
         <button type="button" id="btnStopTrain" class="stop-btn">停止训练</button>
+        <button type="button" id="btnSpecialTrain" class="special-train-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="specialTrainingModal">特殊训练</button>
     </div>
+
+    <section id="sixStickerTraining" class="sixStickerTraining" aria-labelledby="sixStickerTitle" hidden>
+        <div class="sixStickerHeader">
+            <div>
+                <p class="sixStickerEyebrow">特殊训练</p>
+                <h2 id="sixStickerTitle">六格观察训练</h2>
+                <p>观察可见侧面的顶行，选择对应的三阶 PLL 公式名称。每次会随机应用 U、U' 或 U2 改变方向。</p>
+            </div>
+            <button type="button" id="btnExitSixSticker" class="sixStickerExit">返回普通训练</button>
+        </div>
+
+        <div class="sixFaceModes" role="group" aria-label="观察面数">
+            <button type="button" class="active" data-six-faces="4">四面</button>
+            <button type="button" data-six-faces="3">三面</button>
+            <button type="button" data-six-faces="2">二面 · 六格</button>
+        </div>
+
+        <div class="sixQuestionCard">
+            <p class="sixQuestionPrompt">这个平面图的公式名称是什么？</p>
+            <div id="sixStickerDiagram" class="sixStickerDiagram"></div>
+            <div id="sixStickerAnswers" class="sixStickerAnswers" aria-label="PLL 名称选项"></div>
+            <p id="sixStickerFeedback" class="sixStickerFeedback" role="status" aria-live="polite"></p>
+            <button type="button" id="btnSixStickerNext" class="sixNextBtn" hidden>下一题</button>
+        </div>
+    </section>
 
     <div id="trainBar">
         <span id="trainBarText">训练中</span>
@@ -89,6 +115,17 @@
             <button type="button" class="penalty-btn" data-act="dnf">DNF</button>
             <button type="button" class="penalty-btn" data-act="clear">清除</button>
             <button type="button" class="del-btn" data-act="del">删除</button>
+        </div>
+    </div>
+
+    <div id="specialTrainingModal" class="modal-card-overlay" role="dialog" aria-modal="true" aria-labelledby="specialTrainingTitle">
+        <div class="modal-card special-training-card">
+            <button type="button" class="modal-card-close" id="btnCloseSpecialTrainingModal" aria-label="关闭特殊训练">×</button>
+            <h3 id="specialTrainingTitle">特殊训练</h3>
+            <button type="button" id="btnStartSixSticker" class="special-training-option">
+                <strong>六格观察训练</strong>
+                <span>从三阶 PLL 中出题，按 4 / 3 / 2 个可见侧面识别公式名称；顺转、逆转和两次转向随机。</span>
+            </button>
         </div>
     </div>
 </main>

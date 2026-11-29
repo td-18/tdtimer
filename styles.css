@@ -1,5 +1,6 @@
 /* ===== 基础重置与背景 ===== */
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+[hidden] { display:none !important; }
 body{
     background: linear-gradient(135deg, #f0f6fc 0%, #ffffff 50%, #e6f2fd 100%);
     color:#111; min-height:100vh; padding:20px 20px 40px;
@@ -244,6 +245,62 @@ twisty-player[data-td-fallback] {
 .trainerPanel select { padding: 9px 14px; max-width: 200px; font-size: 14px; font-weight: bold; border-radius: 8px; border: 1px solid #cbdceb; background: #f8fbff; color: #0f2341; cursor: pointer;}
 .trainerPanel select:disabled { opacity: 0.55; cursor: not-allowed;}
 .trainerPanel button:disabled { opacity: 0.5; cursor: not-allowed;}
+.trainerPanel button.special-train-btn {
+    border-color: #7fb596; background: #eefaf3; color: #17613d;
+}
+
+/* ===== 特殊训练：六格 PLL 观察 ===== */
+.special-training-card { max-width: 430px; }
+.special-training-option {
+    width: 100%; margin-top: 12px; padding: 18px;
+    display: flex; flex-direction: column; gap: 8px; text-align: left;
+    border: 1px solid #b9dcc9; border-radius: 12px;
+    background: #f4fbf7; color: #52657a; cursor: pointer;
+}
+.special-training-option:hover { border-color: #67a983; background: #edf9f2; }
+.special-training-option strong { color: #17613d; font-size: 18px; }
+.special-training-option span { font-size: 13px; line-height: 1.6; }
+.sixStickerTraining {
+    max-width: 760px; margin: 0 auto; padding: 22px;
+    border: 1px solid #dce9f7; border-radius: 18px;
+    background: rgba(255,255,255,0.94);
+    box-shadow: 0 12px 34px rgba(15,35,65,0.08);
+}
+.sixStickerHeader { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; }
+.sixStickerHeader h2 { color:#0f2341; font-size:28px; }
+.sixStickerHeader p:not(.sixStickerEyebrow) { margin-top:6px; color:#607287; font-size:14px; line-height:1.6; }
+.sixStickerEyebrow { color:#1b5eb5; font-size:12px; font-weight:900; letter-spacing:1.5px; }
+.sixStickerExit {
+    flex-shrink:0; padding:8px 12px; border:1px solid #cbdceb; border-radius:9px;
+    background:#fff; color:#52657a; font-size:13px; font-weight:800; cursor:pointer;
+}
+.sixFaceModes { display:flex; gap:8px; margin:20px 0 16px; flex-wrap:wrap; }
+.sixFaceModes button {
+    padding:8px 14px; border:1px solid #cbdceb; border-radius:999px;
+    background:#f8fbff; color:#52657a; font-size:13px; font-weight:800; cursor:pointer;
+}
+.sixFaceModes button.active { border-color:#1b5eb5; background:#1b5eb5; color:#fff; }
+.sixQuestionCard { padding:20px; border-radius:14px; background:#f8fbff; }
+.sixQuestionPrompt { margin-bottom:16px; color:#0f2341; font-size:17px; font-weight:800; text-align:center; }
+.sixStickerDiagram { min-height:120px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.sixStickerDiagram svg { display:block; width:min(100%, 390px); height:auto; }
+.sixStickerAnswers { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:18px; }
+.sixAnswerBtn {
+    padding:13px 16px; border:1px solid #cbdceb; border-radius:10px;
+    background:#fff; color:#0f2341; font-size:16px; font-weight:800; cursor:pointer;
+}
+.sixAnswerBtn:hover:not(:disabled) { border-color:#7faad8; background:#f1f7ff; }
+.sixAnswerBtn.correct { border-color:#2e9b62; background:#eaf8f0; color:#17613d; }
+.sixAnswerBtn.wrong { border-color:#d95c5c; background:#fff0f0; color:#a32020; }
+.sixAnswerBtn:disabled { cursor:default; }
+.sixStickerFeedback { min-height:24px; margin-top:14px; text-align:center; font-weight:800; }
+.sixStickerFeedback[data-kind="correct"] { color:#17613d; }
+.sixStickerFeedback[data-kind="wrong"] { color:#b12828; }
+.sixNextBtn {
+    display:block; margin:12px auto 0; padding:11px 30px;
+    border:none; border-radius:999px; background:#1b5eb5; color:#fff;
+    font-size:15px; font-weight:800; cursor:pointer;
+}
 
 /* 公式库项目选择：图标 + 名称，点开卡片切换 */
 .formulaLibraryBar { display: flex; justify-content: center; margin: 0 0 16px; }
@@ -409,6 +466,12 @@ twisty-player[data-td-fallback] {
     .home-main { margin-top: 14px; }
     .module-grid { grid-template-columns: 1fr; }
     .module-card { min-height: 140px; }
+    .sixStickerTraining { padding: 16px; }
+    .sixStickerHeader { flex-direction: column; gap: 12px; }
+    .sixStickerHeader h2 { font-size: 24px; }
+    .sixQuestionCard { padding: 16px 12px; }
+    .sixStickerAnswers { gap: 8px; }
+    .sixAnswerBtn { padding: 12px 8px; font-size: 15px; }
     .timer-layout { flex-direction: column-reverse; align-items: center;}
     .left-col { width: 100%; align-items: center; padding-top: 30px; align-self: center;}
     .right-col { width: 100%;}

@@ -1,11 +1,13 @@
 import { initTimer } from "./timer.js";
 import { initRecordsUI } from "./records.js";
 import { initTrainingUI, nextTrainingScramble, stopTraining } from "./training.js";
+import { initSixStickerTrainingUI } from "./sixStickerTraining.js";
 import { renderFlatCube } from "./flatCubeView.js";
 import { state } from "./state.js";
 
 initRecordsUI();
 initTrainingUI();
+initSixStickerTrainingUI();
 initTimer({ onStop: nextTrainingScramble });
 
 const cube = document.getElementById("scrambleCube");

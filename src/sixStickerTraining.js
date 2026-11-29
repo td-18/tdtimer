@@ -82,42 +82,74 @@ export function buildSixStickerQuestion(cases, options = {}) {
 
 export function pllObservationCells(facelets, faceOrder) {
     const fd = String(facelets || "");
+    const indices = {
+        // 与公式库 flatTopSVG 的侧面朝向保持一致。
+        5: [53, 52, 51],
+        2: [18, 19, 20],
+        4: [36, 39, 42],
+        1: [11, 10, 9],
+    };
     return faceOrder.map((faceIndex) => ({
         face: faceIndex,
         label: FACE_LABELS[faceIndex],
-        cells: fd.slice(faceIndex * 9, faceIndex * 9 + 3).split(""),
+        cells: indices[faceIndex].map((index) => fd[index] || "o"),
     }));
 }
 
 export function pllObservationSVG(question, size = 360) {
     const faces = pllObservationCells(question.facelets, question.faceOrder);
-    const cell = 30;
-    const width = cell * 6;
-    const height = cell * 6;
-    const coreOrigin = cell;
+    const n = 3;
+    const cell = 100 / (n + 1);
+    const edge = cell / 2;
+    const skew = cell * 0.08;
+    const taper = cell * 0.06;
+    const stroke = Math.max(0.35, cell * 0.04);
     const coreFace = question.facelets.slice(0, 9);
     const core = coreFace.split("").map((color, index) => {
-        const row = Math.floor(index / 3);
+        const row = Math.floor(index / n);
         const col = index % 3;
-        return `<rect class="pllCoreSticker" x="${coreOrigin + col * cell}" y="${coreOrigin + row * cell}" `
+        return `<rect class="pllCoreSticker" x="${edge + col * cell}" y="${edge + row * cell}" `
             + `width="${cell}" height="${cell}" fill="${COLORS[color] || COLORS.u}" `
-            + 'stroke="#17253b" stroke-width="1"/>';
+            + `stroke="#17253b" stroke-width="${stroke}"/>`;
     }).join("");
-    const around = {
-        5: (colors) => colors.map((color, index) => [coreOrigin + index * cell, 0, color]),
-        2: (colors) => colors.map((color, index) => [coreOrigin + index * cell, cell * 5, color]),
-        4: (colors) => colors.map((color, index) => [0, coreOrigin + index * cell, color]),
-        1: (colors) => colors.map((color, index) => [cell * 5, coreOrigin + index * cell, color]),
+    const polygon = (points, color) => {
+        const text = points.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
+        return `<polygon class="pllSticker" points="${text}" fill="${COLORS[color] || COLORS.o}" `
+            + `stroke="#17253b" stroke-width="${stroke}"/>`;
+    };
+    const horizontal = (cells, top) => {
+        const innerY = top ? edge : 100 - edge;
+        const outerY = top ? 0 : 100;
+        return cells.map((color, index) => {
+            const x0 = edge + index * cell;
+            const x1 = x0 + cell;
+            const isCorner = index === 0 || index === n - 1;
+            const dx0 = isCorner ? (index === 0 ? skew : -skew) : taper;
+            const dx1 = isCorner ? (index === n - 1 ? -skew : skew) : -taper;
+            return polygon([[x0, innerY], [x1, innerY], [x1 + dx1, outerY], [x0 + dx0, outerY]], color);
+        }).join("");
+    };
+    const vertical = (cells, left) => {
+        const innerX = left ? edge : 100 - edge;
+        const outerX = left ? 0 : 100;
+        return cells.map((color, index) => {
+            const y0 = edge + index * cell;
+            const y1 = y0 + cell;
+            const isCorner = index === 0 || index === n - 1;
+            const dy0 = isCorner ? (index === 0 ? skew : -skew) : taper;
+            const dy1 = isCorner ? (index === n - 1 ? -skew : skew) : -taper;
+            return polygon([[innerX, y0], [innerX, y1], [outerX, y1 + dy1], [outerX, y0 + dy0]], color);
+        }).join("");
     };
     const groups = faces.map((face) => {
-        const stickers = around[face.face](face.cells).map(([x, y, color]) => (
-            `<rect class="pllSticker" x="${x}" y="${y}" width="${cell}" height="${cell}" `
-            + `fill="${COLORS[color] || COLORS.o}" stroke="#17253b" stroke-width="1"/>`
-        )).join("");
+        const stickers = face.face === 5 ? horizontal(face.cells, true)
+            : face.face === 2 ? horizontal(face.cells, false)
+                : face.face === 4 ? vertical(face.cells, true)
+                    : vertical(face.cells, false);
         return `<g data-observation-face="${face.label}" aria-label="${face.label} 面顶行">${stickers}</g>`;
     }).join("");
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" `
-        + `width="${size}" height="${size}" data-layout="pll-observation" `
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" `
+        + `width="${size}" height="${size}" data-layout="pll-observation" style="overflow:visible" `
         + `role="img" aria-label="${faces.length} 个侧面的 PLL 顶行平面图">`
         + core + groups + "</svg>";
 }
@@ -154,7 +186,7 @@ export function initSixStickerTrainingUI() {
             visibleFaces,
             previousName: current ? current.correctName : "",
         });
-        diagram.innerHTML = pllObservationSVG(current, 360);
+        diagram.innerHTML = pllObservationSVG(current, 180);
         feedback.textContent = "";
         feedback.dataset.kind = "";
         nextBtn.hidden = true;

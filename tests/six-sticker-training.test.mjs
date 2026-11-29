@@ -79,9 +79,11 @@ test("平面图使用中心 3×3 顶面并只绘制可见侧面外圈", () => {
             visibleFaces,
             random: () => 0.3,
         });
-        const svg = pllObservationSVG(question, 320);
+        const svg = pllObservationSVG(question, 220);
         assert.equal((svg.match(/data-observation-face=/g) || []).length, visibleFaces);
         assert.equal((svg.match(/class="pllSticker"/g) || []).length, visibleFaces * 3);
         assert.equal((svg.match(/class="pllCoreSticker"/g) || []).length, 9);
+        assert.equal((svg.match(/<polygon class="pllSticker"/g) || []).length, visibleFaces * 3);
+        assert.match(svg, /width="220" height="220"/);
     }
 });

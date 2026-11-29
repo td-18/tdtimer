@@ -13,10 +13,14 @@ const CASES = [
     ["T", "R U R' U' R' F R2 U' R' U' R U R' F'"],
     ["Y", "f' U f R' U' R' U R2 U R' U' R' F R F' U'"],
     ["H", "M2 U M2 U2 M2 U M2"],
+    ["Ua", "R2 U' S' U2 S U' R2"],
+    ["Ub", "R2 U S' U2 S U R2"],
+    ["Z", "M2 U2 M U M2 U M2 U M U"],
 ];
+const MANY_CASES = CASES.concat(CASES, CASES);
 
 test("二面六格题只显示两个相邻侧面的顶行", () => {
-    const question = buildSixStickerQuestion(CASES, {
+    const question = buildSixStickerQuestion(MANY_CASES, {
         visibleFaces: 2,
         random: () => 0.25,
     });
@@ -26,13 +30,13 @@ test("二面六格题只显示两个相邻侧面的顶行", () => {
     assert.equal(question.correctName.length > 0, true);
 });
 
-test("选择题包含四个唯一 PLL 名称且包含正确答案", () => {
-    const question = buildSixStickerQuestion(CASES, {
+test("选择题包含八个唯一 PLL 名称且包含正确答案", () => {
+    const question = buildSixStickerQuestion(MANY_CASES, {
         visibleFaces: 4,
         random: () => 0.1,
     });
-    assert.equal(question.options.length, 4);
-    assert.equal(new Set(question.options).size, 4);
+    assert.equal(question.options.length, 8);
+    assert.equal(new Set(question.options).size, 8);
     assert.equal(question.options.includes(question.correctName), true);
 });
 
@@ -40,7 +44,7 @@ test("题目会随机选择 U、U' 或 U2 调整观察方向", () => {
     const rotations = new Set();
     for (let i = 0; i < 12; i++) {
         let calls = 0;
-        const question = buildSixStickerQuestion(CASES, {
+        const question = buildSixStickerQuestion(MANY_CASES, {
             visibleFaces: 3,
             random: () => {
                 calls += 1;
@@ -52,14 +56,32 @@ test("题目会随机选择 U、U' 或 U2 调整观察方向", () => {
     assert.deepEqual([...rotations].sort(), ["U", "U'", "U2"].sort());
 });
 
-test("平面 SVG 的面数和贴纸格数与难度一致", () => {
+test("三面随机隐藏一面，二面只保留相邻两面", () => {
+    const three = buildSixStickerQuestion(MANY_CASES, {
+        visibleFaces: 3,
+        random: () => 0.42,
+    });
+    assert.equal(new Set(three.faceOrder).size, 3);
+
+    const two = buildSixStickerQuestion(MANY_CASES, {
+        visibleFaces: 2,
+        random: () => 0.67,
+    });
+    const order = [2, 1, 5, 4];
+    const first = order.indexOf(two.faceOrder[0]);
+    const second = order.indexOf(two.faceOrder[1]);
+    assert.equal(Math.abs(first - second) === 1 || Math.abs(first - second) === 3, true);
+});
+
+test("平面图使用中心 3×3 顶面并只绘制可见侧面外圈", () => {
     for (const visibleFaces of [4, 3, 2]) {
-        const question = buildSixStickerQuestion(CASES, {
+        const question = buildSixStickerQuestion(MANY_CASES, {
             visibleFaces,
             random: () => 0.3,
         });
         const svg = pllObservationSVG(question, 320);
         assert.equal((svg.match(/data-observation-face=/g) || []).length, visibleFaces);
         assert.equal((svg.match(/class="pllSticker"/g) || []).length, visibleFaces * 3);
+        assert.equal((svg.match(/class="pllCoreSticker"/g) || []).length, 9);
     }
 });

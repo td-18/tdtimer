@@ -37,8 +37,8 @@ export function getPllCases(db = window.FormulaDB) {
 }
 
 export function buildSixStickerQuestion(cases, options = {}) {
-    if (!Array.isArray(cases) || cases.length < 4) {
-        throw new Error("PLL 题库至少需要 4 个位次");
+    if (!Array.isArray(cases) || cases.length < 8) {
+        throw new Error("PLL 题库至少需要 8 个位次");
     }
     const visibleFaces = Number(options.visibleFaces || 4);
     if (![2, 3, 4].includes(visibleFaces)) {
@@ -46,7 +46,7 @@ export function buildSixStickerQuestion(cases, options = {}) {
     }
     const random = typeof options.random === "function" ? options.random : Math.random;
     const candidates = cases.filter(([name]) => name !== options.previousName);
-    const pool = candidates.length >= 4 ? candidates : cases;
+    const pool = candidates.length >= 8 ? candidates : cases;
     const [correctName, alg] = pool[Math.floor(safeRandom(random) * pool.length)];
 
     const baseFacelets = applyAlgToFaceletsForPuzzle(
@@ -62,9 +62,11 @@ export function buildSixStickerQuestion(cases, options = {}) {
         SIDE_FACE_ORDER[(start + direction * index + SIDE_FACE_ORDER.length * 4) % SIDE_FACE_ORDER.length]
     ));
     const distractors = shuffle(
-        cases.map(([name]) => name).filter((name) => name !== correctName),
+        Array.from(new Set(
+            cases.map(([name]) => name).filter((name) => name !== correctName)
+        )),
         random
-    ).slice(0, 3);
+    ).slice(0, 7);
     const answerOptions = shuffle([correctName, ...distractors], random);
 
     return {
@@ -89,27 +91,35 @@ export function pllObservationCells(facelets, faceOrder) {
 
 export function pllObservationSVG(question, size = 360) {
     const faces = pllObservationCells(question.facelets, question.faceOrder);
-    const panelWidth = 66;
-    const gap = 10;
-    const width = faces.length * panelWidth + Math.max(0, faces.length - 1) * gap;
-    const cell = 20;
-    const labelHeight = 24;
-    const height = labelHeight + cell * 3;
-    const groups = faces.map((face, facePosition) => {
-        const x = facePosition * (panelWidth + gap);
-        const stickers = face.cells.map((color, index) => (
-            `<rect class="pllSticker" x="${x + index * cell}" y="${labelHeight}" `
-            + `width="${cell}" height="${cell}" fill="${COLORS[color] || COLORS.o}" `
-            + 'stroke="#17253b" stroke-width="1"/>'
+    const cell = 30;
+    const width = cell * 6;
+    const height = cell * 6;
+    const coreOrigin = cell;
+    const coreFace = question.facelets.slice(0, 9);
+    const core = coreFace.split("").map((color, index) => {
+        const row = Math.floor(index / 3);
+        const col = index % 3;
+        return `<rect class="pllCoreSticker" x="${coreOrigin + col * cell}" y="${coreOrigin + row * cell}" `
+            + `width="${cell}" height="${cell}" fill="${COLORS[color] || COLORS.u}" `
+            + 'stroke="#17253b" stroke-width="1"/>';
+    }).join("");
+    const around = {
+        5: (colors) => colors.map((color, index) => [coreOrigin + index * cell, 0, color]),
+        2: (colors) => colors.map((color, index) => [coreOrigin + index * cell, cell * 5, color]),
+        4: (colors) => colors.map((color, index) => [0, coreOrigin + index * cell, color]),
+        1: (colors) => colors.map((color, index) => [cell * 5, coreOrigin + index * cell, color]),
+    };
+    const groups = faces.map((face) => {
+        const stickers = around[face.face](face.cells).map(([x, y, color]) => (
+            `<rect class="pllSticker" x="${x}" y="${y}" width="${cell}" height="${cell}" `
+            + `fill="${COLORS[color] || COLORS.o}" stroke="#17253b" stroke-width="1"/>`
         )).join("");
-        return `<g data-observation-face="${face.label}" aria-label="${face.label} 面顶行">`
-            + `<text x="${x + panelWidth / 2}" y="16" text-anchor="middle" fill="#52657a" font-size="13" font-weight="700">${face.label}</text>`
-            + stickers
-            + "</g>";
+        return `<g data-observation-face="${face.label}" aria-label="${face.label} 面顶行">${stickers}</g>`;
     }).join("");
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" `
-        + `width="${size}" height="${Math.round(size * height / width)}" data-layout="pll-observation" `
-        + `role="img" aria-label="${faces.length} 个侧面的 PLL 顶行平面图">${groups}</svg>`;
+        + `width="${size}" height="${size}" data-layout="pll-observation" `
+        + `role="img" aria-label="${faces.length} 个侧面的 PLL 顶行平面图">`
+        + core + groups + "</svg>";
 }
 
 export function initSixStickerTrainingUI() {

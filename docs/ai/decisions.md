@@ -246,3 +246,15 @@
 - 影响：特殊训练不使用计时成绩，不改动普通分组训练和 localStorage 数据结构。
 - 相关文件：`training.html`、`src/training-entry.js`、`src/training.js`、
   `src/sixStickerTraining.js`、`styles.css`、`tests/six-sticker-training.test.mjs`。
+
+## 2026-11-29 六格训练改为顶面中心外圈并扩展八选一
+
+- 状态：已采纳
+- 背景：分面并排显示与常见 PLL 识别视图不一致；四选一也容易靠排除猜中。
+- 决定：图形改为黄色 3×3 顶面居中，只在四周绘制可见侧面顶行。四面全显示；
+  三面随机隐藏一面；二面只保留相邻两面。方向继续在 U / U' / U2 中随机。
+  答案扩展为 8 个唯一 PLL 名称，包含 1 个正确项和 7 个干扰项。
+- 影响：二面仍严格为 6 个外圈贴纸，但中心顶面固定显示 9 格作为方向参照；
+  选择题密度增加，训练反馈和“下一题”流程不变。
+- 相关文件：`src/sixStickerTraining.js`、`training.html`、`styles.css`、
+  `tests/six-sticker-training.test.mjs`、`README.md`、`docs/ai/architecture.md`。

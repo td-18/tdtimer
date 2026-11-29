@@ -1,4 +1,4 @@
-import { applyAlgToFacelets, applyAlgToFaceletsForPuzzle } from "./cubeThumb.js";
+import { applyAlgToFacelets, applyAlgToFaceletsForPuzzle, normalizeYellowTop } from "./cubeThumb.js";
 import { invertAlg } from "./algInverse.js";
 import { normalizeFormulaAlg } from "./algNotation.js";
 
@@ -14,7 +14,6 @@ const COLORS = {
     b: "#3978D4",
     o: "#A3ACB8",
 };
-const ROTATIONS = ["U", "U'", "U2"];
 
 function safeRandom(random) {
     const value = Number(random());
@@ -36,6 +35,17 @@ export function getPllCases(db = window.FormulaDB) {
         .map(([name, alg]) => [String(name), String(alg)]);
 }
 
+export function createPllRound(cases, options = {}) {
+    const random = typeof options.random === "function" ? options.random : Math.random;
+    const unique = Array.from(new Map(cases.map((row) => [row[0], row])).values());
+    return shuffle(unique, random);
+}
+
+export function roundAccuracy(correct, total) {
+    if (!Number.isFinite(correct) || !Number.isFinite(total) || total <= 0) return 0;
+    return Math.round((correct / total) * 100);
+}
+
 export function buildSixStickerQuestion(cases, options = {}) {
     if (!Array.isArray(cases) || cases.length < 8) {
         throw new Error("PLL 题库至少需要 8 个位次");
@@ -45,15 +55,17 @@ export function buildSixStickerQuestion(cases, options = {}) {
         throw new RangeError("visibleFaces 只能是 2、3 或 4");
     }
     const random = typeof options.random === "function" ? options.random : Math.random;
+    const caseRow = Array.isArray(options.caseRow) ? options.caseRow : null;
     const candidates = cases.filter(([name]) => name !== options.previousName);
     const pool = candidates.length >= 8 ? candidates : cases;
-    const [correctName, alg] = pool[Math.floor(safeRandom(random) * pool.length)];
+    const [correctName, alg] = caseRow || pool[Math.floor(safeRandom(random) * pool.length)];
 
-    const baseFacelets = applyAlgToFaceletsForPuzzle(
+    const baseFacelets = normalizeYellowTop(applyAlgToFaceletsForPuzzle(
         "3x3",
         invertAlg(normalizeFormulaAlg("3x3", alg))
-    );
-    const rotation = ROTATIONS[Math.floor(safeRandom(random) * ROTATIONS.length)];
+    ));
+    const rotationCount = Math.floor(safeRandom(random) * 4);
+    const rotation = Array(rotationCount).fill("U").join(" ");
     const facelets = applyAlgToFacelets(rotation, baseFacelets);
 
     const start = Math.floor(safeRandom(random) * SIDE_FACE_ORDER.length);
@@ -74,6 +86,7 @@ export function buildSixStickerQuestion(cases, options = {}) {
         alg,
         visibleFaces,
         rotation,
+        rotationCount,
         faceOrder,
         facelets,
         options: answerOptions,
@@ -86,8 +99,8 @@ export function pllObservationCells(facelets, faceOrder) {
         // 四个面都取朝向顶层的那一行；仅按展开图方向调整读取顺序。
         5: [47, 46, 45],
         2: [18, 19, 20],
-        4: [38, 37, 36],
-        1: [9, 10, 11],
+        4: [36, 37, 38],
+        1: [11, 10, 9],
     };
     return faceOrder.map((faceIndex) => ({
         face: faceIndex,
@@ -166,6 +179,13 @@ export function initSixStickerTrainingUI() {
     const answers = document.getElementById("sixStickerAnswers");
     const feedback = document.getElementById("sixStickerFeedback");
     const nextBtn = document.getElementById("btnSixStickerNext");
+    const progress = document.getElementById("sixRoundProgress");
+    const accuracy = document.getElementById("sixRoundAccuracy");
+    const resultModal = document.getElementById("sixResultModal");
+    const resultPercent = document.getElementById("sixResultPercent");
+    const resultDetail = document.getElementById("sixResultDetail");
+    const restartBtn = document.getElementById("btnSixRoundRestart");
+    const resultExitBtn = document.getElementById("btnSixRoundExit");
     const normalBlocks = [
         document.querySelector(".trainerPanel"),
         document.getElementById("trainBar"),
@@ -175,21 +195,34 @@ export function initSixStickerTrainingUI() {
     const cases = getPllCases();
     let visibleFaces = 4;
     let current = null;
+    let round = [];
+    let roundIndex = 0;
+    let roundCorrect = 0;
+    let roundAnswered = false;
 
     const closeModal = () => {
         modal.classList.remove("show");
         openBtn.setAttribute("aria-expanded", "false");
     };
 
+    const updateRoundStats = () => {
+        const answeredCount = roundAnswered ? roundIndex + 1 : roundIndex;
+        progress.textContent = `第 ${Math.min(roundIndex + 1, round.length)} / ${round.length} 题`;
+        accuracy.textContent = `本轮正确率 ${roundAccuracy(roundCorrect, answeredCount)}%（${roundCorrect}/${answeredCount}）`;
+    };
+
     const renderQuestion = () => {
         current = buildSixStickerQuestion(cases, {
             visibleFaces,
-            previousName: current ? current.correctName : "",
+            caseRow: round[roundIndex],
         });
+        roundAnswered = false;
         diagram.innerHTML = pllObservationSVG(current, 180);
         feedback.textContent = "";
         feedback.dataset.kind = "";
         nextBtn.hidden = true;
+        nextBtn.textContent = roundIndex === round.length - 1 ? "查看本轮结果" : "下一题";
+        updateRoundStats();
         answers.replaceChildren();
         current.options.forEach((name) => {
             const button = document.createElement("button");
@@ -203,7 +236,10 @@ export function initSixStickerTrainingUI() {
     };
 
     const answerQuestion = (name) => {
+        if (roundAnswered) return;
         const correct = name === current.correctName;
+        roundAnswered = true;
+        if (correct) roundCorrect += 1;
         Array.from(answers.querySelectorAll("button")).forEach((button) => {
             button.disabled = true;
             if (button.dataset.answer === current.correctName) button.classList.add("correct");
@@ -213,8 +249,26 @@ export function initSixStickerTrainingUI() {
         feedback.textContent = correct
             ? "正确"
             : `错误，正确答案是 ${current.correctName}`;
+        updateRoundStats();
         nextBtn.hidden = false;
         nextBtn.focus();
+    };
+
+    const startRound = () => {
+        round = createPllRound(cases);
+        roundIndex = 0;
+        roundCorrect = 0;
+        roundAnswered = false;
+        resultModal.classList.remove("show");
+        renderQuestion();
+    };
+
+    const showResult = () => {
+        const percent = roundAccuracy(roundCorrect, round.length);
+        resultPercent.textContent = `${percent}%`;
+        resultDetail.textContent = `答对 ${roundCorrect} / ${round.length}`;
+        resultModal.classList.add("show");
+        restartBtn.focus();
     };
 
     const setVisibleFaces = (count) => {
@@ -222,7 +276,7 @@ export function initSixStickerTrainingUI() {
         modeButtons.forEach((button) => {
             button.classList.toggle("active", Number(button.dataset.sixFaces) === count);
         });
-        renderQuestion();
+        if (cases.length) startRound();
     };
 
     const showSpecial = () => {
@@ -234,6 +288,7 @@ export function initSixStickerTrainingUI() {
 
     const hideSpecial = () => {
         panel.hidden = true;
+        resultModal.classList.remove("show");
         normalBlocks.forEach((block) => { block.hidden = false; });
     };
 
@@ -248,7 +303,16 @@ export function initSixStickerTrainingUI() {
     };
     startBtn.onclick = showSpecial;
     exitBtn.onclick = hideSpecial;
-    nextBtn.onclick = renderQuestion;
+    nextBtn.onclick = () => {
+        if (roundIndex >= round.length - 1) {
+            showResult();
+            return;
+        }
+        roundIndex += 1;
+        renderQuestion();
+    };
+    restartBtn.onclick = startRound;
+    resultExitBtn.onclick = hideSpecial;
     modeButtons.forEach((button) => {
         button.onclick = () => setVisibleFaces(Number(button.dataset.sixFaces));
     });

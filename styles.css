@@ -280,6 +280,10 @@ twisty-player[data-td-fallback] {
     background:#f8fbff; color:#52657a; font-size:13px; font-weight:800; cursor:pointer;
 }
 .sixFaceModes button.active { border-color:#1b5eb5; background:#1b5eb5; color:#fff; }
+.sixRoundStats {
+    display:flex; justify-content:space-between; gap:12px; margin:0 0 12px;
+    color:#607287; font-size:13px; font-weight:800;
+}
 .sixQuestionCard { padding:20px; border-radius:14px; background:#f8fbff; }
 .sixQuestionPrompt { margin-bottom:16px; color:#0f2341; font-size:17px; font-weight:800; text-align:center; }
 .sixStickerDiagram { min-height:76px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
@@ -301,6 +305,19 @@ twisty-player[data-td-fallback] {
     border:none; border-radius:999px; background:#1b5eb5; color:#fff;
     font-size:15px; font-weight:800; cursor:pointer;
 }
+.six-result-card { max-width: 360px; text-align: center; }
+.sixResultPercent {
+    margin: 10px 0 4px; color: #1b5eb5;
+    font-size: 58px; font-weight: 900; line-height: 1;
+}
+.sixResultDetail { color: #607287; font-size: 15px; }
+.sixResultActions { display:flex; gap:10px; margin-top:22px; }
+.sixResultActions button {
+    flex:1; padding:11px 12px; border-radius:10px;
+    font-size:14px; font-weight:800; cursor:pointer;
+}
+.sixResultPrimary { border:none; background:#1b5eb5; color:#fff; }
+.sixResultSecondary { border:1px solid #cbdceb; background:#fff; color:#52657a; }
 
 /* 公式库项目选择：图标 + 名称，点开卡片切换 */
 .formulaLibraryBar { display: flex; justify-content: center; margin: 0 0 16px; }

@@ -258,3 +258,27 @@
   选择题密度增加，训练反馈和“下一题”流程不变。
 - 相关文件：`src/sixStickerTraining.js`、`training.html`、`styles.css`、
   `tests/six-sticker-training.test.mjs`、`README.md`、`docs/ai/architecture.md`。
+
+## 2026-11-29 六格训练状态改为直接取自 PLL 公式
+
+- 状态：已采纳
+- 背景：自行组合面行会得到不符合 PLL 公式卡片的状态；方向也应按整层顺时针旋转，
+  而不是混用 U、U'、U2 字符串。
+- 决定：先由 PLL 公式反推并规范化到黄顶绿前，再从公式卡对应的四个侧面抽取
+  顶层贴纸；随机执行 0–3 次 U 顺时针旋转，最后按 4/3/2 面难度随机遮盖。
+- 影响：四面模式保持中心 9 格黄色、外圈 12 格且红橙蓝绿各 3；二面仍为相邻
+  两面 6 格。选项和反馈流程不变。
+- 相关文件：`src/sixStickerTraining.js`、`tests/six-sticker-training.test.mjs`、
+  `training.html`、`docs/ai/architecture.md`。
+
+## 2026-11-29 六格训练增加 21 题轮次统计
+
+- 状态：已采纳
+- 背景：逐题练习没有固定回合和结果反馈，无法衡量本轮识别正确率。
+- 决定：每轮将三阶 PLL 的 21 个位次洗牌，每个恰好出现一次；训练界面持续
+  显示当前题号和本轮正确率。最后一题点击“查看本轮结果”后弹出正确率卡片，
+  显示答对数 / 21 和百分比，并支持再来一轮或返回普通训练。
+- 影响：只增加特殊训练的统计状态，不写入成绩或 localStorage；普通分组训练
+  不受影响。
+- 相关文件：`src/sixStickerTraining.js`、`training.html`、`styles.css`、
+  `tests/six-sticker-training.test.mjs`、`docs/ai/architecture.md`。

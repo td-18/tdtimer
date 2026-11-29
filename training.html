@@ -35,7 +35,7 @@
             <div>
                 <p class="sixStickerEyebrow">特殊训练</p>
                 <h2 id="sixStickerTitle">六格观察训练</h2>
-                <p>观察可见侧面的顶行，选择对应的三阶 PLL 公式名称。每次会随机应用 U、U' 或 U2 改变方向。</p>
+                <p>观察可见侧面的顶行，选择对应的三阶 PLL 公式名称。每轮 21 题，每次会随机顺时针旋转 0–3 次改变方向。</p>
             </div>
             <button type="button" id="btnExitSixSticker" class="sixStickerExit">返回普通训练</button>
         </div>
@@ -44,6 +44,10 @@
             <button type="button" class="active" data-six-faces="4">四面</button>
             <button type="button" data-six-faces="3">三面</button>
             <button type="button" data-six-faces="2">二面 · 六格</button>
+        </div>
+        <div class="sixRoundStats" aria-live="polite">
+            <span id="sixRoundProgress">第 1 / 21 题</span>
+            <span id="sixRoundAccuracy">本轮正确率 0%（0/0）</span>
         </div>
 
         <div class="sixQuestionCard">
@@ -126,6 +130,19 @@
                 <strong>六格观察训练</strong>
                 <span>从三阶 PLL 中出题，按 4 / 3 / 2 个可见侧面识别公式名称；八选一，顺转、逆转和两次转向随机。</span>
             </button>
+        </div>
+    </div>
+
+    <div id="sixResultModal" class="modal-card-overlay" role="dialog" aria-modal="true" aria-labelledby="sixResultTitle">
+        <div class="modal-card six-result-card">
+            <p class="sixStickerEyebrow">21 题完成</p>
+            <h3 id="sixResultTitle">本轮正确率</h3>
+            <div id="sixResultPercent" class="sixResultPercent">0%</div>
+            <p id="sixResultDetail" class="sixResultDetail">答对 0 / 21</p>
+            <div class="sixResultActions">
+                <button type="button" id="btnSixRoundRestart" class="sixResultPrimary">再来一轮</button>
+                <button type="button" id="btnSixRoundExit" class="sixResultSecondary">返回普通训练</button>
+            </div>
         </div>
     </div>
 </main>

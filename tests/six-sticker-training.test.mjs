@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 
 import {
     buildSixStickerQuestion,
+    createPllRound,
     pllObservationCells,
     pllObservationSVG,
+    roundAccuracy,
 } from "../src/sixStickerTraining.js";
 
 const CASES = [
@@ -18,6 +20,10 @@ const CASES = [
     ["Z", "M2 U2 M U M2 U M2 U M U"],
 ];
 const MANY_CASES = CASES.concat(CASES, CASES);
+const ROUND_CASES = Array.from({ length: 21 }, (_, index) => [
+    `PLL ${index + 1}`,
+    "R U R' U'",
+]);
 
 test("二面六格题只显示两个相邻侧面的顶行", () => {
     const question = buildSixStickerQuestion(MANY_CASES, {
@@ -40,7 +46,7 @@ test("选择题包含八个唯一 PLL 名称且包含正确答案", () => {
     assert.equal(question.options.includes(question.correctName), true);
 });
 
-test("题目会随机选择 U、U' 或 U2 调整观察方向", () => {
+test("题目会对 PLL 状态随机顺时针旋转 0 到 3 次", () => {
     const rotations = new Set();
     for (let i = 0; i < 12; i++) {
         let calls = 0;
@@ -51,9 +57,10 @@ test("题目会随机选择 U、U' 或 U2 调整观察方向", () => {
                 return ((i + calls) % 11) / 11;
             },
         });
-        rotations.add(question.rotation);
+        assert.equal(question.rotation, Array(question.rotationCount).fill("U").join(" "));
+        rotations.add(question.rotationCount);
     }
-    assert.deepEqual([...rotations].sort(), ["U", "U'", "U2"].sort());
+    assert.deepEqual([...rotations].sort(), [0, 1, 2, 3]);
 });
 
 test("三面随机隐藏一面，二面只保留相邻两面", () => {
@@ -100,4 +107,21 @@ test("四面题中心九格黄色，外圈红橙蓝绿各三格", () => {
     );
     assert.deepEqual(counts, { r: 3, f: 3, b: 3, l: 3 });
     assert.equal(question.facelets.slice(0, 9), "uuuuuuuuu");
+});
+
+test("每轮包含全部 21 个 PLL 且不重复", () => {
+    const round = createPllRound(ROUND_CASES, { random: () => 0.37 });
+    assert.equal(round.length, 21);
+    assert.equal(new Set(round.map(([name]) => name)).size, 21);
+    assert.deepEqual(
+        new Set(round.map(([name]) => name)),
+        new Set(ROUND_CASES.map(([name]) => name))
+    );
+});
+
+test("一轮正确率按答对数四舍五入", () => {
+    assert.equal(roundAccuracy(21, 21), 100);
+    assert.equal(roundAccuracy(17, 21), 81);
+    assert.equal(roundAccuracy(0, 21), 0);
+    assert.equal(roundAccuracy(0, 0), 0);
 });

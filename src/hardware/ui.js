@@ -46,6 +46,11 @@ export function initHardwareUI(timer) {
         statusEl.dataset.kind = kind;
     }
 
+    // 模块改为点击后才加载：初始化时恢复按钮、回到未连接状态，并带出缓存 MAC。
+    connectBtn.disabled = !supported;
+    setStatus("未连接", "idle");
+    if (!macInput.value) macInput.value = getCachedMac("");
+
     function appendLog(text) {
         const stamp = new Date().toLocaleTimeString("zh-CN", { hour12: false });
         logLines.push(`[${stamp}] ${text}`);
@@ -199,11 +204,8 @@ export function initHardwareUI(timer) {
         setStatus("已清除 MAC 缓存", "idle");
     });
 
-    // 打开弹窗时带出上次手输的地址
-    document.getElementById("navBluetooth").addEventListener("click", () => {
-        if (!macInput.value) macInput.value = getCachedMac("");
-    });
-
+    // 打开弹窗时的 MAC 已在初始化时带出；这里不再绑定 navBluetooth 点击，
+    // 避免和懒加载入口重复触发。
     renderInfo();
     return session;
 }

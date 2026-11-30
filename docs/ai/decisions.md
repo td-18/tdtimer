@@ -247,3 +247,19 @@
   不受影响。
 - 相关文件：`src/sixStickerTraining.js`、`training.html`、`styles.css`、
   `tests/six-sticker-training.test.mjs`、`docs/ai/architecture.md`。
+
+## 2026-11-30 计时页蓝牙模块改为点击后加载，worker 启动包首屏预下载
+
+- 状态：已采纳
+- 背景：首屏静态加载了 `src/hardware/` 约 72 KB 原始体积，但多数用户不会
+  使用蓝牙；打乱 worker 启动包原先要等主模块执行完才创建 worker 下载。
+- 决定：`src/timer-entry.js` 不再静态导入 `hardware/ui.js`，首次点击蓝牙按钮、
+  卡片打开时动态加载；加载期间显示“蓝牙模块加载中…”，失败后可再次点击重试。
+  `timer.html` 用 `rel="modulepreload"` 低优先级预下载 `worker.js` 及其静态依赖，
+  worker 创建时复用 HTTP 缓存；项目 provider 仍按选中项目懒加载。
+- 影响：计时页首屏少 11 个模块请求，主线程模块原始体积约从 172 KB 降至
+  100 KB；本地模拟 4G 网络下 DOMContentLoaded 中位数约 626 ms → 467 ms，
+  首次加载传输量约 250 KB → 188 KB（未压缩、未计 worker provider 与 CDN）。
+  蓝牙弹窗首次打开会多一次模块加载等待，已用状态文案提示。
+- 相关文件：`src/timer-entry.js`、`src/hardware/ui.js`、`timer.html`、
+  `docs/ai/architecture.md`。

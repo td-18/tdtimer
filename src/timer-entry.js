@@ -9,7 +9,6 @@ import {
     preloadLocalProvider,
     resetScrambleCache,
 } from "./scramble.js";
-import { initHardwareUI } from "./hardware/ui.js";
 import { renderFlatCube } from "./flatCubeView.js";
 
 window.onerror = function (msg) {
@@ -23,7 +22,38 @@ const timer = initTimer({
     onStart: prefetchNextScramble,
     onStop: genScr,
 });
-initHardwareUI(timer);
+
+// 蓝牙模块体积较大，首次点击蓝牙按钮（卡片打开时）再加载。
+let hardwareUI = null;
+
+function ensureHardwareUI() {
+    if (hardwareUI) return hardwareUI;
+
+    const statusEl = document.getElementById("btStatus");
+    const connectBtn = document.getElementById("btConnectBtn");
+    if (statusEl) {
+        statusEl.textContent = "蓝牙模块加载中…";
+        statusEl.dataset.kind = "idle";
+    }
+    if (connectBtn) connectBtn.disabled = true;
+
+    hardwareUI = import("./hardware/ui.js")
+        .then(({ initHardwareUI }) => initHardwareUI(timer))
+        .catch((error) => {
+            console.log("蓝牙模块加载失败", error);
+            hardwareUI = null;
+            if (statusEl) {
+                statusEl.textContent = "蓝牙模块加载失败，关闭卡片后重试";
+                statusEl.dataset.kind = "error";
+            }
+            return null;
+        });
+    return hardwareUI;
+}
+
+document.getElementById("navBluetooth").addEventListener("click", () => {
+    ensureHardwareUI();
+});
 
 const cube = document.getElementById("scrambleCube");
 renderFlatCube(cube, {

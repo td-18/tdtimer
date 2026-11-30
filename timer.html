@@ -6,6 +6,8 @@
 <title>TDtimer · 计时</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
+<!-- 首屏预下载打乱 worker 启动包，首个打乱请求直接复用缓存 -->
+<link rel="modulepreload" href="src/scramble/wca/worker.js" fetchpriority="low">
 </head>
 <body>
 <header class="app-header">

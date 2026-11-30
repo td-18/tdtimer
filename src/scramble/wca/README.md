@@ -375,7 +375,10 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
   （Kociemba 角块编号、csTimer 的 Pyraminx / Skewb 模型），代码为本地重写。
 - 4x4 的 `solver.js` 是 csTimer（GPLv3）的离线拼接版本，包含
   isaac / min2phase / mathlib / scramble_333_edit / scramble_444。
-- CubeRoot 公式数据已获得魔方根（CubeRoot）口头公开许可，书面许可待补。
+- CubeRoot 公式库按 CubeRoot Pro 会员特权转载：本人以年度会员身份从
+  CubeRoot 处转载公式库至本站；CubeRoot Pro 仅允许会员转载，本站无二次
+  下发公式库的权利。该限制仅针对公式库内容，项目自有代码仍按 GPL-3.0-only
+  分发。具体公式与 CubeRoot 官方说明见 https://cuberoot.me/zh/membership。
 
 当前项目按 GPLv3 开源，4x4 的 GPLv3 代码与整体许可兼容；如果以后需要闭源，
 再替换 4x4/FTO 的第三方求解器或做 clean-room 实现。

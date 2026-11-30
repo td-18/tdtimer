@@ -47,7 +47,11 @@ function directorySize(dir) {
 const solverSize = statSync(path.join(DIR, "solver.js")).size;
 const providerSize = statSync(path.join(DIR, "provider.js")).size;
 const modelSize = statSync(path.join(DIR, "model.js")).size;
+const piecesSize = statSync(path.join(DIR, "pieces.js")).size;
+const randomSize = statSync(path.join(DIR, "random.js")).size;
+const centersSize = statSync(path.join(DIR, "centers.js")).size;
 const verifySize = statSync(path.join(DIR, "verify.js")).size;
+const candidateSize = modelSize + piecesSize + randomSize + centersSize;
 const runtimeSize = solverSize + providerSize;
 const totalSize = directorySize(DIR);
 
@@ -81,9 +85,11 @@ console.log(`4x4 打乱基准：${COUNT} 次`);
 console.log(
     `代码体积：运行时 ${kb(runtimeSize)}（solver.js ${kb(solverSize)} + provider.js ${kb(
         providerSize
-    )}），候选模型 ${kb(modelSize)}（model.js），开发期 +${kb(verifySize)}（verify.js），目录合计 ${kb(
-        totalSize
-    )}`
+    )}），候选模块 ${kb(candidateSize)}（model ${kb(modelSize)} + pieces ${kb(
+        piecesSize
+    )} + random ${kb(randomSize)} + centers ${kb(centersSize)}），开发期 +${kb(
+        verifySize
+    )}（verify.js），目录合计 ${kb(totalSize)}`
 );
 console.log(
     `初始化：${initMs.toFixed(0)} ms，heap +${(

@@ -93,6 +93,8 @@ for (const face of FACES) {
     }
 }
 
+export const FACE_GEOMETRY = Object.freeze(GEOMETRY);
+
 function rotateVector(vector, axis, quarterTurns) {
     const [x, y, z] = vector;
     const turns = ((quarterTurns % 4) + 4) % 4;

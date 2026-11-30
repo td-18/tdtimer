@@ -67,12 +67,13 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
   - 一步大类卡片的 LS 状态 facelets 按 CubeRoot `categoryCardFacelets` 的规则生成；
   - `tools/lsll-zbls-keys.json` 是 CubeRoot 开源的 ZBLS/LSLL case 对应表
     （`core/packages/client/lib/lsll/zbls_algs.json`），用于两步列表和 case 定位。
-- 授权状态：
-  - 项目作者已向魔方根（CubeRoot）说明用途并取得公开公式数据的许可；
-  - 书面许可文件待补，后续放入 `licenses/` 或本文件附录；
-  - 书面许可需要明确允许在 GPLv3 下再分发；如果许可范围不兼容，
-    需要把该数据拆成单独许可或替换；
-  - 在书面文件补齐前，保留此说明和来源标注。
+- 转载与授权说明：
+  - 按 CubeRoot Pro 的会员特权说明，本人以 CubeRoot Pro 年度会员身份，
+    从 CubeRoot 处转载公式库至本站。
+  - CubeRoot Pro 仅允许会员转载，本站无二次下发的权利；该限制仅针对
+    CubeRoot 公式库内容，项目自有代码仍按 GPL-3.0-only 分发。
+  - 了解具体公式与 CubeRoot 官方说明，请查看
+    https://cuberoot.me/zh/membership
 - 说明：`data/cuberoot.js` 是从 CubeRoot API 导入的公式数据；
   `formulas.js` 中另有项目作者手工校对的公式。
 

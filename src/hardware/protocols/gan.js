@@ -10,7 +10,11 @@
 //   - 不做：陀螺仪联动、成绩回放、已复原自动停止
 
 import { cbcDecrypt, cbcEncrypt } from "../aes.js";
+import { BitReader } from "../codec/bit-reader.js";
 import { macToSalt } from "../mac.js";
+
+// 兼容旧入口：测试和外部调用仍可从 gan.js 取 BitReader
+export { BitReader };
 
 export const GAN_GEN2_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dc4179";
 export const GAN_GEN2_COMMAND_CHARACTERISTIC = "28be4a4a-cd67-11e9-a32f-2a2ae2dbcce4";
@@ -100,25 +104,6 @@ export function createEncrypter(mac, key = GAN_KEY_BASE, iv = GAN_IV_BASE) {
             return out;
         },
     };
-}
-
-export class BitReader {
-    constructor(bytes) {
-        this.bits = Array.from(bytes, (byte) => (byte + 0x100).toString(2).slice(1)).join("");
-    }
-
-    get(startBit, bitLength, littleEndian = false) {
-        if (bitLength <= 8) return parseInt(this.bits.slice(startBit, startBit + bitLength) || "0", 2);
-        if (bitLength === 16 || bitLength === 32) {
-            const buf = new Uint8Array(bitLength / 8);
-            for (let i = 0; i < buf.length; i++) {
-                buf[i] = parseInt(this.bits.slice(8 * i + startBit, 8 * i + startBit + 8), 2);
-            }
-            const dv = new DataView(buf.buffer);
-            return bitLength === 16 ? dv.getUint16(0, littleEndian) : dv.getUint32(0, littleEndian);
-        }
-        throw new Error("不支持的位宽");
-    }
 }
 
 function decodeFacelets(msg, offsets) {

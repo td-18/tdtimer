@@ -9,6 +9,7 @@
 | --- | --- |
 | `architecture.md` | 技术栈、模块职责、数据流、边界、术语 |
 | `bluetooth.md` | 蓝牙设备：协议、MAC 策略、计时联动、M1 范围与验证 |
+| `bluetooth-decode.md` | 蓝牙解码分层、逆向流程、fixture 契约与回放 |
 | `decisions.md` | TDtimer 的项目决策，只追加 |
 | `preferences.md` | 已迁移到资料库，仅保留入口 |
 | `workflow.md` | 已迁移到资料库，仅保留入口 |

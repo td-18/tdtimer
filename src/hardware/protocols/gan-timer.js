@@ -54,18 +54,10 @@ export const GAN_TIMER_STATE_NAME = {
     9: "设备复位",
 };
 
-// CRC-16/CCITT-FALSE：初值 0xFFFF，多项式 0x1021
-export function crc16ccitt(bytes, start = 0, end = bytes.length) {
-    let crc = 0xffff;
-    for (let i = start; i < end; i++) {
-        crc ^= (bytes[i] & 0xff) << 8;
-        for (let bit = 0; bit < 8; bit++) {
-            crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-            crc &= 0xffff;
-        }
-    }
-    return crc;
-}
+// CRC-16/CCITT-FALSE：实现放在 codec/crc.js，这里保留旧导出入口
+import { crc16ccitt } from "../codec/crc.js";
+
+export { crc16ccitt };
 
 // 校验 0xFE 帧；CRC 只覆盖 [2, len-2)，与 gan-web-bluetooth 一致
 export function isTimerFrame(bytes) {

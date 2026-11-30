@@ -24,46 +24,8 @@ import {
     subscribe,
     watchForMac,
 } from "./transport.js";
-import { detectProfile, requestOptions } from "./registry.js";
-import {
-    GAN_GEN2_COMMAND_CHARACTERISTIC,
-    GAN_GEN2_SERVICE,
-    GAN_GEN2_STATE_CHARACTERISTIC,
-    GAN_GEN3_COMMAND_CHARACTERISTIC,
-    GAN_GEN3_SERVICE,
-    GAN_GEN3_STATE_CHARACTERISTIC,
-    GAN_GEN4_COMMAND_CHARACTERISTIC,
-    GAN_GEN4_SERVICE,
-    GAN_GEN4_STATE_CHARACTERISTIC,
-    createDriver,
-    createEncrypter,
-} from "./protocols/gan.js";
-import {
-    GAN_TIMER_SERVICE,
-    GAN_TIMER_STATE_CHARACTERISTIC,
-    GAN_TIMER_TIME_CHARACTERISTIC,
-    parseRecordedTimes,
-    parseTimerFrame,
-} from "./protocols/gan-timer.js";
+import { requestOptions, resolveProfile } from "./registry.js";
 import { clearMac, getDeviceMac, normalizeMac, resolveMac, saveMac } from "./mac.js";
-
-const CUBE_ENDPOINTS = {
-    2: {
-        service: GAN_GEN2_SERVICE,
-        command: GAN_GEN2_COMMAND_CHARACTERISTIC,
-        state: GAN_GEN2_STATE_CHARACTERISTIC,
-    },
-    3: {
-        service: GAN_GEN3_SERVICE,
-        command: GAN_GEN3_COMMAND_CHARACTERISTIC,
-        state: GAN_GEN3_STATE_CHARACTERISTIC,
-    },
-    4: {
-        service: GAN_GEN4_SERVICE,
-        command: GAN_GEN4_COMMAND_CHARACTERISTIC,
-        state: GAN_GEN4_STATE_CHARACTERISTIC,
-    },
-};
 
 const GARBAGE_FRAME_LIMIT = 40;
 
@@ -168,7 +130,7 @@ export class HardwareSession extends EventTarget {
         }
         this.services = services;
 
-        const profile = detectProfile(services.map((service) => service.uuid));
+        const profile = resolveProfile(services.map((service) => service.uuid));
         if (!profile) {
             macWatch.stop();
             const list = services.map((service) => service.uuid).join(", ");
@@ -184,10 +146,10 @@ export class HardwareSession extends EventTarget {
         try {
             if (profile.kind === "gan-timer") {
                 macWatch.stop();
-                await this._attachTimer(services);
+                await this._attachTimer(services, profile);
             } else {
                 const advertised = await macWatch.mac;
-                await this._attachCube(services, profile.gen, {
+                await this._attachCube(services, profile, {
                     typed: macInput,
                     advertised,
                     cached: cachedMac,
@@ -217,16 +179,16 @@ export class HardwareSession extends EventTarget {
         return { profile, deviceName, mac: this.mac, macSource: this.macSource };
     }
 
-    async _attachTimer(services) {
-        const service = findService(services, GAN_TIMER_SERVICE);
+    async _attachTimer(services, profile) {
+        const service = findService(services, profile.service);
         if (!service) throw new Error("找不到 GAN 计时器服务");
-        const stateChar = await getCharacteristic(service, GAN_TIMER_STATE_CHARACTERISTIC);
+        const stateChar = await getCharacteristic(service, profile.state);
         this._unsubscribe = await subscribe(stateChar, (bytes) => this._onTimerBytes(bytes));
 
         try {
-            const timeChar = await getCharacteristic(service, GAN_TIMER_TIME_CHARACTERISTIC);
+            const timeChar = await getCharacteristic(service, profile.time);
             const view = await timeChar.readValue();
-            const times = parseRecordedTimes(dataViewToBytes(view));
+            const times = profile.parseRecordedTimes(dataViewToBytes(view));
             if (times) {
                 this.timer.previousTimes = times.previousTimes;
                 this.timer.recordedTime = times.displayTime;
@@ -238,10 +200,9 @@ export class HardwareSession extends EventTarget {
         }
     }
 
-    async _attachCube(services, gen, ctx) {
-        const endpoints = CUBE_ENDPOINTS[gen];
-        const service = findService(services, endpoints.service);
-        if (!service) throw new Error(`找不到 GAN Gen${gen} 服务`);
+    async _attachCube(services, profile, ctx) {
+        const service = findService(services, profile.service);
+        if (!service) throw new Error(`找不到 GAN Gen${profile.gen} 服务`);
 
         const resolved = resolveMac({
             typed: ctx.typed,
@@ -261,23 +222,23 @@ export class HardwareSession extends EventTarget {
         // 等第一帧成功解出再写缓存，避免把错误 MAC 存下来
         this._macSaved = false;
 
-        this.encrypter = createEncrypter(resolved.mac);
-        this.driver = createDriver(gen);
+        this.encrypter = profile.createCodec(resolved.mac);
+        this.driver = profile.createDriver();
 
-        const commandChar = await getCharacteristic(service, endpoints.command);
-        const stateChar = await getCharacteristic(service, endpoints.state);
+        const commandChar = await getCharacteristic(service, profile.command);
+        const stateChar = await getCharacteristic(service, profile.state);
         this._writer = createWriter(commandChar);
 
         this._unsubscribe = await subscribe(stateChar, (bytes) => this._onCubeBytes(bytes));
 
         // 先要硬件信息，再要面片和电量；面片回来之前的转动会被固件忽略
-        this._sendCubeCommand(this.driver.command("hardware"));
-        this._sendCubeCommand(this.driver.command("facelets"));
-        this._sendCubeCommand(this.driver.command("battery"));
+        profile.initCommands.forEach((name) => {
+            this._sendCubeCommand(this.driver.command(name));
+        });
     }
 
     _onTimerBytes(bytes) {
-        const frame = parseTimerFrame(bytes);
+        const frame = this.profile && this.profile.parseFrame ? this.profile.parseFrame(bytes) : null;
         if (!frame) {
             this._emit("log", { direction: "?", text: `无法校验的计时器帧：${bytesToHex(bytes)}` });
             return;

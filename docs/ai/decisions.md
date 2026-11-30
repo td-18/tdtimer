@@ -18,6 +18,25 @@
 - 相关文件：
 ```
 
+## 2026-11-26 蓝牙解码分层与 fixture 回放
+
+- 状态：已采纳（P1）
+- 背景：GAN 计时器 / 魔方的连接、解密、位解析和状态汇总都挤在 `session.js`，
+  新增品牌要改会话层；真机日志只有弹窗 40 行，逆向结论无法固化成测试。
+- 决定：
+  - 新增 `profiles.js` 设备画像，集中服务 UUID、特征、编解码器工厂和初始命令；
+    `session.js` 只按画像流程走。
+  - 新增 `codec/bit-reader.js`、`codec/crc.js`，驱动复用通用位读取与校验。
+  - 新增 `replay.js`，fixture 走与真机相同的解密 / 驱动路径；
+    补 `tests/hardware-replay.test.mjs`。
+  - 逆向流程和 fixture 契约写入 `docs/ai/bluetooth-decode.md`。
+- 影响：GAN 行为、公开常量、MAC 策略和计时联动不变；现有测试导入路径保持兼容
+  （`gan.js` 仍导出 `BitReader`，`gan-timer.js` 仍导出 `crc16ccitt`）。
+  本轮不新增品牌、不做浏览器抓包工作台。
+- 相关文件：`src/hardware/profiles.js`、`codec/*`、`replay.js`、`registry.js`、
+  `session.js`、`protocols/gan.js`、`protocols/gan-timer.js`、
+  `tests/hardware-replay.test.mjs`、`docs/ai/bluetooth-decode.md`。
+
 ## 2026-11-25 MAC 自动解析与错误自愈
 
 - 状态：已采纳

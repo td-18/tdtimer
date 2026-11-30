@@ -3,6 +3,9 @@
 M1 = GAN 智能计时器打通闭环 + GAN 智能魔方连通探测（MAC 自动解析 + 手输兜底）。
 不改构建方式：全部原生 ES Module，无新增运行时依赖。
 
+解码分层、逆向流程和 fixture 契约见
+[`bluetooth-decode.md`](./bluetooth-decode.md)。
+
 ## 范围与现状
 
 - 分支：`蓝牙尝试`（已合入 M1，真机联调待做）。
@@ -23,8 +26,11 @@ M1 = GAN 智能计时器打通闭环 + GAN 智能魔方连通探测（MAC 自动
 ```text
 src/hardware/
   transport.js          Web Bluetooth 封装：请求 / 连接 / 订阅 / 写队列 / 广播 MAC
-  registry.js           名称前缀 + 服务 UUID → 设备画像
+  profiles.js           设备画像：服务、特征、编解码器工厂、初始命令
+  registry.js           名称前缀 + 服务 UUID → 画像匹配与请求参数
   session.js            连接流程、事件流、设备状态汇总
+  replay.js             fixture → 与真机相同的解码路径
+  codec/                通用编解码：bit-reader.js、crc.js
   mac.js                MAC 解析链、倒序盐、localStorage 缓存
   aes.js                同步 AES-128-CBC（FIPS-197 向量自测）
   protocols/
@@ -34,7 +40,8 @@ src/hardware/
 ```
 
 测试：`tests/hardware-aes.test.mjs`、`hardware-gan-timer.test.mjs`、
-`hardware-mac.test.mjs`、`hardware-gan-cube.test.mjs`。
+`hardware-mac.test.mjs`、`hardware-gan-cube.test.mjs`、
+`hardware-replay.test.mjs`。
 
 ## 协议要点
 

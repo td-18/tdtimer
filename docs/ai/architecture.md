@@ -64,8 +64,11 @@ src/
     selftest.js       solver.html 自检
   hardware/           蓝牙设备（M1：GAN 计时器 + GAN 魔方）
     transport.js      Web Bluetooth 封装：请求 / 连接 / 订阅 / 写队列
+    profiles.js       设备画像：服务、特征、编解码器工厂、初始命令
     registry.js       名称前缀 + 服务 UUID → 设备画像
     session.js        连接流程、事件流、设备状态汇总
+    replay.js         fixture → 与真机相同的解码路径
+    codec/            通用位读取与校验（bit-reader.js、crc.js）
     mac.js            MAC 解析与 localStorage 缓存
     aes.js            同步 AES-128-CBC
     protocols/        gan-timer.js、gan.js
@@ -157,6 +160,9 @@ docs/                 项目文档与 AI 文档库
 - 魔方：MAC 解析链（手输 / 广播包 / 设备名 / 缓存）→ 倒序盐派生 AES key/iv
   → 解密通知 → `gan.js` 解码硬件 / 电量 / 面片 / 转动，汇总到 `session.cube`。
 - 未连接时完全不介入计时；协议细节见 [`bluetooth.md`](./bluetooth.md)。
+- 解码分层：`transport → profiles → codec → protocols → session`；驱动保持纯函数，
+  开发期抓包用 `replay.js` 回放。分层与 fixture 契约见
+  [`bluetooth-decode.md`](./bluetooth-decode.md)。
 
 ## 不能碰的地方
 

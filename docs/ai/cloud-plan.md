@@ -35,8 +35,11 @@
 - 本项目是 GPL-3.0-only。收费本身不违反 GPL，前端继续公开源码。
 - 服务端代码不对外分发时，GPL 不强制公开（这点与 AGPL 不同）；不要把
   AGPL 代码混进来，否则整条服务链路都要开源。
-- **商业化前必须补齐 CubeRoot / 魔方根公式数据的书面商用授权**；
-  目前只有口头公开许可。4x4 求解器来自 csTimer（GPLv3），搬运时注意来源。
+- CubeRoot / 魔方根公式库按 CubeRoot Pro 会员特权转载：本人以年度会员身份
+  从 CubeRoot 处转载公式库至本站；CubeRoot Pro 仅允许会员转载，本站无二次
+  下发公式库的权利。该限制仅针对公式库内容，项目自有代码仍按 GPL-3.0-only
+  分发。具体公式与 CubeRoot 官方说明见 https://cuberoot.me/zh/membership。
+  4x4 求解器来自 csTimer（GPLv3），搬运时注意来源。
 
 ## 架构
 

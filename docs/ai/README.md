@@ -9,7 +9,6 @@
 | --- | --- |
 | `architecture.md` | 技术栈、模块职责、数据流、边界、术语 |
 | `decisions.md` | TDtimer 的项目决策，只追加 |
-| `cloud-plan.md` | 会员、服务端求解、API 与数据表规划（暂缓，条件触发） |
 | `preferences.md` | 已迁移到资料库，仅保留入口 |
 | `workflow.md` | 已迁移到资料库，仅保留入口 |
 

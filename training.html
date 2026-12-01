@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>TDtimer · 训练</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script src="data/cuberoot.js"></script>
+<script src="data/lsll.js"></script>
+<script src="formulas.js"></script>
+</head>
+<body>
+<header class="app-header">
+    <a class="module-exit" href="index.html" aria-label="退出训练并返回首页">← 退出</a>
+    <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · 训练</span></span>
+</header>
+
+<main class="page">
+    <div class="trainerPanel">
+        <span class="trainer-label">分组训练</span>
+        <select id="trainGroupSelect" aria-label="选择训练分组">
+            <option value="">选择分组</option>
+        </select>
+        <select id="trainSetSelect" aria-label="选择训练套" disabled>
+            <option value="">整个分组</option>
+        </select>
+        <button type="button" id="btnStartTrain" disabled>开始训练</button>
+        <button type="button" id="btnStopTrain" class="stop-btn">停止训练</button>
+        <button type="button" id="btnSpecialTrain" class="special-train-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="specialTrainingModal">特殊训练</button>
+    </div>
+
+    <section id="sixStickerTraining" class="sixStickerTraining" aria-labelledby="sixStickerTitle" hidden>
+        <div class="sixStickerHeader">
+            <div>
+                <p class="sixStickerEyebrow">特殊训练</p>
+                <h2 id="sixStickerTitle">六格观察训练</h2>
+                <p>观察可见侧面的顶行，选择对应的三阶 PLL 公式名称。每轮 21 题，每次会随机顺时针旋转 0–3 次改变方向。</p>
+            </div>
+            <button type="button" id="btnExitSixSticker" class="sixStickerExit">返回普通训练</button>
+        </div>
+
+        <div class="sixFaceModes" role="group" aria-label="观察面数">
+            <button type="button" class="active" data-six-faces="4">四面</button>
+            <button type="button" data-six-faces="3">三面</button>
+            <button type="button" data-six-faces="2">二面 · 六格</button>
+        </div>
+        <div class="sixRoundStats" aria-live="polite">
+            <span id="sixRoundProgress">第 1 / 21 题</span>
+            <span id="sixRoundAccuracy">本轮正确率 0%（0/0）</span>
+        </div>
+
+        <div class="sixQuestionCard">
+            <p class="sixQuestionPrompt">这个平面图的公式名称是什么？</p>
+            <div id="sixStickerDiagram" class="sixStickerDiagram"></div>
+            <div id="sixStickerAnswers" class="sixStickerAnswers" aria-label="PLL 名称选项"></div>
+            <p id="sixStickerFeedback" class="sixStickerFeedback" role="status" aria-live="polite"></p>
+            <button type="button" id="btnSixStickerNext" class="sixNextBtn" hidden>下一题</button>
+        </div>
+    </section>
+
+    <div id="trainBar">
+        <span id="trainBarText">训练中</span>
+        <button type="button" id="btnExitTrain">退出训练</button>
+    </div>
+
+    <div class="timer-layout">
+        <div class="left-col">
+            <div class="panel-toggle">
+                <button type="button" id="btnStatTab" class="active">统计</button>
+                <button type="button" id="btnHistoryTab">成绩</button>
+            </div>
+
+            <div id="statPanel">
+                <table>
+                    <tr><th>单次</th><th>当前</th><th>最佳</th></tr>
+                    <tr><td>单次</td><td id="curSingle">-</td><td id="bestSingle">-</td></tr>
+                    <tr><td>mo3</td><td id="mo3">-</td><td id="bestMo3">-</td></tr>
+                    <tr><td>ao5</td><td id="ao5">-</td><td id="bestAo5">-</td></tr>
+                    <tr><td>ao12</td><td id="ao12">-</td><td id="bestAo12">-</td></tr>
+                    <tr><td>ao50</td><td id="ao50">-</td><td id="bestAo50">-</td></tr>
+                    <tr><td>ao100</td><td id="ao100">-</td><td id="bestAo100">-</td></tr>
+                </table>
+            </div>
+
+            <div id="historyPanel">
+                <div class="history-head">
+                    <span class="history-hint">点击记录查看打乱</span>
+                    <button type="button" id="clearRecordsBtn">清空</button>
+                </div>
+                <div id="historyList"></div>
+            </div>
+        </div>
+
+        <div class="right-col">
+            <div class="scramble-wrap">
+                <div id="scrambleText" class="scramble">请选择训练分组</div>
+                <button type="button" id="newScrambleBtn">next</button>
+                <div id="warnMsg" class="warn-text"></div>
+            </div>
+
+            <div id="timerWrap">
+                <div id="timeDisplay">0.00</div>
+            </div>
+
+            <div id="scrambleViewer">
+                <div id="scrambleCube" class="flatCubeStage"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="detailModal">
+        <button class="detail-close" id="closeDetailBtn">×</button>
+        <h3>成绩详情</h3>
+        <div class="detail-scramble" id="detailScramble">打乱公式...</div>
+        <div class="detail-date" id="detailDate">日期...</div>
+        <div id="detailPenaltyBtns">
+            <button type="button" class="penalty-btn" data-act="p2">+2</button>
+            <button type="button" class="penalty-btn" data-act="dnf">DNF</button>
+            <button type="button" class="penalty-btn" data-act="clear">清除</button>
+            <button type="button" class="del-btn" data-act="del">删除</button>
+        </div>
+    </div>
+
+    <div id="specialTrainingModal" class="modal-card-overlay" role="dialog" aria-modal="true" aria-labelledby="specialTrainingTitle">
+        <div class="modal-card special-training-card">
+            <button type="button" class="modal-card-close" id="btnCloseSpecialTrainingModal" aria-label="关闭特殊训练">×</button>
+            <h3 id="specialTrainingTitle">特殊训练</h3>
+            <button type="button" id="btnStartSixSticker" class="special-training-option">
+                <strong>六格观察训练</strong>
+                <span>从三阶 PLL 中出题，按 4 / 3 / 2 个可见侧面识别公式名称；八选一，顺转、逆转和两次转向随机。</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="sixResultModal" class="modal-card-overlay" role="dialog" aria-modal="true" aria-labelledby="sixResultTitle">
+        <div class="modal-card six-result-card">
+            <p class="sixStickerEyebrow">21 题完成</p>
+            <h3 id="sixResultTitle">本轮正确率</h3>
+            <div id="sixResultPercent" class="sixResultPercent">0%</div>
+            <p id="sixResultDetail" class="sixResultDetail">答对 0 / 21</p>
+            <div class="sixResultActions">
+                <button type="button" id="btnSixRoundRestart" class="sixResultPrimary">再来一轮</button>
+                <button type="button" id="btnSixRoundExit" class="sixResultSecondary">返回普通训练</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script type="module" src="src/training-entry.js"></script>
+</body>
+</html>

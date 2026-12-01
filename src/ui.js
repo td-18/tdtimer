@@ -1,26 +1,14 @@
 // 页面导航与魔方项目下拉（WCA 全部 17 个项目）
 import { pList, state } from "./state.js";
 
-export function showPage(id, clearTabs = false) {
-    document.querySelectorAll(".page").forEach((p) => (p.style.display = "none"));
-    const page = document.getElementById(id);
-    if (page) page.style.display = "block";
-    if (clearTabs) {
-        document.querySelectorAll(".tab button").forEach((b) => b.classList.remove("active"));
+export function getPuzzleNotice(puzzle) {
+    if (puzzle && (puzzle.local === "444" || puzzle.eventId === "444")) {
+        return "四阶打乱仅供个人计时训练，不适合正式 WCA 比赛。";
     }
-}
-
-export function showTab(id) {
-    document.querySelectorAll(".tab button").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === id);
-    });
-    showPage(id);
+    return "";
 }
 
 export function initNav() {
-    document.querySelectorAll(".tab button").forEach((btn) => {
-        btn.onclick = () => showTab(btn.dataset.tab);
-    });
     // 蓝牙、设置均以卡片弹窗展示
     const bindCardModal = (modalId, buttonId, closeBtnId) => {
         const modal = document.getElementById(modalId);
@@ -56,11 +44,20 @@ export function initNav() {
 export function initPuzzleDropdown(onChange) {
     const btn = document.getElementById("puzzleMainBtn");
     const list = document.getElementById("puzzleDropdownList");
+    const notice = document.getElementById("puzzleNotice");
     let open = false;
+
+    const updateNotice = (puzzle) => {
+        if (!notice) return;
+        const text = getPuzzleNotice(puzzle);
+        notice.textContent = text;
+        notice.hidden = !text;
+    };
 
     // 菜单由 pList 动态生成，新增项目时只改 state.js，不会和 HTML 顺序脱节。
     while (list.firstChild) list.removeChild(list.firstChild);
     btn.textContent = state.puzzle.name;
+    updateNotice(state.puzzle);
 
     const close = () => {
         open = false;
@@ -92,6 +89,7 @@ export function initPuzzleDropdown(onChange) {
             close();
             btn.textContent = puzzle.name;
             options.forEach((o) => o.classList.toggle("active", o === opt));
+            updateNotice(puzzle);
             await onChange(puzzle);
         };
 

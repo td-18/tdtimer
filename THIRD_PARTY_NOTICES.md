@@ -17,6 +17,22 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
     求解算法本身未修改。
   - 对应源码可从上述仓库获取；本项目也随附完整 `solver.js`。
 
+## gan-web-bluetooth
+
+- 来源：https://github.com/afedotov/gan-web-bluetooth
+- 作者：Andy Fedotov
+- 许可：MIT
+- 使用位置：
+  - `src/hardware/protocols/gan.js`（Gen2 / Gen3 / Gen4 协议与密钥常量）
+  - `src/hardware/protocols/gan-timer.js`（计时器帧与 CRC）
+- 说明：
+  - 按 MIT 许可改写为原生 ES Module：移除 RxJS、去掉异步驱动，
+    把事件解析改为纯函数；帧格式、位偏移、CRC 覆盖范围与密钥派生方式
+    与该库保持一致。
+  - GAN Gen2-4 的 AES 密钥基底属于互操作性常量，由社区逆向得到，
+    仅用于与设备通讯；集中放在 `gan.js` 顶部，便于日后替换。
+  - 对应源码可从上述仓库获取。
+
 ## min2phase
 
 - 来源：https://github.com/cs0x7f/min2phase

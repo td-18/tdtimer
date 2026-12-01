@@ -3,7 +3,7 @@
 // 规则基线：WCA Regulations 2026-04-01，17 个官方项目。
 // 说明：
 // - 盲拧/单拧/多盲复用 3x3 打乱，FMC 不设专职打乱员（但仍需要 3x3 打乱）。
-// - 4x4 在 M3 接入本地随机状态求解器；4BLD 仍走 legacy 随机朝向。
+// - 4x4 在 M3 接入本地离线随机状态池；4BLD 仍走 legacy 随机朝向。
 // - Clock / Square-1 在 M2 接入本地随机状态；5x5/6x6/7x7 在 M3 接入随机转动。
 // - FTO 当前不在官方项目列表，预留在 2027 WCA 更新后启用。
 
@@ -37,7 +37,7 @@ export const SCRAMBLERS = Object.freeze({
         label: "4x4x4",
         legacyEventId: "444",
         local: LOCAL_STATUS.READY,
-        note: "M3 本地 4x4 随机状态求解器（reduction + 3x3）",
+        note: "M3 本地 4x4 离线随机状态池（20,000 条，按需加载分片）",
     }),
     "555": Object.freeze({
         id: "555",
@@ -144,7 +144,7 @@ export const EVENTS = Object.freeze([
         nameZh: "四阶",
         scrambler: "444",
         legacyEventId: "444",
-        note: "M0 沿用现有实现",
+        note: "本地离线随机状态池；仅供个人计时训练",
     }),
     defineEvent("555", {
         name: "5x5x5 Cube",

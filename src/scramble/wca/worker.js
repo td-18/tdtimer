@@ -2,7 +2,7 @@
 //
 // 只负责：能力查询、事件初始化、调用已注册的 provider、结构校验、取消。
 // M1 的本地 provider：333 / 222 / pyra / skewb；clock / sq1 / minx 为架构占位，
-// generate 返回 DELEGATE_LEGACY；4x4 仍由主线程 client 走 legacy。
+// generate 返回 DELEGATE_LEGACY；4x4 由本地离线随机状态池 provider 负责。
 
 import {
     ERROR_CODES,

@@ -20,7 +20,7 @@ M0 搭好了事件注册、规则、worker 协议、主线程客户端和 legacy
 | 5x5 | **ready（M3）** | 60 步本地随机转动，最多两层宽 |
 | 6x6 | **ready（M3）** | 80 步本地随机转动，最多三层宽 |
 | 7x7 | **ready（M3）** | 100 步本地随机转动，最多三层宽 |
-| 4x4 | **ready（M3）** | 本地随机状态求解器（reduction + 3x3），40–50 步 |
+| 4x4 | **ready（M3）** | 读取 20,000 条离线随机状态池，按需加载 20 个分片 |
 | 4BLD / 5BLD | legacy | 随机朝向交给 cubing.js；4BLD/5BLD 复用 4x4/5x5 但会委托 legacy |
 | FTO | **reserved** | 默认拒绝，等 2027 WCA 更新后再启用 |
 
@@ -68,7 +68,7 @@ src/scramble/wca/
     lib/perm.js   排列 rank/unrank 等共用工具
     333/          二阶段求解器
     222/          全表 BFS 最优解
-    444/          离线打包的 4x4 随机状态求解器
+    444/          4x4 离线随机状态池、格式校验与运行时 provider
     pyra/         全表 BFS 最优解
     skewb/        全表 BFS 最优解
     clock/        Clock 线性代数随机状态生成器（M2）
@@ -249,13 +249,49 @@ Phase 1 / Phase 2 IDA*，随机状态后求解并取逆。
 
 ### 4x4
 
-`puzzles/444/` 使用离线打包的 4x4 随机状态求解器：
+当前运行时已改为个人计时用离线随机状态池：
 
-- 首次初始化中心/棱块剪枝表，约 1.5–2 s；
-- 初始化阶段通过 worker progress 上报 `init` 百分比；
-- 表在同一 worker 内缓存，后续生成约 150–250 ms；
-- 输出 40–50 步的随机状态打乱；
+- `provider.js` 不再导入 `solver.js`；
+- `pool.js` 从 `alphabet.js` 读取动作表，不加载整个贴纸模型；
+- 每把按需获取一个约 45 KB 的二进制分片；
+- 池失败时返回 `DELEGATE_LEGACY`，由 cubing.js 降级；
+- 四阶打乱仅供个人计时训练，不适合正式 WCA 比赛；
+- 标准池 manifest 记录 SHA-256、字母表指纹、seed 和生成器版本；
+- 旧 version=1 manifest 缺新字段时兼容加载，只有 SHA/字母表指纹不匹配才拒绝；
+- manifest 恢复后会对限流期间缓存但未验证的分片补做校验；
+- 失败抽样索引最多重试 2 次，持续坏片会被丢弃并告警，不会永久钉死队列；
+- `randomIndex` 只影响带放回模式，无放回模式可用 `shuffleSource(bound)` 复现整轮顺序。
+
+`puzzles/444/solver.js` 现在只用于开发期生成池：
+
+- 首次初始化中心/棱块剪枝表实测 1395 ms；
+- 同一常驻 worker 只初始化一次，后续单条生成 median 165 ms、p95 699 ms；
+- 250 entry task、8 workers、seed `20261201` 生成 20,000 条实测 661.3 s，
+  30.24 条/秒，峰值进程 RSS 1716.4 MB；
+- 相同 task 配置切到 12 workers 实测 616.1 s，峰值进程 RSS 2826.3 MB；
+- 上一轮整分片任务实测 792.9 s；历史上引用的 489 s 是首个分片开始落盘后的下界，
+  不是满池总时长，不能与完整墙钟直接比较；
+- 输出平均 44.64 步的随机状态打乱；
 - 4BLD 需要随机朝向，仍委托 legacy。
+
+池命中在本地 `readFileSync` 下本轮实测 median 1.5 ms、p95 3.0 ms，
+这组数字不含网络。Chromium 经真实 `data/` HTTP 路径复测：
+
+- 冷服务首个请求：`import pool.js` 47.7 ms，首次 `next()` 64.0 ms
+  （含拉取 manifest、分片和 `crypto.subtle` SHA-256 校验），
+  后续 `next()` 为 10.2 ms；
+- 服务缓存已预热、页面重载后：import 22.9 ms，首次 `next()` 60.4 ms，
+  后续 `7.9 ms`。
+
+先前的同页热缓存口径为 import 15.5 ms、首次 `next()` 19.6 ms。两者不是同一测量
+条件：`next()` 会重新拉取 no-store manifest 和命中分片，独立页面无法完全复用
+同一池实例的状态。最新 20,000 条全模型发布校验在临时池和替换后真实目录分别为
+37.25 s / 37.89 s。
+
+运行时替换层本轮 28.5 KB 包含 `provider.js`、`pool.js`、`pool-format.js`、
+`alphabet.js` 与共享 `rng.js`；其中 `pool.js` 18.1 KB。旧“四文件 19.0 KB”
+漏计了约 2.8 KB 的 `rng.js`，本轮失败队列、缓存补验和可注入洗牌源又增加了体积。
+每步 6-bit 位打包已否决，因为 gzip 后体积反而增加 10.5%。
 
 ### 5x5 / 6x6 / 7x7
 
@@ -285,12 +321,12 @@ Phase 1 / Phase 2 IDA*，随机状态后求解并取逆。
 
 ### 实测数据
 
-Node 22 / Chromium 实测，运行间会波动：
+Node 22/24 与 Chromium 实测，运行间会波动：
 
 | 项目 | 状态空间 | 表构建（Node） | 表构建（浏览器） | 打乱长度 | 单次生成 |
 |---|---|---|---|---|---|
 | 2x2 | 3,674,160 | 约 2.9–4.6 s | 约 5.1–8.2 s | 平均约 9.0，最大 10–11 | < 2 ms |
-| 4x4 | 随机状态 | 约 1.5–2 s（首次） | 约 2–4 s（首次） | 约 40–50 步 | 约 150–250 ms |
+| 4x4 | 离线随机状态池 | 运行时无建表 | 运行时无建表 | 本轮基准平均 45.1 步 | 本地命中 median 1.5 ms（不含网络）；HTTP 冷服务首次 73.1 ms，页面重载热服务首次 72.4 ms |
 | Pyraminx | 933,120 可达 | 约 0.25–0.3 s | 约 0.3–0.9 s | 平均约 7.4–7.8，最大 9 | < 2 ms |
 | Skewb | 3,149,280 可达 | 约 1.9–2.4 s | 约 3.4–5.8 s | 平均约 8.3–8.5，最大 9–10 | < 5 ms |
 | Clock | 12^14 | 无表 | 无表 | 约 9–14 个非零动作 | 约 50–150 ms |
@@ -329,6 +365,8 @@ node --test tests/*.test.mjs
 - `tests/wca-m2-clock.test.mjs`：Clock 线性代数、记号/引脚、provider 输出
 - `tests/wca-m2-sq1.test.mjs`：Square-1 形状/排列表、随机状态、`/` 规则、provider 输出
 - `tests/wca-m3-444.test.mjs`：4x4 随机状态、缓存、初始化进度
+- `tests/wca-444-*.test.mjs`：4x4 模型、池格式、manifest/SHA、抽样并发和生成器
+- `tests/wca-444-pool-real.test.mjs`：真实发布池、SHA-256、20,000 条全局唯一性
 - `tests/wca-m3-bigcube.test.mjs`：5x5/6x6/7x7 步数、记法、同轴过滤、5BLD 委托
 - `tests/wca-m4-minx.test.mjs`：Megaminx 7 行格式、77 步、provider 输出
 - `tests/wca-m1-scaffold.test.mjs`：provider 注册表、全部本地项目 ready、scaffold 工厂
@@ -356,11 +394,12 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
   但长度分布仍可能与 TNoodle 不同。
 - Megaminx 是 Pochmann 随机转动，不是随机状态；这是 WCA 4b3e 允许的做法。
 - 5x5/6x6/7x7 是随机转动，不是随机状态；这是 WCA 4b3e 允许的做法。
-- 4x4 本地求解器为离线打包的第三方实现（csTimer，GPLv3），M5 许可审计时
-  需要确认分发许可或替换为 clean-room 实现。
+- 4x4 离线生成器来自第三方实现（csTimer，GPLv3），运行时只读取公开静态池；
+  M5 许可审计时仍需确认分发许可或替换为 clean-room 实现。
 - 4BLD/5BLD 仍走 legacy 的随机朝向；4x4/5x5 provider 收到 `randomOrientation` 会委托。
-- `rules.js` 只能验证记法结构；本地 provider 会用自己的距离表保证 4b3 最小步数，
-  legacy 路径仍只能给 `MIN_MOVES_NOT_VERIFIED` 警告。
+- `rules.js` 只能验证记法结构；本地 BFS provider 用自己的距离表保证 4b3 最小步数，
+  4x4 离线池在生成和发布校验阶段做贴纸模型复核，legacy 路径仍只能给
+  `MIN_MOVES_NOT_VERIFIED` 警告。
 - 3BLD / 3Multi 仍走 legacy 的随机朝向；本地 3x3 provider 不处理 `randomOrientation`。
 
 ## 许可提醒

@@ -2,10 +2,10 @@
 
 ## 技术栈
 
-- 纯静态站点：`index.html` + `styles.css` + 原生 ES Module，无打包、无构建。
+- 纯静态站点：四个入口 HTML + `styles.css` + 原生 ES Module，无打包、无构建。
 - 部署：Cloudflare Pages，推送即上线。
-- 外部能力：cubing.js 通过 CDN（`https://cdn.cubing.net/v0/...`）提供
-  3D `twisty-player`、公式状态计算和部分打乱兜底，必须有降级。
+- 外部能力：cubing.js 通过 CDN 提供部分打乱兜底、公式 3D 和 SQ1 状态计算；
+  打乱和 3D 加载均有 5 秒超时，公式 3D 失败时降级为平面图。
 - 目标环境：手机 Chrome / Safari，触控优先；桌面可用。
 - 测试：Node 内置 `node --test`，不安装额外测试框架。
 - 静态检查：ESLint（仅开发期，`npm run lint`），只做正确性检查，不参与
@@ -14,7 +14,11 @@
 ## 目录与模块
 
 ```text
-index.html            单页入口：计时页 + 公式库页 + 弹窗
+index.html            首页：计时 / 公式 / 训练三个入口板块
+timer.html            计时入口：计时、蓝牙、设置
+formula.html          公式入口：公式库浏览
+training.html         训练入口：现有分组 / 套训练 + 计时记录
+favicon.svg           本地图标
 styles.css            全站样式
 formulas.js           公式数据，挂到 window.FormulaDB
 data/
@@ -22,19 +26,28 @@ data/
   lsll.js             LSLL 两步数据与分类元数据
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
 src/
-  main.js             入口装配，绑定顶层事件
+  timer-entry.js      计时页装配
+  formula-entry.js    公式页装配
+  training-entry.js   训练页装配
+  main.js             旧入口兼容，转发到 timer-entry
+  loadGuard.js        Promise 超时保护
+  flatCubeView.js     本地六面平面展开图渲染
+  twistyView.js       cubing.js 3D 异步加载与平面图降级
+  algInverse.js       不依赖 CDN 的公式求逆
+  lsllLoader.js       一步 LSLL 大类文件按需加载
   state.js            全局状态、17 个项目列表、常量、兜底公式
   storage.js          localStorage 安全读写（失败静默降级）
   stats.js            mo3 / aoN / 最佳成绩计算
   records.js          成绩存取、列表、详情、+2 / DNF / 删除
   timer.js            计时状态机、观察、触控 / 键盘输入
   ui.js               页签与项目下拉
-  scramble.js         打乱调度、cubing.js 加载、训练打乱
-  formula.js          公式库浏览、状态卡、3D 演示、训练模式
+  scramble.js         计时页打乱调度、cubing.js 超时与本地降级
+  formula.js          公式库浏览、状态卡与 3D 演示
+  training.js         训练分组、套选择与训练题生成
   formulaSets.js      项目分组 / 套的元数据
   formulaFamilies.js  家族分类规则（ZBLL、COLL 等）
   algNotation.js      公式记号、视角与项目映射
-  cubeThumb.js        平面 / 3D 缩略图绘制
+  cubeThumb.js        平面缩略图、六面展开图与贴纸模拟
   sq1Thumb.js         SQ1 自绘缩略图与黑白平面图
   puzzleIcons.js      WCA 项目图标
   scramble/wca/       本地 WCA 打乱引擎
@@ -49,11 +62,34 @@ src/
     cases.js          公式与状态互转
     llcases.js        顶层状态类别（OLL / PLL / COLL / ELL）
     selftest.js       solver.html 自检
+  hardware/           蓝牙设备（M1：GAN 计时器 + GAN 魔方）
+    transport.js      Web Bluetooth 封装：请求 / 连接 / 订阅 / 写队列
+    profiles.js       设备画像：服务、特征、编解码器工厂、初始命令
+    registry.js       名称前缀 + 服务 UUID → 设备画像
+    session.js        连接流程、事件流、设备状态汇总
+    replay.js         fixture → 与真机相同的解码路径
+    codec/            通用位读取与校验（bit-reader.js、crc.js）
+    mac.js            MAC 解析与 localStorage 缓存
+    aes.js            同步 AES-128-CBC
+    protocols/        gan-timer.js、gan.js
+    ui.js             蓝牙弹窗与计时联动
 tests/                node:test 纯逻辑测试
 tools/                本地静态服务器、数据抓取、浏览器冒烟页
-worker/               云端 API（暂缓，不参与前端构建）
+  worker/               云端 API（暂缓，不参与前端构建）
 docs/                 项目文档与 AI 文档库
 ```
+
+### 页面加载边界
+
+- 首页不加载 `data/`、应用模块或 cubing.js；六面展开图是内联 SVG。
+- 计时页只加载计时、成绩、打乱与平面状态图，不加载公式数据；蓝牙模块
+  在首次点击蓝牙按钮、卡片打开时按需加载，不进入首屏主链路。
+- 计时页在 HTML 中低优先级 `modulepreload` 打乱 worker 启动包，首把打乱
+  直接复用缓存；各项目 provider 仍在选中项目时按需加载。
+- 公式页加载 `data/cuberoot.js`、`data/lsll.js`、`formulas.js` 和公式浏览模块，
+  不加载计时、成绩或蓝牙。
+- 训练页加载公式数据、训练、计时和成绩，不加载 WCA worker；训练题由公式求逆生成。
+- 三个功能页通过普通链接互相跳转，不保留旧的单页 Tab 状态。
 
 ## 关键数据流
 
@@ -74,7 +110,7 @@ docs/                 项目文档与 AI 文档库
 - 本地引擎：`src/scramble/wca/`，worker 中按项目 provider 求随机状态，
   超时或失败时回退 cubing.js。
 - 请求带序号（`genToken`），快速切项目 / 连点 next 时丢弃过期结果。
-- 训练模式下打乱来自当前训练分组 / 套的公式。
+- 训练题不由计时页的打乱模块生成，见下文“训练”。
 
 ### 公式库
 
@@ -83,8 +119,30 @@ docs/                 项目文档与 AI 文档库
 - 浏览结构：状态卡 → 公式 + 3D 演示；三级 / 二阶部分分类多一层家族。
 - 状态与缩略图：由公式反推状态，平面图 / 3D 按分类规则选择；
   SQ1 使用自绘缩略图；缩略图进入视口前不创建 3D 场景。
+- cubing.js 的 `twisty-player` 异步加载；失败时显示平面状态图。
 - 分页只用于 LSLL；其他分类一次展示全部状态。
 - 详细绘制规则见 [`../formula-thumbnails.md`](../formula-thumbnails.md)。
+
+### 训练
+
+- 训练页复用公式库的项目、分组与套元数据；一步 LSLL 默认先按族等概率抽族，
+  只加载命中的一个族，再在族内均匀抽 case，保持原有训练统计语义。调用点可把
+  `distribution` 显式改为 `"case"`，按族条目数加权，使全部 case 等概率；
+  两者是不同的训练出题规则，切换需用户确认。候选族始终来自
+  `window.LSLLDB.families` 元数据，未加载的族也参与选族。全量加载入口仍保留，
+  供显式需要全部公式的路径使用。
+- 训练题从当前分组 / 套随机公式生成，通过 `algInverse.js` 求逆作为打乱。
+- 训练页用一个连续页面选择分组、启动训练、计时和记录成绩；功能页之间不再提供跳转按钮。
+- 训练成绩继续使用 `td_records_<puzzle>_<group>[_<cat>]`，计时规则与普通计时相同。
+- 计时器通过回调接入下一步：计时页生成下一把 WCA 打乱，训练页生成下一道训练题。
+- 特殊训练目前只有“六格观察训练”：从三阶 PLL 的 21 个位次生成状态，
+  先规范化到 PLL 公式卡方向，再随机顺时针旋转 0–3 次；只显示 4、3 或
+  2 个相邻侧面的顶层贴纸。
+- 图形以黄色 3×3 顶面为中心，只在外圈绘制可见侧面的顶行。
+- 二面模式固定为 6 个贴纸；八个选项包含一个正确 PLL 名称和七个干扰项，
+  答题后锁定选项、显示正确 / 错误反馈，再由“下一题”生成新状态。
+- 一轮从 21 个 PLL 位次洗牌开始，每个位次只出现一次；界面显示题号和实时
+  正确率，第 21 题后显示本轮正确率卡片，支持再来一轮或返回普通训练。
 
 ### 求解器
 
@@ -99,6 +157,20 @@ docs/                 项目文档与 AI 文档库
 - 三者职责分开：候选生成只回答“族内、限长能算出什么”；完整解不保证短，
   也不受动作族 / 筛选限制；DR 只负责到达 G1，不继续解完。
   `solver.html` 的“产出类型”用来切换。
+
+### 蓝牙设备（M1）
+
+- 入口：`index.html` 的 `#bluetoothModal`，装配在 `src/hardware/ui.js`。
+- 连接：`session.connect()` 先 `requestDevice`，再按 primary service UUID
+  交给 `registry.detectProfile()` 判定是 GAN 计时器还是 Gen2/3/4 魔方。
+- 计时器：订阅 `fff5`，解析 0xFE 帧；状态变化经 `timer.external`
+  驱动 ready / start / stop，不改键盘与触控路径。
+- 魔方：MAC 解析链（手输 / 广播包 / 设备名 / 缓存）→ 倒序盐派生 AES key/iv
+  → 解密通知 → `gan.js` 解码硬件 / 电量 / 面片 / 转动，汇总到 `session.cube`。
+- 未连接时完全不介入计时；协议细节见 [`bluetooth.md`](./bluetooth.md)。
+- 解码分层：`transport → profiles → codec → protocols → session`；驱动保持纯函数，
+  开发期抓包用 `replay.js` 回放。分层与 fixture 契约见
+  [`bluetooth-decode.md`](./bluetooth-decode.md)。
 
 ## 不能碰的地方
 
@@ -117,6 +189,9 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
 # 纯逻辑测试
 node --test tests/*.test.mjs
 
+# 蓝牙协议测试（不出现在测试真机，只验证解码）
+node --test tests/hardware-*.test.mjs
+
 # 静态检查（首次先 npm install）
 npm run lint
 
@@ -124,6 +199,13 @@ npm run lint
 node tools/fetch-lsll-full.mjs
 node tools/fetch-lsll-full.mjs ap am f
 ```
+
+本地服务是单线程串行 accept，不代表线上并发性能。Windows PowerShell 5.1
+没有 `BrotliStream` 时默认使用进程内 gzip；`?enc=br` 才显式测试 Node Brotli
+后备。压缩结果按“文件路径 + 修改时间 + 长度 + 编码”缓存到系统临时目录，
+原子写入，并在服务退出时删除本次会话缓存。进程被强杀后留下的其他会话目录，
+会在下次启动时惰性清理；只删除修改时间早于 24 小时且能成功删除的目录。
+非法百分号路径和 `GetFullPath` 失败统一返回 404，不会直接断开连接。
 
 ## 术语
 
@@ -145,3 +227,52 @@ node tools/fetch-lsll-full.mjs ap am f
 | CO / EO / CP / EP | 角定向 / 棱定向 / 角排列 / 棱排列 |
 | CS / CSP | SQ1 形状 / 形状加配色 |
 | OBL | SQ1 顶层与底层排列 |
+
+## 4x4 个人计时随机状态池
+
+- 运行时 `puzzles/444/provider.js` 加载 `pool.js`；`pool.js` 只依赖
+  `pool-format.js`、`alphabet.js` 和随机源，不导入 `solver.js` 或贴纸模型。
+- 四阶池包含 20,000 条离线随机状态打乱，拆为 20 个分片；每个分片 1,000 条，
+  原始体积约 45–46 KB。
+- 第一次四阶打乱按全局随机索引只下载命中的分片；默认缓存全部 20 片，
+  整池原始字节实测 918,921 B。缓存保存原始视图与 `Uint32Array` 条目偏移，
+  不再把每片 1,000 条 materialize 成 JS 数组。
+- 新默认不传上限（`DEFAULT_CACHE_LIMIT = CHUNK_COUNT`）跑 21,000 题实测：
+  命中率 99.9%、分片加载 / 题 0.001、每题传输 44 B、平均 0.010 ms、
+  median 0.003 ms、堆 16.9 MB；改前默认 4 片对应 20% / 0.80 / 36,757 B /
+  2.38 ms / 65.3 MB。显式传 20 的旧探针测得 21.1 MB（复测 17.2 MB）/
+  0.013 ms，保留为历史口径，不再代表当前默认。
+- 浏览器新默认 50 题发出 19 次分片请求、命中 19 个不同分片；批量 20 题为
+  22 ms（改前 175.1 ms），单题 median 6 ms、p95 14.6 ms、max 85.2 ms，
+  manifest 请求 1 次，控制台 0 error / 0 warning。旧 LRU=4 的 41 次请求 /
+  18 个不同分片 / 逐题 median 10 ms / max 109.8 ms 仅作历史对照；旧判断
+  误以为少缓存更省内存，实际反复下载和 `Array.from` 解码产生更多堆垃圾。
+- 同一分片并发请求共享缓存 promise，只调用一次 loader；加载或校验失败会删除
+  promise，后续请求可再次发起，避免瞬时失败被永久缓存成 rejected。
+- 加载分片时校验 manifest 参数、条目数、SHA-256 与动作字母表指纹；必需字段
+  矛盾、版本不支持或指纹 / SHA 不匹配时拒绝并走 legacy。可选字段暂时缺失只告警，
+  manifest 瞬时失败不永久缓存，最多每 20 次出乱或 60 秒重试。manifest 恢复后，
+  不会主动扫描缓存，而是在下次访问该分片时懒触发补验。两个已知盲区：限流窗口
+  内加载且此后不再访问的分片不会补验；manifest 缺 `alphabetHash` 时，窗口内
+  入缓存的条目会标为 `checkedManifest=true`，之后拿到完整 manifest 也不会重做
+  字母表指纹校验。指纹是编译期常量，风险接近 0，记录但不额外扫描。
+- 抽样默认无放回，使用一轮 `Uint16Array` Fisher–Yates 洗牌和同步游标；
+  同一轮内不重复，跨轮重新洗牌；新轮第一条若等于上一把实际展示的索引，
+  会与另一随机位置交换，保持每轮完整排列且避免跨轮直接相邻重复。
+  `shuffleSource(bound)` 可注入以复现顺序，`randomIndex` 仅用于带放回模式。
+  标准池顺序数组约占 40 KB。
+- 失败索引最多重试 2 次，之后丢弃并累计到 `droppedIndexCount()`；超过池尺寸 5%
+  时告警。manifest 尺寸变化会立即清空旧失败队列，永久坏片不会钉死 4x4 provider。
+- 分片失败或格式错误时 provider 返回 `DELEGATE_LEGACY`，由 cubing.js 降级。
+- 四阶打乱仅供个人计时训练，不适合正式 WCA 比赛。
+- `solver.js` 仅作为离线池生成工具依赖；运行时替换层实测 31.9 KB，
+  含共享 `rng.js`，其中 `pool.js` 本身约 20.6 KB；比改前 28.5 KB
+  增加 3.4 KB，用于零拷贝偏移索引、promise 去重和跨轮守卫。
+- 2026-12-01 以 seed `20261201`、8 workers、task size 250 重新生成 20,000 条：
+  总墙钟 661.3 s、30.24 条/秒、峰值进程 RSS 1,716.4 MB；8 个 worker 各完成
+  10 个 task，init 均为 1 次，并行利用率 97.8%。
+- Chromium 冷服务为 import 47.7 ms、首次 `next()` 64.0 ms、后续 10.2 ms；
+  服务预热并重载页面后为 import 22.9 ms、首次 `next()` 60.4 ms、后续 7.9 ms。
+  控制台 0 error / 0 warning，真实链路未请求 `solver.js`。
+- 替换前后各做一次 20,000 条全模型校验：临时池 37.25 s，真实目录 37.89 s。
+- `centers.js` 已改为紧凑 typed-array A*，作为后续本地完整求解基础。

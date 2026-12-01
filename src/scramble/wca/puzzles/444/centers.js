@@ -105,6 +105,22 @@ for (let color = 0; color < COLOR_COUNT; color++) {
 }
 
 const POSITIONS_BY_COLOR = Array.from({ length: COLOR_COUNT }, () => []);
+const CENTER_SCRATCH = new Uint8Array(CENTER_COUNT);
+
+function packCenterState(centers, out = new Uint32Array(3)) {
+    out.fill(0);
+    for (let slot = 0; slot < CENTER_COUNT; slot++) {
+        out[slot >> 3] |= centers[slot] << ((slot & 7) * 3);
+    }
+    return out;
+}
+
+function unpackCenterState(packed, out = new Uint8Array(CENTER_COUNT)) {
+    for (let slot = 0; slot < CENTER_COUNT; slot++) {
+        out[slot] = (packed[slot >> 3] >> ((slot & 7) * 3)) & 7;
+    }
+    return out;
+}
 
 function heuristic(centers) {
     for (let color = 0; color < COLOR_COUNT; color++) POSITIONS_BY_COLOR[color].length = 0;
@@ -133,57 +149,208 @@ function applyMove(centers, move) {
     return next;
 }
 
+function applyPackedStateMove(packed, move, out = new Uint32Array(3)) {
+    unpackCenterState(packed, CENTER_SCRATCH);
+    out.fill(0);
+    for (let slot = 0; slot < CENTER_COUNT; slot++) {
+        const color = CENTER_SCRATCH[CENTER_SRC[move * CENTER_COUNT + slot]];
+        out[slot >> 3] |= color << ((slot & 7) * 3);
+    }
+    return out;
+}
+
 function isRedundant(lastMove, move) {
     if (lastMove < 0) return false;
+    // 本求解器只看每个面最终拥有的中心颜色集合。审计范围内（见
+    // docs/ai/decisions.md），同面外层 / 宽层可约化，相对面可按轴排序；
+    // 完整 24 槽状态空间仍未证明，因此这里不能外推为通用魔方动作化简。
     const lastFace = Math.floor(lastMove / 3);
     const face = Math.floor(move / 3);
     if (lastFace === face) return true;
     return lastFace % 3 === face % 3 && lastFace >= face;
 }
 
-function stateKey(centers) {
-    return String.fromCharCode(...centers);
-}
-
-class MinHeap {
+class PackedNodePool {
     constructor() {
-        this.items = [];
+        this.words = new Uint32Array(4096 * 3);
+        this.g = new Int32Array(4096);
+        this.f = new Float64Array(4096);
+        this.parent = new Int32Array(4096);
+        this.move = new Int8Array(4096);
+        this.size = 0;
     }
 
-    get size() {
-        return this.items.length;
+    ensureCapacity(required) {
+        if (required <= this.g.length) return;
+        let capacity = this.g.length;
+        while (capacity < required) capacity *= 2;
+
+        const words = new Uint32Array(capacity * 3);
+        words.set(this.words);
+        this.words = words;
+
+        const g = new Int32Array(capacity);
+        g.set(this.g);
+        this.g = g;
+
+        const f = new Float64Array(capacity);
+        f.set(this.f);
+        this.f = f;
+
+        const parent = new Int32Array(capacity);
+        parent.set(this.parent);
+        this.parent = parent;
+
+        const move = new Int8Array(capacity);
+        move.set(this.move);
+        this.move = move;
+    }
+
+    add(packed, g, f, parent, move) {
+        this.ensureCapacity(this.size + 1);
+        const index = this.size++;
+        const offset = index * 3;
+        this.words[offset] = packed[0];
+        this.words[offset + 1] = packed[1];
+        this.words[offset + 2] = packed[2];
+        this.g[index] = g;
+        this.f[index] = f;
+        this.parent[index] = parent;
+        this.move[index] = move;
+        return index;
+    }
+
+    word(index, offset) {
+        return this.words[index * 3 + offset];
+    }
+
+    unpack(index, out) {
+        const offset = index * 3;
+        return unpackCenterState(this.words.subarray(offset, offset + 3), out);
+    }
+}
+
+class PackedVisitedTable {
+    constructor(pool) {
+        this.pool = pool;
+        this.slots = new Int32Array(8192);
+        this.mask = this.slots.length - 1;
+        this.count = 0;
+    }
+
+    hash(w0, w1, w2) {
+        let hash = Math.imul(w0 ^ (w1 >>> 16) ^ w2, 0x9e3779b1);
+        hash ^= hash >>> 16;
+        return hash & this.mask;
+    }
+
+    find(w0, w1, w2) {
+        let slot = this.hash(w0, w1, w2);
+        for (;;) {
+            const node = this.slots[slot];
+            if (node === 0) return slot;
+            const nodeId = node - 1;
+            if (
+                this.pool.word(nodeId, 0) === w0 &&
+                this.pool.word(nodeId, 1) === w1 &&
+                this.pool.word(nodeId, 2) === w2
+            ) {
+                return slot;
+            }
+            slot = (slot + 1) & this.mask;
+        }
+    }
+
+    nodeAt(slot) {
+        const value = this.slots[slot];
+        return value === 0 ? -1 : value - 1;
+    }
+
+    setNode(slot, nodeId) {
+        if (this.slots[slot] === 0) this.count++;
+        this.slots[slot] = nodeId + 1;
+        if (this.count * 10 >= this.slots.length * 6) this.grow();
+    }
+
+    ensureCapacity() {
+        if ((this.count + 1) * 10 >= this.slots.length * 6) this.grow();
+    }
+
+    grow() {
+        const slots = new Int32Array(this.slots.length * 2);
+        const mask = slots.length - 1;
+        this.mask = mask;
+        this.count = 0;
+
+        for (const value of this.slots) {
+            if (value === 0) continue;
+            const nodeId = value - 1;
+            const w0 = this.pool.word(nodeId, 0);
+            const w1 = this.pool.word(nodeId, 1);
+            const w2 = this.pool.word(nodeId, 2);
+            let slot = this.hash(w0, w1, w2);
+            while (slots[slot] !== 0) slot = (slot + 1) & mask;
+            slots[slot] = value;
+            this.count++;
+        }
+        this.slots = slots;
+    }
+}
+
+class NodeHeap {
+    constructor(pool) {
+        this.items = new Int32Array(4096);
+        this.pool = pool;
+        this.size = 0;
+    }
+
+    ensureCapacity(required) {
+        if (required <= this.items.length) return;
+        let capacity = this.items.length;
+        while (capacity < required) capacity *= 2;
+        const items = new Int32Array(capacity);
+        items.set(this.items);
+        this.items = items;
+    }
+
+    less(a, b) {
+        const fa = this.pool.f[a];
+        const fb = this.pool.f[b];
+        return fa < fb || (fa === fb && a < b);
     }
 
     push(node) {
-        const items = this.items;
-        items.push(node);
-        let index = items.length - 1;
+        this.ensureCapacity(this.size + 1);
+        let index = this.size++;
+        this.items[index] = node;
         while (index > 0) {
             const parent = (index - 1) >> 1;
-            if (items[parent].f <= items[index].f) break;
-            [items[parent], items[index]] = [items[index], items[parent]];
+            if (!this.less(node, this.items[parent])) break;
+            this.items[index] = this.items[parent];
             index = parent;
         }
+        this.items[index] = node;
     }
 
     pop() {
-        const items = this.items;
-        const top = items[0];
-        const last = items.pop();
-        if (items.length) {
-            items[0] = last;
-            let index = 0;
-            for (;;) {
-                const left = index * 2 + 1;
-                const right = left + 1;
-                let smallest = index;
-                if (left < items.length && items[left].f < items[smallest].f) smallest = left;
-                if (right < items.length && items[right].f < items[smallest].f) smallest = right;
-                if (smallest === index) break;
-                [items[smallest], items[index]] = [items[index], items[smallest]];
-                index = smallest;
+        const top = this.items[0];
+        const last = this.items[--this.size];
+        if (!this.size) return top;
+
+        let index = 0;
+        for (;;) {
+            const left = index * 2 + 1;
+            if (left >= this.size) break;
+            const right = left + 1;
+            let child = left;
+            if (right < this.size && this.less(this.items[right], this.items[left])) {
+                child = right;
             }
+            if (!this.less(this.items[child], last)) break;
+            this.items[index] = this.items[child];
+            index = child;
         }
+        this.items[index] = last;
         return top;
     }
 }
@@ -199,52 +366,57 @@ function solveWithWeight(centers, weight, nodeLimit) {
     const initial = heuristic(centers);
     if (initial.max === 0) return { moves: [], nodes: 0 };
 
-    const open = new MinHeap();
-    const start = {
-        centers,
-        g: 0,
-        h: initial.max,
-        f: weight * initial.score,
-        last: -1,
-        parent: null,
-        move: -1,
-    };
+    const packed = packCenterState(centers);
+    const pool = new PackedNodePool();
+    const visited = new PackedVisitedTable(pool);
+    const open = new NodeHeap(pool);
+    const nextPacked = new Uint32Array(3);
+    const start = pool.add(packed, 0, weight * initial.score, -1, -1);
+    const startSlot = visited.find(packed[0], packed[1], packed[2]);
+    visited.setNode(startSlot, start);
     open.push(start);
 
-    const best = new Map([[stateKey(centers), 0]]);
     let nodes = 0;
 
     while (open.size && nodes < nodeLimit) {
         const node = open.pop();
+        const nodeSlot = visited.find(
+            pool.word(node, 0),
+            pool.word(node, 1),
+            pool.word(node, 2)
+        );
+        if (visited.nodeAt(nodeSlot) !== node) continue;
         nodes++;
 
         for (let move = 0; move < MOVE_COUNT; move++) {
-            if (isRedundant(node.last, move)) continue;
+            const lastMove = node === start ? -1 : pool.move[node];
+            if (isRedundant(lastMove, move)) continue;
 
-            const next = applyMove(node.centers, move);
-            const g = node.g + 1;
-            const key = stateKey(next);
-            const previous = best.get(key);
-            if (previous !== undefined && previous <= g) continue;
-            best.set(key, g);
+            pool.unpack(node, CENTER_SCRATCH);
+            applyPackedStateMove(packCenterState(CENTER_SCRATCH, packed), move, nextPacked);
+            const g = pool.g[node] + 1;
+            visited.ensureCapacity();
+            const nextSlot = visited.find(nextPacked[0], nextPacked[1], nextPacked[2]);
+            const previousNode = visited.nodeAt(nextSlot);
+            if (previousNode >= 0 && pool.g[previousNode] <= g) continue;
 
-            const h = heuristic(next);
-            const child = {
-                centers: next,
+            unpackCenterState(nextPacked, CENTER_SCRATCH);
+            const h = heuristic(CENTER_SCRATCH);
+            const child = pool.add(
+                nextPacked,
                 g,
-                h: h.max,
-                f: g + weight * h.score,
-                last: move,
-                parent: node,
-                move,
-            };
+                g + weight * h.score,
+                node,
+                move
+            );
+            visited.setNode(nextSlot, child);
 
             if (h.max === 0) {
                 const moves = [];
                 let current = child;
-                while (current && current.move >= 0) {
-                    moves.push(current.move);
-                    current = current.parent;
+                while (current >= 0 && pool.move[current] >= 0) {
+                    moves.push(pool.move[current]);
+                    current = pool.parent[current];
                 }
                 moves.reverse();
                 return { moves, nodes };
@@ -303,3 +475,9 @@ export function getCenterStats() {
 }
 
 export { MOVE_NAMES };
+
+export const __test = Object.freeze({
+    packCenterState,
+    unpackCenterState,
+    applyPackedStateMove,
+});

@@ -263,3 +263,262 @@
   蓝牙弹窗首次打开会多一次模块加载等待，已用状态文案提示。
 - 相关文件：`src/timer-entry.js`、`src/hardware/ui.js`、`timer.html`、
   `docs/ai/architecture.md`。
+## 2026-11-30 四阶运行时改为个人计时随机状态池
+
+- 状态：已采纳
+- 背景：中心安全宏与有界 Beam 在真实随机状态上只能稳定配对 3–4/12，
+  扩大搜索深度仍不能覆盖完整棱翼配对。
+- 决定：运行时改为读取离线随机状态池；原本的 csTimer 拼接求解器只用于
+  开发期生成数据，不再被 provider 导入。四阶每把只按需加载一个二进制分片，
+  池失败时交给 cubing.js。
+- 影响：运行时四阶代码约 20 KB，最大分片约 45 KB；100 次池命中 median
+  约 1.6 ms、p95 约 5.5 ms，GC 后 heap 约 7.3 MB。分片缓存使用最多 4 片
+  LRU，避免长会话把整池留在内存。池是公开静态数据，因此四阶打乱仅供个人
+  计时训练，不适合正式 WCA 比赛。
+- 相关文件：`src/scramble/wca/puzzles/444/provider.js`、`pool.js`、
+  `pool-format.js`、`tools/generate-444-pool.mjs`、`data/scramble-pools/444/`、
+  `src/ui.js`、`timer.html`。
+
+## 2026-12-01 四阶池发布校验、确定性生成与压缩传输
+
+- 状态：已采纳（P0/P1）
+- 背景：现有 version=1 池可运行，但缺少真实发布测试、manifest 证据链和可复现
+  生成；41 个 LSLL 文件在本地静态服务中也没有压缩传输。生成器每片重初始化浪费
+  大量时间，跨片重复会直接丢弃整轮。
+- 决定：
+  - 保持 TD44 version=1 分片格式与旧 manifest 兼容；新 manifest 增加
+    `alphabetHash`、`generatorVersion`、`nodeVersion`、`seed`、`moveCount`。
+  - 运行时校验条目数、manifest 参数、SHA-256 和字母表指纹；缺字段只告警，
+    SHA/指纹不匹配才拒绝并委托 legacy。动作名字唯一来源迁移到 `alphabet.js`。
+  - 池抽样默认无放回，索引在异步加载前同步占用；已用超过 90% 后重置。
+  - 生成器改为常驻 worker，每个 worker 只初始化一次；在模块加载前替换随机源，
+    按固定分片分配和顺序提交保证同 seed 的分片产物一致。
+  - 本地静态服务按 `Accept-Encoding` 提供 brotli/gzip；旧 Windows PowerShell
+    缺少 `BrotliStream` 时使用 `tools/serve-brotli.mjs` 的 Node 内置 zlib 流式后备。
+- 影响：20,000 条全模型发布校验实测 48.92 s；500 条快检 1.44 s。运行时替换层
+  不再加载 `model.js`，四文件总量实测 19.0 KB，其中 `pool.js` 11.6 KB。
+  新增校验逻辑抵消了部分拆包收益，当前没有为追求约 11 KB 而压缩源码。
+- 相关文件：`src/scramble/wca/puzzles/444/alphabet.js`、`model.js`、`pool.js`、
+  生成/校验/基准工具、`tools/serve.ps1`、`tools/serve-brotli.mjs`、4x4 测试、
+  项目 README 与 `docs/ai/architecture.md`。
+
+## 2026-12-01 四阶长会话抽样与本地服务实测修复
+
+- 状态：已采纳（P1/P2）
+- 背景：旧无放回抽样在已用比例升高后仍随机重抽三次，模拟 40,000 次调用时
+  首次在第 2,574 次抛错，抛错率 19.8%；本地服务端口冲突时会让未监听的
+  accept 循环热刷异常。PS 5.1 的 Brotli 后备每请求 spawn Node，`hp.js`
+  gzip 116 ms，而 Brotli 需 1,659 ms。已提交池还缺 `alphabetHash`，
+  首次 manifest 失败会永久关闭证据链。
+- 决定：
+  - 无放回抽样改为每轮 `Uint16Array` Fisher–Yates 顺序和同步游标；同一轮
+    不重复，跨轮重新洗牌，标准池约 40 KB。带放回模式最多避重三次后接受。
+  - `next()` 先等待 manifest 确定池尺寸，再同步推进游标；必需字段、版本或
+    指纹矛盾保持拒绝，fetch / JSON / 可选字段瞬时失败限流重试，不永久缓存。
+  - manifest 缺指纹只告警一次。已提交旧池只补
+    `alphabetHash: "e31003fd"` 和值为 `null` 的历史元数据，所有 `.bin` 不动。
+  - 本地服务绑定失败立即退出；PS 5.1 默认进程内 gzip，只有 `?enc=br` 才走
+    Node Brotli 后备。压缩产物原子缓存到系统临时目录，ETag 带编码标识，
+    所有可压缩响应都发 `Vary: Accept-Encoding`，相同请求异常按次数节流。
+- 影响：25,000 次连续抽样测试无抛错；真实池 500 条快检通过，三片加载的
+  `alphabetHash` 告警为 0。`hp.js` 默认 gzip 首次 122.5 ms（209,177 B），
+  同文件缓存命中 7.1 ms。固定 seed `20261201` 的满池生成按命令使用 8 workers，
+  墙钟 792.9 s、峰值 RSS 1843.3 MB、每个 worker 初始化 1 次；全量 20,000 条
+  独立模型校验 38.25 s。旧基线 489 s 使用不同 worker 数，不能直接比较。
+- 相关文件：`src/scramble/wca/puzzles/444/pool.js`、444 README、
+  `data/scramble-pools/444/manifest.json`、`tools/serve.ps1`、4x4 池 / 服务测试、
+  `docs/ai/architecture.md`。
+
+## 2026-12-01 四阶池细粒度静态任务与最终性能口径
+
+- 状态：已采纳（P0/P1）
+- 背景：上一轮按整分片分配，20 个分片除以 8 worker 会形成
+  3/3/3/3/2 的尾部不均衡；worker 多于任务时还会白初始化。实测 792.9 s
+  明显高于只用单条耗时外推的 488 s，需要分清负载不均、并发求解成本、
+  父进程串行处理和 worker 空等各自的影响。
+- 决定：
+  - 生成任务改为 entry 批次，默认 `--task-size 250`；最后不满一批时自动缩短。
+  - 使用 `taskId % workers` 静态分配，任务 ID 按分片和 offset 固定；不采用
+    work stealing，同 seed / workers / pool-size / chunk-size / task-size /
+    Node 版本 / alphabetHash 下 `.bin` 逐字节一致。
+  - worker 数先由 `min(12, availableParallelism())` 得到默认值，再收口为
+    `min(请求 workers, taskCount)`；manifest 记录 `taskSize` 与 `workers`。
+  - 父进程在所有 task 完成后按分片组装、跨任务去重、补齐、编码、写盘和算
+    SHA-256；worker 提前 `exit` 时 ready 也 reject，不再有永久挂起分支。
+  - 每个 worker 输出 busy / idle / task 数 / init 次数 / 采样峰值 RSS；
+    父进程输出生成墙钟、总墙钟、吞吐和进程峰值 RSS。
+- 影响：
+  - 4000 条、8 worker、250 task：140.4 s，28.49 条/秒，峰值 2238.6 MB。
+  - 20,000 条、8 worker、250 task：652.8 s，30.64 条/秒，峰值 2200.9 MB；
+    80 个 task 精确均分，每 worker 10 个，并行利用率 97.7%。
+  - 20,000 条、12 worker、250 task：616.1 s，32.46 条/秒，峰值 2826.3 MB；
+    80 个 task 分为 7×8 + 6×4，较 8 worker 仅快 5.6%，多占 625.4 MB。
+  - 相对理想值 488 s / 325 s，8 / 12 worker 分别多 164.8 s / 291.1 s。
+    全量生成后 20 片父进程组装每片约 4–8 ms，合计不到 0.2 s；8 worker
+    累计 idle 102.2 s（约 2.0%），因此缺口主要是并发求解把单位成本从约
+    195 ms 拉到约 255 ms，不是 GC 累积、去重落盘或边界空等。
+  - 12 worker 在本机约 5.5 GB 可用内存下未进入危险区，因此默认仍使用
+    `min(12, availableParallelism(), taskCount)`；内存紧张或不希望长期占满
+    SMT 时可显式选 8 worker。
+  - 旧 489 s / 40.9 条·秒是从首个分片开始落盘后的下界；旧完整满池约
+    11.6 分钟。运行时体积口径统一为 26.4 KB，包含共享 `rng.js`。
+- 相关文件：`tools/generate-444-pool.mjs`、`tools/generate-444-pool-worker.mjs`、
+  `src/scramble/wca/puzzles/444/pool.js`、`provider.js`、`tools/serve.ps1`、
+  `tools/verify-444-pool.mjs`、`tools/bench-444.mjs`、444 / WCA README、
+  4x4 生成器 / 池 / 服务 / provider 测试。
+
+## 2026-12-01 四阶池失败回退与生成服务收尾
+
+- 状态：已采纳（P1/P2）
+- 背景：manifest 晚到并缩小池尺寸时，旧失败队列可反复取出越界索引；永久坏片也会
+  被无限重试，导致 4x4 provider 直到刷新页面才恢复。生成器补齐分支、worker
+  生命周期、seed 范围、本地服务缓存清理和非法路径响应也缺少回归保护。
+- 决定：
+  - `pool.js` 在 manifest 尺寸变化时清空失败队列；失败索引最多重试 2 次，之后丢弃并
+    通过 `droppedIndexCount()` 观测，累计超过池尺寸 5% 时告警一次。
+  - 缓存条目记录 manifest 校验状态；manifest 恢复后补验限流期间缓存的分片，失败仍抛错
+    并交给 `DELEGATE_LEGACY`。
+  - 无放回模式支持注入 `shuffleSource(bound)`；`randomIndex` 明确只影响带放回模式。
+  - 生成器导出纯装配入口，测试可直接注入重复 entries / runner，覆盖补齐、熔断和
+    manifest `attempts`；worker 逐个构造并在失败时终止已创建实例，单任务默认 120 秒
+    超时，`--task-timeout 0` 可关闭。
+  - `--seed` 收紧为 uint32；负数和 `>= 2^32` 明确拒绝。同一 seed 与同参数保证同产物，
+    不同 seed 应当产生不同产物。
+  - 本地服务启动时清理超过 24 小时且可删除的旧压缩缓存会话；路径解析异常返回规范
+    404，`/%00` 不再断连接。
+- 影响：
+  - 本轮完整 4x4 测试 72/72 通过，用时 8.80 s；新增两条 P1 回归分别覆盖 manifest
+    恢复缩小池和永久坏片绕开。
+  - 500 条快检 1.10 s；20,000 条全模型发布校验 37.47 s。lead 上一轮记录的 45.99 s
+    作为当时实测保留，差异按机器负载记录。
+  - Chromium 冷服务为 import 74.6 ms、首次 `next()` 73.1 ms、后续 8.0 / 10.4 ms；
+    服务预热并重载页面后为 import 41.1 ms、首次 `next()` 72.4 ms、后续 11.9 / 10.6 ms。
+    控制台 0 error / 0 warning，provider 实跑未请求 `solver.js`。
+  - `hp.js` gzip 首次 85.7 ms，缓存命中 11.6 ms，压缩后 209,177 B；显式 `?enc=br`
+    后备 1,466.7 ms。ETag 区分 `-gzip` / `-br`，所有分支带 `Vary: Accept-Encoding`。
+  - 运行时替换层增至 28.5 KB；`node tools/bench-444.mjs` 在线池 median 1.5 ms、
+    p95 3.0 ms，20/20 通过校验。TD44 v1 格式与 `data/scramble-pools/444/*.bin` 未改动。
+- 相关文件：`src/scramble/wca/puzzles/444/pool.js`、`pool` / 生成器 / 服务测试、
+  `tools/generate-444-pool.mjs`、`tools/serve.ps1`、WCA / 444 README、
+  `docs/ai/architecture.md`。
+
+## 2026-12-01 LSLL 一步训练改为按条目数加权的两级抽样
+
+- 状态：已采纳
+- 背景：训练页选择“LSLL 一步”或覆盖到它的“整个分组”时，原流程会加载
+  41 个族、579,368 条公式。41 族条目数并非等量：2 族各 3,916 条，
+  5 族各 3,888 条，其余 34 族各 15,552 条。若先族间均匀、再族内均匀，
+  15,552 条的大族会被显著高估，与原来的全局 case 均匀抽样不等价。
+- 决定：
+  - 每次选题先按 `count_i / 579368` 抽族，只调用
+    `loadLsllOneStepFamily(family)` 加载该族，再在族内均匀抽 case。
+  - 语义等价证明：`P(第 i 族的某 case) = (count_i / total) * (1 / count_i)
+    = 1 / total`，因此每条 case 的概率仍逐点等于 `1 / 579368`。
+    只有各族条目数相等时，才可以先族间均匀再族内均匀。
+  - 继续使用现有 `Math.random`；测试通过参数注入固定随机序列，生产路径
+    没有更换 seed 或 RNG 实现。
+  - 保留 `loadAllLsllOneStep()`，因为公式库等入口仍可能显式请求全量；
+    本次只移除训练选题对它的依赖。
+  - 未增加 idle 全量预热：它会最终重新加载并常驻约 30 MB 原始数据，
+    与本次降低首题传输和内存峰值的目标冲突。需要全量时仍可显式调用
+    保留的 `loadAllLsllOneStep()`。
+- 影响：41 个文件原始总量 30,032,129 B；单族原始体积最小 201,428 B、
+  中位 807,848 B、最大 817,764 B、平均 732,491 B。全部文件逐字节压缩实测：
+  gzip 平均 181,361 B（范围 50,199–206,322 B），Brotli q11 平均
+  146,072 B（范围 42,221–165,109 B）。首题从全量 41 族变为只传输 1 族，
+  case 抽样分布不变；训练首题现在可能有单族脚本加载等待，界面会显示加载文案。
+- 相关文件：`src/lsllLoader.js`、`src/training.js`、`tests/lsll-loader.test.mjs`、
+  `docs/ai/architecture.md`。
+
+## 2026-12-01 LSLL 一步默认恢复族间均匀，全 case 均匀改为显式模式
+
+- 状态：待用户拍板；本轮代码默认保持既有统计语义
+- 背景：既有训练选题在 `training.js` 先用 `randomOf(categories)` 等概率抽族，
+  再在族内等概率抽 case。实测 41 个族中，34 族各 15,552 条、2 族各 3,916 条、
+  5 族各 3,888 条，共 579,368 条；因此小族单条 case 的概率约为大族的 4 倍。
+  上一轮惰性加载实现擅自改成按 `count` 加权，改变了训练统计规则。
+- 决定：
+  - 现状是族间均匀，因此小族 case 被过度抽样约 4 倍；本轮默认 `"family"`
+    保持这一既有行为，不在未获用户确认时改变训练分布。
+  - 全 case 均匀在统计上更合理，任意 case 的概率都应为
+    `P(case) = 1 / 579368`；该行为保留为显式 `distribution: "case"`。
+  - 两者是不同的训练出题规则，切换需用户拍板。调用点可从
+    `distribution: "family"` 一行改为 `"case"`，但默认不得自行修改。
+  - 惰性加载必须从 `window.LSLLDB.families` 元数据构造候选，未加载族也参与
+    选族。同题避免的 8 次重抽只在已选中的族内进行，不跨族重抽。
+- 影响：默认训练出题分布恢复为原行为；加载体积仍只包含命中的一个族。
+  若用户决定采用统计更合理的全 case 均匀，需要单独确认并切换调用参数。
+- 相关文件：`src/lsllLoader.js`、`src/training.js`、`tests/lsll-loader.test.mjs`、
+  `docs/ai/architecture.md`。
+
+## 2026-12-01 四阶中心 isRedundant 受控穷举审计
+
+- 状态：已审计，未改算法
+- 背景：担心 `isRedundant()` 把同面外层与宽层一律剪掉，可能漏掉中心最优解。
+  该求解器的目标不是保留面内块方位，而是让每个面拥有正确的 4 个中心颜色：
+  外层单转只在同一面内换位，不改变各面的颜色集合；宽层会增加相邻面的内行换位。
+- 决定：保持现有 `isRedundant()`。一次性审计脚本从复原态用完整 36 动作、
+  不做动作剪枝 BFS 到深度 4：
+  - 唯一状态 228,945 个；深度新增依次为 18 / 459 / 10,272 / 218,195。
+  - 对全部深度 1–4 状态比较“旧剪枝 BFS”：丢失状态 0、最短距离变长 0、
+    最大增量 0。说明所测范围内旧剪枝没有删掉中心目标的最短路径。
+  - 抽样 800 个状态调用默认 `solveCenters()`：解答失败 0，但与 BFS 长度
+    失配 113 个，最大偏差 14。最小样本为 BFS 3 步、A* 5 步。
+    这是加权 A*（`f = g + 3 * h.score`）的近似搜索早停，不是剪枝距离问题；
+    强制 `weight=1` 仍有 43 个失配，因为 `h.score` 也不等于可采纳的
+    `h.max`。因此不能用“默认 A* 长度不等于 BFS”单独判定 `isRedundant` 漏解。
+- 局限：只证明了中心颜色集合目标、深度 1–4 的范围；完整 24 槽中心空间和更深
+  距离未证明。该规则不能外推给需要保留面内方位的通用 4x4 动作化简。
+  深度 5 无剪枝 BFS 已生成 4,384,602 个新增状态，但继续保留全量比较时发生
+  内存不足，未纳入结论。
+- 相关文件：`src/scramble/wca/puzzles/444/centers.js`。审计脚本为仓库外
+  一次性文件，不纳入项目。
+
+## 2026-12-01 四阶打乱池全量原始分片缓存与并发去重
+
+- 状态：已采纳
+- 背景：默认 4 片 LRU 与洗牌游标不匹配。20 片池连续出题时大多数索引会命中
+  已被淘汰的分片，导致整片重复下载并反复 `Array.from` 解码；调小缓存反而
+  增加垃圾和堆占用。并发请求同一分片时也缺少 in-flight 去重。
+- 决定：
+  - TD44 version=1 格式不变，新增 `parseScrambleShard()` 返回原始字节视图、
+    条目数和 `Uint32Array` 偏移 / 长度；`decodeScrambleShard()` 保留并基于新入口
+    实现，magic、version、块序号、条目数、动作下标、截断和尾字节校验不放宽。
+  - `pool.js` 默认缓存全部 `CHUNK_COUNT=20` 片，仍允许
+    `options.maxCachedChunks` 覆盖，下限为 1。实际读取时只对目标条目解码动作名。
+  - 缓存值改为 promise；同片并发只加载一次，失败从 Map 删除，后续可重试。
+    manifest 限流重试、补验一次、SHA-256、alphabetHash 和失败索引丢弃语义不变。
+  - 每轮洗牌仍生成完整排列；新轮第一条若等于上一把实际展示的索引，与另一个
+    随机位置交换，避免跨轮直接相邻重复。
+- 影响：21,000 题实测对比如下；浏览器 LRU=4 的 50 题口径为 41 次分片请求、
+  18 个不同分片、0.82 次加载 / 题、逐题 median 10 ms、max 109.8 ms。
+
+| 指标 | LRU=4 | 缓存 20 片 |
+|---|---:|---:|
+| 分片加载 / 题 | 0.80 | 0.001 |
+| 缓存命中率 | 20% | 99.9% |
+| 每题传输 | 36,757 B | 44 B |
+| Node 堆（21,000 题） | 65.3 MB | 21.1 MB |
+| 每题平均耗时 | 2.38 ms | 0.013 ms |
+
+  本轮复测 `probe3.mjs 21000 20` 为 17.2 MB、平均 0.013 ms；
+  `probe4.mjs 20260` 为 `distinct=20000`、`firstGlobalRepeatAt=20001`、
+  `adjacentEqual=0`。运行时替换层由 28.5 KB 增至 31.9 KB。
+  不增加预取、降级开关或限制内存模式；继续依赖原有 `DELEGATE_LEGACY` 路径。
+- 相关文件：`src/scramble/wca/puzzles/444/pool.js`、`pool-format.js`、
+  `tests/wca-444-pool-format.test.mjs`、`tests/wca-444-pool.test.mjs`、
+  `tests/wca-444-pool-real.test.mjs`、444 README、`docs/ai/architecture.md`。
+
+## 2026-12-01 四阶池性能口径更正：新默认与显式传上限分开记录
+
+- 状态：已采纳
+- 背景：此前性能表和 README 把显式传 `20` 的旧探针结果当成了当前新默认；
+  新默认已由 `DEFAULT_CACHE_LIMIT = CHUNK_COUNT` 提供，探针不需要再传上限。
+- 更正：21.1 MB / 17.2 MB、平均 0.013 ms 都属“探针显式传上限”的旧口径，
+  保留为历史事实但不代表当前默认。新默认跑 `probe3.mjs 21000` 为
+  堆 16.9 MB、平均 0.010 ms、median 0.003 ms，其余主口径为
+  0.001 分片加载 / 题、99.9% 命中、每题传输 44 B。
+- 影响：默认缓存上限不再由探针参数隐式决定；后续性能对比必须区分“改前默认
+  4 片”“显式传 20 的旧探针”和“新默认不传上限”，避免再次产生文档漂移。
+- 相关文件：444 README、`docs/ai/architecture.md`、
+  `src/scramble/wca/puzzles/444/pool.js`。

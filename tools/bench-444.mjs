@@ -7,7 +7,7 @@
 // 这个脚本是后续自研求解器的对照基线：先用当前 csTimer 版本量出
 // “加载体积 / 建表 / 单次生成”三项，再比较新实现是否真的更快更小。
 
-import { readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,9 +16,11 @@ import {
     generateFourByFourScramble,
 } from "../src/scramble/wca/puzzles/444/solver.js";
 import { verifyScramble } from "../src/scramble/wca/puzzles/444/verify.js";
+import { createFourByFourPool } from "../src/scramble/wca/puzzles/444/pool.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = path.join(ROOT, "src/scramble/wca/puzzles/444");
+const POOL_DIR = path.join(ROOT, "data/scramble-pools/444");
 const COUNT = Math.max(1, Number(process.argv[2] || 20));
 
 function now() {
@@ -46,13 +48,18 @@ function directorySize(dir) {
 
 const solverSize = statSync(path.join(DIR, "solver.js")).size;
 const providerSize = statSync(path.join(DIR, "provider.js")).size;
+const poolSize = statSync(path.join(DIR, "pool.js")).size;
+const poolFormatSize = statSync(path.join(DIR, "pool-format.js")).size;
+const alphabetSize = statSync(path.join(DIR, "alphabet.js")).size;
+const rngSize = statSync(path.join(DIR, "..", "..", "rng.js")).size;
 const modelSize = statSync(path.join(DIR, "model.js")).size;
 const piecesSize = statSync(path.join(DIR, "pieces.js")).size;
 const randomSize = statSync(path.join(DIR, "random.js")).size;
 const centersSize = statSync(path.join(DIR, "centers.js")).size;
 const verifySize = statSync(path.join(DIR, "verify.js")).size;
 const candidateSize = modelSize + piecesSize + randomSize + centersSize;
-const runtimeSize = solverSize + providerSize;
+const developmentSolverSize = solverSize + providerSize;
+const runtimeSize = providerSize + poolSize + poolFormatSize + alphabetSize + rngSize;
 const totalSize = directorySize(DIR);
 
 const heapBefore = process.memoryUsage();
@@ -81,11 +88,44 @@ const lengths = scrambles.map((scramble) => scramble.split(/\s+/).filter(Boolean
 const totalLength = lengths.reduce((sum, length) => sum + length, 0);
 const unique = new Set(scrambles).size;
 
+const shardFiles = readdirSync(POOL_DIR)
+    .filter((name) => name.endsWith(".bin"))
+    .sort();
+const maxShardBytes = Math.max(
+    ...shardFiles.map((name) => statSync(path.join(POOL_DIR, name)).size)
+);
+const pool = createFourByFourPool({
+    loadShard: async (chunkIndex) =>
+        readFileSync(
+            path.join(POOL_DIR, `${String(chunkIndex).padStart(3, "0")}.bin`)
+        ),
+});
+const poolTimes = [];
+let poolVerified = 0;
+for (let index = 0; index < COUNT; index++) {
+    const begin = now();
+    const scramble = await pool.next();
+    poolTimes.push(now() - begin);
+    if (verifyScramble(scramble).ok) poolVerified++;
+}
+const sortedPoolTimes = poolTimes.slice().sort((a, b) => a - b);
+
+console.log(
+    `运行时（provider+pool+pool-format+alphabet+共享 rng）${kb(runtimeSize)}，` +
+    `分片 ${shardFiles.length} 个，最大 ${kb(maxShardBytes)}`
+);
+console.log(
+    `在线池 median ${percentile(sortedPoolTimes, 0.5).toFixed(1)} ms，p95 ${percentile(
+        sortedPoolTimes,
+        0.95
+    ).toFixed(1)} ms，最大 ${sortedPoolTimes.at(-1).toFixed(1)} ms，${poolVerified}/${COUNT} 通过校验`
+);
+
 console.log(`4x4 打乱基准：${COUNT} 次`);
 console.log(
-    `代码体积：运行时 ${kb(runtimeSize)}（solver.js ${kb(solverSize)} + provider.js ${kb(
-        providerSize
-    )}），候选模块 ${kb(candidateSize)}（model ${kb(modelSize)} + pieces ${kb(
+    `代码体积：开发期（solver.js）${kb(developmentSolverSize)}（solver.js ${kb(
+        solverSize
+    )} + provider.js ${kb(providerSize)}），候选模块 ${kb(candidateSize)}（model ${kb(modelSize)} + pieces ${kb(
         piecesSize
     )} + random ${kb(randomSize)} + centers ${kb(centersSize)}），开发期 +${kb(
         verifySize
@@ -114,4 +154,4 @@ console.log(
     ).toFixed(1)} MB`
 );
 
-if (verifyPassed !== COUNT) process.exitCode = 1;
+if (verifyPassed !== COUNT || poolVerified !== COUNT) process.exitCode = 1;

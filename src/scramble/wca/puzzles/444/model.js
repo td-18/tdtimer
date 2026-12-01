@@ -9,6 +9,10 @@
 //
 // 当前只做贴纸层，不做块坐标和搜索；后续求解器在此基础上加中心/棱翼模型。
 
+import { MOVE_NAMES } from "./alphabet.js";
+
+export { MOVE_NAMES };
+
 export const FACES = Object.freeze(["U", "R", "F", "D", "L", "B"]);
 export const FACE_SIZE = 4;
 export const STICKERS_PER_FACE = FACE_SIZE * FACE_SIZE;
@@ -147,7 +151,6 @@ function buildMoves() {
     const identity = new Uint8Array(STICKER_COUNT);
     for (let index = 0; index < STICKER_COUNT; index++) identity[index] = index;
 
-    const names = [];
     const permutations = new Uint8Array(MOVE_COUNT * STICKER_COUNT);
     let moveIndex = 0;
 
@@ -158,18 +161,23 @@ function buildMoves() {
 
             for (let power = 1; power <= 3; power++) {
                 current = composePermutation(current, base);
-                names.push(`${face}${wide ? "w" : ""}${power === 1 ? "" : power === 2 ? "2" : "'"}`);
+                const expectedName =
+                    `${face}${wide ? "w" : ""}${power === 1 ? "" : power === 2 ? "2" : "'"}`;
+                if (MOVE_NAMES[moveIndex] !== expectedName) {
+                    throw new Error(
+                        `动作字母表顺序不一致: ${moveIndex} 应为 ${expectedName}`
+                    );
+                }
                 permutations.set(current, moveIndex * STICKER_COUNT);
                 moveIndex++;
             }
         }
     }
 
-    return { names, permutations };
+    return { permutations };
 }
 
 const MOVES = buildMoves();
-export const MOVE_NAMES = Object.freeze(MOVES.names);
 const MOVE_PERMUTATIONS = MOVES.permutations;
 
 export function createSolvedState() {

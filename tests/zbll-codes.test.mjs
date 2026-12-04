@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { canonicalize, readState, isZbllState, caseFacelets, CLASS_ORDER } from "../src/zbll/code.js";
+import { canonicalize, describeEncoding, readState, isZbllState, caseFacelets, CLASS_ORDER } from "../src/zbll/code.js";
 
 function loadDB() {
     const globalWindow = {};
@@ -53,6 +53,21 @@ test("ZBLL 编码表：类顺序固定", () => {
         if (order[order.length - 1] !== item.clsLetter) order.push(item.clsLetter);
     }
     assert.deepEqual(order, CLASS_ORDER);
+});
+
+test("ZBLL 编码：能解释 H-B-P 的判定依据", () => {
+    const item = DB.cases.find((c) => c.pattern === "H-B-P");
+    assert.ok(item, "缺少 H-B-P");
+    const reason = describeEncoding(canonicalize(item.state));
+    assert.ok(reason, "无法生成编码说明");
+    assert.equal(reason.clsName, "H");
+    assert.equal(reason.co, "1212");
+    assert.equal(reason.rep, "1212");
+    assert.deepEqual(reason.cp, [0, 1, 3, 2]);
+    assert.deepEqual(reason.ep, [0, 2, 1, 3]);
+    assert.equal(reason.corner, "B");
+    assert.equal(reason.edge, "P");
+    assert.equal(reason.edgeTotal, 12);
 });
 
 test("ZBLL 编码表：AUF 变体都能归到表内 case", () => {

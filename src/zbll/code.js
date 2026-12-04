@@ -306,6 +306,31 @@ export function canonicalize(facelets) {
     return best;
 }
 
+// 把一条编码翻回可读的判定依据，供页面显示“为什么是这个码”。
+// 读数统一取归一化后的状态，避免观察方向不同导致角 / 棱排列的展示不一致。
+export function describeEncoding(info) {
+    if (!info) return null;
+    const state = readState(info.facelets);
+    if (!state) return null;
+    const cp = state.cp.slice(0, 4);
+    const ep = state.ep.slice(0, 4);
+    const edgeList = EDGE_BY_CORNER.get(cp.join("")) || [];
+    return {
+        cls: info.cls,
+        clsName: CLASS_NAME[info.cls] || info.cls,
+        co: state.co.slice(0, 4).join(""),
+        rep: CLASS_REPS[info.cls],
+        cp,
+        ep,
+        cornerRank: info.cornerRank,
+        edgeRank: info.edgeRank,
+        edgeTotal: edgeList.length,
+        corner: info.corner,
+        edge: info.edge,
+        turns: info.turns,
+    };
+}
+
 // 给定状态，尝试 4 个 U 方向，返回所有能编码的结果（调试用）
 export function encodeCandidates(facelets) {
     const out = [];

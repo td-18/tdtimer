@@ -3,7 +3,7 @@
 // 状态来源：公式、编码表、或手动填涂。
 // 显示：顶面 / 前面颜色按 WCA 官方配色切换；方向只改观察角度。
 import { cubeThumbSVG, applyAlgToFacelets, normalizeYellowTop } from "../cubeThumb.js";
-import { caseFacelets, canonicalize, CLASS_NAME, DIRECTION_LABEL, DIRECTION_ROWS, DIRECTION_MOVES } from "./code.js";
+import { caseFacelets, canonicalize, describeEncoding, CLASS_NAME, DIRECTION_LABEL, DIRECTION_ROWS, DIRECTION_MOVES } from "./code.js";
 
 const DB = window.ZBLLCodeDB;
 const cases = DB ? DB.cases : [];
@@ -113,6 +113,7 @@ function renderResult() {
     box.hidden = false;
 
     const info = canonicalize(shown);
+    const reason = describeEncoding(info);
     const svg = cubeThumbSVG(shown, manual.active ? 230 : 190, {
         colors: displayColors(),
         skipNormalize: true,
@@ -156,6 +157,15 @@ function renderResult() {
             ${codeBlock}
             <div class="zbll-result-case">${formulaBlock}</div>
             <p class="zbll-note">换顶/前颜色只改显示配色，不改变编码；换方向只改观察角度，编码也不变。${manual.active ? " 点格子填色，再点“手动填涂”退出。" : ""}</p>
+            ${reason ? `<div class="zbll-reason">
+                <div class="zbll-reason-title">${isVariant ? `细码 ${info.pattern} 的编码原因` : "当前编码原因"}</div>
+                <ul>
+                    <li><b>类 ${escapeHtml(reason.clsName)}</b>：顶层四角的顶色朝向读作 <code>${reason.co}</code>，与 ${escapeHtml(reason.clsName)} 类的代表朝向 <code>${reason.rep}</code> 一致。</li>
+                    <li><b>角码 ${reason.corner}</b>：顶层角块排列 <code>[${reason.cp.join(", ")}]</code> 的 Lehmer 序号是 ${reason.cornerRank}，对应 A–X 的第 ${reason.cornerRank + 1} 个。</li>
+                    <li><b>棱码 ${reason.edge}</b>：顶层棱块排列 <code>[${reason.ep.join(", ")}]</code>，在同奇偶的 ${reason.edgeTotal} 种棱排列里排第 ${reason.edgeRank + 1} 个。</li>
+                    <li><b>方向 ${DIRECTION_MOVES[view.direction]}</b>：只决定当前观察角度，不写进三位码；编码前会先把状态转回该类代表朝向。</li>
+                </ul>
+            </div>` : ""}
         </div>
         <div class="zbll-result-view">${svg}</div>
     `;

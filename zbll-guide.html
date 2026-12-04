@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>TDtimer · ZBLL 编码逻辑</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="app-header">
+    <a class="module-exit" href="zbll.html" aria-label="返回 ZBLL 编码页">← 返回 ZBLL</a>
+    <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · ZBLL 编码逻辑</span></span>
+</header>
+
+<main class="page zbll-guide-page">
+    <section class="zbll-guide-hero">
+        <h1>ZBLL 编码逻辑</h1>
+        <p>这一页说明 ZBLL 编码页里的三位码是怎么来的：为什么只需要「类 + 角码 + 棱码」，每个字符具体数的是哪几个块，以及方向、配色为什么不会改变编码。</p>
+        <p class="zbll-hint">页面上的出码工具会按同一套规则实时计算；这里把规则完整拆开，方便核对和记忆。</p>
+    </section>
+
+    <section class="zbll-guide-card">
+        <h2>一、三位码怎么读</h2>
+        <pre class="zbll-guide-pre">H-B-P
+│ │ └─ 棱码：四个顶层棱块的排列（12 种，O–Z）
+│ └─── 角码：四个顶层角块的排列（24 种，A–X）
+└───── 类：四个顶层角块的朝向（7 类，H / P / U / T / L / S / A）</pre>
+        <p>例如 <code>H-B-P</code> 表示：H 类角块朝向、角块排列 B、棱块排列 P。它对应编码表里的 <b>ZBLL H 1</b>。</p>
+        <p>方向 <code>0 / U / U2 / U'</code> 不写进三位码。同一个图案从不同角度观察，转一下 U 仍然是同一个 case，所以方向只作为观察时的辅助信息。</p>
+    </section>
+
+    <section class="zbll-guide-card">
+        <h2>二、为什么三段就够</h2>
+        <p>ZBLL 只处理最后一层，前两层在编码时固定不动。顶层只剩 8 个块：4 个角块、4 个棱块。一个合法状态由三件事唯一确定：</p>
+        <ul>
+            <li><b>角块朝向</b>：每个角块的顶色朝上，还是向两个方向拧。7 个类别就能概括。</li>
+            <li><b>角块排列</b>：四个角块分别站在 URF / UFL / ULB / UBR 哪个位置，共 24 种。</li>
+            <li><b>棱块排列</b>：四个棱块分别站在 UR / UF / UL / UB 哪个位置。受魔方奇偶限制，固定角排列后只有 12 种合法棱排列。</li>
+        </ul>
+        <p>ZBLL 状态下，顶层四条棱的朝向已经全部正确，所以棱块朝向不需要单独编码；前两层也不动，不需要记录。三段信息刚好把状态定死。</p>
+        <div class="zbll-guide-note">
+            <p><b>奇偶限制是什么：</b>角块排列和棱块排列的奇偶必须一致。四个角块有多少个逆序对、四个棱块有多少个逆序对，两者的奇偶性相同。因此角排列定下后，棱排列只剩 12 种，而不是 24 种。</p>
+        </div>
+    </section>
+
+    <section class="zbll-guide-card">
+        <h2>三、贴纸怎么编号</h2>
+        <p>编码不直接读颜色，而是先把整个魔方写成 54 个面字母，顺序固定为 <code>u r f d l b</code>，每面 3×3，从左上到右下：</p>
+        <div class="zbll-guide-table-wrap">
+            <table class="zbll-guide-table">
+                <thead><tr><th>面</th><th>字母</th><th>下标</th><th>说明</th></tr></thead>
+                <tbody>
+                    <tr><td>顶面</td><td><code>u</code></td><td>0–8</td><td>第 0 行靠后</td></tr>
+                    <tr><td>右面</td><td><code>r</code></td><td>9–17</td><td>第 0 行在上、第 0 列靠前</td></tr>
+                    <tr><td>前面</td><td><code>f</code></td><td>18–26</td><td>第 0 行在上</td></tr>
+                    <tr><td>底面</td><td><code>d</code></td><td>27–35</td><td>第 0 行靠前</td></tr>
+                    <tr><td>左面</td><td><code>l</code></td><td>36–44</td><td>第 0 行在上</td></tr>
+                    <tr><td>后面</td><td><code>b</code></td><td>45–53</td><td>第 0 行在上</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>顶层四角、四棱的读取位置如下。每组的第 1 张贴纸都是 u/d 面上的那张，所以角块朝向可以直接看「u/d 色出现在第几张」。</p>
+        <div class="zbll-guide-table-wrap">
+            <table class="zbll-guide-table">
+                <thead><tr><th>位置</th><th>三张贴纸</th><th>位置</th><th>两张贴纸</th></tr></thead>
+                <tbody>
+                    <tr><td>URF</td><td><code>u[2,2] r[0,0] f[0,2]</code></td><td>UR</td><td><code>u[1,2] r[0,1]</code></td></tr>
+                    <tr><td>UFL</td><td><code>u[2,0] f[0,0] l[0,2]</code></td><td>UF</td><td><code>u[2,1] f[0,1]</code></td></tr>
+                    <tr><td>ULB</td><td><code>u[0,0] l[0,0] b[0,2]</code></td><td>UL</td><td><code>u[1,0] l[0,1]</code></td></tr>
+                    <tr><td>UBR</td><td><code>u[0,2] b[0,0] r[0,2]</code></td><td>UB</td><td><code>u[0,1] b[0,1]</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>例如 URF 位置读到颜色 <code>f u r</code>（u 面是 f、r 面是 u、f 面是 r），三种颜色是 u/r/f，说明这里是 URF 块；u 色出现在第 2 张，所以角块朝向 <code>co = 1</code>。</p>
+    </section>
+
+    <section class="zbll-guide-card">
+        <h2>四、第一步：角块朝向 → 类</h2>
+        <p>把四个角按 URF / UFL / ULB / UBR 的顺序读成 4 个数字：<code>0</code> 表示顶色朝上，<code>1</code> 或 <code>2</code> 表示两种不同的拧法。7 个类别各有一个代表朝向：</p>
+        <div class="zbll-guide-table-wrap">
+            <table class="zbll-guide-table">
+                <thead><tr><th>类</th><th>代表朝向</th><th>读法</th></tr></thead>
+                <tbody>
+                    <tr><td><b>H</b></td><td><code>1212</code></td><td>四角全拧，1 / 2 交替</td></tr>
+                    <tr><td><b>Pi</b>（码 P）</td><td><code>1122</code></td><td>四角全拧，两个 1 挨着</td></tr>
+                    <tr><td><b>U</b></td><td><code>0021</code></td><td>两个 0 相邻，另两个一 2 一 1</td></tr>
+                    <tr><td><b>T</b></td><td><code>0012</code></td><td>两个 0 相邻，另两个一 1 一 2</td></tr>
+                    <tr><td><b>L</b></td><td><code>0102</code></td><td>两个 0 对角，另两个一 1 一 2</td></tr>
+                    <tr><td><b>S</b></td><td><code>0222</code></td><td>一个 0，其余全是 2</td></tr>
+                    <tr><td><b>AS</b>（码 A）</td><td><code>0111</code></td><td>一个 0，其余全是 1</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>同一个图案整体转 U，会得到另一串数字，但仍然是同一类。编码时会把 4 种旋转都试一遍，只要有一串与代表朝向相同，就归到该类。</p>
+        <p>原文把 Pi 缩写成 <b>P</b>、AS 缩写成 <b>A</b>，是为了避免和角码、棱码里的字母混淆。</p>
+    </section>
+
+    <section class="zbll-guide-card">
+        <h2>五、第二步：角块排列 → 角码 A–X</h2>
+        <p>把四个顶层角位 URF / UFL / ULB / UBR 依次编号为 0 / 1 / 2 / 3。读一遍每个位置上放的是哪一块，得到一个 4 位排列，例如 <code>[0,1,3,2]</code>。</p>
+        <p>用 Lehmer 序号把它压成 0–23 的一个整数：从左到右，数「右边还有几个比当前数字小」，得到一组计数，再按位权累加。</p>
+        <pre class="zbll-guide-pre">排列 [1,3,0,2]
+1 右边比它小的：0 个
+3 右边比它小的：0、2，共 2 个
+0 右边比它小的：0 个
+2 右边比它小的：0 个
+
+序号 = ((0×3 + 2)×2 + 0)×1 + 0 = 4 → 角码 E</pre>
+        <p>序号 0–23 依次对应 A–X。完整的 24 种对照如下：</p>
+        <div class="zbll-guide-table-wrap">
+            <table class="zbll-guide-table">
+                <thead><tr><th>角码</th><th>排列</th><th>角码</th><th>排列</th><th>角码</th><th>排列</th></tr></thead>
+                <tbody>
+                    <tr><td>A</td><td><code>[0,1,2,3]</code></td><td>I</td><td><code>[1,2,0,3]</code></td><td>Q</td><td><code>[2,3,0,1]</code></td></tr>
+                    <tr><td>B</td><td><code>[0,1,3,2]</code></td><td>J</td><td><code>[1,2,3,0]</code></td><td>R</td><td><code>[2,3,1,0]</code></td></tr>
+                    <tr><td>C</td><td><code>[0,2,1,3]</code></td><td>K</td><td><code>[1,3,0,2]</code></td><td>S</td><td><code>[3,0,1,2]</code></td></tr>
+                    <tr><td>D</td><td><code>[0,2,3,1]</code></td><td>L</td><td><code>[1,3,2,0]</code></td><td>T</td><td><code>[3,0,2,1]</code></td></tr>
+                    <tr><td>E</td><td><code>[0,3,1,2]</code></td><td>M</td><td><code>[2,0,1,3]</code></td><td>U</td><td><code>[3,1,0,2]</code></td></tr>
+                    <tr><td>F</td><td><code>[0,3,2,1]</code></td><td>N</td><td><code>[2,0,3,1]</code></td><td>V</td><td><code>[3,1,2,0]</code></td></tr>
+                    <tr><td>G</td><td><code>[1,0,2,3]</code></td><td>O</td><td><code>[2,1,0,3]</code></td><td>W</td><td><code>[3,2,0,1]</code></td></tr>
+                    <tr><td>H</td><td><code>[1,0,3,2]</code></td><td>P</td><td><code>[2,1,3,0]</code></td><td>X</td><td><code>[3,2,1,0]</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="zbll-guide-card">
+        <h2>六、第三步：棱块排列 → 棱码 O–Z</h2>
+        <p>顶层四个棱位 UR / UF / UL / UB 也按 0 / 1 / 2 / 3 编号，读出排列。因为角、棱排列的奇偶必须一致，固定角排列后，只有 12 种棱排列合法。</p>
+        <p>把这 12 种合法排列按 Lehmer 序号排好，依次对应 O–Z。排序是 0 起的，但页面显示时说「第几个」会从 1 开始数。</p>
+        <p>以 <code>H-B-P</code> 为例，角排列 <code>[0,1,3,2]</code> 是奇排列，允许的 12 种棱排列是：</p>
+        <div class="zbll-guide-table-wrap">
+            <table class="zbll-guide-table">
+                <thead><tr><th>棱码</th><th>排列</th><th>棱码</th><th>排列</th><th>棱码</th><th>排列</th></tr></thead>
+                <tbody>
+                    <tr><td>O</td><td><code>[0,1,3,2]</code></td><td>S</td><td><code>[1,2,3,0]</code></td><td>W</td><td><code>[2,3,1,0]</code></td></tr>
+                    <tr><td>P</td><td><code>[0,2,1,3]</code></td><td>T</td><td><code>[1,3,0,2]</code></td><td>X</td><td><code>[3,0,1,2]</code></td></tr>
+                    <tr><td>Q</td><td><code>[0,3,2,1]</code></td><td>U</td><td><code>[2,0,3,1]</code></td><td>Y</td><td><code>[3,1,2,0]</code></td></tr>
+                    <tr><td>R</td><td><code>[1,0,2,3]</code></td><td>V</td><td><code>[2,1,0,3]</code></td><td>Z</td><td><code>[3,2,0,1]</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>这张表只对「角排列 <code>[0,1,3,2]</code>」这一种情况成立。换一个角排列，合法棱排列的集合会变，但规则不变：先按奇偶筛出 12 种，再按 Lehmer 序号取字母。</p>
+    </section>
+
+    <section class="zbll-guide-card">
+        <h2>七、第四步：归一化与方向</h2>
+        <p>同一个 case 整体转 U 后仍然是同一个 case。为了让每条公式只对应一条码，编码前会做归一化：</p>
+        <ol>
+            <li>把状态分别转 <code>0 / U / U2 / U'</code>，得到 4 种写法。</li>
+            <li>只保留角块朝向正好等于该类代表朝向的写法。</li>
+            <li>在剩下的写法里，取「角码序号 × 100 + 棱码序号」最小的一组。</li>
+        </ol>
+        <p>这样同一个 case 的不同旋转写法会收敛到同一条码。归一化时用了几下 U，就是方向 <code>0 / U / U2 / U'</code>；它只帮助观察和对照公式，不占三位码的位置。</p>
+        <div class="zbll-guide-note">
+            <p><b>页面上的方向下拉框：</b>改变它只是把状态图转一个角度，方便看清当前拿法。编码仍按归一化后的朝向计算，所以方向变化不会改变编码。</p>
+        </div>
+    </section>
+
+    <section class="zbll-guide-card">
+        <h2>八、完整例子：H-B-P</h2>
+        <div class="zbll-guide-example">
+            <p><b>ZBLL H 1</b>，公式 <code>U2 f' L' U' L U S L' U L U' L' U' L F</code></p>
+            <p>顶层四角朝向读作 <code>1212</code> → <b>H 类</b>。</p>
+            <p>顶层角块排列 <code>[0,1,3,2]</code> → Lehmer 序号 1 → <b>角码 B</b>。</p>
+            <p>顶层棱块排列 <code>[0,2,1,3]</code>，在同奇偶的 12 种排列里排第 2 个 → <b>棱码 P</b>。</p>
+            <p>组合起来：<b>H-B-P</b>。当前状态已对齐 H 类代表朝向，方向为 0。</p>
+        </div>
+        <p>页面出码区的「当前编码原因」会按同样的方式，把当前状态的类、角排列、棱排列和对应字母逐条列出来。</p>
+    </section>
+
+    <section class="zbll-guide-card">
+        <h2>九、配色为什么不影响编码</h2>
+        <p>编码读的是面字母 <code>u / r / f / d / l / b</code>，不是具体颜色。页面默认按 WCA 配色显示：黄顶绿前；白对黄、绿对蓝、红对橙。</p>
+        <p>切换顶面 / 前面颜色时，页面只是把同一组面字母换成另一种颜色画出来，贴纸位置和块的位置都没变，所以编码不变。换方向同理，只改观察角度。</p>
+    </section>
+
+    <section class="zbll-guide-card zbll-guide-faq">
+        <h2>十、常见问题</h2>
+        <h3>为什么不用原文的「6 个视觉子形」？</h3>
+        <p>原文的 6 个子形要靠图片认，纯文字无法稳定复现，换个人也可能分错。这里改成直接数角块排列，24 种排列一一对应，任意状态都能机械生成，不会撞码。</p>
+        <h3>H 类为什么也有三位码？</h3>
+        <p>原文的 H1–H4 是固定朝向下的视觉分组，换个 U 方向就会变，不适合写进与旋转无关的码表。H 类同样用「类 + 角码 + 棱码」，规则和其他类一致。</p>
+        <h3>为什么表里是 470 条，不是 472 条？</h3>
+        <p>原始数据有 472 条 ZBLL 公式，其中 <code>ZBLL U 10</code>、<code>ZBLL U 21</code> 的公式会破坏前两层，属于数据错误，已排除。剩下 470 条都能从公式反推回同一条编码。</p>
+        <h3>同一个 case 的 AUF 变体怎么处理？</h3>
+        <p>同一个 case 在顶层做 U / U2 / U' 后可能得到不同的细码。页面用 <code>data/zbll-codes.js</code> 里的 <code>variants</code> 表把它们归到同一条公式；细码仍会显示出来，方便核对。</p>
+    </section>
+
+    <div class="zbll-guide-foot">
+        <a class="zbll-btn zbll-btn-primary" href="zbll.html">回到编码页试用</a>
+        <a class="zbll-btn" href="formula.html">打开公式库</a>
+    </div>
+</main>
+</body>
+</html>

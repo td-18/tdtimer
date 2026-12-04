@@ -343,16 +343,20 @@ export function isTopLayerOnly(facelets) {
         && lowerRowsSolved(fd, defs[5], n);
 }
 
-function colorOf(fd, index) {
+function colorOf(fd, index, colors) {
     const key = fd[index];
-    return COLORS[key] ? COLORS[key] : COLORS.o;
+    const table = colors || COLORS;
+    return table[key] ? table[key] : (table.o || COLORS.o);
 }
 
 const SEPARATOR_COLOR = "#111111";
 
 // ---- 2D 平面：顶面 N×N + 半格外圈；角块平行四边形，棱块梯形 ----
-function flatTopSVG(fd, size, n) {
-    fd = normalizeYellowTop(fd);
+// options.colors 可传入自定义「字母 → 颜色」表；options.skipNormalize 跳过
+// “黄顶归一化”，用于 ZBLL 页面按用户选择的顶/前颜色显示。
+function flatTopSVG(fd, size, n, options = {}) {
+    if (!options.skipNormalize) fd = normalizeYellowTop(fd);
+    const colors = options.colors || null;
     const cell = 100 / (n + 1);
     const edge = cell / 2;
     const skew = cell * 0.08;
@@ -360,21 +364,27 @@ function flatTopSVG(fd, size, n) {
     const stroke = Math.max(0.35, cell * 0.04);
     const parts = [];
 
-    const addRect = (x, y, w, h, fill) => {
+    const addRect = (x, y, w, h, fill, dataIdx = null) => {
         parts.push(`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}"`
             + ` width="${w.toFixed(2)}" height="${h.toFixed(2)}"`
-            + ` fill="${fill}" stroke="#111111" stroke-width="${stroke.toFixed(2)}"/>`);
+            + ` fill="${fill}" stroke="#111111" stroke-width="${stroke.toFixed(2)}"`
+            + (dataIdx === null ? "" : ` data-idx="${dataIdx}"`) + "/>");
     };
-    const addPoly = (points, fill) => {
+    const addPoly = (points, fill, dataIdx = null) => {
         const text = points.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
         parts.push(`<polygon points="${text}" fill="${fill}"`
-            + ` stroke="#111111" stroke-width="${stroke.toFixed(2)}"/>`);
+            + ` stroke="#111111" stroke-width="${stroke.toFixed(2)}"`
+            + (dataIdx === null ? "" : ` data-idx="${dataIdx}"`) + "/>");
     };
 
-    // 顶面本体。
+    // 顶面本体。interactive 时给每格加 data-idx，页面可点格子填色；
+    // 中心块固定，不给 data-idx。
+    const mid = Math.floor(n / 2);
     for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
-            addRect(edge + c * cell, edge + r * cell, cell, cell, colorOf(fd, r * n + c));
+            const index = r * n + c;
+            const editable = options.interactive && !(r === mid && c === mid);
+            addRect(edge + c * cell, edge + r * cell, cell, cell, colorOf(fd, index, colors), editable ? index : null);
         }
     }
 
@@ -389,7 +399,7 @@ function flatTopSVG(fd, size, n) {
             const dx1 = isCorner ? (c === n - 1 ? -skew : skew) : -taper;
             addPoly([
                 [x0, innerY], [x1, innerY], [x1 + dx1, outerY], [x0 + dx0, outerY],
-            ], colorOf(fd, indexOf(c)));
+            ], colorOf(fd, indexOf(c), colors), options.interactive ? indexOf(c) : null);
         }
     };
     const addVertical = (side, indexOf) => {
@@ -403,7 +413,7 @@ function flatTopSVG(fd, size, n) {
             const dy1 = isCorner ? (r === n - 1 ? -skew : skew) : -taper;
             addPoly([
                 [innerX, y0], [innerX, y1], [outerX, y1 + dy1], [outerX, y0 + dy0],
-            ], colorOf(fd, indexOf(r)));
+            ], colorOf(fd, indexOf(r), colors), options.interactive ? indexOf(r) : null);
         }
     };
 
@@ -412,7 +422,7 @@ function flatTopSVG(fd, size, n) {
     addVertical("left", (r) => 4 * n * n + r);
     addVertical("right", (r) => n * n + (n - 1 - r));
 
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" style="overflow:visible" role="img" aria-label="LSLL 顶面状态">`
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" style="overflow:visible" role="img" aria-label="${options.label || "LSLL 顶面状态"}">`
         + parts.join("")
         + `</svg>`;
 }
@@ -615,9 +625,9 @@ export function cubeThumbSVG(facelets, size = 96, options = {}) {
         n = 3;
         fd = fd.padEnd(54, "o");
     }
-    if (options.forceFlat) return flatTopSVG(fd, size, n);
+    if (options.forceFlat) return flatTopSVG(fd, size, n, options);
     if (options.force3D) return foldedCubeSVG(fd, size, n, options);
-    if (isTopLayerOnly(fd)) return flatTopSVG(fd, size, n);
+    if (isTopLayerOnly(fd)) return flatTopSVG(fd, size, n, options);
     return foldedCubeSVG(fd, size, n, options);
 }
 

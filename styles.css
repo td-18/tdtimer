@@ -50,7 +50,7 @@ body{
 /* ===== 首页 ===== */
 .home-main { max-width: 980px; margin: 55px auto 0; }
 .home-main-simple { margin-top: 24px; }
-.module-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 .module-card {
     position: relative; min-height: 180px; padding: 24px;
     display: flex; flex-direction: column; gap: 12px;
@@ -495,3 +495,118 @@ twisty-player[data-td-fallback] {
     .scramble { font-size: 15px; padding: 0 10px;}
     #newScrambleBtn { right: 10px;}
 }
+
+/* ===== ZBLL 编码页 ===== */
+.zbll-page { max-width: 980px; }
+.zbll-hero { margin: 4px 0 16px; }
+.zbll-hero h1 { font-size: 30px; color: #0f2341; letter-spacing: 1px; }
+.zbll-hero p { margin-top: 8px; color: #52657a; font-size: 14px; line-height: 1.7; }
+.zbll-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.zbll-legend span {
+    padding: 5px 10px; border: 1px solid #dce9f7; border-radius: 999px;
+    background: rgba(255,255,255,0.75); color: #52657a; font-size: 12px;
+}
+.zbll-legend b { color: #0f2341; }
+.zbll-card {
+    margin-top: 14px; padding: 18px; border: 1px solid #dce9f7; border-radius: 16px;
+    background: rgba(255,255,255,0.9); box-shadow: 0 10px 30px rgba(15,35,65,0.05);
+}
+.zbll-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.zbll-card-head h2 { font-size: 18px; color: #0f2341; }
+.zbll-hint { color: #7b8ca1; font-size: 12px; line-height: 1.6; }
+.zbll-field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 12px; color: #52657a; font-weight: 700; }
+.zbll-field textarea, .zbll-field input, .zbll-field select {
+    width: 100%; padding: 9px 11px; border: 1px solid #cbdceb; border-radius: 10px;
+    background: #fff; color: #0f2341; font-size: 13px; font-weight: 500;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    outline: none; resize: vertical;
+}
+.zbll-field textarea:focus, .zbll-field input:focus, .zbll-field select:focus { border-color: #8db6dd; }
+.zbll-alg-row { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 12px; }
+.zbll-orient { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.zbll-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.zbll-btn {
+    padding: 9px 16px; border-radius: 10px; border: 1px solid #cbdceb; background: #fff;
+    color: #0f2341; font-size: 13px; font-weight: 800; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.zbll-btn:hover { border-color: #8db6dd; background: #f7fbff; }
+.zbll-btn-primary { background: #0f2341; border-color: #0f2341; color: #fff; }
+.zbll-btn-primary:hover { background: #17365f; border-color: #17365f; color: #fff; }
+.zbll-btn-ghost { border-color: transparent; background: transparent; color: #7b8ca1; }
+.zbll-result {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center;
+    margin-top: 16px; padding: 16px; border: 1px solid #dce9f7; border-radius: 14px;
+    background: #f7fbff;
+}
+.zbll-code { font-size: 34px; font-weight: 900; letter-spacing: 2px; color: #0f2341; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.zbll-result-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.zbll-tag { padding: 4px 9px; border-radius: 999px; background: #fff; border: 1px solid #dce9f7; color: #52657a; font-size: 12px; }
+.zbll-result-case { margin-top: 10px; font-size: 13px; color: #52657a; display: flex; flex-direction: column; gap: 4px; }
+.zbll-result-case b { color: #0f2341; }
+.zbll-result-case code { font-family: ui-monospace, Menlo, Consolas, monospace; color: #33475f; word-break: break-word; }
+.zbll-result-view { justify-self: end; }
+.zbll-result-view svg { max-width: 190px; height: auto; }
+.zbll-error { color: #b42318; font-size: 13px; line-height: 1.6; }
+.zbll-note { margin-top: 10px; color: #7b8ca1; font-size: 12px; line-height: 1.7; }
+.zbll-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.zbll-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+    border: 1px solid #dce9f7; border-radius: 999px; background: #fff; color: #52657a;
+    font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.zbll-chip span { color: #9aa9ba; font-weight: 600; }
+.zbll-chip.active { background: #0f2341; border-color: #0f2341; color: #fff; }
+.zbll-chip.active span { color: #b9cbe0; }
+.zbll-search { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.zbll-search input {
+    flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid #cbdceb; border-radius: 10px;
+    background: #fff; font-size: 13px; color: #0f2341; outline: none;
+}
+.zbll-search input:focus { border-color: #8db6dd; }
+.zbll-count { flex-shrink: 0; color: #7b8ca1; font-size: 12px; }
+.zbll-table-wrap { margin-top: 10px; max-height: 62vh; overflow: auto; border: 1px solid #e3edf8; border-radius: 12px; }
+.zbll-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.zbll-table thead th {
+    position: sticky; top: 0; z-index: 1; padding: 10px 12px; text-align: left;
+    background: #f2f8ff; color: #52657a; font-size: 11px; letter-spacing: 1px; white-space: nowrap;
+}
+.zbll-table tbody tr { cursor: pointer; border-top: 1px solid #eef4fb; }
+.zbll-table tbody tr:hover, .zbll-table tbody tr:focus-visible { background: #f7fbff; outline: none; }
+.zbll-table td { padding: 9px 12px; color: #33475f; vertical-align: middle; }
+.zbll-cell-name { color: #0f2341; font-weight: 800; white-space: nowrap; }
+.zbll-cell-alg code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: #33475f; word-break: break-word; }
+.zbll-code-pill {
+    display: inline-block; padding: 3px 8px; border-radius: 7px; background: #eaf3ff;
+    color: #123d6b; font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 800; white-space: nowrap;
+}
+@media (max-width: 768px) {
+    .zbll-alg-row { grid-template-columns: 1fr; }
+    .zbll-orient { grid-template-columns: 1fr; }
+    .zbll-result { grid-template-columns: 1fr; }
+    .zbll-result-view { justify-self: start; }
+    .zbll-hero h1 { font-size: 25px; }
+    .zbll-table { font-size: 12px; }
+    .zbll-table td, .zbll-table thead th { padding: 8px 9px; }
+}
+.zbll-palette {
+    display: flex; gap: 8px; margin-top: 12px; padding: 8px 10px; width: fit-content;
+    border: 1px solid #dce9f7; border-radius: 999px; background: #fff;
+}
+.zbll-swatch {
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    border: 2px solid #fff; box-shadow: 0 0 0 1px #cbdceb;
+}
+.zbll-swatch.active { box-shadow: 0 0 0 2px #0f2341; }
+.zbll-btn.active { background: #0f2341; border-color: #0f2341; color: #fff; }
+.zbll-edit .zbll-result-view svg [data-idx] { cursor: pointer; }
+.zbll-edit .zbll-result-view svg [data-idx]:hover { opacity: 0.82; }
+.zbll-code-empty { color: #b6c4d4; }
+.zbll-edit .zbll-result-view svg { max-width: 230px; }
+.zbll-tag-note { background: #fff3d6; border-color: #f0d48a; color: #8a6a12; }
+.zbll-clear-fill {
+    height: 30px; padding: 0 12px; margin-left: 4px; border-radius: 999px;
+    border: 1px solid #cbdceb; background: #fff; color: #52657a;
+    font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.zbll-clear-fill:hover { border-color: #8db6dd; background: #f7fbff; }

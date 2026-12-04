@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>TDtimer · ZBLL</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script src="data/zbll-codes.js"></script>
+</head>
+<body>
+<header class="app-header">
+    <a class="module-exit" href="index.html" aria-label="退出 ZBLL 并返回首页">← 返回</a>
+    <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · ZBLL</span></span>
+</header>
+
+<main class="page zbll-page">
+    <section class="zbll-hero">
+        <div class="zbll-hero-head">
+            <div class="zbll-hero-copy">
+                <h1>ZBLL 编码</h1>
+                <p>把每条 ZBLL 状态写成三段短码：<b>类 + 角码 + 棱码</b>，再按方向定行。共 <span id="zbllTotal">0</span> 条。</p>
+                <p class="zbll-hint">角码用 24 种角块排列，替代原文的 6 个视觉子形（纯文字无法复现原图）；棱码 O–Z 的 12 种对应原文「两棱一角」。</p>
+            </div>
+            <a class="zbll-btn zbll-btn-primary zbll-guide-link" href="zbll-guide.html">编码逻辑说明 <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="zbll-legend">
+            <span><b>H</b> / P(Pi) / U / T / L / S / A(AS)</span>
+            <span>角码 <b>A–X</b>（24 种）</span>
+            <span>棱码 <b>O–Z</b>（12 种）</span>
+            <span>方向 <b>0 / U / U2 / U'</b></span>
+        </div>
+    </section>
+
+    <section class="zbll-card" id="zbllTool">
+        <div class="zbll-card-head">
+            <h2>状态出码</h2>
+            <span class="zbll-hint">从公式或编码表载入状态，也可以手动填涂；按 WCA 配色显示，不用填贴纸。</span>
+        </div>
+        <div class="zbll-alg-row">
+            <label class="zbll-field">
+                <span>公式</span>
+                <input id="zbllAlg" spellcheck="false" autocomplete="off" placeholder="例如：U2 f' L' U' L U S L' U L U' L' U' L F">
+            </label>
+            <label class="zbll-field zbll-field-mode">
+                <span>公式用法</span>
+                <select id="zbllAlgMode">
+                    <option value="case">ZBLL 公式（取逆成状态）</option>
+                    <option value="scramble">打乱（直接执行）</option>
+                </select>
+            </label>
+        </div>
+        <div class="zbll-orient" role="group" aria-label="显示设置">
+            <label class="zbll-field">
+                <span>顶面颜色（打乱朝向）</span>
+                <select id="zbllTopColor"></select>
+            </label>
+            <label class="zbll-field">
+                <span>前面颜色</span>
+                <select id="zbllFrontColor"></select>
+            </label>
+            <label class="zbll-field">
+                <span>方向（转几下 U）</span>
+                <select id="zbllDirection">
+                    <option value="0">正方向</option>
+                    <option value="1">U</option>
+                    <option value="2">U2</option>
+                    <option value="3">U'</option>
+                </select>
+            </label>
+        </div>
+        <div class="zbll-actions">
+            <button type="button" id="zbllFromAlg" class="zbll-btn zbll-btn-primary">从公式读状态</button>
+            <button type="button" id="zbllSample" class="zbll-btn">随机示例</button>
+            <button type="button" id="zbllManualToggle" class="zbll-btn">手动填涂</button>
+            <button type="button" id="zbllClear" class="zbll-btn zbll-btn-ghost">清空</button>
+        </div>
+        <div id="zbllPalette" class="zbll-palette" hidden aria-label="填涂颜色"></div>
+        <p class="zbll-note" id="zbllOrientNote">默认黄顶绿前；顶面 / 前面颜色按 WCA 官方配色切换。换颜色只改显示，不改变编码；换方向只改观察角度，编码也不变。</p>
+        <div id="zbllResult" class="zbll-result" hidden></div>
+    </section>
+
+    <section class="zbll-card">
+        <div class="zbll-card-head">
+            <h2>全量编码表</h2>
+            <span class="zbll-hint">点任意一行，把该状态载入上面的出码工具。</span>
+        </div>
+        <div class="zbll-filters" id="zbllFilters" role="tablist" aria-label="按类筛选"></div>
+        <div class="zbll-search">
+            <input type="search" id="zbllSearch" placeholder="搜编号、编码或公式" autocomplete="off" spellcheck="false">
+            <span id="zbllCount" class="zbll-count"></span>
+        </div>
+        <div class="zbll-table-wrap">
+            <table class="zbll-table">
+                <thead>
+                    <tr>
+                        <th scope="col">编号</th>
+                        <th scope="col">编码</th>
+                        <th scope="col">类</th>
+                        <th scope="col">角</th>
+                        <th scope="col">棱</th>
+                        <th scope="col">公式</th>
+                    </tr>
+                </thead>
+                <tbody id="zbllTableBody"></tbody>
+            </table>
+        </div>
+        <p class="zbll-note" id="zbllNote"></p>
+    </section>
+</main>
+
+<script type="module" src="src/zbll/main.js"></script>
+</body>
+</html>

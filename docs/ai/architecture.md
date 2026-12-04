@@ -18,6 +18,8 @@ index.html            首页：计时 / 公式 / 训练三个入口板块
 timer.html            计时入口：计时、蓝牙、设置
 formula.html          公式入口：公式库浏览
 training.html         训练入口：现有分组 / 套训练 + 计时记录
+zbll.html             ZBLL 编码页：状态出码 + 全量编码表
+zbll-guide.html       ZBLL 编码逻辑说明页（静态）
 favicon.svg           本地图标
 styles.css            全站样式
 formulas.js           公式数据，挂到 window.FormulaDB
@@ -47,6 +49,8 @@ src/
   formulaSets.js      项目分组 / 套的元数据
   formulaFamilies.js  家族分类规则（ZBLL、COLL 等）
   algNotation.js      公式记号、视角与项目映射
+  zbll/code.js        ZBLL 编码：状态读取、类 / 角码 / 棱码与归一化
+  zbll/main.js        ZBLL 页面装配：出码工具、编码原因与编码表
   cubeThumb.js        平面缩略图、六面展开图与贴纸模拟
   sq1Thumb.js         SQ1 自绘缩略图与黑白平面图
   puzzleIcons.js      WCA 项目图标

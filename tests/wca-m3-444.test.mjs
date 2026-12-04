@@ -3,26 +3,69 @@ import assert from "node:assert/strict";
 
 import { createFourByFourProvider } from "../src/scramble/wca/puzzles/444/provider.js";
 import { validateScramble } from "../src/scramble/wca/rules.js";
+import { ERROR_CODES } from "../src/scramble/wca/protocol.js";
 
-test("4x4 provider：随机状态、缓存和初始化进度", async () => {
-    const provider = createFourByFourProvider();
-    const progress = [];
-    const init = await provider.init({ onProgress: (data) => progress.push(data) });
+const SAMPLE = "Uw R U' R' Uw' F R' F' Rw U2 L' Dw";
 
+test("4x4 provider：优先使用离线随机状态池", async () => {
+    let calls = 0;
+    const provider = createFourByFourProvider({
+        pool: {
+            async next() {
+                calls++;
+                return SAMPLE;
+            },
+        },
+    });
+    const init = await provider.init();
+    assert.equal(init.algorithm, "personal-random-state-pool");
     assert.equal(init.randomState, true);
-    assert.equal(init.algorithm, "reduction-random-state");
-    assert.ok(init.tableBuildMs >= 0);
-    assert.ok(progress.some((item) => item.phase === "init" && item.percent === 100));
+    assert.equal(init.personalUseOnly, true);
 
     const scrambles = await provider.generate({ count: 2 });
-    assert.equal(scrambles.length, 2);
-    assert.ok(provider.meta.minLength >= 20, `长度过短: ${provider.meta.minLength}`);
-    assert.ok(provider.meta.maxLength <= 80, `长度过长: ${provider.meta.maxLength}`);
-
+    assert.equal(calls, 2);
     for (const text of scrambles) {
-        const tokens = text.split(/\s+/).filter(Boolean);
-        assert.ok(tokens.length >= 20, text);
-        const validation = validateScramble("444", text);
-        assert.equal(validation.ok, true, `${text} :: ${JSON.stringify(validation.errors)}`);
+        assert.equal(validateScramble("444", text).ok, true);
     }
+    assert.equal(provider.meta.minLength, 12);
+    assert.equal(provider.meta.maxLength, 12);
+});
+
+test("4x4 provider：池失败时交给 cubing.js 降级", async () => {
+    const provider = createFourByFourProvider({
+        pool: {
+            async next() {
+                throw new Error("分片不可用");
+            },
+        },
+    });
+    await assert.rejects(
+        () => provider.generate({ count: 1 }),
+        (error) => error.code === ERROR_CODES.DELEGATE_LEGACY
+    );
+});
+
+test("4x4 provider：4BLD 仍交给 legacy 随机朝向", async () => {
+    const provider = createFourByFourProvider({
+        pool: { next: async () => SAMPLE },
+    });
+    await assert.rejects(
+        () => provider.generate({
+            event: { id: "444bf", randomOrientation: true },
+            count: 1,
+        }),
+        (error) => error.code === ERROR_CODES.DELEGATE_LEGACY
+    );
+});
+
+test("4x4 provider：count=0 时统计值不出现 NaN", async () => {
+    const provider = createFourByFourProvider({
+        pool: { next: async () => SAMPLE },
+    });
+    const scrambles = await provider.generate({ count: 0 });
+    assert.deepEqual(scrambles, []);
+    assert.equal(provider.meta.minLength, 0);
+    assert.equal(provider.meta.maxLength, 0);
+    assert.equal(provider.meta.avgLength, 0);
+    assert.equal(Number.isNaN(provider.meta.avgLength), false);
 });

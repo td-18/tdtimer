@@ -34,6 +34,10 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
 # 打开 http://127.0.0.1:8903/index.html
 ```
 
+本地服务是单线程串行模型，不用于并发性能基准。Windows PowerShell 5.1
+没有原生 `BrotliStream` 时默认使用进程内 gzip；只有加 `?enc=br` 才显式调用
+Node Brotli 后备。压缩结果缓存在系统临时目录，第二次请求通常可低于 30 ms。
+
 安装开发依赖并做静态检查（仅开发期，不影响 `index.html` 直接运行）：
 
 ```bash
@@ -92,5 +96,10 @@ AI / 多 agent 协作约定见 [`AGENTS.md`](./AGENTS.md)，
   下发公式库的权利。该限制仅针对公式库内容，项目自有代码仍按 GPL-3.0-only
   分发。具体公式与 CubeRoot 官方说明见
   <https://cuberoot.me/zh/membership>。
+
+## 四阶打乱说明
+
+四阶使用离线随机状态池，每次只按需加载一个约 45 KB 的二进制分片。
+打乱仅供个人计时训练，不适合正式 WCA 比赛；池不可用时回退到 cubing.js。
 
 Copyright (C) 2026 TDtimer contributors.

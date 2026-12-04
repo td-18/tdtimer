@@ -15,7 +15,10 @@ import {
     verifyScrambleAgainstState,
     verifyScrambles,
 } from "../src/scramble/wca/puzzles/444/verify.js";
-import { createFourByFourProvider } from "../src/scramble/wca/puzzles/444/provider.js";
+import {
+    generateFourByFourScramble,
+    initFourByFourSolver,
+} from "../src/scramble/wca/puzzles/444/solver.js";
 
 function sticker(state, face, row, column) {
     const faceIndex = FACES.indexOf(face);
@@ -117,10 +120,8 @@ test("4x4 验证模型：可以把打乱和目标随机状态对照", () => {
 });
 
 test("4x4 验证模型：当前求解器的输出可以独立复核", async () => {
-    const provider = createFourByFourProvider();
-    await provider.init();
-
-    const scrambles = await provider.generate({ count: 3 });
+    initFourByFourSolver();
+    const scrambles = Array.from({ length: 3 }, () => generateFourByFourScramble());
     const results = verifyScrambles(scrambles);
 
     assert.equal(results.length, 3);

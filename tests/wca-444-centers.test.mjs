@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+    __test,
     getCenterStats,
     isCentersSolved,
     solveCenters,
@@ -72,4 +73,33 @@ test("4x4 中心块：随机状态可以求解并复核", () => {
 
 test("4x4 中心块：非法输入直接报错", () => {
     assert.throws(() => solveCenters(new Uint8Array(23)), /24 个中心块/);
+});
+
+test("4x4 中心块：紧凑编码往返与动作一致", () => {
+    const rng = createSeededRng(424242);
+
+    for (let sample = 0; sample < 20; sample++) {
+        const state = randomPieces(rng.nextInt);
+        const packed = __test.packCenterState(state.ct);
+        assert.deepEqual(Array.from(__test.unpackCenterState(packed)), Array.from(state.ct));
+
+        for (let move = 0; move < MOVE_COUNT; move++) {
+            const moved = applyMove(state, move).ct;
+            const movedPacked = __test.applyPackedStateMove(packed, move);
+            assert.deepEqual(
+                Array.from(__test.unpackCenterState(movedPacked)),
+                Array.from(moved),
+                `sample ${sample}, ${MOVE_COUNT}: ${move}`
+            );
+        }
+    }
+});
+
+test("4x4 中心块：高分支搜索不会因节点容量溢出", () => {
+    const rng = createSeededRng(1);
+    const state = randomPieces(rng.nextInt);
+    const result = solveCenters(state.ct);
+    let solved = state;
+    for (const move of result.moves) solved = applyMove(solved, move);
+    assert.equal(isCentersSolved(solved.ct), true);
 });

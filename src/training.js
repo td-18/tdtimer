@@ -12,7 +12,7 @@ import {
     supportsRandomAUF,
 } from "./algNotation.js";
 import { renderHist } from "./records.js";
-import { loadAllLsllOneStep } from "./lsllLoader.js";
+import { pickLsllOneStepCase } from "./lsllLoader.js";
 import { renderFlatCube } from "./flatCubeView.js";
 import { invertAlg } from "./algInverse.js";
 
@@ -127,11 +127,18 @@ function randomOf(list) {
     return list[Math.floor(Math.random() * list.length)];
 }
 
-export function nextTrainingScramble() {
+let trainingPickToken = 0;
+
+export async function nextTrainingScramble() {
     const mode = state.trainMode;
-    if (!mode) return;
+    if (!mode) return false;
+    const pickToken = ++trainingPickToken;
     const [puzzleKey, groupName, catName] = mode;
-    let categories = getGroupCategories(puzzleKey, groupName).filter((cat) => cat.cases && cat.cases.length);
+    let categories = getGroupCategories(puzzleKey, groupName).filter(
+        (cat) =>
+            (cat.cases && cat.cases.length) ||
+            (puzzleKey === "3x3" && groupName === "LSLL" && cat.key === "LSLL 一步")
+    );
     if (catName) categories = categories.filter((cat) => cat.key === catName);
 
     const scramble = document.getElementById("scrambleText");
@@ -142,14 +149,35 @@ export function nextTrainingScramble() {
         scramble.textContent = "该分组暂无公式";
         warn.style.display = "block";
         warn.textContent = "⚠️ 该分组暂无可用公式";
-        return;
+        return false;
     }
 
     const cat = randomOf(categories);
     let picked = null;
-    for (let attempt = 0; attempt < 8; attempt++) {
-        picked = randomOf(cat.cases);
-        if (cat.cases.length < 2 || cat.key + "|" + picked[0] !== state.trainCase) break;
+    if (puzzleKey === "3x3" && groupName === "LSLL" && cat.key === "LSLL 一步") {
+        if (scramble) scramble.textContent = "正在加载本族一步 LSLL 公式…";
+        warn.style.display = "none";
+        try {
+            const result = await pickLsllOneStepCase({
+                // 默认保持既有族间均匀语义；全 case 均匀需显式改成 "case"。
+                distribution: "family",
+                avoid: (caseRow) => cat.key + "|" + caseRow[0] === state.trainCase,
+            });
+            if (pickToken !== trainingPickToken) return false;
+            picked = result.caseRow;
+        } catch (err) {
+            if (pickToken !== trainingPickToken) return false;
+            state.scramble = "";
+            if (scramble) scramble.textContent = "一步 LSLL 本族公式加载失败";
+            warn.style.display = "block";
+            warn.textContent = "⚠️ 一步 LSLL 公式加载失败，请重试";
+            return false;
+        }
+    } else {
+        for (let attempt = 0; attempt < 8; attempt++) {
+            picked = randomOf(cat.cases);
+            if (cat.cases.length < 2 || cat.key + "|" + picked[0] !== state.trainCase) break;
+        }
     }
 
     const [name, alg] = picked;
@@ -178,43 +206,38 @@ export function nextTrainingScramble() {
             label: `${cat.key} ${name} 训练状态`,
         });
     }
+    return true;
 }
 
 export async function startTraining(puzzle, group, cat = "") {
-    const needsOneStep = puzzle === "3x3" && group === "LSLL" && (!cat || cat === "LSLL 一步");
-    if (needsOneStep) {
-        const startBtn = document.getElementById("btnStartTrain");
-        const oldText = startBtn ? startBtn.textContent : "";
-        if (startBtn) {
-            startBtn.disabled = true;
-            startBtn.textContent = "加载一步公式中…";
-        }
-        try {
-            await loadAllLsllOneStep();
-        } catch (err) {
-            const warn = document.getElementById("warnMsg");
-            if (warn) {
-                warn.style.display = "block";
-                warn.textContent = "⚠️ 一步 LSLL 公式加载失败，请刷新页面重试";
-            }
-            return false;
-        } finally {
-            if (startBtn) {
-                startBtn.disabled = false;
-                startBtn.textContent = oldText || "开始训练";
-            }
-        }
+    const startBtn = document.getElementById("btnStartTrain");
+    const oldText = startBtn ? startBtn.textContent : "";
+    if (startBtn) {
+        startBtn.disabled = true;
+        startBtn.textContent = "加载首题中…";
     }
 
     state.trainMode = [puzzle, group, cat];
     state.trainCase = "";
+    const picked = await nextTrainingScramble();
+    if (startBtn) startBtn.textContent = oldText || "开始训练";
+    if (!picked) {
+        state.trainMode = null;
+        state.trainCase = "";
+        if (startBtn) {
+            startBtn.disabled = false;
+        }
+        return false;
+    }
+
     syncTrainUI();
     renderHist();
-    nextTrainingScramble();
     return true;
 }
 
 export function stopTraining() {
+    // 让尚未完成的按需加载结果失效，避免退出后旧异步结果改写界面。
+    trainingPickToken++;
     state.trainMode = null;
     state.trainCase = "";
     state.scramble = "";

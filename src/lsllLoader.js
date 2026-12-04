@@ -16,6 +16,34 @@ export function lsllOneStepTotal(families = lsllOneStepFamilies()) {
     return families.reduce((sum, family) => sum + family.count, 0);
 }
 
+// 默认保持原训练语义：先按族均匀，再在族内均匀。
+// 这也意味着各族条目数不相等时，小族里的单条 case 概率更高。
+// "case" 是显式的全 case 均匀模式：先按 count_i / total 抽族，再在族内均匀。
+export function chooseLsllOneStepFamily(
+    families = lsllOneStepFamilies(),
+    random = Math.random,
+    distribution = "family"
+) {
+    if (distribution !== "family" && distribution !== "case") {
+        throw new Error(`未知 LSLL 抽样分布: ${distribution}`);
+    }
+    if (!families.length) throw new Error("LSLL 一步没有可抽样大类");
+
+    if (distribution === "family") {
+        return families[Math.floor(random() * families.length)];
+    }
+
+    const total = lsllOneStepTotal(families);
+    if (total <= 0) throw new Error("LSLL 一步没有可抽样条目");
+    const target = random() * total;
+    let cumulative = 0;
+    for (const family of families) {
+        cumulative += family.count;
+        if (target < cumulative) return family;
+    }
+    return families[families.length - 1];
+}
+
 const lsllFamilyLoads = {};
 
 export function loadLsllOneStepFamily(family) {
@@ -41,6 +69,29 @@ export function loadLsllOneStepFamily(family) {
     });
 
     return lsllFamilyLoads[family.slug];
+}
+
+// 训练页只加载随机抽中的一族；族内再均匀抽 case。
+export async function pickLsllOneStepCase(options = {}) {
+    const families = options.families || lsllOneStepFamilies();
+    const random = options.random || Math.random;
+    const loadFamily = options.loadFamily || loadLsllOneStepFamily;
+    const distribution = options.distribution || "family";
+    const family = chooseLsllOneStepFamily(families, random, distribution);
+    const rows = await loadFamily(family);
+    if (!Array.isArray(rows) || !rows.length) {
+        throw new Error(`LSLL ${family.key} 数据为空`);
+    }
+
+    // 避免连续同题只在已选中的族内重抽，与原训练逻辑一致；
+    // 不重新抽族，避免改变两级抽样的概率分布。
+    let caseRow = null;
+    for (let attempt = 0; attempt < 8; attempt++) {
+        const index = Math.floor(random() * rows.length);
+        caseRow = rows[index];
+        if (!options.avoid || !options.avoid(caseRow)) break;
+    }
+    return { family, caseRow, rows };
 }
 
 let lsllAllLoadPromise = null;

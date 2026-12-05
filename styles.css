@@ -323,6 +323,32 @@ twisty-player[data-td-fallback] {
 .sixResultPrimary { border:none; background:#1b5eb5; color:#fff; }
 .sixResultSecondary { border:1px solid #cbdceb; background:#fff; color:#52657a; }
 
+/* ===== 特殊训练：角块识别 ===== */
+.cornerTraining .cornerModes { margin-top: 18px; }
+.cornerDiagram { display:flex; align-items:center; justify-content:center; min-height:300px; }
+.cornerDiagram svg { display:block; width:240px; height:240px; }
+.cornerDiagram twisty-player { width:280px; height:280px; pointer-events:none; }
+.cornerCubeFallback { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.cornerCubeFallback .twistyFallbackNote { color:#7b8da1; font-size:12px; font-weight:700; }
+.cornerAnswers {
+    display:grid; grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:10px; margin-top:20px;
+}
+.cornerOptionBtn {
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    padding:10px 6px; border:1px solid #cbdceb; border-radius:12px;
+    background:#fff; color:#0f2341; cursor:pointer;
+}
+.cornerOptionBtn:hover:not(:disabled) { border-color:#7faad8; background:#f1f7ff; }
+.cornerOptionBtn svg { width:54px; height:54px; }
+.cornerOptionLabel { font-size:14px; font-weight:800; letter-spacing:1px; }
+.cornerOptionKey { color:#7b8da1; font-size:11px; font-weight:700; }
+.cornerOptionBtn.correct { border-color:#2e9b62; background:#eaf8f0; }
+.cornerOptionBtn.correct .cornerOptionLabel { color:#17613d; }
+.cornerOptionBtn.wrong { border-color:#d95c5c; background:#fff0f0; }
+.cornerOptionBtn.wrong .cornerOptionLabel { color:#a32020; }
+.cornerOptionBtn:disabled { cursor:default; }
+
 /* 公式库项目选择：图标 + 名称，点开卡片切换 */
 .formulaLibraryBar { display: flex; justify-content: center; margin: 0 0 16px; }
 .formulaLibraryBtn {
@@ -493,6 +519,10 @@ twisty-player[data-td-fallback] {
     .sixQuestionCard { padding: 16px 12px; }
     .sixStickerAnswers { gap: 8px; }
     .sixAnswerBtn { padding: 12px 8px; font-size: 15px; }
+    .cornerDiagram { min-height: 240px; }
+    .cornerDiagram svg { width: 200px; height: 200px; }
+    .cornerDiagram twisty-player { width: 220px; height: 220px; }
+    .cornerAnswers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .timer-layout { flex-direction: column-reverse; align-items: center;}
     .left-col { width: 100%; align-items: center; padding-top: 30px; align-self: center;}
     .right-col { width: 100%;}

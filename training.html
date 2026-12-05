@@ -59,6 +59,33 @@
         </div>
     </section>
 
+    <section id="cornerRecognitionTraining" class="sixStickerTraining cornerTraining" aria-labelledby="cornerRecognitionTitle" hidden>
+        <div class="sixStickerHeader">
+            <div>
+                <p class="sixStickerEyebrow">特殊训练</p>
+                <h2 id="cornerRecognitionTitle">角块识别</h2>
+                <p>观察 3D 魔方中高亮的角块，根据可见颜色判断它是哪个角块。角位在 8 个位置间轮换，BLD 时魔方转到顶前左；其余贴纸不渲染，中心块颜色可开关。</p>
+            </div>
+            <button type="button" id="btnExitCornerRecognition" class="sixStickerExit">返回普通训练</button>
+        </div>
+
+        <div class="sixFaceModes cornerModes" role="group" aria-label="中心块显示">
+            <button type="button" id="btnCornerCenters" class="active" aria-pressed="true">中心块颜色：开</button>
+        </div>
+        <div class="sixRoundStats" aria-live="polite">
+            <span id="cornerProgress">已答 0 题</span>
+            <span id="cornerAccuracy">正确率 0%（0/0）</span>
+        </div>
+
+        <div class="sixQuestionCard">
+            <p class="sixQuestionPrompt">高亮角块由哪三种颜色组成？</p>
+            <div id="cornerDiagram" class="cornerDiagram"></div>
+            <div id="cornerAnswers" class="cornerAnswers" aria-label="角块选项"></div>
+            <p id="cornerFeedback" class="sixStickerFeedback" role="status" aria-live="polite"></p>
+            <button type="button" id="btnCornerNext" class="sixNextBtn" hidden>下一题</button>
+        </div>
+    </section>
+
     <div id="trainBar">
         <span id="trainBarText">训练中</span>
         <button type="button" id="btnExitTrain">退出训练</button>
@@ -129,6 +156,10 @@
             <button type="button" id="btnStartSixSticker" class="special-training-option">
                 <strong>六格观察训练</strong>
                 <span>从三阶 PLL 中出题，按 4 / 3 / 2 个可见侧面识别公式名称；八选一，顺转、逆转和两次转向随机。</span>
+            </button>
+            <button type="button" id="btnStartCornerRecognition" class="special-training-option">
+                <strong>角块识别</strong>
+                <span>3D 三阶魔方在 8 个角位间随机高亮一个角块，其余颜色隐藏；BLD 角位自动转到顶前左，再从下方 8 个角块中选出正确的一个。</span>
             </button>
         </div>
     </div>

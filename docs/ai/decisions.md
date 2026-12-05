@@ -2,7 +2,7 @@
 
 只追加，不改写历史记录。每条写清背景、决定和影响，方便后来者理解“为什么”。
 
-本文件只记录 TDtimer 专属决策。通用决策（建立资料库、AI 不自动提交、
+本文件只记录 TDtimer 专属决策。通用决策（建立资料库、提交与回退策略、
 习惯归纳授权等）见本地 AI 资料库的 `decisions.md`
 （私有，仅 AI 使用；位置见本机全局 AI 配置，不要写入公开文档）。
 早期通用决策保留为历史记录；最新范围以资料库为准。
@@ -549,3 +549,15 @@
 - 相关文件：`src/cornerRecognitionTraining.js`、`src/training-entry.js`、
   `training.html`、`styles.css`、`tests/corner-recognition.test.mjs`、
   `README.md`、`docs/ai/architecture.md`。
+
+## 2026-12-05 项目代码改为自动本地提交
+
+- 状态：已采纳
+- 背景：改动只留在工作区会长期未提交，对比和回退都麻烦；推送又会触发
+  GitHub Pages 部署，需要用户把关。
+- 决定：每次实质改动完成后由 AI 自动本地 `git commit`，只提交本次涉及文件，
+  不 `git push`；交付时报告提交 hash 和回退命令。推送和回退提交都必须等
+  用户确认，已推送的提交只用 `git revert`，不改写远端历史。
+- 影响：取代 2026-11-24「AI 不自动提交与推送」；改完工作区保持干净，
+  用户可先检查提交，再决定推送或回退。
+- 相关文件：`AGENTS.md`、`docs/ai/README.md`。

@@ -374,7 +374,9 @@ node --test tests/*.test.mjs
 浏览器冒烟页（需要 HTTP 服务，worker 不能走 `file://`）：
 
 ```powershell
+# Windows PowerShell 5.1
 powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
+# Linux / macOS： node tools/serve.mjs --port 8903
 # M0 骨架检查： http://127.0.0.1:8903/tools/wca-m0-check.html
 # M1 3x3 检查： http://127.0.0.1:8903/tools/wca-m1-check.html
 # M1/M2/M3/M4 全部本地项目： http://127.0.0.1:8903/tools/wca-m1-more-check.html

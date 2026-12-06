@@ -228,8 +228,11 @@ docs/                 项目文档与 AI 文档库
 ## 常用命令
 
 ```powershell
-# 本地静态服务（默认 8765，建议用 8903 避免冲突）
+# 本地静态服务（默认 8765，建议用 8903 避免冲突）—— Windows PowerShell 5.1
 powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
+
+# Linux / macOS（Node 版，行为对齐 serve.ps1）
+node tools/serve.mjs --port 8903
 
 # 纯逻辑测试
 node --test tests/*.test.mjs

@@ -11,6 +11,13 @@
 现状是纯静态、无构建的 WCA 魔方计时器（HTML + CSS + 原生 ES Module），
 部署在 Cloudflare Pages。用户是唯一决策者，AI 每次改完自动本地提交、
 不自动推送，推送与回退需用户确认。
+## 仓库与线上入口
+
+- Gitee 仓库：https://gitee.com/td-18/tdtimer.git
+- GitHub 仓库：https://github.com/td-18/tdtimer.git
+- GitHub Pages：https://td-18.github.io/tdtimer/
+- Cloudflare Worker 生产服务名：`tdtimer-gitee`
+- 两个 Git 远端名分别为 `gitee`、`github`，默认分支为 `main`。
 
 ## 本项目硬性约束
 
@@ -35,9 +42,16 @@
 
 - 纯逻辑 / 数据：`node --test tests/*.test.mjs`
 - 界面 / 交互 / 3D / 打乱：本地起服务并用浏览器实测，控制台无报错
+  ```bash
+  # Linux / macOS（Node 版，行为与 Windows 的 serve.ps1 对齐）
+  node tools/serve.mjs --port 8903
+  ```
   ```powershell
+  # Windows PowerShell 5.1
   powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
   ```
+- 开发环境：Node.js ≥ 20（测试用 `node --test`），依赖仅 eslint（`npm install`）；
+  前端本身无构建、无运行时依赖。
 
 ## 文档分层
 
@@ -55,6 +69,11 @@
 ## 多 agent 协作
 
 - 通用并发规则见资料库的 `workflow.md`，这里只补充项目要求。
+- 本文件是 DSH、Codex、OpenCode 的唯一共享项目入口。DSH 每次派发任务时
+  同步本文件、当前 Git 分支/远端和工作区状态；两个子代理不得自行改写仓库
+  地址、远端命名或角色模型。
+- 固定模型链路：DSH 用 Qwen3.8 Flash 编排，Codex 子代理用 DeepSeek Flash
+  执行，OpenCode reviewer 用 GLM 5.3 Flash 只读复核；不临时切换角色模型。
 - 共享文件（本文件、`README.md`、`docs/ai/*`）尽量由一个人最后统一改。
 - 交接时给出：改动文件、验证结果、未完成项、下一步建议。
 

@@ -12,6 +12,14 @@
 部署在 Cloudflare Pages。用户是唯一决策者，AI 每次改完自动本地提交、
 不自动推送，推送与回退需用户确认。
 
+## 仓库与线上入口
+
+- Gitee 仓库：https://gitee.com/td-18/tdtimer.git
+- GitHub 仓库：https://github.com/td-18/tdtimer.git
+- GitHub Pages：https://td-18.github.io/tdtimer/
+- Cloudflare Worker 生产服务名：`tdtimer-gitee`
+- 两个 Git 远端名分别为 `gitee`、`github`，默认分支为 `main`。
+
 ## 本项目硬性约束
 
 - 不引入框架、打包器或构建步骤（前端），保持 `index.html` 直接可跑。

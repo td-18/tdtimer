@@ -253,7 +253,7 @@ twisty-player[data-td-fallback] {
     border-color: #7fb596; background: #eefaf3; color: #17613d;
 }
 
-/* ===== 特殊训练：六格 PLL 观察 ===== */
+/* ===== 专项训练：六格 PLL 观察 ===== */
 .special-training-card { max-width: 430px; }
 .special-training-option {
     width: 100%; margin-top: 12px; padding: 18px;
@@ -323,7 +323,7 @@ twisty-player[data-td-fallback] {
 .sixResultPrimary { border:none; background:#1b5eb5; color:#fff; }
 .sixResultSecondary { border:1px solid #cbdceb; background:#fff; color:#52657a; }
 
-/* ===== 特殊训练：角块识别 ===== */
+/* ===== 专项训练：角块识别 ===== */
 .cornerTraining .cornerModes { margin-top: 18px; }
 .cornerDiagram { display:flex; align-items:center; justify-content:center; min-height:300px; }
 .cornerDiagram svg { display:block; width:240px; height:240px; }

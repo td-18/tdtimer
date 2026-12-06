@@ -199,16 +199,16 @@
 - 相关文件：`src/cubeThumb.js`、`src/formula.js`、`src/twistyView.js`、
   `tests/cube-net.test.mjs`、`styles.css`、`README.md`、`docs/ai/architecture.md`。
 
-## 2026-11-29 增加六格 PLL 观察特殊训练
+## 2026-11-29 增加六格 PLL 观察专项训练
 
 - 状态：已采纳
 - 背景：现有分组训练是执行公式；需要增加只看顶层侧面贴纸识别 PLL 的题型，
   从完整信息逐步降低到二面六格。
-- 决定：在训练选择旁增加“特殊训练”入口，目前只提供“六格观察训练”。
+- 决定：在训练选择旁增加“专项训练”入口，目前只提供“六格观察训练”。
   题库来自三阶 PLL 的 21 个位次；每题随机应用 U / U' / U2 改变方向，
   按 4 / 3 / 2 个相邻侧面显示顶行，二面严格为 6 格。
   答案使用四选一，选择后立即显示正确 / 错误并锁定选项；“下一题”生成新题。
-- 影响：特殊训练不使用计时成绩，不改动普通分组训练和 localStorage 数据结构。
+- 影响：专项训练不使用计时成绩，不改动普通分组训练和 localStorage 数据结构。
 - 相关文件：`training.html`、`src/training-entry.js`、`src/training.js`、
   `src/sixStickerTraining.js`、`styles.css`、`tests/six-sticker-training.test.mjs`。
 
@@ -243,7 +243,7 @@
 - 决定：每轮将三阶 PLL 的 21 个位次洗牌，每个恰好出现一次；训练界面持续
   显示当前题号和本轮正确率。最后一题点击“查看本轮结果”后弹出正确率卡片，
   显示答对数 / 21 和百分比，并支持再来一轮或返回普通训练。
-- 影响：只增加特殊训练的统计状态，不写入成绩或 localStorage；普通分组训练
+- 影响：只增加专项训练的统计状态，不写入成绩或 localStorage；普通分组训练
   不受影响。
 - 相关文件：`src/sixStickerTraining.js`、`training.html`、`styles.css`、
   `tests/six-sticker-training.test.mjs`、`docs/ai/architecture.md`。
@@ -523,12 +523,12 @@
 - 相关文件：444 README、`docs/ai/architecture.md`、
   `src/scramble/wca/puzzles/444/pool.js`。
 
-## 2026-12-05 增加角块识别特殊训练
+## 2026-12-05 增加角块识别专项训练
 
 - 状态：已采纳
-- 背景：现有特殊训练只有六格 PLL 观察；需要一项只看单个角块颜色、判断角块身份的训练。
+- 背景：现有专项训练只有六格 PLL 观察；需要一项只看单个角块颜色、判断角块身份的训练。
 - 决定：
-  - 在特殊训练弹窗增加“角块识别”，与六格观察并列。
+  - 在专项训练弹窗增加“角块识别”，与六格观察并列。
   - 用 cubing.js 的 `twisty-player` 渲染三阶 3D 魔方，禁止拖拽旋转；
     加载失败或未就绪时显示平面角块图标降级。
   - 魔方保持复原状态；高亮角位在 8 个角位间轮换，答案就是该角位上的本位块。

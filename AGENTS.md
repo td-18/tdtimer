@@ -43,9 +43,16 @@
 
 - 纯逻辑 / 数据：`node --test tests/*.test.mjs`
 - 界面 / 交互 / 3D / 打乱：本地起服务并用浏览器实测，控制台无报错
+  ```bash
+  # Linux / macOS（Node 版，行为与 Windows 的 serve.ps1 对齐）
+  node tools/serve.mjs --port 8903
+  ```
   ```powershell
+  # Windows PowerShell 5.1
   powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
   ```
+- 开发环境：Node.js ≥ 20（测试用 `node --test`），依赖仅 eslint（`npm install`）；
+  前端本身无构建、无运行时依赖。
 
 ## 文档分层
 

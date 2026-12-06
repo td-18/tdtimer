@@ -31,14 +31,21 @@
 
 ## 开发
 
+```bash
+# Linux / macOS
+node tools/serve.mjs --port 8903
+```
+
 ```powershell
+# Windows PowerShell 5.1
 powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
 # 打开 http://127.0.0.1:8903/index.html
 ```
 
 本地服务是单线程串行模型，不用于并发性能基准。Windows PowerShell 5.1
 没有原生 `BrotliStream` 时默认使用进程内 gzip；只有加 `?enc=br` 才显式调用
-Node Brotli 后备。压缩结果缓存在系统临时目录，第二次请求通常可低于 30 ms。
+Node Brotli 后备。Linux / macOS 用 Node 版 `tools/serve.mjs`，原生 brotli + gzip。
+压缩结果缓存在系统临时目录，第二次请求通常可低于 30 ms。
 
 安装开发依赖并做静态检查（仅开发期，不影响 `index.html` 直接运行）：
 

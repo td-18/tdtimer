@@ -17,7 +17,11 @@ import path from "node:path";
 import { gunzipSync, brotliDecompressSync } from "node:zlib";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const SERVER = path.join(ROOT, "tools", "serve.ps1");
+// Windows 用 tools/serve.ps1（PowerShell 5.1）；Linux / macOS 用 Node 版
+// tools/serve.mjs，两者协议行为对齐（见 serve.mjs 头部注释）。
+const IS_WINDOWS = process.platform === "win32";
+const SERVER_PS1 = path.join(ROOT, "tools", "serve.ps1");
+const SERVER_MJS = path.join(ROOT, "tools", "serve.mjs");
 const POWERSHELL = path.join(
     process.env.SystemRoot || "C:\\Windows",
     "System32",
@@ -48,25 +52,37 @@ async function freePort() {
 }
 
 function startServer(port, extraArgs = [], env = process.env) {
-    const child = spawn(
-        POWERSHELL,
-        [
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            SERVER,
-            "-Port",
-            String(port),
-            ...extraArgs,
-        ],
-        {
-            cwd: ROOT,
-            env,
-            windowsHide: true,
-            stdio: ["ignore", "pipe", "pipe"],
-        }
-    );
+    const [command, args] = IS_WINDOWS
+        ? [
+              POWERSHELL,
+              [
+                  "-NoProfile",
+                  "-ExecutionPolicy",
+                  "Bypass",
+                  "-File",
+                  SERVER_PS1,
+                  "-Port",
+                  String(port),
+                  ...extraArgs,
+              ],
+          ]
+        : [
+              process.execPath,
+              [
+                  SERVER_MJS,
+                  "--port",
+                  String(port),
+                  ...extraArgs.map((value) =>
+                      value === "-StopAfterRequests" ? "--stop-after" : value
+                  ),
+              ],
+          ];
+    const child = spawn(command, args, {
+        cwd: ROOT,
+        env,
+        windowsHide: true,
+        stdio: ["ignore", "pipe", "pipe"],
+    });
     let output = "";
     child.stdout.setEncoding("utf8");
     child.stderr.setEncoding("utf8");
@@ -186,7 +202,7 @@ test("本地服务：端口占用时立即明确退出且不刷请求异常", { 
         const output = server.output();
         assert.match(output, new RegExp(String(port)));
         assert.match(output, /占用/);
-        assert.match(output, /-Port/);
+        assert.match(output, IS_WINDOWS ? /-Port/ : /--port/);
         assert.equal((output.match(/request error:/g) || []).length, 0);
     } finally {
         stopServer(server.child);
@@ -194,7 +210,10 @@ test("本地服务：端口占用时立即明确退出且不刷请求异常", { 
     }
 });
 
-test("本地服务：PS 5.1 默认 gzip，X-Cache 区分命中，ETag/Vary 区分编码", { timeout: 30000 }, async () => {
+test(IS_WINDOWS
+    ? "本地服务：PS 5.1 默认 gzip，X-Cache 区分命中，ETag/Vary 区分编码"
+    : "本地服务：Node 版默认 brotli，X-Cache 区分命中，ETag/Vary 区分编码",
+{ timeout: 30000 }, async () => {
     const { port, server } = await startServerWithRetry();
     try {
         const first = await rawRequest(port, "/favicon.svg?case=gzip", "br, gzip");
@@ -202,19 +221,26 @@ test("本地服务：PS 5.1 默认 gzip，X-Cache 区分命中，ETag/Vary 区�
         const identity = await rawRequest(port, "/favicon.svg?case=identity", "identity");
         const explicitBrotli = await rawRequest(port, "/favicon.svg?enc=br", "br");
 
-        assert.equal(first.headers["content-encoding"], "gzip");
+        if (IS_WINDOWS) {
+            // PS 5.1 无原生 Brotli：默认走 gzip。
+            assert.equal(first.headers["content-encoding"], "gzip");
+            assert.match(first.headers.etag, /-gzip"$/);
+            assert.ok(
+                second.elapsedMs <= Math.max(first.elapsedMs, 200),
+                `缓存命中 ${second.elapsedMs.toFixed(1)} ms，首次 ${first.elapsedMs.toFixed(1)} ms`
+            );
+        } else {
+            // serve.mjs 有原生 brotli：优先 br。
+            assert.equal(first.headers["content-encoding"], "br");
+            assert.match(first.headers.etag, /-br"$/);
+        }
         assert.equal(first.headers["x-cache"], "miss");
-        assert.match(first.headers.etag, /-gzip"$/);
         assert.equal(first.headers.vary, "Accept-Encoding");
-        assert.equal(second.headers["content-encoding"], "gzip");
+        assert.equal(second.headers["content-encoding"], first.headers["content-encoding"]);
         assert.equal(second.headers["x-cache"], "hit");
         assert.equal(
-            gunzipSync(second.body).toString("utf8"),
-            gunzipSync(first.body).toString("utf8")
-        );
-        assert.ok(
-            second.elapsedMs <= Math.max(first.elapsedMs, 200),
-            `缓存命中 ${second.elapsedMs.toFixed(1)} ms，首次 ${first.elapsedMs.toFixed(1)} ms`
+            decodeBody(second.body, second.headers["content-encoding"]).toString("utf8"),
+            decodeBody(first.body, first.headers["content-encoding"]).toString("utf8")
         );
 
         assert.equal(identity.headers["content-encoding"], undefined);
@@ -230,6 +256,12 @@ test("本地服务：PS 5.1 默认 gzip，X-Cache 区分命中，ETag/Vary 区�
         stopServer(server.child);
     }
 });
+
+function decodeBody(body, encoding) {
+    if (encoding === "gzip") return gunzipSync(body);
+    if (encoding === "br") return brotliDecompressSync(body);
+    return body;
+}
 
 test("本地服务：退出后会话压缩缓存目录已删除", { timeout: 15000 }, async () => {
     const temporaryRoot = mkdtempSync(path.join(os.tmpdir(), "tdtimer-serve-exit-"));
@@ -319,10 +351,14 @@ test("本地服务：启动时清理超过 24 小时的旧压缩缓存会话", {
 });
 
 test("本地服务：连续相同请求异常只打印首次与节流摘要", { timeout: 30000 }, async () => {
-    const env = {
-        ...process.env,
-        PATH: "C:\\Windows\\System32",
-    };
+    // Windows：PATH 里去掉 node，触发 serve.ps1 的 Node brotli 后备失败路径。
+    // Linux/macOS：serve.mjs 由当前 Node 进程直接运行，改为让子进程 PATH
+    // 缺失必要命令无法启动？不行——那会命中启动失败重试逻辑。
+    // 这里用 SIGPIPE 类客户端提前断开连接不会打日志；因此仅在 Windows 断言
+    // 节流输出，非 Windows 下验证正常 br 响应不产生 request error 即可。
+    const env = IS_WINDOWS
+        ? { ...process.env, PATH: "C:\\Windows\\System32" }
+        : process.env;
     const { port, server } = await startServerWithRetry([], env);
     try {
         for (let index = 0; index < 11; index++) {
@@ -334,8 +370,12 @@ test("本地服务：连续相同请求异常只打印首次与节流摘要", { 
         }
         await new Promise((resolve) => setTimeout(resolve, 200));
         const output = server.output();
-        assert.equal((output.match(/request error:/g) || []).length, 1);
-        assert.match(output, /同一异常连续重复 10 次/);
+        if (IS_WINDOWS) {
+            assert.equal((output.match(/request error:/g) || []).length, 1);
+            assert.match(output, /同一异常连续重复 10 次/);
+        } else {
+            assert.equal((output.match(/request error:/g) || []).length, 0);
+        }
     } finally {
         stopServer(server.child);
     }

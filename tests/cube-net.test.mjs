@@ -7,6 +7,7 @@ import {
     cubeNetFaces,
     cubeNetSVG,
     SOLVED_FACELETS,
+    WCA_NET_COLORS,
 } from "../src/cubeThumb.js";
 
 test("六面展开图读取完整的六个面状态", () => {
@@ -35,6 +36,21 @@ test("六面展开图 SVG 包含六个独立面", () => {
     assert.match(svg, /data-layout="cube-net"/);
     assert.equal((svg.match(/data-face="/g) || []).length, 6);
     assert.equal((svg.match(/<rect /g) || []).length, 54);
+});
+
+test("计时打乱展开图可按 WCA 白顶朝向显示", () => {
+    const svg = cubeNetSVG(SOLVED_FACELETS, 240, { colors: WCA_NET_COLORS });
+    assert.equal((svg.match(/fill="#FFFFFF"/g) || []).length, 9);
+    assert.equal((svg.match(/fill="#FFFF00"/g) || []).length, 9);
+    // U 面在上、D 面在下：白顶黄底，绿前等侧面颜色不变。
+    assert.match(svg, /data-face="u"[^<]*(<rect[^>]*fill="#FFFFFF")/);
+    assert.match(svg, /data-face="d"[^<]*(<rect[^>]*fill="#FFFF00")/);
+});
+
+test("默认展开图保持黄顶，不影响公式库平面图", () => {
+    const svg = cubeNetSVG(SOLVED_FACELETS, 240);
+    assert.match(svg, /data-face="u"[^<]*(<rect[^>]*fill="#FFFF00")/);
+    assert.match(svg, /data-face="d"[^<]*(<rect[^>]*fill="#FFFFFF")/);
 });
 
 test("六阶三层宽转固定从外层开始", () => {

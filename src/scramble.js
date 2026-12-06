@@ -175,6 +175,7 @@ function setScramble(text, fallback, puzzleKey) {
         renderFlatCube(cube, {
             puzzle: puzzleKey,
             alg: text,
+            whiteTop: true,
             label: "当前打乱状态的六面平面展开图",
         });
     }
@@ -194,6 +195,7 @@ function showOffline(puzzleKey) {
         renderFlatCube(cube, {
             puzzle: puzzleKey,
             alg: "",
+            whiteTop: true,
             label: "当前打乱状态的六面平面展开图",
         });
     }

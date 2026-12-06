@@ -18,6 +18,14 @@ const COLORS = {
     o: "#A3ACB8",
 };
 
+// WCA 比赛朝向：白顶黄底、绿前蓝后、红右橙左。
+// 面字母（u/r/f/d/l/b）本身不参与换色，只把 U / D 的显示颜色对调。
+export const WCA_NET_COLORS = {
+    ...COLORS,
+    u: COLORS.d,
+    d: COLORS.u,
+};
+
 const FACE_KEYS = ["u", "r", "f", "d", "l", "b"];
 
 export const SOLVED_FACELETS =
@@ -645,6 +653,7 @@ export function cubeNetFaces(facelets) {
 // 六个面的全部贴纸都参与绘制，用于计时打乱和公式状态的完整平面展示。
 export function cubeNetSVG(facelets, size = 240, options = {}) {
     const faces = cubeNetFaces(facelets);
+    const colors = options.colors || null;
     const n = Math.round(Math.sqrt(faces[0].length));
     const positions = {
         u: [1, 0],
@@ -665,8 +674,9 @@ export function cubeNetSVG(facelets, size = 240, options = {}) {
         for (let row = 0; row < n; row++) {
             for (let col = 0; col < n; col++) {
                 const value = faces[faceIndex][row * n + col] || "o";
+                const fill = (colors && colors[value]) || COLORS[value] || COLORS.o;
                 stickers.push(`<rect x="${faceX * n + col}" y="${faceY * n + row}" width="1" height="1" `
-                    + `fill="${COLORS[value] || COLORS.o}" stroke="#111111" stroke-width="0.035"/>`);
+                    + `fill="${fill}" stroke="#111111" stroke-width="0.035"/>`);
             }
         }
         cells.push(`<g data-face="${faceKey}" aria-label="${labels[faceKey]} 面">${stickers.join("")}</g>`);

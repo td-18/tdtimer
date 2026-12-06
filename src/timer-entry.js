@@ -59,6 +59,7 @@ const cube = document.getElementById("scrambleCube");
 renderFlatCube(cube, {
     puzzle: state.puzzle.puzzle || state.puzzle.key,
     alg: "",
+    whiteTop: true,
     label: "当前打乱状态的六面平面展开图",
 });
 

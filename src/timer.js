@@ -1,8 +1,9 @@
-// 计时状态机：idle → readyCount(0.8s) → ready → running；支持 15s 观察
+// 计时状态机：idle → readyCount(0.48s) → ready → running；支持 15s 观察
 import { state } from "./state.js";
 import { addRecord } from "./records.js";
 
-const HOLD_MS = 800;
+// 长按准备时间：原 0.8s 的 60%。
+const HOLD_MS = 480;
 const OBSERVE_MS = 15000;
 const OBSERVE_DNF_MS = 17000;
 

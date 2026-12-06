@@ -104,7 +104,7 @@ docs/                 项目文档与 AI 文档库
 
 ### 计时与成绩
 
-- 状态机：`idle → readyCount（长按 0.8s）→ running`。
+- 状态机：`idle → readyCount（长按 0.48s）→ running`。
 - 观察：开启后 15 秒，超过 15s 记 +2，超过 17s 判 DNF。
 - 成绩存 localStorage，key 由 `recordsKey()` 生成：
   - 普通模式：`td_records_<puzzle.key>`，如 `td_records_3x3x3`

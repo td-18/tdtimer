@@ -73,6 +73,24 @@ node tools/fetch-lsll-full.mjs ap am f
 两步 LSLL 数据和分类元数据由 `tools/fetch-lsll.ps1` 生成；一步大类文件从
 CubeRoot case API 生成并随仓库提供，每类单独存放，避免首屏加载全部公式。
 
+3x3 引擎坐标级统计（本机 JS 引擎，跨平台）：
+
+```bash
+node tools/analyze-333.mjs          # 四张剪枝表的状态数 / 覆盖率 / 深度直方图
+node --test tests/wca-333-analyze.test.mjs
+```
+
+与原生 cube48opt Opt6 表交叉验证用 `tools/native-333.mjs`：Windows 直接跑
+`cube48opt-research.exe`；Linux 会自动探测移动硬盘上的 cuberoot-native 目录
+（表为平台无关二进制，可直接读），但 .exe 需要 wine，并用
+`--bin "wine <路径>"` 或 `CUBE48OPT_BIN` 指定，详见脚本头部注释。
+
+## 归档
+
+`wca-m0-code.md`、`wca-m1-code.md` 是 M0 / M1 里程碑的代码交付归档
+（单文件快照，便于回溯当时的打乱框架形态）。对应的 `wca-m0.zip`、
+`wca-m1.zip` 只存在于 Windows 机器的历史提交中，内容可由 Git 历史还原。
+
 ## 目录
 
 ```text

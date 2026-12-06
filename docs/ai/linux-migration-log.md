@@ -98,3 +98,5 @@
 | 19:43 | 收到 Gitee 私人令牌，配置 credential store（~600 权限）；fetch+merge gitee/main（盲拧等 5 提交），仅 README 双方改动、自动合并无冲突 | 全量测试 **259 项通过**（含 bld 17 项） |
 | 19:43 | **git push gitee main 成功**：ba0ad22..5683549，本地与 Gitee 完全同步 | Cloudflare Worker tdtimer-gitee 下次拉取即生效 |
 | 19:43 | GitHub 推送仍缺 PAT（gitee 令牌不适用 github.com） | 待用户提供或从 Windows 侧推 |
+| 19:50 | GitHub PAT 验证：api.github.com 认证通过（td-18/tdtimer, main=5943c22）；但 github.com 直连被网络阻断（Empty reply），git push 不可达 | 本机网络仅 API 通道可用 |
+| 19:50 | 树级核对 ba0ad22 vs HEAD：Windows 侧盲拧等改动全部包含，README 差异为本地新增段落（无损），无遗漏 | 备用镜像方案可行 |

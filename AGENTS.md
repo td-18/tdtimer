@@ -70,6 +70,8 @@
 ## 多 agent 协作
 
 - 通用并发规则见资料库的 `workflow.md`，这里只补充项目要求。
+- 固定模型链路：DSH 用 Qwen3.8 Flash 编排，Codex 子代理用 DeepSeek Flash
+  执行，OpenCode reviewer 用 GLM 5.3 Flash 只读复核；不临时切换角色模型。
 - 共享文件（本文件、`README.md`、`docs/ai/*`）尽量由一个人最后统一改。
 - 交接时给出：改动文件、验证结果、未完成项、下一步建议。
 

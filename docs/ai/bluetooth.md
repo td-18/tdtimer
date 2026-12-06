@@ -113,7 +113,7 @@ Web Bluetooth 不提供适配器 MAC，而 GAN Gen2-4 的密钥需要 MAC。
 
 | 设备状态 | 计时器动作 |
 | --- | --- |
-| `HANDS_ON` | 进入 ready（等同长按 0.8s 完成） |
+| `HANDS_ON` | 进入 ready（等同长按 0.48s 完成） |
 | `HANDS_OFF` | 撤销 ready |
 | `RUNNING` | 开始计时 |
 | `STOPPED` | 停表并按现有规则记录 |

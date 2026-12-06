@@ -1,4 +1,4 @@
-import { applyAlgToFaceletsForPuzzle, cubeNetSVG } from "./cubeThumb.js";
+import { applyAlgToFaceletsForPuzzle, cubeNetSVG, WCA_NET_COLORS } from "./cubeThumb.js";
 
 const CUBE_KEY_BY_PUZZLE = {
     "2x2": "2x2",
@@ -22,6 +22,8 @@ export function flatCubeSVG(puzzle, alg, size = 220, options = {}) {
             const facelets = applyAlgToFaceletsForPuzzle(cubeKey, alg || "");
             return cubeNetSVG(facelets, size, {
                 label: options.label || "当前打乱状态的六面平面展开图",
+                // 计时页的打乱按 WCA 朝向显示（白顶绿前）；不传时沿用黄顶。
+                colors: options.whiteTop ? WCA_NET_COLORS : null,
             });
         } catch {
             // 原始记法暂时无法解析时，仍保留可识别的平面占位，不影响计时。

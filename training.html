@@ -27,13 +27,13 @@
         </select>
         <button type="button" id="btnStartTrain" disabled>开始训练</button>
         <button type="button" id="btnStopTrain" class="stop-btn">停止训练</button>
-        <button type="button" id="btnSpecialTrain" class="special-train-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="specialTrainingModal">特殊训练</button>
+        <button type="button" id="btnSpecialTrain" class="special-train-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="specialTrainingModal">专项训练</button>
     </div>
 
     <section id="sixStickerTraining" class="sixStickerTraining" aria-labelledby="sixStickerTitle" hidden>
         <div class="sixStickerHeader">
             <div>
-                <p class="sixStickerEyebrow">特殊训练</p>
+                <p class="sixStickerEyebrow">专项训练</p>
                 <h2 id="sixStickerTitle">六格观察训练</h2>
                 <p>观察可见侧面的顶行，选择对应的三阶 PLL 公式名称。每轮 21 题，每次会随机顺时针旋转 0–3 次改变方向。</p>
             </div>
@@ -62,7 +62,7 @@
     <section id="cornerRecognitionTraining" class="sixStickerTraining cornerTraining" aria-labelledby="cornerRecognitionTitle" hidden>
         <div class="sixStickerHeader">
             <div>
-                <p class="sixStickerEyebrow">特殊训练</p>
+                <p class="sixStickerEyebrow">专项训练</p>
                 <h2 id="cornerRecognitionTitle">角块识别</h2>
                 <p>观察 3D 魔方中高亮的角块，根据可见颜色判断它是哪个角块。角位在 8 个位置间轮换，BLD 时魔方转到顶前左；其余贴纸不渲染，中心块颜色可开关。</p>
             </div>
@@ -151,8 +151,8 @@
 
     <div id="specialTrainingModal" class="modal-card-overlay" role="dialog" aria-modal="true" aria-labelledby="specialTrainingTitle">
         <div class="modal-card special-training-card">
-            <button type="button" class="modal-card-close" id="btnCloseSpecialTrainingModal" aria-label="关闭特殊训练">×</button>
-            <h3 id="specialTrainingTitle">特殊训练</h3>
+            <button type="button" class="modal-card-close" id="btnCloseSpecialTrainingModal" aria-label="关闭专项训练">×</button>
+            <h3 id="specialTrainingTitle">专项训练</h3>
             <button type="button" id="btnStartSixSticker" class="special-training-option">
                 <strong>六格观察训练</strong>
                 <span>从三阶 PLL 中出题，按 4 / 3 / 2 个可见侧面识别公式名称；八选一，顺转、逆转和两次转向随机。</span>

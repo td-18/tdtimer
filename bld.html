@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>TDtimer · 盲拧</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="app-header">
+    <a class="module-exit" href="index.html" aria-label="退出盲拧并返回首页">← 退出</a>
+    <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · 盲拧</span></span>
+</header>
+
+<main class="page bld-main">
+    <p class="bld-intro">三阶盲拧训练页：编码块用来查编码表和练编码，公式块放常用基础公式。编码采用彳亍编码（黄顶红前），角块缓冲 ULB，棱块缓冲 UF。</p>
+
+    <div class="bld-grid">
+        <section class="bld-panel" aria-labelledby="encodeTitle">
+            <div class="bld-panel-head">
+                <div>
+                    <p class="bld-eyebrow">编码块</p>
+                    <h2 id="encodeTitle">编码表与编码练习</h2>
+                </div>
+                <div class="bld-tabs" role="tablist" aria-label="编码块模式">
+                    <button type="button" id="tabScheme" class="active" role="tab" aria-selected="true">编码表</button>
+                    <button type="button" id="tabPractice" role="tab" aria-selected="false">编码练习</button>
+                </div>
+            </div>
+
+            <div id="schemeView">
+                <div class="bld-toolbar">
+                    <div class="bld-toggle" role="group" aria-label="显示角块或棱块编码">
+                        <button type="button" data-scheme="corner" class="active" aria-pressed="true">角块</button>
+                        <button type="button" data-scheme="edge" aria-pressed="false">棱块</button>
+                    </div>
+                    <span class="bld-hint">字母标在对应贴纸上，虚线框是缓冲块。</span>
+                </div>
+                <div id="bldSchemeNet" class="bld-net"></div>
+                <p id="bldSchemeLegend" class="bld-legend"></p>
+            </div>
+
+            <div id="practiceView" hidden>
+                <div class="bld-toolbar">
+                    <span id="bldParity" class="bld-badge">奇偶：无</span>
+                    <span id="bldStats" class="bld-hint">已答 0 题 · 正确率 0%</span>
+                </div>
+                <div id="bldPracticeNet" class="bld-net"></div>
+                <div class="bld-practice-form">
+                    <label class="bld-field">
+                        <span>角块编码</span>
+                        <input id="bldCornerInput" type="text" inputmode="text" autocomplete="off"
+                            autocapitalize="characters" spellcheck="false" placeholder="例如 AJ">
+                    </label>
+                    <label class="bld-field">
+                        <span>棱块编码</span>
+                        <input id="bldEdgeInput" type="text" inputmode="text" autocomplete="off"
+                            autocapitalize="characters" spellcheck="false" placeholder="例如 GC">
+                    </label>
+                    <div class="bld-actions">
+                        <button type="button" id="bldSubmit" class="bld-primary">提交</button>
+                        <button type="button" id="bldReveal">显示答案</button>
+                        <button type="button" id="bldNext">下一题</button>
+                    </div>
+                </div>
+                <p id="bldFeedback" class="bld-feedback" role="status" aria-live="polite"></p>
+                <div id="bldAnswer" class="bld-answer" hidden></div>
+            </div>
+        </section>
+
+        <section class="bld-panel" aria-labelledby="formulaTitle">
+            <div class="bld-panel-head">
+                <div>
+                    <p class="bld-eyebrow">公式块</p>
+                    <h2 id="formulaTitle">常用基础公式</h2>
+                </div>
+            </div>
+            <p class="bld-hint">下列公式已按作用范围挑选；点“复制”可复制公式文本。</p>
+            <div id="bldFormulaList" class="bld-formula-list"></div>
+            <p class="bld-hint">“按编码生成公式”需要 3-style 字母对公式表，后续阶段接入。</p>
+        </section>
+    </div>
+</main>
+
+<script type="module" src="src/bld-entry.js"></script>
+</body>
+</html>

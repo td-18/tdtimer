@@ -23,15 +23,28 @@
 | 13:19:58 | **KESU 盘被物理拔出**（kernel: USB disconnect, device sda offline） | ntfs3 报 I/O error 并标记卷脏，属热拔未安全弹出 |
 | 13:20–13:22 | 复查：设备节点消失，重插检测 2 次均无响应 | ai-docs 同步任务受阻 |
 | 13:24 | 启动后台监视任务（约 12 分钟轮询），硬盘回来后自动只读复制 ai-docs → `~/ai-docs` 并盘点入库 | 见下方"监视结果" |
+| 13:22–13:34 | 轮询等待 KESU 重连：每 30 秒 `lsblk -o NAME,MOUNTPOINT \| grep sda`，共 24 次检测（05:22:40Z–05:34:11Z） | **硬盘未重连**，`/dev/sda` 始终不存在；`/media/lingdang/` 目录为空（挂载点已随拔出消失） |
+| 13:34 | 复查 `journalctl -k --since 13:19`：ntfs3 I/O error 全部集中在 13:19:58 拔出瞬间，此后无任何新增记录 | 无新错误＝设备已离线、内核不再触碰该卷；非"静默恢复"。卷仍处 dirty 标记状态 |
+| 13:34 | ai-docs 同步待办保留，未执行任何硬盘侧读写 | `/home/lingdang/ai-docs` 未创建；`docs/ai/ai-docs-inventory.md` 未生成 |
 
 ## 监视结果
 
-（后台任务完成后自动更新）
+**结论：硬盘未重连，ai-docs 同步待办保留。**
+
+- 等待窗口：13:22 – 13:34（UTC+8），约 12 分钟，符合上限。
+- 检测方式：单次 sleep ≤ 30 秒的循环 + `lsblk` 过滤 `sda1`，共 24 轮，全部为 "not present"。
+- 设备层面：`lsblk` 无 `sda`／`sda1`；`/media/lingdang/` 下无 `KESU` 子目录（原挂载点已随 USB disconnect 移除）。因此既无"已挂载"也无"出现但未挂载"两种可继续分支，第 3 步（复制 / 盘点）整体跳过——**没有对硬盘做任何写入**。
+- NTFS 卷健康备注（重要）：
+  - 13:19:58 拔出瞬间内核记录链：`device offline error, dev sda, sector 6293504 op 0x1:(WRITE)` → `Buffer I/O error on dev sda1, logical block 786432, lost sync page write` → `ntfs3(sda1): ino=3, ntfs_set_state failed, -5` → `ntfs3(sda1): Mark volume as dirty due to NTFS errors` → `ntfs3_write_inode failed, -5` → `Synchronize Cache(10) failed: hostbyte=DID_ERROR`。
+  - 含义：脏元数据（`$MFT`/`$Bitmap` 一类，ino=3）在 flush 时遭遇掉线，属热拔未安全弹出；卷被标记为 **dirty**，且最后一次 cache 同步失败，说明有已提交但未落盘的写回。
+  - 13:19:58 之后至今无新的 ntfs3 I/O error —— 这是因为设备已不在总线上，而非卷自愈。
+  - 风险与建议：重连后**先不要直接写入**。建议以只读方式挂载确认文件可读，再在 Windows 下执行 `chkdsk X: /f`（或 Linux `ntfsfix -d /dev/sda1`）清除 dirty 位；修复完成后再做 ai-docs 全量复制与校验（`rsync -c` 或逐文件 sha256 对比）。
+- 后续动作：本条目仅本机 git 提交，不 push。硬盘重连后需重新触发第 3 步（复制 → 盘点 → 提交）。
 
 ## 当前状态
 
 - tdtimer 补全：**已完成**（`a402014` + `f5f3817`，本地 main，未 push）。
 - 硬盘数据抢救：bundle 完整克隆保留在 `/tmp/tddrive/repo`（含 `ab570c4` 全历史）。
 - 待办（等硬盘重连）：
-  1. ai-docs 私有资料库同步到本机（已获完全权限，直接读写本机侧，硬盘侧仍只读）；
-  2. 校验硬盘重连后 NTFS 卷是否需要 `ntfsfix` / Windows chkdsk（本次非正常卸载）。
+  1. ai-docs 私有资料库同步到本机（已获完全权限，直接读写本机侧，硬盘侧仍只读）——**13:34 监视超时未完成，保留为待办**；
+  2. 校验硬盘重连后 NTFS 卷是否需要 `ntfsfix` / Windows chkdsk（本次非正常卸载）——**优先执行，先修卷再复制**。

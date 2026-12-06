@@ -16,7 +16,7 @@ import {
     normalizeSequence,
     randomPermutationState,
 } from "./bld/letterScheme.js";
-import { BLD_FORMULAS } from "./bld/formulas.js";
+import { BLD_FORMULAS, BLD_BASIC_FORMULAS } from "./bld/formulas.js";
 
 const NET_POSITIONS = {
     U: [1, 0],
@@ -33,6 +33,9 @@ const STATE = {
     memo: null,
     answered: false,
     stats: { total: 0, correct: 0 },
+    page: "train",
+    filter: "all",
+    query: "",
 };
 
 function textColorFor(face) {
@@ -236,10 +239,8 @@ function submitAnswer() {
     if (reveal) reveal.disabled = true;
 }
 
-function renderFormulas() {
-    const list = document.getElementById("bldFormulaList");
-    if (!list) return;
-    list.innerHTML = BLD_FORMULAS.map((item) => `
+function formulaCardHTML(item) {
+    return `
         <article class="bld-formula" data-formula="${item.id}">
             <div class="bld-formula-head">
                 <strong>${item.name}</strong>
@@ -247,9 +248,84 @@ function renderFormulas() {
             </div>
             <code class="bld-alg">${item.alg}</code>
             <p class="bld-hint">${item.note}</p>
-            <button type="button" class="bld-copy" data-copy="${item.id}">复制</button>
+            <div class="bld-formula-foot">
+                ${item.comm ? `<code class="bld-comm">${item.comm}</code>` : ""}
+                <button type="button" class="bld-copy" data-copy="${item.id}">复制</button>
+            </div>
         </article>
+    `;
+}
+
+function renderFormulas() {
+    const list = document.getElementById("bldFormulaList");
+    if (list) list.innerHTML = BLD_BASIC_FORMULAS.map(formulaCardHTML).join("");
+    renderFormulaFilters();
+    renderFormulaQuery();
+}
+
+const FORMULA_FILTERS = [
+    { key: "all", label: "全部" },
+    { key: "comm-corner", label: "彳亍·角" },
+    { key: "comm-edge", label: "彳亍·棱" },
+    { key: "basic", label: "基础" },
+];
+
+function formulaMatches(item, query) {
+    if (!query) return true;
+    const q = query.toUpperCase().replace(/\s+/g, "");
+    const letters = (item.letters || "").toUpperCase();
+    const hay = [
+        item.name,
+        item.id,
+        item.tag,
+        item.note,
+        item.comm,
+    ].filter(Boolean).join(" ").toUpperCase().replace(/\s+/g, "");
+    if (letters.includes(q) || hay.includes(q)) return true;
+    // 支持乱序字母对，如输入 "RG" 命中 DGR / DRG
+    if (/^[A-Z]{2}$/.test(q)) {
+        return letters.includes(q[0]) && letters.includes(q[1]);
+    }
+    return false;
+}
+
+function renderFormulaFilters() {
+    const box = document.getElementById("bldFormulaFilters");
+    if (!box || box.dataset.ready) return;
+    box.dataset.ready = "1";
+    box.innerHTML = FORMULA_FILTERS.map((f) => `
+        <button type="button" class="${STATE.filter === f.key ? "active" : ""}"
+            data-filter="${f.key}" aria-pressed="${STATE.filter === f.key}">${f.label}</button>
     `).join("");
+}
+
+function renderFormulaQuery() {
+    const grid = document.getElementById("bldFormulaGrid");
+    const count = document.getElementById("bldFormulaCount");
+    const empty = document.getElementById("bldFormulaEmpty");
+    if (!grid) return;
+    const items = BLD_FORMULAS.filter((item) =>
+        (STATE.filter === "all" || item.kind === STATE.filter)
+        && formulaMatches(item, STATE.query));
+    grid.innerHTML = items.map(formulaCardHTML).join("");
+    if (count) count.textContent = `${items.length} / ${BLD_FORMULAS.length} 条`;
+    if (empty) empty.hidden = items.length > 0;
+}
+
+function switchPage(page) {
+    const trainButton = document.getElementById("pageTrain");
+    const formulasButton = document.getElementById("pageFormulas");
+    const trainView = document.getElementById("trainView");
+    const formulaView = document.getElementById("formulaView");
+    if (!trainButton || !formulasButton || !trainView || !formulaView) return;
+    const isTrain = page !== "formulas";
+    STATE.page = isTrain ? "train" : "formulas";
+    trainButton.classList.toggle("active", isTrain);
+    formulasButton.classList.toggle("active", !isTrain);
+    trainButton.setAttribute("aria-selected", String(isTrain));
+    formulasButton.setAttribute("aria-selected", String(!isTrain));
+    trainView.hidden = !isTrain;
+    formulaView.hidden = isTrain;
 }
 
 async function copyText(text) {
@@ -297,24 +373,54 @@ function init() {
         }
     });
 
-    const formulaList = document.getElementById("bldFormulaList");
-    if (formulaList) {
-        formulaList.addEventListener("click", async (event) => {
-            const button = event.target.closest("[data-copy]");
-            if (!button) return;
-            const item = BLD_FORMULAS.find((entry) => entry.id === button.dataset.copy);
-            if (!item) return;
-            const ok = await copyText(item.alg);
-            button.textContent = ok ? "已复制" : "复制失败";
-            setTimeout(() => {
-                button.textContent = "复制";
-            }, 1200);
+    const pageTrain = document.getElementById("pageTrain");
+    const pageFormulas = document.getElementById("pageFormulas");
+    if (pageTrain) pageTrain.addEventListener("click", () => switchPage("train"));
+    if (pageFormulas) pageFormulas.addEventListener("click", () => switchPage("formulas"));
+
+    const filtersBox = document.getElementById("bldFormulaFilters");
+    if (filtersBox) {
+        filtersBox.addEventListener("click", (event) => {
+            const chip = event.target.closest("[data-filter]");
+            if (!chip) return;
+            STATE.filter = chip.dataset.filter;
+            filtersBox.querySelectorAll("[data-filter]").forEach((btn) => {
+                const on = btn.dataset.filter === STATE.filter;
+                btn.classList.toggle("active", on);
+                btn.setAttribute("aria-pressed", String(on));
+            });
+            renderFormulaQuery();
         });
     }
+
+    const searchInput = document.getElementById("bldFormulaSearch");
+    if (searchInput) {
+        searchInput.addEventListener("input", () => {
+            STATE.query = searchInput.value.trim();
+            renderFormulaQuery();
+        });
+    }
+
+    const copyHandler = async (event) => {
+        const button = event.target.closest("[data-copy]");
+        if (!button) return;
+        const item = BLD_FORMULAS.find((entry) => entry.id === button.dataset.copy);
+        if (!item) return;
+        const ok = await copyText(item.alg);
+        button.textContent = ok ? "已复制" : "复制失败";
+        setTimeout(() => {
+            button.textContent = "复制";
+        }, 1200);
+    };
+    const formulaList = document.getElementById("bldFormulaList");
+    if (formulaList) formulaList.addEventListener("click", copyHandler);
+    const formulaGrid = document.getElementById("bldFormulaGrid");
+    if (formulaGrid) formulaGrid.addEventListener("click", copyHandler);
 
     renderScheme();
     renderFormulas();
     renderStats();
+    if (location.hash === "#formulas") switchPage("formulas");
 }
 
 if (document.readyState === "loading") {

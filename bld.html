@@ -14,7 +14,13 @@
 </header>
 
 <main class="page bld-main">
-    <p class="bld-intro">三阶盲拧训练页：编码块用来查编码表和练编码，公式块放常用基础公式。编码采用彳亍编码（黄顶红前），角块缓冲 ULB，棱块缓冲 UF。</p>
+    <div class="bld-page-tabs" role="tablist" aria-label="盲拧板块分页">
+        <button type="button" id="pageTrain" class="active" role="tab" aria-selected="true" aria-controls="trainView">编码与练习</button>
+        <button type="button" id="pageFormulas" role="tab" aria-selected="false" aria-controls="formulaView">彳亍公式查询</button>
+    </div>
+
+    <div id="trainView" role="tabpanel" aria-labelledby="pageTrain">
+    <p class="bld-intro">三阶盲拧训练页：编码块用来查编码表和练编码，公式块放常用基础公式。编码采用彳亍编码（黄顶红前），角块缓冲 ULB，棱块缓冲 UF。完整公式请到「彳亍公式查询」分页。</p>
 
     <div class="bld-grid">
         <section class="bld-panel" aria-labelledby="encodeTitle">
@@ -76,11 +82,34 @@
                     <h2 id="formulaTitle">常用基础公式</h2>
                 </div>
             </div>
-            <p class="bld-hint">下列公式已按作用范围挑选；点“复制”可复制公式文本。</p>
+            <p class="bld-hint">下列公式已按作用范围挑选；点“复制”可复制公式文本。完整彳亍公式表在顶部「彳亍公式查询」分页。</p>
             <div id="bldFormulaList" class="bld-formula-list"></div>
-            <p class="bld-hint">“按编码生成公式”需要 3-style 字母对公式表，后续阶段接入。</p>
         </section>
     </div>
+    </div>
+
+    <section id="formulaView" class="bld-panel bld-formula-page" role="tabpanel" aria-labelledby="pageFormulas" hidden>
+        <div class="bld-panel-head">
+            <div>
+                <p class="bld-eyebrow">公式查询</p>
+                <h2>彳亍公式与常用基础公式</h2>
+            </div>
+            <span id="bldFormulaCount" class="bld-badge"></span>
+        </div>
+        <div class="bld-query-bar">
+            <input id="bldFormulaSearch" type="search" autocomplete="off"
+                autocapitalize="characters" spellcheck="false"
+                placeholder="按字母对（如 DR）、名称或公式文本搜索…">
+            <div id="bldFormulaFilters" class="bld-chips" role="group" aria-label="公式分类筛选"></div>
+        </div>
+        <p class="bld-hint">
+            字母为彳亍编码：角块缓冲 D(ULB)、棱块缓冲 A(UF)，letters 按“缓冲 → 目标 → 目标”读三循环。
+            角彳亍多带两处扭角，配对使用互相抵消；棱彳亍为纯三循环零翻棱。
+            表内未覆盖的字母对，先用 y2 / x 等 setup 转到已收录方向再插入彳亍。
+        </p>
+        <div id="bldFormulaGrid" class="bld-formula-grid"></div>
+        <p id="bldFormulaEmpty" class="bld-hint" hidden>没有匹配的公式，换个关键词或分类试试。</p>
+    </section>
 </main>
 
 <script type="module" src="src/bld-entry.js"></script>

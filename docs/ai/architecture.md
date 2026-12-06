@@ -2,7 +2,7 @@
 
 ## 技术栈
 
-- 纯静态站点：四个入口 HTML + `styles.css` + 原生 ES Module，无打包、无构建。
+- 纯静态站点：五个入口 HTML + `styles.css` + 原生 ES Module，无打包、无构建。
 - 部署：Cloudflare Pages，推送即上线。
 - 外部能力：cubing.js 通过 CDN 提供部分打乱兜底、公式 3D 和 SQ1 状态计算；
   打乱和 3D 加载均有 5 秒超时，公式 3D 失败时降级为平面图。
@@ -20,6 +20,7 @@ formula.html          公式入口：公式库浏览
 training.html         训练入口：现有分组 / 套训练 + 计时记录
 zbll.html             ZBLL 编码页：状态出码 + 全量编码表
 zbll-guide.html       ZBLL 编码逻辑说明页（静态）
+bld.html              盲拧页：编码块（编码表 / 编码练习）+ 公式块
 favicon.svg           本地图标
 styles.css            全站样式
 formulas.js           公式数据，挂到 window.FormulaDB
@@ -51,6 +52,9 @@ src/
   algNotation.js      公式记号、视角与项目映射
   zbll/code.js        ZBLL 编码：状态读取、类 / 角码 / 棱码与归一化
   zbll/main.js        ZBLL 页面装配：出码工具、编码原因与编码表
+  bld/letterScheme.js 盲拧彳亍编码：位置字母表、循环编码与练习出题
+  bld/formulas.js     盲拧基础公式数据
+  bld-entry.js        盲拧页装配：编码表、编码练习与公式块
   cubeThumb.js        平面缩略图、六面展开图与贴纸模拟
   sq1Thumb.js         SQ1 自绘缩略图与黑白平面图
   puzzleIcons.js      WCA 项目图标
@@ -93,7 +97,8 @@ docs/                 项目文档与 AI 文档库
 - 公式页加载 `data/cuberoot.js`、`data/lsll.js`、`formulas.js` 和公式浏览模块，
   不加载计时、成绩或蓝牙。
 - 训练页加载公式数据、训练、计时和成绩，不加载 WCA worker；训练题由公式求逆生成。
-- 三个功能页通过普通链接互相跳转，不保留旧的单页 Tab 状态。
+- 盲拧页只加载编码、公式数据与本地块模型，不加载计时、成绩、WCA worker 或 cubing.js。
+- 五个功能页通过普通链接互相跳转，不保留旧的单页 Tab 状态。
 
 ## 关键数据流
 
@@ -168,6 +173,19 @@ docs/                 项目文档与 AI 文档库
   cubing.js 加载中或失败时显示平面角块图标作为降级。
 - 角块识别逻辑与渲染在 `src/cornerRecognitionTraining.js`，纯函数部分由
   `tests/corner-recognition.test.mjs` 覆盖。
+
+### 盲拧
+
+- 页面：`bld.html`，首页第 5 个入口；页内分「编码块」和「公式块」。
+- 编码方案：彳亍编码（黄顶红前），角块缓冲 ULB、棱块缓冲 UF；角块与棱块
+  各自独立使用 A–Z（去掉 U、V）的 24 个字母。
+- `src/bld/letterScheme.js` 保存位置 → 字母表与缓冲贴纸，负责把排列状态转成
+  循环编码。编码只跟踪每个块的 U/D 面贴纸，避免把同一块的其他贴纸重复编码。
+- 编码练习只生成不含翻角 / 翻棱的合法排列状态，随机后按缓冲区优先、
+  按位置顺序破循环；用户分别提交角块和棱块字母串，页面按循环给参考答案。
+- 公式块使用 `src/bld/formulas.js` 的静态数据，只放已验证作用范围的基础公式；
+  “按编码生成公式”需要 3-style 字母对公式表，暂未接入。
+- 不写入成绩或 localStorage；不加载计时、成绩、WCA worker 与 cubing.js。
 
 ### 求解器
 

@@ -709,3 +709,84 @@ twisty-player[data-td-fallback] {
     .zbll-guide-link { margin-top: 0; }
     .zbll-guide-hero h1 { font-size: 25px; }
 }
+
+/* ===== 盲拧：编码块 / 公式块 ===== */
+.bld-main { max-width: 1060px; }
+.bld-intro {
+    margin-bottom: 16px; padding: 12px 14px; border: 1px solid #dce9f7;
+    border-radius: 12px; background: rgba(255,255,255,0.82);
+    color: #52657a; font-size: 13px; line-height: 1.65;
+}
+.bld-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 18px; align-items: start; }
+.bld-panel {
+    padding: 18px; border: 1px solid #dce9f7; border-radius: 18px;
+    background: rgba(255,255,255,0.9); box-shadow: 0 10px 30px rgba(15,35,65,0.05);
+}
+.bld-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.bld-panel h2 { color: #0f2341; font-size: 18px; line-height: 1.3; }
+.bld-eyebrow { margin-bottom: 4px; color: #7da4cd; font-size: 11px; font-weight: 900; letter-spacing: 1.2px; }
+.bld-tabs { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: #eef5fc; }
+.bld-tabs button {
+    padding: 7px 11px; border: 0; border-radius: 8px; background: transparent;
+    color: #52657a; font-size: 12px; font-weight: 800; cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+.bld-tabs button.active { background: #0f2341; color: #fff; }
+.bld-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 8px; flex-wrap: wrap; }
+.bld-toggle { display: inline-flex; gap: 4px; padding: 3px; border-radius: 9px; background: #eef5fc; }
+.bld-toggle button {
+    padding: 6px 11px; border: 0; border-radius: 7px; background: transparent;
+    color: #52657a; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.bld-toggle button.active { background: #fff; color: #0f2341; box-shadow: 0 2px 8px rgba(15,35,65,0.08); }
+.bld-hint { color: #64748b; font-size: 12px; line-height: 1.55; }
+.bld-net { width: 100%; max-width: 520px; margin: 0 auto; }
+.bld-net svg { display: block; width: 100%; height: auto; }
+.bld-legend { margin-top: 8px; color: #52657a; font-size: 12px; line-height: 1.55; }
+.bld-practice-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.bld-field { display: flex; flex-direction: column; gap: 5px; color: #52657a; font-size: 12px; font-weight: 800; }
+.bld-field input {
+    width: 100%; padding: 9px 10px; border: 1px solid #cbdceb; border-radius: 9px;
+    background: #fff; color: #0f2341; font-size: 16px; font-weight: 800;
+    letter-spacing: 2px; text-transform: uppercase; outline: none;
+}
+.bld-field input:focus { border-color: #1b5eb5; box-shadow: 0 0 0 3px rgba(27,94,181,0.12); }
+.bld-actions { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.bld-actions button, .bld-copy {
+    padding: 8px 13px; border: 1px solid #cbdceb; border-radius: 9px;
+    background: #fff; color: #52657a; font-size: 12px; font-weight: 800; cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.bld-actions button:hover, .bld-copy:hover { border-color: #8db6dd; background: #f7fbff; color: #0f2341; }
+.bld-actions button:disabled { opacity: 0.5; cursor: default; }
+.bld-actions .bld-primary { border-color: #0f2341; background: #0f2341; color: #fff; }
+.bld-actions .bld-primary:disabled { background: #52657a; border-color: #52657a; }
+.bld-feedback { min-height: 20px; margin-top: 10px; font-size: 13px; font-weight: 800; }
+.bld-feedback.is-correct { color: #0f7a3d; }
+.bld-feedback.is-wrong { color: #b42318; }
+.bld-answer {
+    margin-top: 8px; padding: 10px 12px; border: 1px solid #dce9f7; border-radius: 10px;
+    background: #f5f9ff; color: #0f2341; font-size: 13px; line-height: 1.7;
+    user-select: text; -webkit-user-select: text;
+}
+.bld-badge { padding: 4px 9px; border-radius: 999px; background: #eef5fc; color: #52657a; font-size: 12px; font-weight: 800; }
+.bld-badge.is-parity { border: 1px solid #f3cf9a; background: #fff4e5; color: #9a5b00; }
+.bld-formula-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.bld-formula { padding: 12px; border: 1px solid #e2ecf7; border-radius: 12px; background: #fbfdff; }
+.bld-formula-head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.bld-formula-head strong { color: #0f2341; font-size: 14px; }
+.bld-tag { margin-left: auto; padding: 3px 8px; border-radius: 999px; background: #eaf3ff; color: #1b5eb5; font-size: 11px; font-weight: 800; }
+.bld-alg {
+    display: block; padding: 8px 9px; border: 1px solid #e2ecf7; border-radius: 8px;
+    background: #fff; color: #111; font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px; line-height: 1.5; overflow-wrap: anywhere;
+    user-select: text; -webkit-user-select: text;
+}
+.bld-copy { margin-top: 7px; padding: 5px 10px; }
+@media (max-width: 860px) {
+    .bld-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+    .bld-panel { padding: 14px; }
+    .bld-practice-form { grid-template-columns: 1fr; }
+}

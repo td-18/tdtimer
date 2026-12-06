@@ -100,6 +100,14 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
 - 使用方式：当前仅作为规则/算法参考，未直接随包分发 TNoodle 代码。
 - 如果后续接入 TNoodle 代码，需要补充对应的 GPLv3 声明和源码说明。
 
+## blddb（三盲公式库）
+
+- 来源：https://github.com/nbwzx/blddb
+- 许可：GPL-3.0
+- 使用位置：`src/bld/letterScheme.js` 中彳亍编码的位置 → 字母对照。
+- 说明：彳亍编码是社区通用约定；本项目只使用位置与字母的对照事实，
+  未复制其公式数据或程序代码。
+
 ## 其他
 
 - `data/cuberoot.js`、`formulas.js` 中的公式文本可能包含第三方作者提交的算法；

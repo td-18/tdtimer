@@ -95,3 +95,6 @@
 注意：ai-docs 是私有资料库，`.gitignore` 已排除，**永远不要把其内容或路径写进
 公开仓库文档**；本日志与 windows-backfill.md 中仅允许出现"位置在硬盘上"这类
 不含敏感内容的描述。
+| 19:43 | 收到 Gitee 私人令牌，配置 credential store（~600 权限）；fetch+merge gitee/main（盲拧等 5 提交），仅 README 双方改动、自动合并无冲突 | 全量测试 **259 项通过**（含 bld 17 项） |
+| 19:43 | **git push gitee main 成功**：ba0ad22..5683549，本地与 Gitee 完全同步 | Cloudflare Worker tdtimer-gitee 下次拉取即生效 |
+| 19:43 | GitHub 推送仍缺 PAT（gitee 令牌不适用 github.com） | 待用户提供或从 Windows 侧推 |

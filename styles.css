@@ -57,7 +57,7 @@ body{
 .home-main-simple { margin-top: 24px; }
 .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 .module-card {
-    position: relative; min-height: 180px; padding: 24px;
+    position: relative; min-height: 120px; padding: 24px;
     display: flex; flex-direction: column; gap: 12px;
     border: 1px solid #dce9f7; border-radius: 18px;
     background: rgba(255,255,255,0.88); color: #52657a; text-decoration: none;
@@ -66,7 +66,6 @@ body{
 }
 .module-card:hover { transform: translateY(-4px); border-color: #9fc1e6; box-shadow: 0 16px 36px rgba(15,35,65,0.1); }
 .module-card strong { margin-top: auto; color: #0f2341; font-size: 27px; }
-.module-card span:last-child { font-size: 14px; line-height: 1.7; }
 .module-card-index { color: #7da4cd; font-size: 12px; font-weight: 900; letter-spacing: 1px; }
 
 /* ===== 页面容器 ===== */
@@ -513,7 +512,7 @@ twisty-player[data-td-fallback] {
     #puzzleMainBtn { padding: 5px 12px; }
     .home-main { margin-top: 14px; }
     .module-grid { grid-template-columns: 1fr; }
-    .module-card { min-height: 140px; }
+    .module-card { min-height: 100px; }
     .sixStickerTraining { padding: 16px; }
     .sixStickerHeader { flex-direction: column; gap: 12px; }
     .sixStickerHeader h2 { font-size: 24px; }

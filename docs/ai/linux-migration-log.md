@@ -26,6 +26,7 @@
 | 13:22–13:34 | 轮询等待 KESU 重连：每 30 秒 `lsblk -o NAME,MOUNTPOINT \| grep sda`，共 24 次检测（05:22:40Z–05:34:11Z） | **硬盘未重连**，`/dev/sda` 始终不存在；`/media/lingdang/` 目录为空（挂载点已随拔出消失） |
 | 13:34 | 复查 `journalctl -k --since 13:19`：ntfs3 I/O error 全部集中在 13:19:58 拔出瞬间，此后无任何新增记录 | 无新错误＝设备已离线、内核不再触碰该卷；非"静默恢复"。卷仍处 dirty 标记状态 |
 | 13:34 | ai-docs 同步待办保留，未执行任何硬盘侧读写 | `/home/lingdang/ai-docs` 未创建；`docs/ai/ai-docs-inventory.md` 未生成 |
+| 13:36 | 日志补登重连后自动流程（runbook）并提交 `fc75582`；建立定时监视任务 | 硬盘插回即自动同步 ai-docs，无需人工触发 |
 
 ## 监视结果
 

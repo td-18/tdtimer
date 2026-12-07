@@ -623,3 +623,42 @@
 - 相关文件：`tokens.css`、`styles.css`、`docs/ai/tokens.md`、
   `docs/ai/token-candidates.json`、`tests/tokens-drift.test.mjs`、
   `docs/ai/guards.md`。
+
+## 2026-12-07 页面标题与入口引用守卫
+
+- 状态：已采纳
+- 背景：静态站没有构建期路由校验，新增页面漏 `<title>` 是静默的；
+  HTML 引用的脚本改名、`src/` 模块失去入口也不会报错。
+- 决定：
+  - 新增 `docs/ai/pages.md` 登记根目录每个页面及其标题，
+    `tests/pages-metadata.test.mjs` 双向校验文件、标题逐字一致、标题唯一。
+  - 新增 `tests/module-references.test.mjs`：HTML 引用的本地脚本 / 样式 /
+    modulepreload / 图标必须存在；`src/` 模块必须能从 HTML 入口或
+    `tools/*.mjs` 到达，不可达的写入 `docs/ai/module-allowlist.json`
+    并说明原因。
+  - 白名单一旦变为可达会被守卫要求移除，避免长期豁免。
+  - `tools/*.html` 是开发检查页，不纳入页面标题守卫；但它们的引用与
+    模块导入参与可达性计算。
+- 影响：新增页面必须同步登记；模块改名或删除会在测试期直接失败。
+- 相关文件：`docs/ai/pages.md`、`docs/ai/module-allowlist.json`、
+  `tests/pages-metadata.test.mjs`、`tests/module-references.test.mjs`、
+  `docs/ai/guards.md`、`docs/ai/README.md`。
+
+## 2026-12-07 近色合并：63 → 47 个令牌
+
+- 状态：已采纳
+- 背景：机械升级后色系令牌里有大量近乎相同的颜色（例如 `#eef5ff` /
+  `#eef5fc` / `#eef4fb`），继续保留会让令牌表失真。
+- 决定：
+  - 在 CIELAB 空间用完全链接（complete-linkage）聚类，阈值 ΔE ≤ 3；
+    完全链接避免单链接把一串近似色连成整个色域。
+  - 只合并色系令牌；语义令牌（ink / bg-start / panel 等）保持不动，
+    避免丢失语义。
+  - 每个簇选使用次数最多的成员作为代表，其余成员的所有 `var()` 引用
+    改为代表令牌，并从 `tokens.css` / `tokens.md` 删除。
+  - 新增守卫：`var()` 引用的令牌必须在 `:root` 中定义，防止合并后残留
+    悬空引用。
+- 影响：令牌 63 → 47，删除 16 个近色；合并簇内最大色差 ΔE 3，
+  属于肉眼接近难辨范围，浏览器逐页校验无异常。
+- 相关文件：`tokens.css`、`styles.css`、`docs/ai/tokens.md`、
+  `tests/tokens-drift.test.mjs`、`docs/ai/guards.md`。

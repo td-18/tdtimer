@@ -142,6 +142,20 @@ test("加载 styles.css 的页面必须同时引入 tokens.css", () => {
     }
 });
 
+test("var() 引用的令牌都必须在 :root 中定义", () => {
+    const sources = [
+        readRepoFile(STYLES),
+        ...htmlFiles.map((file) => readRepoFile(file)),
+    ];
+    const used = new Set();
+    for (const text of sources) {
+        for (const match of text.matchAll(/var\(\s*(--[\w-]+)/g)) used.add(match[1]);
+    }
+    for (const name of used) {
+        assert.ok(rootTokens.has(name), `${name} 被 var() 引用，但 :root 中没有定义`);
+    }
+});
+
 test("候选缓存：单次出现、未过期、不是令牌值", () => {
     const scoped = [STYLES, ...htmlFiles.filter((file) => !CACHE_EXCLUDED.has(file))];
     const counts = new Map();

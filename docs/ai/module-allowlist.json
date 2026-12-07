@@ -1,0 +1,12 @@
+{
+  "description": "从 HTML 入口和 tools/*.mjs 不可达、但由测试或工具使用或需要保留的模块。每条必须写原因；一旦变为可达，守卫会要求移出白名单。",
+  "modules": [
+    { "path": "src/main.js", "reason": "旧入口兼容转发，当前无页面引用，保留给缓存中的旧页面" },
+    { "path": "src/hardware/replay.js", "reason": "仅 tests/hardware-replay.test.mjs 回放使用" },
+    { "path": "src/scramble/wca/puzzles/444/centers.js", "reason": "仅 4x4 生成 / 校验工具与测试使用，运行时走随机状态池" },
+    { "path": "src/scramble/wca/puzzles/444/model.js", "reason": "仅 4x4 生成 / 校验工具与测试使用，运行时走随机状态池" },
+    { "path": "src/scramble/wca/puzzles/444/pieces.js", "reason": "仅 4x4 生成 / 校验工具与测试使用，运行时走随机状态池" },
+    { "path": "src/scramble/wca/puzzles/444/random.js", "reason": "仅 4x4 生成 / 校验工具与测试使用，运行时走随机状态池" },
+    { "path": "src/scramble/wca/puzzles/scaffold.js", "reason": "占位 provider 模板，仅测试使用" }
+  ]
+}

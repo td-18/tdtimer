@@ -105,16 +105,34 @@ export function initPuzzleDropdown(onChange) {
         options.push(opt);
     });
 
+    // 面板居中挂在按钮下方；窄屏靠右时整体推回视口内，避免右缘被裁。
+    // 用 margin-left 叠加偏移，不新增 :root 令牌。
+    const clampToViewport = () => {
+        const margin = 8;
+        list.style.marginLeft = "";
+        const rect = list.getBoundingClientRect();
+        let shift = 0;
+        if (rect.right > window.innerWidth - margin) shift = window.innerWidth - margin - rect.right;
+        if (rect.left + shift < margin) shift = margin - rect.left;
+        list.style.marginLeft = `${Math.round(shift)}px`;
+    };
+
     btn.onclick = (e) => {
         e.stopPropagation();
         open = !open;
         list.classList.toggle("show", open);
         btn.setAttribute("aria-expanded", String(open));
         if (open) {
+            clampToViewport();
             const active = list.querySelector(".puzzleOption.active");
             if (active) active.scrollIntoView({ block: "nearest" });
         }
     };
+
+    // 手机横竖屏切换、地址栏收起都会改变视口宽度，打开时重新钳一次。
+    window.addEventListener("resize", () => {
+        if (open) clampToViewport();
+    });
 
     document.addEventListener("click", () => {
         if (open) close();

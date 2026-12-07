@@ -43,7 +43,7 @@ cubing.js 的事件 id 和 WCA 记法不完全一致，适配层已经处理：
 | 5x5 盲拧 | `555bf` | `555bf`（随机朝向） |
 
 > 计时器 UI 的 `state.js` 现在覆盖 WCA 全部 17 个官方项目，下拉菜单由 `ui.js`
-> 动态生成，分组为：N×N、三阶变体、盲拧、异形。每个项目通过 `local` 字段指定本地 worker id：
+> 动态生成，分组为：N阶、三阶变体、盲拧、异形。每个项目通过 `local` 字段指定本地 worker id：
 > 333、222、555、666、777、clock、sq1、minx、pyra、skewb；
 > 333OH / FMC 复用 333 本地生成器，盲拧项目保留 legacy 随机朝向。
 > Pyraminx 的本地 provider 是 `pyra`，cubing.js 的 legacy id 是 `pyram`。

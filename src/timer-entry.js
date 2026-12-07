@@ -63,8 +63,10 @@ renderFlatCube(cube, {
     label: "当前打乱状态的六面平面展开图",
 });
 
-document.getElementById("observeCheckbox").onchange = (event) => {
-    state.observe = event.target.checked;
+const observeSwitch = document.getElementById("observeCheckbox");
+observeSwitch.onclick = () => {
+    state.observe = !state.observe;
+    observeSwitch.setAttribute("aria-checked", String(state.observe));
     document.getElementById("observeBadge").hidden = !state.observe;
 };
 

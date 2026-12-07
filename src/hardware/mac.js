@@ -4,6 +4,8 @@
 // M1 只做手输（照魔方卡片 / 官方 App 里的地址），并缓存到 localStorage，
 // 下次连接同一设备名时自动带出；广播包反推留到 M2。
 
+import { safeLS } from "../storage.js";
+
 const MAC_CACHE_KEY = "td_hw_mac_v1";
 
 // 统一成 "AA:BB:CC:DD:EE:FF"；无法识别时返回 null
@@ -41,9 +43,8 @@ function readCache() {
 }
 
 function writeCache(cache) {
-    try {
-        localStorage.setItem(MAC_CACHE_KEY, JSON.stringify(cache));
-    } catch (e) {}
+    // 统一走 safeLS：配额满时静默失败，不把异常抛回连接流程。
+    safeLS.set(MAC_CACHE_KEY, cache);
 }
 
 // 设备名里的完整地址：只接受 12 位十六进制，不拿 3-4 位后缀去猜 OUI

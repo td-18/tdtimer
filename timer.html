@@ -144,10 +144,12 @@
         <div class="modal-card">
             <button type="button" class="modal-card-close" id="closeSettingsBtn" aria-label="关闭设置">×</button>
             <h3 id="settingsTitle">设置</h3>
-            <label class="setting-item">
-                <span>15秒观察</span>
-                <input type="checkbox" id="observeCheckbox">
-            </label>
+            <div class="setting-item">
+                <span id="observeLabel">15秒观察</span>
+                <button type="button" class="bool-switch" id="observeCheckbox" role="switch"
+                    aria-checked="false" aria-labelledby="observeLabel">
+                </button>
+            </div>
         </div>
     </div>
 

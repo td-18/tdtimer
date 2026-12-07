@@ -1,6 +1,6 @@
 ﻿// 全局常量与共享状态
 //
-// pList 覆盖 WCA 全部 17 个官方项目，按“N×N / 三阶变体 / 盲拧 / 异形”分组。
+// pList 覆盖 WCA 全部 17 个官方项目，按“N阶 / 三阶变体 / 盲拧 / 异形”分组。
 // 字段说明：
 //   key           项目唯一 id；成绩与切换都按它隔离（保留旧 key 以兼容已有成绩）
 //   eventId       WCA 事件 id（与 src/scramble/wca/events.js 一致）
@@ -9,12 +9,12 @@
 //   local         本地 worker 生成器 id（离线可用；未提供则走 cubing.js）
 //   group         下拉菜单里的分组标题
 export const pList = [
-    { key: "3x3x3", name: "三阶", eventId: "333", puzzle: "3x3x3", local: "333", group: "N×N" },
-    { key: "2x2x2", name: "二阶", eventId: "222", puzzle: "2x2x2", local: "222", group: "N×N" },
-    { key: "4x4x4", name: "四阶", eventId: "444", puzzle: "4x4x4", local: "444", group: "N×N" },
-    { key: "5x5x5", name: "五阶", eventId: "555", puzzle: "5x5x5", local: "555", group: "N×N" },
-    { key: "6x6x6", name: "六阶", eventId: "666", puzzle: "6x6x6", local: "666", group: "N×N" },
-    { key: "7x7x7", name: "七阶", eventId: "777", puzzle: "7x7x7", local: "777", group: "N×N" },
+    { key: "3x3x3", name: "三阶", eventId: "333", puzzle: "3x3x3", local: "333", group: "N阶" },
+    { key: "2x2x2", name: "二阶", eventId: "222", puzzle: "2x2x2", local: "222", group: "N阶" },
+    { key: "4x4x4", name: "四阶", eventId: "444", puzzle: "4x4x4", local: "444", group: "N阶" },
+    { key: "5x5x5", name: "五阶", eventId: "555", puzzle: "5x5x5", local: "555", group: "N阶" },
+    { key: "6x6x6", name: "六阶", eventId: "666", puzzle: "6x6x6", local: "666", group: "N阶" },
+    { key: "7x7x7", name: "七阶", eventId: "777", puzzle: "7x7x7", local: "777", group: "N阶" },
 
     { key: "333oh", name: "三阶单拧", eventId: "333oh", puzzle: "3x3x3", local: "333", group: "三阶变体" },
     { key: "333bf", name: "三阶盲拧", eventId: "333bf", puzzle: "3x3x3", group: "三阶变体" },

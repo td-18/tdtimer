@@ -301,6 +301,10 @@ export function initSixStickerTrainingUI() {
     modal.onclick = (event) => {
         if (event.target === modal) closeModal();
     };
+    // 结果弹窗是完整遮罩：点遮罩或按 Escape 都应结束本轮并回到训练页。
+    resultModal.addEventListener("click", (event) => {
+        if (event.target === resultModal) hideSpecial();
+    });
     startBtn.onclick = showSpecial;
     exitBtn.onclick = hideSpecial;
     nextBtn.onclick = () => {
@@ -317,7 +321,12 @@ export function initSixStickerTrainingUI() {
         button.onclick = () => setVisibleFaces(Number(button.dataset.sixFaces));
     });
     document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && modal.classList.contains("show")) closeModal();
+        if (event.key !== "Escape") return;
+        if (resultModal.classList.contains("show")) {
+            hideSpecial();
+            return;
+        }
+        if (modal.classList.contains("show")) closeModal();
     });
 
     if (!cases.length) {

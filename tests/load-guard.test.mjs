@@ -1,3 +1,6 @@
+// @guard-registry
+// 守卫：外部资源超时后必须降级。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 

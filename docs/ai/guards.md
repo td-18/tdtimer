@@ -1,0 +1,14 @@
+# 守卫登记表
+
+本表登记所有“源码一变就可能悄悄漂移”的守卫 / 对账测试。规则：
+
+- 守卫测试文件顶部写 `// @guard-registry` 标记，并登记到这里。
+- 只登记守卫 / 对账类测试；普通功能测试不必登记。
+- 三个方向都会由 `tests/guards-registry.test.mjs` 校验：带标记却漏登记、
+  登记了不存在的文件、文件删了却没删条目。
+
+| 测试文件 | 守护内容 |
+| --- | --- |
+| `tests/guards-registry.test.mjs` | 本表与 `@guard-registry` 标记双向一致 |
+| `tests/load-guard.test.mjs` | 外部资源超时后必须降级，不能无限等待 |
+| `tests/wca-lazy-providers.test.mjs` | 打乱实现按需加载，注册时不得顺带加载实现体 |

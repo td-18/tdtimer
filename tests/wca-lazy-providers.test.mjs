@@ -1,3 +1,4 @@
+// @guard-registry
 // 按需加载（feat/lazy-providers-prefetch）回归：
 // 1) 注册时 11 个项目都能同步回答 capabilities（不加载实现体）
 // 2) 只有被请求的项目才加载，其余保持未加载

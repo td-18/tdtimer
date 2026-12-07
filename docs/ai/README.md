@@ -11,6 +11,7 @@
 | `bluetooth.md` | 蓝牙设备：协议、MAC 策略、计时联动、M1 范围与验证 |
 | `bluetooth-decode.md` | 蓝牙解码分层、逆向流程、fixture 契约与回放 |
 | `decisions.md` | TDtimer 的项目决策，只追加 |
+| `guards.md` | 守卫 / 对账测试登记表，与 `@guard-registry` 标记双向校验 |
 | `preferences.md` | 已迁移到资料库，仅保留入口 |
 | `workflow.md` | 已迁移到资料库，仅保留入口 |
 

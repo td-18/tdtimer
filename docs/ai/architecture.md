@@ -20,17 +20,20 @@ formula.html          公式入口：公式库浏览
 training.html         训练入口：现有分组 / 套训练 + 计时记录
 zbll.html             ZBLL 编码页：状态出码 + 全量编码表
 zbll-guide.html       ZBLL 编码逻辑说明页（静态）
+arch.html             架构与依赖：交互式架构导图与依赖清单
 bld.html              盲拧页：编码块（编码表 / 编码练习）+ 公式块
 solver.html           开发工具：公式候选生成与自检
 sq1-preview.html      开发工具：SQ1 3D 缩略图调试预览
 favicon.svg           本地图标
 tokens.css            设计令牌 :root，页面需在 styles.css 之前引入
 styles.css            全站样式
+arch-map.css          架构与依赖页专用样式，只被 arch.html 引用
 formulas.js           公式数据，挂到 window.FormulaDB
 data/
   cuberoot.js         CubeRoot 公式数据
   lsll.js             LSLL 两步数据与分类元数据
   zbll-codes.js       ZBLL 编码表数据
+  arch-map.js         「架构与依赖」数据快照，由 tools/build-arch-map.mjs 生成
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
 src/
   timer-entry.js      计时页装配
@@ -61,6 +64,7 @@ src/
   bld/letterScheme.js 盲拧彳亍编码：位置字母表、循环编码与练习出题
   bld/formulas.js     盲拧基础公式数据
   bld-entry.js        盲拧页装配：编码表、编码练习与公式块
+  archMap.js          架构与依赖页装配：导图、模块依赖与统计
   cubeThumb.js        平面缩略图、六面展开图与贴纸模拟
   sq1Thumb.js         SQ1 自绘缩略图与黑白平面图
   puzzleIcons.js      WCA 项目图标
@@ -89,6 +93,7 @@ src/
     ui.js             蓝牙弹窗与计时联动
 tests/                node:test 纯逻辑测试
 tools/                本地静态服务器、数据抓取、浏览器冒烟页
+  build-arch-map.mjs    生成 data/arch-map.js 架构导图快照
   worker/               云端 API（暂缓，不参与前端构建）
 docs/                 项目文档与 AI 文档库
 ```
@@ -104,6 +109,8 @@ docs/                 项目文档与 AI 文档库
   不加载计时、成绩或蓝牙。
 - 训练页加载公式数据、训练、计时和成绩，不加载 WCA worker；训练题由公式求逆生成。
 - 盲拧页只加载编码、公式数据与本地块模型，不加载计时、成绩、WCA worker 或 cubing.js。
+- 架构与依赖页只加载 `data/arch-map.js` 快照和 `src/archMap.js`，不加载公式、计时、
+  成绩、WCA worker 或 cubing.js；首页固定把它排在所有板块之后。
 - 五个功能页通过普通链接互相跳转，不保留旧的单页 Tab 状态。
 
 ## 关键数据流

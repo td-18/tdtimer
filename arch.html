@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>TDtimer · 架构与依赖</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="arch-map.css">
+</head>
+<body class="arch-page">
+<header class="app-header">
+    <a class="brand" href="index.html">TDtimer</a>
+    <span class="arch-header-title">架构与依赖</span>
+    <div class="module-header-actions">
+        <a class="module-exit" href="index.html">返回首页</a>
+    </div>
+</header>
+<main class="arch-main">
+    <div class="arch-shell">
+        <div class="arch-stats" id="archStats"></div>
+        <nav class="arch-tabs" aria-label="架构与依赖视图">
+            <button class="arch-tab active" type="button" data-view="map">架构导图</button>
+            <button class="arch-tab" type="button" data-view="deps">模块依赖</button>
+            <button class="arch-tab" type="button" data-view="ext">外部依赖与工具链</button>
+        </nav>
+
+        <section class="arch-view active" id="arch-view-map">
+            <div class="arch-toolbar">
+                <input id="archSearch" type="search" placeholder="搜索模块 / 功能，回车定位…" aria-label="搜索模块">
+                <button class="arch-btn" id="archExpand" type="button">展开全部</button>
+                <button class="arch-btn" id="archCollapse" type="button">收起分支</button>
+                <button class="arch-btn" id="archReset" type="button">重置视图</button>
+                <button class="arch-btn" id="archFullscreen" type="button">全屏</button>
+                <div class="arch-legend" id="archLegend"></div>
+            </div>
+            <div class="arch-map-wrap">
+                <svg id="archSvg" role="img" aria-label="TDtimer 架构导图"><g id="archScene"></g></svg>
+                <div class="arch-tip" id="archTip"></div>
+                <div class="arch-hint">滚轮缩放 · 拖拽平移 · 点击节点折叠/展开</div>
+            </div>
+        </section>
+
+        <section class="arch-view" id="arch-view-deps">
+            <div class="arch-toolbar">
+                <input id="archDepSearch" type="search" placeholder="筛选模块…" aria-label="筛选模块">
+                <span class="arch-note" id="archDepCount" style="margin-top:0"></span>
+            </div>
+            <div class="arch-cols">
+                <div class="arch-panel arch-deplist" id="archDepList"></div>
+                <div class="arch-panel arch-panel-side">
+                    <h3>被依赖最多</h3>
+                    <div id="archTopDep"></div>
+                    <p class="arch-note">入度 = 被多少个 src 模块直接 import。只统计 src 内部的相对引用，不含测试、工具与 CDN。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="arch-view" id="arch-view-ext">
+            <div class="arch-cards">
+                <div class="arch-card">
+                    <h3>运行时依赖</h3>
+                    <div class="arch-big">0 个 npm 包</div>
+                    <p>前端无框架、无打包器、无构建步骤，<code>index.html</code> 直接可跑。</p>
+                    <p>cubing.js 通过 CDN 提供打乱兜底、公式 3D 和 SQ1 状态计算；5 秒超时后降级为本地平面图。</p>
+                </div>
+                <div class="arch-card">
+                    <h3>开发依赖（package.json）</h3>
+                    <div class="arch-kv"><span>eslint</span><b>^10.15.0</b></div>
+                    <div class="arch-kv"><span>@eslint/js</span><b>^10.0.1</b></div>
+                    <div class="arch-kv"><span>globals</span><b>^17.14.0</b></div>
+                    <div class="arch-kv"><span>锁定包数</span><b id="archLockDeps">80</b></div>
+                    <p class="arch-note">仅用于 <code>npm run lint</code>，不参与前端构建；测试用 Node 内置 <code>node --test</code>。</p>
+                </div>
+                <div class="arch-card">
+                    <h3>脚本命令</h3>
+                    <p><code>npm test</code> → <code>node --test tests/*.test.mjs</code></p>
+                    <p><code>npm run test:444</code> → 四阶相关测试</p>
+                    <p><code>npm run lint</code> → ESLint</p>
+                    <p><code>npm run pool:generate / verify / bench</code> → 四阶池</p>
+                    <p><code>node tools/build-arch-map.mjs</code> → 刷新本页数据</p>
+                </div>
+                <div class="arch-card">
+                    <h3>模块依赖分层</h3>
+                    <p><b>入口层</b>：timer-entry / formula-entry / training-entry / bld-entry / zbll/main / archMap</p>
+                    <p><b>领域层</b>：timer / records / training / formula / hardware / solver</p>
+                    <p><b>基础层</b>：state / storage / stats / cubeThumb / loadGuard / algInverse</p>
+                    <p><b>引擎层</b>：scramble/wca（worker 内按需加载 provider）</p>
+                </div>
+                <div class="arch-card">
+                    <h3>部署与数据</h3>
+                    <p>Cloudflare Pages，推送即上线；Gitee / GitHub 双远端。</p>
+                    <p>数据按页面边界拆分：公式页加载公式，计时页不加载公式；四阶池 20 个分片按需下载。</p>
+                    <p class="arch-note">tools/worker 为云端 API 草稿，暂缓，不参与前端构建。</p>
+                </div>
+                <div class="arch-card">
+                    <h3>硬性边界</h3>
+                    <p>不引入框架 / 打包器 / 新 npm 运行时依赖；不破坏 localStorage 既有 key；不改统计与观察罚时规则；不删 cubing.js 降级逻辑与第三方许可。</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+<script type="module" src="src/archMap.js"></script>
+</body>
+</html>

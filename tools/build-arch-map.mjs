@@ -1,0 +1,260 @@
+// 生成「架构与依赖」板块的数据快照：data/arch-map.js。
+// 数据来自 src/ 的实际 import 关系与固定的人工分组；改了 src 模块后重跑本脚本。
+// 用法：node tools/build-arch-map.mjs
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = path.join(ROOT, "data/arch-map.js");
+
+function walk(dir, filter) {
+    const out = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (entry.name === "node_modules" || entry.name === ".git") continue;
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) out.push(...walk(full, filter));
+        else if (filter(entry.name)) out.push(full);
+    }
+    return out;
+}
+
+function toRel(full) {
+    return path.relative(ROOT, full).replaceAll("\\", "/");
+}
+
+const srcFiles = walk(path.join(ROOT, "src"), (name) => name.endsWith(".js")).map(toRel).sort();
+const importRe = /(?:import\s[^'"]*?from\s*|import\s*\(\s*|export\s[^'"]*?from\s*)['"]([^'"]+)['"]/g;
+
+function resolveLocal(fromRel, spec) {
+    if (!spec.startsWith(".")) return null;
+    return path.posix.normalize(path.posix.join(path.posix.dirname(fromRel), spec));
+}
+
+const graph = {};
+const inDegree = {};
+for (const file of srcFiles) {
+    graph[file] = [];
+    inDegree[file] = 0;
+}
+
+for (const file of srcFiles) {
+    const source = fs.readFileSync(path.join(ROOT, file), "utf8");
+    const seen = new Set();
+    for (const match of source.matchAll(importRe)) {
+        const target = resolveLocal(file, match[1]);
+        if (!target || target === file || !graph[target] || seen.has(target)) continue;
+        seen.add(target);
+        graph[file].push(target);
+        inDegree[target] += 1;
+    }
+}
+
+const topDepended = Object.entries(inDegree)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 12);
+
+const node = (label, note, kind, children, meta) => ({ label, note, kind, children, meta });
+
+function puzzleBranch(dir, label, note) {
+    const prefix = "src/scramble/wca/puzzles/" + dir + "/";
+    const files = srcFiles
+        .filter((file) => file.startsWith(prefix))
+        .map((file) => file.slice(prefix.length))
+        .filter((name) => name.endsWith(".js"))
+        .sort();
+    return node(
+        label,
+        note,
+        "scramble",
+        files.map((name) => node(name, "", "scramble", null, { file: prefix + name }))
+    );
+}
+
+const tree = {
+    label: "TDtimer",
+    note: "纯静态 · 无构建 · 原生 ES Module · " + srcFiles.length + " 个 src 模块",
+    kind: "root",
+    children: [
+        node("页面入口", "10 个 HTML 页面、首页 6 个板块，功能页用普通链接跳转", "pages", [
+            node("index.html", "首页：功能板块入口", "pages", null),
+            node("timer.html", "计时页 → src/timer-entry.js", "pages", null),
+            node("formula.html", "公式页 → src/formula-entry.js", "pages", null),
+            node("training.html", "训练页 → src/training-entry.js", "pages", null),
+            node("zbll.html", "ZBLL 编码 → src/zbll/main.js", "pages", null),
+            node("bld.html", "盲拧页 → src/bld-entry.js", "pages", null),
+            node("arch.html", "架构与依赖 → src/archMap.js", "pages", null),
+            node("solver.html", "开发工具：求解器候选与自检", "pages", null),
+            node("sq1-preview.html", "开发工具：SQ1 3D 缩略图调试", "pages", null),
+        ]),
+        node("计时 · 成绩", "状态机、记录、统计与本地存储", "timer", [
+            node("timer-entry.js", "计时页装配", "timer", null, { file: "src/timer-entry.js" }),
+            node("timer.js", "计时状态机：idle → readyCount → running", "timer", null, { file: "src/timer.js" }),
+            node("records.js", "成绩存取 / +2 / DNF / 删除", "timer", null, { file: "src/records.js" }),
+            node("stats.js", "mo3 / aoN / 最佳成绩", "timer", null, { file: "src/stats.js" }),
+            node("storage.js", "localStorage 安全读写，失败静默降级", "timer", null, { file: "src/storage.js" }),
+            node("state.js", "全局状态、17 个项目、常量与兜底公式", "timer", null, { file: "src/state.js" }),
+            node("ui.js", "页签与项目下拉", "timer", null, { file: "src/ui.js" }),
+        ]),
+        node("打乱引擎", "本地 WCA 引擎 + cubing.js 兜底", "scramble", [
+            node("index.js", "统一 API：generateScramble / capabilities", "scramble", null, { file: "src/scramble/wca/index.js" }),
+            node("client.js", "worker 客户端与请求序号 genToken", "scramble", null, { file: "src/scramble/wca/client.js" }),
+            node("protocol.js", "worker 消息协议", "scramble", null, { file: "src/scramble/wca/protocol.js" }),
+            node("providers.js", "按需注册 provider", "scramble", null, { file: "src/scramble/wca/providers.js" }),
+            node("rules.js", "WCA 项目规则与动作约束", "scramble", null, { file: "src/scramble/wca/rules.js" }),
+            node("events.js", "17 个 WCA 事件定义", "scramble", null, { file: "src/scramble/wca/events.js" }),
+            node("notation.js", "打乱记号", "scramble", null, { file: "src/scramble/wca/notation.js" }),
+            node("rng.js", "可注入随机源", "scramble", null, { file: "src/scramble/wca/rng.js" }),
+            node("legacy.js", "cubing.js CDN 兜底", "scramble", null, { file: "src/scramble/wca/legacy.js" }),
+            node("worker.js", "worker 入口", "scramble", null, { file: "src/scramble/wca/worker.js" }),
+            puzzleBranch("333", "333 三阶", "二阶段求解器 + 随机状态"),
+            puzzleBranch("222", "222 二阶", "随机状态"),
+            puzzleBranch("444", "444 四阶", "20,000 条离线随机状态池，20 个分片按需下载"),
+            puzzleBranch("pyra", "pyra 金字塔", "随机状态"),
+            puzzleBranch("skewb", "skewb 斜转", "随机状态"),
+            puzzleBranch("clock", "clock 魔表", "随机状态"),
+            puzzleBranch("sq1", "sq1 SQ1", "随机状态"),
+            puzzleBranch("bigcube", "bigcube 5/6/7 阶", "共享大魔方随机状态"),
+            puzzleBranch("minx", "minx 五魔方", "随机状态"),
+        ]),
+        node("公式 · 训练", "公式库、按需加载与专项训练", "formula", [
+            node("formula-entry.js", "公式页装配", "formula", null, { file: "src/formula-entry.js" }),
+            node("formula.js", "公式浏览、状态卡与 3D 演示", "formula", null, { file: "src/formula.js" }),
+            node("formulaSets.js", "项目分组 / 套元数据", "formula", null, { file: "src/formulaSets.js" }),
+            node("formulaFamilies.js", "ZBLL / COLL 等家族分类规则", "formula", null, { file: "src/formulaFamilies.js" }),
+            node("algNotation.js", "公式记号、视角与项目映射", "formula", null, { file: "src/algNotation.js" }),
+            node("algInverse.js", "不依赖 CDN 的公式求逆", "formula", null, { file: "src/algInverse.js" }),
+            node("lsllLoader.js", "一步 LSLL 按族按需加载", "formula", null, { file: "src/lsllLoader.js" }),
+            node("training-entry.js", "训练页装配", "formula", null, { file: "src/training-entry.js" }),
+            node("training.js", "训练分组、套选择与出题", "formula", null, { file: "src/training.js" }),
+            node("sixStickerTraining.js", "六格 PLL 观察训练", "formula", null, { file: "src/sixStickerTraining.js" }),
+            node("cornerRecognitionTraining.js", "角块识别专项训练", "formula", null, { file: "src/cornerRecognitionTraining.js" }),
+            node("视图模块", "缩略图、平面图与 3D 降级", "formula", [
+                node("cubeThumb.js", "平面缩略图 / 六面展开 / 贴纸模拟", "formula", null, { file: "src/cubeThumb.js" }),
+                node("flatCubeView.js", "本地六面平面展开图", "formula", null, { file: "src/flatCubeView.js" }),
+                node("twistyView.js", "cubing.js 3D 异步加载与降级", "formula", null, { file: "src/twistyView.js" }),
+                node("sq1Thumb.js", "SQ1 自绘缩略图", "formula", null, { file: "src/sq1Thumb.js" }),
+                node("puzzleIcons.js", "WCA 项目图标", "formula", null, { file: "src/puzzleIcons.js" }),
+            ]),
+        ]),
+        node("盲拧", "彳亍编码与基础公式，不写存储", "bld", [
+            node("bld-entry.js", "盲拧页装配", "bld", null, { file: "src/bld-entry.js" }),
+            node("letterScheme.js", "位置字母表、循环编码与出题", "bld", null, { file: "src/bld/letterScheme.js" }),
+            node("formulas.js", "基础公式静态数据", "bld", null, { file: "src/bld/formulas.js" }),
+        ]),
+        node("ZBLL 编码", "状态出码与全量编码表", "zbll", [
+            node("main.js", "页面装配：出码工具与编码表", "zbll", null, { file: "src/zbll/main.js" }),
+            node("code.js", "状态读取、角码 / 棱码与归一化", "zbll", null, { file: "src/zbll/code.js" }),
+        ]),
+        node("求解器", "候选生成 / 完整解 / DR 三条职责", "solver", [
+            node("index.js", "候选生成入口与端点解析", "solver", null, { file: "src/solver/index.js" }),
+            node("bidirectional.js", "动作族内双向 BFS", "solver", null, { file: "src/solver/bidirectional.js" }),
+            node("complete.js", "任意 A→B 完整解", "solver", null, { file: "src/solver/complete.js" }),
+            node("dr.js", "任意状态 → DR (G1)", "solver", null, { file: "src/solver/dr.js" }),
+            node("capacity.js", "搜索规模估算与长度上限", "solver", null, { file: "src/solver/capacity.js" }),
+            node("moveset.js", "动作集解析与化简", "solver", null, { file: "src/solver/moveset.js" }),
+            node("filter.js", "候选筛选（允许面 / 长度）", "solver", null, { file: "src/solver/filter.js" }),
+            node("cases.js", "公式与状态互转", "solver", null, { file: "src/solver/cases.js" }),
+            node("llcases.js", "OLL / PLL / COLL / ELL 类别", "solver", null, { file: "src/solver/llcases.js" }),
+            node("selftest.js", "solver.html 自检", "solver", null, { file: "src/solver/selftest.js" }),
+        ]),
+        node("蓝牙硬件", "GAN 计时器 / 魔方，按需加载", "hardware", [
+            node("ui.js", "蓝牙弹窗与计时联动", "hardware", null, { file: "src/hardware/ui.js" }),
+            node("session.js", "连接流程、事件流、设备状态", "hardware", null, { file: "src/hardware/session.js" }),
+            node("registry.js", "名称前缀 + 服务 UUID → 设备画像", "hardware", null, { file: "src/hardware/registry.js" }),
+            node("profiles.js", "服务、特征、编解码器工厂", "hardware", null, { file: "src/hardware/profiles.js" }),
+            node("transport.js", "Web Bluetooth 封装", "hardware", null, { file: "src/hardware/transport.js" }),
+            node("mac.js", "MAC 解析与 localStorage 缓存", "hardware", null, { file: "src/hardware/mac.js" }),
+            node("aes.js", "同步 AES-128-CBC", "hardware", null, { file: "src/hardware/aes.js" }),
+            node("codec", "通用位读取与校验", "hardware", [
+                node("bit-reader.js", "位读取", "hardware", null, { file: "src/hardware/codec/bit-reader.js" }),
+                node("crc.js", "CRC 校验", "hardware", null, { file: "src/hardware/codec/crc.js" }),
+            ]),
+            node("protocols", "设备协议解码", "hardware", [
+                node("gan-timer.js", "GAN 计时器帧解析", "hardware", null, { file: "src/hardware/protocols/gan-timer.js" }),
+                node("gan.js", "GAN 魔方解码", "hardware", null, { file: "src/hardware/protocols/gan.js" }),
+            ]),
+            node("replay.js", "fixture 回放，与真机同解码路径", "hardware", null, { file: "src/hardware/replay.js" }),
+        ]),
+        node("数据", "按页面边界按需加载", "data", [
+            node("data/cuberoot.js", "CubeRoot 公式数据", "data", null),
+            node("data/lsll.js", "LSLL 两步数据与分类元数据", "data", null),
+            node("data/lsll-one-step/", "41 个族文件，按需加载", "data", null),
+            node("data/zbll-codes.js", "ZBLL 编码表", "data", null),
+            node("formulas.js", "旧公式数据，挂 window.FormulaDB", "data", null),
+            node("data/scramble-pools/444/", "manifest + 20 个 .bin 分片", "data", null),
+        ]),
+        node("测试 · 守卫", "node:test 纯逻辑测试 + 防漂移守卫", "tests", [
+            node("纯逻辑测试", "计时、成绩、打乱、求解器、蓝牙解码", "tests", null),
+            node("架构对账", "architecture-tree / module-references", "tests", null),
+            node("页面守卫", "标题、菜单名、嵌套链接、假按钮、首页板块顺序", "tests", null),
+            node("视觉守卫", "tokens 漂移、下拉越界、降级图", "tests", null),
+            node("数据对账", "444 manifest / 分片 SHA、LSLL 文件集合", "tests", null),
+        ]),
+        node("工具链", "本地服务、数据生成与校验", "tools", [
+            node("serve.ps1 / serve.mjs", "本地静态服务，端口 8903", "tools", null),
+            node("generate-444-pool.mjs", "离线生成四阶随机状态池", "tools", null),
+            node("verify-444-pool.mjs", "校验 manifest / SHA / 指纹", "tools", null),
+            node("bench-444-pool.mjs", "池性能基准", "tools", null),
+            node("fetch-lsll-full.mjs", "刷新一步 LSLL 全量数据", "tools", null),
+            node("build-arch-map.mjs", "重新生成本页数据快照", "tools", null),
+            node("worker/", "云端 API，暂缓，不参与前端构建", "tools", null),
+        ]),
+        node("外部依赖", "零运行时 npm 依赖", "external", [
+            node("cubing.js (CDN)", "打乱兜底 / 3D 演示 / SQ1 状态，5 秒超时降级", "external", null),
+            node("eslint ^10.15.0", "开发期静态检查（devDependency）", "external", null),
+            node("@eslint/js ^10.0.1", "ESLint 官方配置（devDependency）", "external", null),
+            node("globals ^17.14.0", "浏览器全局变量定义（devDependency）", "external", null),
+        ]),
+    ],
+};
+
+const modules = srcFiles.map((file) => ({
+    file,
+    size: fs.statSync(path.join(ROOT, file)).size,
+    out: graph[file],
+    inDegree: inDegree[file],
+}));
+
+const data = {
+    meta: {
+        generated: new Date().toISOString().slice(0, 10),
+        srcCount: srcFiles.length,
+        srcLoc: 0,
+        testCount: 0,
+        guardCount: 0,
+        lockDeps: 0,
+    },
+    tree,
+    modules,
+    topDepended,
+};
+
+// 统计值：行数、测试数、锁包数。缺文件时保留 0，不让生成失败。
+function countLines(dir) {
+    let total = 0;
+    for (const full of walk(path.join(ROOT, dir), (name) => name.endsWith(".js") || name.endsWith(".mjs"))) {
+        total += fs.readFileSync(full, "utf8").split(/\r?\n/).length;
+    }
+    return total;
+}
+try {
+    data.meta.srcLoc = countLines("src");
+    data.meta.testCount = fs.readdirSync(path.join(ROOT, "tests")).filter((name) => name.endsWith(".test.mjs")).length;
+    data.meta.guardCount = fs.readdirSync(path.join(ROOT, "tests"))
+        .filter((name) => name.endsWith(".test.mjs"))
+        .filter((name) => fs.readFileSync(path.join(ROOT, "tests", name), "utf8").includes("@guard-registry")).length;
+    const lock = JSON.parse(fs.readFileSync(path.join(ROOT, "package-lock.json"), "utf8"));
+    data.meta.lockDeps = Object.keys(lock.packages || {}).filter((key) => key.startsWith("node_modules/")).length;
+} catch {
+    // 统计失败不影响导图主体。
+}
+
+const body = JSON.stringify(data, null, 2);
+const output = "// 由 tools/build-arch-map.mjs 生成，请勿手改；改完 src 模块后重跑脚本。\n"
+    + "// 「架构与依赖」板块的数据快照。\n"
+    + "export const ARCH_MAP_DATA = " + body + ";\n";
+
+fs.writeFileSync(OUT, output, "utf8");
+console.log("written " + OUT + " (" + output.length + " bytes)");

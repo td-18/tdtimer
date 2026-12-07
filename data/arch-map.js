@@ -1,0 +1,2119 @@
+// 由 tools/build-arch-map.mjs 生成，请勿手改；改完 src 模块后重跑脚本。
+// 「架构与依赖」板块的数据快照。
+export const ARCH_MAP_DATA = {
+  "meta": {
+    "generated": "2026-12-07",
+    "srcCount": 102,
+    "srcLoc": 28253,
+    "testCount": 60,
+    "guardCount": 18,
+    "lockDeps": 80
+  },
+  "tree": {
+    "label": "TDtimer",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 102 个 src 模块",
+    "kind": "root",
+    "children": [
+      {
+        "label": "页面入口",
+        "note": "10 个 HTML 页面、首页 6 个板块，功能页用普通链接跳转",
+        "kind": "pages",
+        "children": [
+          {
+            "label": "index.html",
+            "note": "首页：功能板块入口",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "timer.html",
+            "note": "计时页 → src/timer-entry.js",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "formula.html",
+            "note": "公式页 → src/formula-entry.js",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "training.html",
+            "note": "训练页 → src/training-entry.js",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "zbll.html",
+            "note": "ZBLL 编码 → src/zbll/main.js",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "bld.html",
+            "note": "盲拧页 → src/bld-entry.js",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "arch.html",
+            "note": "架构与依赖 → src/archMap.js",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "solver.html",
+            "note": "开发工具：求解器候选与自检",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "sq1-preview.html",
+            "note": "开发工具：SQ1 3D 缩略图调试",
+            "kind": "pages",
+            "children": null
+          }
+        ]
+      },
+      {
+        "label": "计时 · 成绩",
+        "note": "状态机、记录、统计与本地存储",
+        "kind": "timer",
+        "children": [
+          {
+            "label": "timer-entry.js",
+            "note": "计时页装配",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/timer-entry.js"
+            }
+          },
+          {
+            "label": "timer.js",
+            "note": "计时状态机：idle → readyCount → running",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/timer.js"
+            }
+          },
+          {
+            "label": "records.js",
+            "note": "成绩存取 / +2 / DNF / 删除",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/records.js"
+            }
+          },
+          {
+            "label": "stats.js",
+            "note": "mo3 / aoN / 最佳成绩",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/stats.js"
+            }
+          },
+          {
+            "label": "storage.js",
+            "note": "localStorage 安全读写，失败静默降级",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/storage.js"
+            }
+          },
+          {
+            "label": "state.js",
+            "note": "全局状态、17 个项目、常量与兜底公式",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/state.js"
+            }
+          },
+          {
+            "label": "ui.js",
+            "note": "页签与项目下拉",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/ui.js"
+            }
+          }
+        ]
+      },
+      {
+        "label": "打乱引擎",
+        "note": "本地 WCA 引擎 + cubing.js 兜底",
+        "kind": "scramble",
+        "children": [
+          {
+            "label": "index.js",
+            "note": "统一 API：generateScramble / capabilities",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble/wca/index.js"
+            }
+          },
+          {
+            "label": "client.js",
+            "note": "worker 客户端与请求序号 genToken",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble/wca/client.js"
+            }
+          },
+          {
+            "label": "protocol.js",
+            "note": "worker 消息协议",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble/wca/protocol.js"
+            }
+          },
+          {
+            "label": "providers.js",
+            "note": "按需注册 provider",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble/wca/providers.js"
+            }
+          },
+          {
+            "label": "rules.js",
+            "note": "WCA 项目规则与动作约束",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble/wca/rules.js"
+            }
+          },
+          {
+            "label": "events.js",
+            "note": "17 个 WCA 事件定义",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble/wca/events.js"
+            }
+          },
+          {
+            "label": "notation.js",
+            "note": "打乱记号",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble/wca/notation.js"
+            }
+          },
+          {
+            "label": "rng.js",
+            "note": "可注入随机源",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble/wca/rng.js"
+            }
+          },
+          {
+            "label": "legacy.js",
+            "note": "cubing.js CDN 兜底",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble/wca/legacy.js"
+            }
+          },
+          {
+            "label": "worker.js",
+            "note": "worker 入口",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble/wca/worker.js"
+            }
+          },
+          {
+            "label": "333 三阶",
+            "note": "二阶段求解器 + 随机状态",
+            "kind": "scramble",
+            "children": [
+              {
+                "label": "analyze.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/333/analyze.js"
+                }
+              },
+              {
+                "label": "cubie.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/333/cubie.js"
+                }
+              },
+              {
+                "label": "provider.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/333/provider.js"
+                }
+              },
+              {
+                "label": "search.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/333/search.js"
+                }
+              },
+              {
+                "label": "tables.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/333/tables.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "222 二阶",
+            "note": "随机状态",
+            "kind": "scramble",
+            "children": [
+              {
+                "label": "cubie.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/222/cubie.js"
+                }
+              },
+              {
+                "label": "provider.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/222/provider.js"
+                }
+              },
+              {
+                "label": "tables.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/222/tables.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "444 四阶",
+            "note": "20,000 条离线随机状态池，20 个分片按需下载",
+            "kind": "scramble",
+            "children": [
+              {
+                "label": "alphabet.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/444/alphabet.js"
+                }
+              },
+              {
+                "label": "centers.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/444/centers.js"
+                }
+              },
+              {
+                "label": "model.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/444/model.js"
+                }
+              },
+              {
+                "label": "pieces.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/444/pieces.js"
+                }
+              },
+              {
+                "label": "pool-format.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/444/pool-format.js"
+                }
+              },
+              {
+                "label": "pool.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/444/pool.js"
+                }
+              },
+              {
+                "label": "provider.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/444/provider.js"
+                }
+              },
+              {
+                "label": "random.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/444/random.js"
+                }
+              },
+              {
+                "label": "solver.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/444/solver.js"
+                }
+              },
+              {
+                "label": "verify.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/444/verify.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "pyra 金字塔",
+            "note": "随机状态",
+            "kind": "scramble",
+            "children": [
+              {
+                "label": "cubie.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/pyra/cubie.js"
+                }
+              },
+              {
+                "label": "provider.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/pyra/provider.js"
+                }
+              },
+              {
+                "label": "tables.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/pyra/tables.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "skewb 斜转",
+            "note": "随机状态",
+            "kind": "scramble",
+            "children": [
+              {
+                "label": "cubie.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/skewb/cubie.js"
+                }
+              },
+              {
+                "label": "provider.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/skewb/provider.js"
+                }
+              },
+              {
+                "label": "tables.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/skewb/tables.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "clock 魔表",
+            "note": "随机状态",
+            "kind": "scramble",
+            "children": [
+              {
+                "label": "clock.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/clock/clock.js"
+                }
+              },
+              {
+                "label": "provider.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/clock/provider.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "sq1 SQ1",
+            "note": "随机状态",
+            "kind": "scramble",
+            "children": [
+              {
+                "label": "provider.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/sq1/provider.js"
+                }
+              },
+              {
+                "label": "sq1.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/sq1/sq1.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "bigcube 5/6/7 阶",
+            "note": "共享大魔方随机状态",
+            "kind": "scramble",
+            "children": [
+              {
+                "label": "provider.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/bigcube/provider.js"
+                }
+              },
+              {
+                "label": "random.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/bigcube/random.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "minx 五魔方",
+            "note": "随机状态",
+            "kind": "scramble",
+            "children": [
+              {
+                "label": "provider.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/minx/provider.js"
+                }
+              },
+              {
+                "label": "random.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/minx/random.js"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "公式 · 训练",
+        "note": "公式库、按需加载与专项训练",
+        "kind": "formula",
+        "children": [
+          {
+            "label": "formula-entry.js",
+            "note": "公式页装配",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/formula-entry.js"
+            }
+          },
+          {
+            "label": "formula.js",
+            "note": "公式浏览、状态卡与 3D 演示",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/formula.js"
+            }
+          },
+          {
+            "label": "formulaSets.js",
+            "note": "项目分组 / 套元数据",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/formulaSets.js"
+            }
+          },
+          {
+            "label": "formulaFamilies.js",
+            "note": "ZBLL / COLL 等家族分类规则",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/formulaFamilies.js"
+            }
+          },
+          {
+            "label": "algNotation.js",
+            "note": "公式记号、视角与项目映射",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/algNotation.js"
+            }
+          },
+          {
+            "label": "algInverse.js",
+            "note": "不依赖 CDN 的公式求逆",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/algInverse.js"
+            }
+          },
+          {
+            "label": "lsllLoader.js",
+            "note": "一步 LSLL 按族按需加载",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/lsllLoader.js"
+            }
+          },
+          {
+            "label": "training-entry.js",
+            "note": "训练页装配",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/training-entry.js"
+            }
+          },
+          {
+            "label": "training.js",
+            "note": "训练分组、套选择与出题",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/training.js"
+            }
+          },
+          {
+            "label": "sixStickerTraining.js",
+            "note": "六格 PLL 观察训练",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/sixStickerTraining.js"
+            }
+          },
+          {
+            "label": "cornerRecognitionTraining.js",
+            "note": "角块识别专项训练",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/cornerRecognitionTraining.js"
+            }
+          },
+          {
+            "label": "视图模块",
+            "note": "缩略图、平面图与 3D 降级",
+            "kind": "formula",
+            "children": [
+              {
+                "label": "cubeThumb.js",
+                "note": "平面缩略图 / 六面展开 / 贴纸模拟",
+                "kind": "formula",
+                "children": null,
+                "meta": {
+                  "file": "src/cubeThumb.js"
+                }
+              },
+              {
+                "label": "flatCubeView.js",
+                "note": "本地六面平面展开图",
+                "kind": "formula",
+                "children": null,
+                "meta": {
+                  "file": "src/flatCubeView.js"
+                }
+              },
+              {
+                "label": "twistyView.js",
+                "note": "cubing.js 3D 异步加载与降级",
+                "kind": "formula",
+                "children": null,
+                "meta": {
+                  "file": "src/twistyView.js"
+                }
+              },
+              {
+                "label": "sq1Thumb.js",
+                "note": "SQ1 自绘缩略图",
+                "kind": "formula",
+                "children": null,
+                "meta": {
+                  "file": "src/sq1Thumb.js"
+                }
+              },
+              {
+                "label": "puzzleIcons.js",
+                "note": "WCA 项目图标",
+                "kind": "formula",
+                "children": null,
+                "meta": {
+                  "file": "src/puzzleIcons.js"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "盲拧",
+        "note": "彳亍编码与基础公式，不写存储",
+        "kind": "bld",
+        "children": [
+          {
+            "label": "bld-entry.js",
+            "note": "盲拧页装配",
+            "kind": "bld",
+            "children": null,
+            "meta": {
+              "file": "src/bld-entry.js"
+            }
+          },
+          {
+            "label": "letterScheme.js",
+            "note": "位置字母表、循环编码与出题",
+            "kind": "bld",
+            "children": null,
+            "meta": {
+              "file": "src/bld/letterScheme.js"
+            }
+          },
+          {
+            "label": "formulas.js",
+            "note": "基础公式静态数据",
+            "kind": "bld",
+            "children": null,
+            "meta": {
+              "file": "src/bld/formulas.js"
+            }
+          }
+        ]
+      },
+      {
+        "label": "ZBLL 编码",
+        "note": "状态出码与全量编码表",
+        "kind": "zbll",
+        "children": [
+          {
+            "label": "main.js",
+            "note": "页面装配：出码工具与编码表",
+            "kind": "zbll",
+            "children": null,
+            "meta": {
+              "file": "src/zbll/main.js"
+            }
+          },
+          {
+            "label": "code.js",
+            "note": "状态读取、角码 / 棱码与归一化",
+            "kind": "zbll",
+            "children": null,
+            "meta": {
+              "file": "src/zbll/code.js"
+            }
+          }
+        ]
+      },
+      {
+        "label": "求解器",
+        "note": "候选生成 / 完整解 / DR 三条职责",
+        "kind": "solver",
+        "children": [
+          {
+            "label": "index.js",
+            "note": "候选生成入口与端点解析",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/index.js"
+            }
+          },
+          {
+            "label": "bidirectional.js",
+            "note": "动作族内双向 BFS",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/bidirectional.js"
+            }
+          },
+          {
+            "label": "complete.js",
+            "note": "任意 A→B 完整解",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/complete.js"
+            }
+          },
+          {
+            "label": "dr.js",
+            "note": "任意状态 → DR (G1)",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/dr.js"
+            }
+          },
+          {
+            "label": "capacity.js",
+            "note": "搜索规模估算与长度上限",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/capacity.js"
+            }
+          },
+          {
+            "label": "moveset.js",
+            "note": "动作集解析与化简",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/moveset.js"
+            }
+          },
+          {
+            "label": "filter.js",
+            "note": "候选筛选（允许面 / 长度）",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/filter.js"
+            }
+          },
+          {
+            "label": "cases.js",
+            "note": "公式与状态互转",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/cases.js"
+            }
+          },
+          {
+            "label": "llcases.js",
+            "note": "OLL / PLL / COLL / ELL 类别",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/llcases.js"
+            }
+          },
+          {
+            "label": "selftest.js",
+            "note": "solver.html 自检",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/selftest.js"
+            }
+          }
+        ]
+      },
+      {
+        "label": "蓝牙硬件",
+        "note": "GAN 计时器 / 魔方，按需加载",
+        "kind": "hardware",
+        "children": [
+          {
+            "label": "ui.js",
+            "note": "蓝牙弹窗与计时联动",
+            "kind": "hardware",
+            "children": null,
+            "meta": {
+              "file": "src/hardware/ui.js"
+            }
+          },
+          {
+            "label": "session.js",
+            "note": "连接流程、事件流、设备状态",
+            "kind": "hardware",
+            "children": null,
+            "meta": {
+              "file": "src/hardware/session.js"
+            }
+          },
+          {
+            "label": "registry.js",
+            "note": "名称前缀 + 服务 UUID → 设备画像",
+            "kind": "hardware",
+            "children": null,
+            "meta": {
+              "file": "src/hardware/registry.js"
+            }
+          },
+          {
+            "label": "profiles.js",
+            "note": "服务、特征、编解码器工厂",
+            "kind": "hardware",
+            "children": null,
+            "meta": {
+              "file": "src/hardware/profiles.js"
+            }
+          },
+          {
+            "label": "transport.js",
+            "note": "Web Bluetooth 封装",
+            "kind": "hardware",
+            "children": null,
+            "meta": {
+              "file": "src/hardware/transport.js"
+            }
+          },
+          {
+            "label": "mac.js",
+            "note": "MAC 解析与 localStorage 缓存",
+            "kind": "hardware",
+            "children": null,
+            "meta": {
+              "file": "src/hardware/mac.js"
+            }
+          },
+          {
+            "label": "aes.js",
+            "note": "同步 AES-128-CBC",
+            "kind": "hardware",
+            "children": null,
+            "meta": {
+              "file": "src/hardware/aes.js"
+            }
+          },
+          {
+            "label": "codec",
+            "note": "通用位读取与校验",
+            "kind": "hardware",
+            "children": [
+              {
+                "label": "bit-reader.js",
+                "note": "位读取",
+                "kind": "hardware",
+                "children": null,
+                "meta": {
+                  "file": "src/hardware/codec/bit-reader.js"
+                }
+              },
+              {
+                "label": "crc.js",
+                "note": "CRC 校验",
+                "kind": "hardware",
+                "children": null,
+                "meta": {
+                  "file": "src/hardware/codec/crc.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "protocols",
+            "note": "设备协议解码",
+            "kind": "hardware",
+            "children": [
+              {
+                "label": "gan-timer.js",
+                "note": "GAN 计时器帧解析",
+                "kind": "hardware",
+                "children": null,
+                "meta": {
+                  "file": "src/hardware/protocols/gan-timer.js"
+                }
+              },
+              {
+                "label": "gan.js",
+                "note": "GAN 魔方解码",
+                "kind": "hardware",
+                "children": null,
+                "meta": {
+                  "file": "src/hardware/protocols/gan.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "replay.js",
+            "note": "fixture 回放，与真机同解码路径",
+            "kind": "hardware",
+            "children": null,
+            "meta": {
+              "file": "src/hardware/replay.js"
+            }
+          }
+        ]
+      },
+      {
+        "label": "数据",
+        "note": "按页面边界按需加载",
+        "kind": "data",
+        "children": [
+          {
+            "label": "data/cuberoot.js",
+            "note": "CubeRoot 公式数据",
+            "kind": "data",
+            "children": null
+          },
+          {
+            "label": "data/lsll.js",
+            "note": "LSLL 两步数据与分类元数据",
+            "kind": "data",
+            "children": null
+          },
+          {
+            "label": "data/lsll-one-step/",
+            "note": "41 个族文件，按需加载",
+            "kind": "data",
+            "children": null
+          },
+          {
+            "label": "data/zbll-codes.js",
+            "note": "ZBLL 编码表",
+            "kind": "data",
+            "children": null
+          },
+          {
+            "label": "formulas.js",
+            "note": "旧公式数据，挂 window.FormulaDB",
+            "kind": "data",
+            "children": null
+          },
+          {
+            "label": "data/scramble-pools/444/",
+            "note": "manifest + 20 个 .bin 分片",
+            "kind": "data",
+            "children": null
+          }
+        ]
+      },
+      {
+        "label": "测试 · 守卫",
+        "note": "node:test 纯逻辑测试 + 防漂移守卫",
+        "kind": "tests",
+        "children": [
+          {
+            "label": "纯逻辑测试",
+            "note": "计时、成绩、打乱、求解器、蓝牙解码",
+            "kind": "tests",
+            "children": null
+          },
+          {
+            "label": "架构对账",
+            "note": "architecture-tree / module-references",
+            "kind": "tests",
+            "children": null
+          },
+          {
+            "label": "页面守卫",
+            "note": "标题、菜单名、嵌套链接、假按钮、首页板块顺序",
+            "kind": "tests",
+            "children": null
+          },
+          {
+            "label": "视觉守卫",
+            "note": "tokens 漂移、下拉越界、降级图",
+            "kind": "tests",
+            "children": null
+          },
+          {
+            "label": "数据对账",
+            "note": "444 manifest / 分片 SHA、LSLL 文件集合",
+            "kind": "tests",
+            "children": null
+          }
+        ]
+      },
+      {
+        "label": "工具链",
+        "note": "本地服务、数据生成与校验",
+        "kind": "tools",
+        "children": [
+          {
+            "label": "serve.ps1 / serve.mjs",
+            "note": "本地静态服务，端口 8903",
+            "kind": "tools",
+            "children": null
+          },
+          {
+            "label": "generate-444-pool.mjs",
+            "note": "离线生成四阶随机状态池",
+            "kind": "tools",
+            "children": null
+          },
+          {
+            "label": "verify-444-pool.mjs",
+            "note": "校验 manifest / SHA / 指纹",
+            "kind": "tools",
+            "children": null
+          },
+          {
+            "label": "bench-444-pool.mjs",
+            "note": "池性能基准",
+            "kind": "tools",
+            "children": null
+          },
+          {
+            "label": "fetch-lsll-full.mjs",
+            "note": "刷新一步 LSLL 全量数据",
+            "kind": "tools",
+            "children": null
+          },
+          {
+            "label": "build-arch-map.mjs",
+            "note": "重新生成本页数据快照",
+            "kind": "tools",
+            "children": null
+          },
+          {
+            "label": "worker/",
+            "note": "云端 API，暂缓，不参与前端构建",
+            "kind": "tools",
+            "children": null
+          }
+        ]
+      },
+      {
+        "label": "外部依赖",
+        "note": "零运行时 npm 依赖",
+        "kind": "external",
+        "children": [
+          {
+            "label": "cubing.js (CDN)",
+            "note": "打乱兜底 / 3D 演示 / SQ1 状态，5 秒超时降级",
+            "kind": "external",
+            "children": null
+          },
+          {
+            "label": "eslint ^10.15.0",
+            "note": "开发期静态检查（devDependency）",
+            "kind": "external",
+            "children": null
+          },
+          {
+            "label": "@eslint/js ^10.0.1",
+            "note": "ESLint 官方配置（devDependency）",
+            "kind": "external",
+            "children": null
+          },
+          {
+            "label": "globals ^17.14.0",
+            "note": "浏览器全局变量定义（devDependency）",
+            "kind": "external",
+            "children": null
+          }
+        ]
+      }
+    ]
+  },
+  "modules": [
+    {
+      "file": "src/algInverse.js",
+      "size": 758,
+      "out": [],
+      "inDegree": 4
+    },
+    {
+      "file": "src/algNotation.js",
+      "size": 4870,
+      "out": [],
+      "inDegree": 3
+    },
+    {
+      "file": "src/archMap.js",
+      "size": 13376,
+      "out": [],
+      "inDegree": 0
+    },
+    {
+      "file": "src/bld-entry.js",
+      "size": 16602,
+      "out": [
+        "src/bld/letterScheme.js",
+        "src/bld/formulas.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/bld/formulas.js",
+      "size": 14486,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/bld/letterScheme.js",
+      "size": 8592,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/cornerRecognitionTraining.js",
+      "size": 19065,
+      "out": [
+        "src/twistyView.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/cubeThumb.js",
+      "size": 27003,
+      "out": [],
+      "inDegree": 6
+    },
+    {
+      "file": "src/flatCubeView.js",
+      "size": 1603,
+      "out": [
+        "src/cubeThumb.js"
+      ],
+      "inDegree": 4
+    },
+    {
+      "file": "src/formula-entry.js",
+      "size": 67,
+      "out": [
+        "src/formula.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/formula.js",
+      "size": 63954,
+      "out": [
+        "src/formulaSets.js",
+        "src/formulaFamilies.js",
+        "src/algNotation.js",
+        "src/cubeThumb.js",
+        "src/sq1Thumb.js",
+        "src/puzzleIcons.js",
+        "src/algInverse.js",
+        "src/twistyView.js",
+        "src/lsllLoader.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/formulaFamilies.js",
+      "size": 5662,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/formulaSets.js",
+      "size": 3729,
+      "out": [],
+      "inDegree": 2
+    },
+    {
+      "file": "src/hardware/aes.js",
+      "size": 6416,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/hardware/codec/bit-reader.js",
+      "size": 1051,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/hardware/codec/crc.js",
+      "size": 624,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/hardware/mac.js",
+      "size": 4162,
+      "out": [
+        "src/storage.js"
+      ],
+      "inDegree": 4
+    },
+    {
+      "file": "src/hardware/profiles.js",
+      "size": 3952,
+      "out": [
+        "src/hardware/protocols/gan.js",
+        "src/hardware/protocols/gan-timer.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/hardware/protocols/gan-timer.js",
+      "size": 3849,
+      "out": [
+        "src/hardware/codec/crc.js"
+      ],
+      "inDegree": 3
+    },
+    {
+      "file": "src/hardware/protocols/gan.js",
+      "size": 21178,
+      "out": [
+        "src/hardware/aes.js",
+        "src/hardware/codec/bit-reader.js",
+        "src/hardware/mac.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/hardware/registry.js",
+      "size": 1675,
+      "out": [
+        "src/hardware/protocols/gan.js",
+        "src/hardware/protocols/gan-timer.js",
+        "src/hardware/transport.js",
+        "src/hardware/profiles.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/hardware/replay.js",
+      "size": 4301,
+      "out": [
+        "src/hardware/mac.js",
+        "src/hardware/profiles.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/hardware/session.js",
+      "size": 15019,
+      "out": [
+        "src/hardware/transport.js",
+        "src/hardware/registry.js",
+        "src/hardware/mac.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/hardware/transport.js",
+      "size": 8805,
+      "out": [],
+      "inDegree": 3
+    },
+    {
+      "file": "src/hardware/ui.js",
+      "size": 7893,
+      "out": [
+        "src/hardware/session.js",
+        "src/hardware/transport.js",
+        "src/hardware/mac.js",
+        "src/hardware/protocols/gan-timer.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/loadGuard.js",
+      "size": 1037,
+      "out": [],
+      "inDegree": 2
+    },
+    {
+      "file": "src/lsllLoader.js",
+      "size": 4701,
+      "out": [],
+      "inDegree": 2
+    },
+    {
+      "file": "src/main.js",
+      "size": 118,
+      "out": [],
+      "inDegree": 0
+    },
+    {
+      "file": "src/puzzleIcons.js",
+      "size": 747,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/records.js",
+      "size": 5684,
+      "out": [
+        "src/state.js",
+        "src/storage.js",
+        "src/stats.js"
+      ],
+      "inDegree": 4
+    },
+    {
+      "file": "src/scramble.js",
+      "size": 10269,
+      "out": [
+        "src/state.js",
+        "src/scramble/wca/index.js",
+        "src/loadGuard.js",
+        "src/flatCubeView.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/client.js",
+      "size": 10871,
+      "out": [
+        "src/scramble/wca/protocol.js",
+        "src/scramble/wca/events.js",
+        "src/scramble/wca/legacy.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/events.js",
+      "size": 10740,
+      "out": [],
+      "inDegree": 4
+    },
+    {
+      "file": "src/scramble/wca/index.js",
+      "size": 1336,
+      "out": [
+        "src/scramble/wca/events.js",
+        "src/scramble/wca/notation.js",
+        "src/scramble/wca/rules.js",
+        "src/scramble/wca/rng.js",
+        "src/scramble/wca/protocol.js",
+        "src/scramble/wca/legacy.js",
+        "src/scramble/wca/client.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/legacy.js",
+      "size": 1491,
+      "out": [
+        "src/scramble/wca/protocol.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/scramble/wca/notation.js",
+      "size": 6932,
+      "out": [],
+      "inDegree": 2
+    },
+    {
+      "file": "src/scramble/wca/protocol.js",
+      "size": 2595,
+      "out": [],
+      "inDegree": 14
+    },
+    {
+      "file": "src/scramble/wca/providers.js",
+      "size": 1169,
+      "out": [],
+      "inDegree": 2
+    },
+    {
+      "file": "src/scramble/wca/puzzles/222/cubie.js",
+      "size": 12186,
+      "out": [
+        "src/scramble/wca/puzzles/lib/perm.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/scramble/wca/puzzles/222/provider.js",
+      "size": 3725,
+      "out": [
+        "src/scramble/wca/protocol.js",
+        "src/scramble/wca/rng.js",
+        "src/scramble/wca/puzzles/222/cubie.js",
+        "src/scramble/wca/puzzles/222/tables.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/222/tables.js",
+      "size": 6355,
+      "out": [
+        "src/scramble/wca/puzzles/lib/perm.js",
+        "src/scramble/wca/puzzles/222/cubie.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/333/analyze.js",
+      "size": 4899,
+      "out": [
+        "src/scramble/wca/puzzles/333/tables.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/scramble/wca/puzzles/333/cubie.js",
+      "size": 11640,
+      "out": [],
+      "inDegree": 12
+    },
+    {
+      "file": "src/scramble/wca/puzzles/333/provider.js",
+      "size": 5003,
+      "out": [
+        "src/scramble/wca/protocol.js",
+        "src/scramble/wca/rng.js",
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/scramble/wca/puzzles/333/tables.js",
+        "src/scramble/wca/puzzles/333/search.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/333/search.js",
+      "size": 7798,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 3
+    },
+    {
+      "file": "src/scramble/wca/puzzles/333/tables.js",
+      "size": 9180,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 4
+    },
+    {
+      "file": "src/scramble/wca/puzzles/444/alphabet.js",
+      "size": 848,
+      "out": [],
+      "inDegree": 2
+    },
+    {
+      "file": "src/scramble/wca/puzzles/444/centers.js",
+      "size": 15587,
+      "out": [
+        "src/scramble/wca/puzzles/444/pieces.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/scramble/wca/puzzles/444/model.js",
+      "size": 10253,
+      "out": [
+        "src/scramble/wca/puzzles/444/alphabet.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/444/pieces.js",
+      "size": 16050,
+      "out": [
+        "src/scramble/wca/puzzles/444/model.js",
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/scramble/wca/puzzles/444/pool-format.js",
+      "size": 4768,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/444/pool.js",
+      "size": 21615,
+      "out": [
+        "src/scramble/wca/rng.js",
+        "src/scramble/wca/puzzles/444/alphabet.js",
+        "src/scramble/wca/puzzles/444/pool-format.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/444/provider.js",
+      "size": 3456,
+      "out": [
+        "src/scramble/wca/protocol.js",
+        "src/scramble/wca/puzzles/444/pool.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/444/random.js",
+      "size": 2148,
+      "out": [
+        "src/scramble/wca/rng.js",
+        "src/scramble/wca/puzzles/444/pieces.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/scramble/wca/puzzles/444/solver.js",
+      "size": 202744,
+      "out": [],
+      "inDegree": 0
+    },
+    {
+      "file": "src/scramble/wca/puzzles/444/verify.js",
+      "size": 18380,
+      "out": [],
+      "inDegree": 0
+    },
+    {
+      "file": "src/scramble/wca/puzzles/555/provider.js",
+      "size": 230,
+      "out": [
+        "src/scramble/wca/puzzles/bigcube/provider.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/666/provider.js",
+      "size": 228,
+      "out": [
+        "src/scramble/wca/puzzles/bigcube/provider.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/777/provider.js",
+      "size": 233,
+      "out": [
+        "src/scramble/wca/puzzles/bigcube/provider.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/bigcube/provider.js",
+      "size": 1737,
+      "out": [
+        "src/scramble/wca/protocol.js",
+        "src/scramble/wca/rng.js",
+        "src/scramble/wca/puzzles/bigcube/random.js"
+      ],
+      "inDegree": 3
+    },
+    {
+      "file": "src/scramble/wca/puzzles/bigcube/random.js",
+      "size": 2114,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/clock/clock.js",
+      "size": 11918,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/clock/provider.js",
+      "size": 2538,
+      "out": [
+        "src/scramble/wca/protocol.js",
+        "src/scramble/wca/rng.js",
+        "src/scramble/wca/puzzles/clock/clock.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/index.js",
+      "size": 5719,
+      "out": [
+        "src/scramble/wca/providers.js",
+        "src/scramble/wca/puzzles/333/provider.js",
+        "src/scramble/wca/puzzles/222/provider.js",
+        "src/scramble/wca/puzzles/444/provider.js",
+        "src/scramble/wca/puzzles/pyra/provider.js",
+        "src/scramble/wca/puzzles/skewb/provider.js",
+        "src/scramble/wca/puzzles/clock/provider.js",
+        "src/scramble/wca/puzzles/sq1/provider.js",
+        "src/scramble/wca/puzzles/555/provider.js",
+        "src/scramble/wca/puzzles/666/provider.js",
+        "src/scramble/wca/puzzles/777/provider.js",
+        "src/scramble/wca/puzzles/minx/provider.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/lib/perm.js",
+      "size": 2582,
+      "out": [],
+      "inDegree": 5
+    },
+    {
+      "file": "src/scramble/wca/puzzles/minx/provider.js",
+      "size": 1523,
+      "out": [
+        "src/scramble/wca/protocol.js",
+        "src/scramble/wca/rng.js",
+        "src/scramble/wca/puzzles/minx/random.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/minx/random.js",
+      "size": 1116,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/pyra/cubie.js",
+      "size": 10129,
+      "out": [
+        "src/scramble/wca/puzzles/lib/perm.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/scramble/wca/puzzles/pyra/provider.js",
+      "size": 3825,
+      "out": [
+        "src/scramble/wca/protocol.js",
+        "src/scramble/wca/rng.js",
+        "src/scramble/wca/puzzles/pyra/cubie.js",
+        "src/scramble/wca/puzzles/pyra/tables.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/pyra/tables.js",
+      "size": 4009,
+      "out": [
+        "src/scramble/wca/puzzles/pyra/cubie.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/scaffold.js",
+      "size": 890,
+      "out": [
+        "src/scramble/wca/protocol.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/scramble/wca/puzzles/skewb/cubie.js",
+      "size": 11979,
+      "out": [
+        "src/scramble/wca/puzzles/lib/perm.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/scramble/wca/puzzles/skewb/provider.js",
+      "size": 3759,
+      "out": [
+        "src/scramble/wca/protocol.js",
+        "src/scramble/wca/rng.js",
+        "src/scramble/wca/puzzles/skewb/cubie.js",
+        "src/scramble/wca/puzzles/skewb/tables.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/skewb/tables.js",
+      "size": 3900,
+      "out": [
+        "src/scramble/wca/puzzles/skewb/cubie.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/sq1/provider.js",
+      "size": 3776,
+      "out": [
+        "src/scramble/wca/protocol.js",
+        "src/scramble/wca/rng.js",
+        "src/scramble/wca/puzzles/sq1/sq1.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/sq1/sq1.js",
+      "size": 22909,
+      "out": [
+        "src/scramble/wca/puzzles/lib/perm.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/rng.js",
+      "size": 2849,
+      "out": [],
+      "inDegree": 11
+    },
+    {
+      "file": "src/scramble/wca/rules.js",
+      "size": 3679,
+      "out": [
+        "src/scramble/wca/events.js",
+        "src/scramble/wca/notation.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/scramble/wca/worker.js",
+      "size": 10535,
+      "out": [
+        "src/scramble/wca/protocol.js",
+        "src/scramble/wca/events.js",
+        "src/scramble/wca/providers.js",
+        "src/scramble/wca/rules.js",
+        "src/scramble/wca/puzzles/index.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/sixStickerTraining.js",
+      "size": 13667,
+      "out": [
+        "src/cubeThumb.js",
+        "src/algInverse.js",
+        "src/algNotation.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/solver/bidirectional.js",
+      "size": 10040,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/solver/moveset.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/solver/capacity.js",
+      "size": 1923,
+      "out": [],
+      "inDegree": 2
+    },
+    {
+      "file": "src/solver/cases.js",
+      "size": 2574,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 4
+    },
+    {
+      "file": "src/solver/complete.js",
+      "size": 3884,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/scramble/wca/puzzles/333/search.js",
+        "src/scramble/wca/puzzles/333/tables.js",
+        "src/solver/cases.js",
+        "src/solver/moveset.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/solver/dr.js",
+      "size": 5138,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/scramble/wca/puzzles/333/search.js",
+        "src/scramble/wca/puzzles/333/tables.js",
+        "src/solver/cases.js",
+        "src/solver/moveset.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/solver/filter.js",
+      "size": 1921,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/solver/index.js",
+      "size": 14321,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/solver/cases.js",
+        "src/solver/bidirectional.js",
+        "src/solver/capacity.js",
+        "src/solver/moveset.js",
+        "src/solver/llcases.js",
+        "src/solver/complete.js",
+        "src/solver/dr.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/solver/llcases.js",
+      "size": 5871,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/solver/moveset.js",
+      "size": 1777,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 4
+    },
+    {
+      "file": "src/solver/selftest.js",
+      "size": 10496,
+      "out": [
+        "src/solver/index.js",
+        "src/solver/filter.js",
+        "src/solver/cases.js",
+        "src/solver/capacity.js",
+        "src/solver/llcases.js",
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/sq1Thumb.js",
+      "size": 21608,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/state.js",
+      "size": 3475,
+      "out": [],
+      "inDegree": 7
+    },
+    {
+      "file": "src/stats.js",
+      "size": 1744,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/storage.js",
+      "size": 525,
+      "out": [],
+      "inDegree": 2
+    },
+    {
+      "file": "src/timer-entry.js",
+      "size": 2501,
+      "out": [
+        "src/state.js",
+        "src/ui.js",
+        "src/timer.js",
+        "src/records.js",
+        "src/scramble.js",
+        "src/flatCubeView.js",
+        "src/hardware/ui.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/timer.js",
+      "size": 7523,
+      "out": [
+        "src/state.js",
+        "src/records.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/training-entry.js",
+      "size": 884,
+      "out": [
+        "src/timer.js",
+        "src/records.js",
+        "src/training.js",
+        "src/sixStickerTraining.js",
+        "src/cornerRecognitionTraining.js",
+        "src/flatCubeView.js",
+        "src/state.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/training.js",
+      "size": 10319,
+      "out": [
+        "src/state.js",
+        "src/formulaSets.js",
+        "src/algNotation.js",
+        "src/records.js",
+        "src/lsllLoader.js",
+        "src/flatCubeView.js",
+        "src/algInverse.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/twistyView.js",
+      "size": 5401,
+      "out": [
+        "src/loadGuard.js",
+        "src/cubeThumb.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/ui.js",
+      "size": 5313,
+      "out": [
+        "src/state.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/zbll/code.js",
+      "size": 15368,
+      "out": [
+        "src/cubeThumb.js",
+        "src/algInverse.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/zbll/main.js",
+      "size": 17692,
+      "out": [
+        "src/cubeThumb.js",
+        "src/zbll/code.js"
+      ],
+      "inDegree": 0
+    }
+  ],
+  "topDepended": [
+    [
+      "src/scramble/wca/protocol.js",
+      14
+    ],
+    [
+      "src/scramble/wca/puzzles/333/cubie.js",
+      12
+    ],
+    [
+      "src/scramble/wca/rng.js",
+      11
+    ],
+    [
+      "src/state.js",
+      7
+    ],
+    [
+      "src/cubeThumb.js",
+      6
+    ],
+    [
+      "src/scramble/wca/puzzles/lib/perm.js",
+      5
+    ],
+    [
+      "src/algInverse.js",
+      4
+    ],
+    [
+      "src/flatCubeView.js",
+      4
+    ],
+    [
+      "src/hardware/mac.js",
+      4
+    ],
+    [
+      "src/records.js",
+      4
+    ],
+    [
+      "src/scramble/wca/events.js",
+      4
+    ],
+    [
+      "src/scramble/wca/puzzles/333/tables.js",
+      4
+    ]
+  ]
+};

@@ -718,3 +718,21 @@
 - 影响：新增 / 改名 tools 页或改标题必须在测试期同步登记；不影响运行时与部署。
 - 相关文件：`tests/pages-metadata.test.mjs`、`docs/ai/pages.md`、
   `docs/ai/guards.md`。
+
+## 2026-12-07 首页新增「架构与依赖」且固定排最后
+
+- 状态：已采纳。
+- 背景：用户要求把架构与依赖导图做进站点，作为首页板块；并明确无论以后
+  新增多少板块，它都必须一直排在最后。
+- 决定：
+  - 新增 `arch.html`，标题 `TDtimer · 架构与依赖`，数据取自
+    `data/arch-map.js`，由 `tools/build-arch-map.mjs` 从源码生成。
+  - 首页板块顺序固定为 01–05 现有功能，`06 架构与依赖` 永远最后；
+    新增板块只能插在它前面并顺延编号。
+  - 新增 `tests/home-order-guard.test.mjs` 守卫：最后一个板块必须是
+    `arch.html`，名称必须是「架构与依赖」，序号必须与顺序连续一致。
+  - 页面只加载自身快照，不加载公式、计时、成绩、WCA worker 或 cubing.js。
+- 影响：以后调整首页板块顺序会直接让守卫失败；改导图数据需重跑生成脚本。
+- 相关文件：`arch.html`、`arch-map.css`、`src/archMap.js`、
+  `data/arch-map.js`、`tools/build-arch-map.mjs`、
+  `tests/home-order-guard.test.mjs`、`docs/ai/pages.md`、`docs/ai/guards.md`。

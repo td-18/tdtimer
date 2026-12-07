@@ -26,3 +26,4 @@
 | `tests/nested-links-guard.test.mjs` | 页面（根目录 + `tools/`）不得出现 `<a>` 嵌套 `<a>`；注释、脚本、样式里的标记不参与判断 |
 | `tests/fake-button-guard.test.mjs` | `div` / `span` 等静态元素挂 `onclick` 时必须同时有 `role`、`tabIndex`、`keydown`；页面内联 onclick 同样拦截 |
 | `tests/puzzle-image-fallback-guard.test.mjs` | 2–7 阶降级图必须反映公式；其它项目或解析失败时有公式就不生成静态图，避免假装完整魔方 |
+| `tests/home-order-guard.test.mjs` | 首页「架构与依赖」必须始终是最后一个板块，板块序号按顺序连续，新增板块只能插在它前面 |

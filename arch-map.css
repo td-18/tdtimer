@@ -1,0 +1,526 @@
+/* 「架构与依赖」板块样式：独立于主站样式，只在 arch.html 使用。 */
+
+body.arch-page {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    padding: 16px 20px 16px;
+}
+
+.arch-page .app-header {
+    max-width: 1400px;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.arch-header-title {
+    color: var(--color-ink);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+}
+
+.arch-main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.arch-shell {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.arch-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.arch-stat {
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-surface);
+    font-size: 12px;
+    color: var(--color-muted);
+}
+
+.arch-stat b {
+    margin-right: 4px;
+    color: var(--color-ink);
+    font-size: 15px;
+}
+
+.arch-tabs {
+    display: flex;
+    gap: 4px;
+    flex: none;
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 12px;
+}
+
+.arch-tab {
+    appearance: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    padding: 9px 15px;
+    color: var(--color-muted);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.arch-tab.active {
+    color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
+}
+
+.arch-tab:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.arch-view {
+    display: none;
+    flex: 1;
+    min-height: 0;
+}
+
+.arch-view.active {
+    display: flex;
+    flex-direction: column;
+}
+
+#arch-view-ext.active {
+    display: block;
+    overflow: auto;
+}
+
+.arch-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    margin-bottom: 10px;
+}
+
+.arch-toolbar input {
+    flex: 1;
+    min-width: 200px;
+    max-width: 420px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 13px;
+    outline: none;
+}
+
+.arch-toolbar input:focus {
+    border-color: var(--color-accent);
+}
+
+.arch-btn {
+    padding: 7px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.arch-btn:hover {
+    border-color: var(--color-blue-19);
+    background: var(--color-blue-01);
+}
+
+.arch-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.arch-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--color-muted);
+}
+
+.arch-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.arch-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.arch-map-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface);
+    box-shadow: 0 8px 24px rgba(15, 35, 65, 0.06);
+    overflow: hidden;
+}
+
+#archSvg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+}
+
+#archSvg.arch-drag {
+    cursor: grabbing;
+}
+
+.arch-edge {
+    fill: none;
+    stroke: #c3cad6;
+    stroke-width: 1.3;
+}
+
+.arch-node rect {
+    stroke-width: 1.2;
+    stroke: rgba(255, 255, 255, 0.35);
+}
+
+.arch-node text {
+    font-size: 13px;
+    font-weight: 600;
+    fill: #ffffff;
+    pointer-events: none;
+}
+
+.arch-node {
+    cursor: pointer;
+}
+
+.arch-node.arch-dim {
+    opacity: 0.18;
+}
+
+.arch-node.arch-match rect {
+    stroke: #111827;
+    stroke-width: 2.4;
+}
+
+.arch-badge {
+    font-size: 12px;
+    fill: rgba(255, 255, 255, 0.85);
+}
+
+.arch-hint {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--color-muted);
+    font-size: 11px;
+}
+
+.arch-tip {
+    position: absolute;
+    z-index: 5;
+    max-width: 320px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #111827;
+    color: #ffffff;
+    font-size: 12px;
+    line-height: 1.5;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s;
+}
+
+.arch-tip b {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12.5px;
+}
+
+.arch-tip em {
+    font-style: normal;
+    color: #9ca3af;
+}
+
+.arch-tip-file {
+    margin-top: 4px;
+    color: #9ca3af;
+    word-break: break-all;
+}
+
+/* 各类别配色：节点底与图例共用 */
+.arch-kind-root rect,
+.arch-kind-root.arch-swatch { fill: #111827; background: #111827; }
+.arch-kind-pages rect,
+.arch-kind-pages.arch-swatch { fill: #7c3aed; background: #7c3aed; }
+.arch-kind-timer rect,
+.arch-kind-timer.arch-swatch { fill: #2563eb; background: #2563eb; }
+.arch-kind-scramble rect,
+.arch-kind-scramble.arch-swatch { fill: #0d9488; background: #0d9488; }
+.arch-kind-formula rect,
+.arch-kind-formula.arch-swatch { fill: #db2777; background: #db2777; }
+.arch-kind-bld rect,
+.arch-kind-bld.arch-swatch { fill: #ea580c; background: #ea580c; }
+.arch-kind-zbll rect,
+.arch-kind-zbll.arch-swatch { fill: #ca8a04; background: #ca8a04; }
+.arch-kind-solver rect,
+.arch-kind-solver.arch-swatch { fill: #4f46e5; background: #4f46e5; }
+.arch-kind-hardware rect,
+.arch-kind-hardware.arch-swatch { fill: #0891b2; background: #0891b2; }
+.arch-kind-data rect,
+.arch-kind-data.arch-swatch { fill: #16a34a; background: #16a34a; }
+.arch-kind-tests rect,
+.arch-kind-tests.arch-swatch { fill: #475569; background: #475569; }
+.arch-kind-tools rect,
+.arch-kind-tools.arch-swatch { fill: #64748b; background: #64748b; }
+.arch-kind-external rect,
+.arch-kind-external.arch-swatch { fill: #dc2626; background: #dc2626; }
+
+/* 依赖视图 */
+.arch-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 350px;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+}
+
+.arch-panel {
+    min-height: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface);
+    box-shadow: 0 8px 24px rgba(15, 35, 65, 0.06);
+}
+
+.arch-panel h3 {
+    margin: 0 0 10px;
+    color: var(--color-ink);
+    font-size: 14px;
+}
+
+.arch-deplist {
+    height: 100%;
+    overflow: auto;
+    padding-right: 4px;
+}
+
+.arch-panel-side {
+    overflow: auto;
+}
+
+.arch-group-title {
+    margin: 16px 0 8px;
+    color: var(--color-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.arch-group-title:first-child {
+    margin-top: 0;
+}
+
+.arch-mod {
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-surface);
+}
+
+.arch-mod-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.arch-mod-path {
+    color: var(--color-ink);
+    font-family: Consolas, "SFMono-Regular", monospace;
+    font-size: 12.5px;
+    font-weight: 600;
+    word-break: break-all;
+}
+
+.arch-mod-count {
+    flex: none;
+    color: var(--color-muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.arch-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+}
+
+.arch-chip {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--color-panel);
+    color: var(--color-blue-22);
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    word-break: break-all;
+}
+
+.arch-chip-muted {
+    background: var(--color-panel);
+    color: var(--color-dim);
+}
+
+.arch-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+    font-size: 12px;
+}
+
+.arch-bar-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-blue-22);
+    font-family: Consolas, monospace;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.arch-bar {
+    flex: none;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+}
+
+.arch-bar-num {
+    width: 22px;
+    color: var(--color-muted);
+    font-size: 11px;
+    text-align: right;
+}
+
+.arch-note {
+    margin-top: 14px;
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* 外部依赖卡片 */
+.arch-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    padding-bottom: 8px;
+}
+
+.arch-card {
+    padding: 16px 18px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface);
+    box-shadow: 0 8px 24px rgba(15, 35, 65, 0.06);
+}
+
+.arch-card h3 {
+    margin: 0 0 8px;
+    color: var(--color-ink);
+    font-size: 15px;
+}
+
+.arch-card p {
+    margin: 6px 0;
+    color: var(--color-blue-22);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.arch-card .arch-big {
+    color: var(--color-ink);
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.arch-card code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--color-panel);
+    font-family: Consolas, monospace;
+    font-size: 12px;
+}
+
+.arch-kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--color-border);
+    font-size: 13px;
+}
+
+.arch-kv:last-of-type {
+    border-bottom: 0;
+}
+
+.arch-kv span {
+    color: var(--color-muted);
+}
+
+@media (max-height: 640px) {
+    .arch-stats {
+        display: none;
+    }
+
+    .arch-page {
+        padding-top: 10px;
+    }
+}
+
+@media (max-width: 760px) {
+    body.arch-page {
+        height: auto;
+        overflow: auto;
+    }
+
+    .arch-cols {
+        grid-template-columns: 1fr;
+    }
+
+    .arch-map-wrap {
+        height: 68vh;
+        flex: none;
+    }
+}

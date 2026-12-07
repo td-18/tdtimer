@@ -7,7 +7,7 @@ export const ARCH_MAP_DATA = {
     "srcLoc": 28257,
     "testCount": 61,
     "guardCount": 19,
-    "lockDeps": 80
+    "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",

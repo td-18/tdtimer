@@ -1,0 +1,92 @@
+// 仅用于 Knip 追踪页面入口；不参与运行时。
+// 与各 .html 的 <script src> / 内联模块 import 对齐，改动页面入口时同步更新。
+import "./src/archMap.js";
+import "./src/bld-entry.js";
+import "./src/formula-entry.js";
+import "./src/timer-entry.js";
+import "./src/training-entry.js";
+import "./src/zbll/main.js";
+
+import "./formulas.js";
+import "./data/cuberoot.js";
+import "./data/lsll.js";
+import "./data/zbll-codes.js";
+
+// solver.html 内联模块
+import {
+    COMMON_FAMILIES,
+    generateCandidates,
+    resolveStartState,
+    resolveStatePair,
+    solveBetween,
+    solveToDR,
+} from "./src/solver/index.js";
+import { applyFilter } from "./src/solver/filter.js";
+import { runSelfTest } from "./src/solver/selftest.js";
+import { invertMoves, movesToString, stringToMoves } from "./src/scramble/wca/puzzles/333/cubie.js";
+
+// tools/*.html 内联模块
+import {
+    PROTOCOL_VERSION,
+    ScrambleService,
+    getEvent,
+    getScrambler,
+    listOfficialEvents,
+    listScramblers,
+    validateScramble,
+    invertAlg,
+    simplifyFaceAlg,
+    createSeededRng,
+    getScrambleService,
+} from "./src/scramble/wca/index.js";
+import {
+    CubieCube,
+    applyMoves,
+    randomCube,
+    simplifyMoves,
+    isSolved,
+} from "./src/scramble/wca/puzzles/333/cubie.js";
+import { getTables } from "./src/scramble/wca/puzzles/333/tables.js";
+import { solveCube, verifyScramble, verifySolution } from "./src/scramble/wca/puzzles/333/search.js";
+import { sq1ThumbSVG, sq1PiecesFromAlg } from "./src/sq1Thumb.js";
+import { normalizeFormulaAlg } from "./src/algNotation.js";
+
+// Worker 入口
+import "./src/scramble/wca/worker.js";
+
+void [
+    COMMON_FAMILIES,
+    generateCandidates,
+    resolveStartState,
+    resolveStatePair,
+    solveBetween,
+    solveToDR,
+    applyFilter,
+    runSelfTest,
+    invertMoves,
+    movesToString,
+    stringToMoves,
+    PROTOCOL_VERSION,
+    ScrambleService,
+    getEvent,
+    getScrambler,
+    listOfficialEvents,
+    listScramblers,
+    validateScramble,
+    invertAlg,
+    simplifyFaceAlg,
+    createSeededRng,
+    getScrambleService,
+    CubieCube,
+    applyMoves,
+    randomCube,
+    simplifyMoves,
+    isSolved,
+    getTables,
+    solveCube,
+    verifyScramble,
+    verifySolution,
+    sq1ThumbSVG,
+    sq1PiecesFromAlg,
+    normalizeFormulaAlg,
+];

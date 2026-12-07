@@ -10,6 +10,10 @@
 - 测试：Node 内置 `node --test`，不安装额外测试框架。
 - 静态检查：ESLint（仅开发期，`npm run lint`），只做正确性检查，不参与
   前端构建。
+- 未引用检查：Knip（仅 devDependency，`npm run knip` 只拦未引用文件 / 依赖 /
+  漏声明 / 命令行工具；`npm run knip:all` 额外列出导出技术债）。页面入口
+  由根目录 `knip-entry.mjs` 镜像各 `.html` 的 script 与内联 import，
+  改页面入口时同步更新。
 
 ## 目录与模块
 
@@ -255,6 +259,10 @@ node --test tests/hardware-*.test.mjs
 
 # 静态检查（首次先 npm install）
 npm run lint
+
+# 未引用检查（只拦文件 / 依赖类；knip:all 看导出技术债）
+npm run knip
+npm run knip:all
 
 # 重新生成「架构与依赖」数据快照（改完 src 模块后）
 node tools/build-arch-map.mjs

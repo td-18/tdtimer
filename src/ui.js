@@ -41,6 +41,15 @@ export function initNav() {
     });
 }
 
+// 下拉面板越界时返回需要施加的水平偏移（px）；margin 是至少保留的视口边距。
+// 先保证右缘，再保证左缘；面板宽度由 CSS 限制在视口内，正常不会两边同时越界。
+export function calcPanelShift(rect, viewportWidth, margin = 8) {
+    let shift = 0;
+    if (rect.right > viewportWidth - margin) shift = viewportWidth - margin - rect.right;
+    if (rect.left + shift < margin) shift = margin - rect.left;
+    return Math.round(shift);
+}
+
 export function initPuzzleDropdown(onChange) {
     const btn = document.getElementById("puzzleMainBtn");
     const list = document.getElementById("puzzleDropdownList");
@@ -108,13 +117,10 @@ export function initPuzzleDropdown(onChange) {
     // 面板居中挂在按钮下方；窄屏靠右时整体推回视口内，避免右缘被裁。
     // 用 margin-left 叠加偏移，不新增 :root 令牌。
     const clampToViewport = () => {
-        const margin = 8;
         list.style.marginLeft = "";
         const rect = list.getBoundingClientRect();
-        let shift = 0;
-        if (rect.right > window.innerWidth - margin) shift = window.innerWidth - margin - rect.right;
-        if (rect.left + shift < margin) shift = margin - rect.left;
-        list.style.marginLeft = `${Math.round(shift)}px`;
+        const shift = calcPanelShift({ left: rect.left, right: rect.right }, window.innerWidth);
+        list.style.marginLeft = `${shift}px`;
     };
 
     btn.onclick = (e) => {

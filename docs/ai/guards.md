@@ -24,3 +24,5 @@
 | `tests/storage-write-guard.test.mjs` | 除 `src/storage.js` 的 `safeLS` 外，源码不得直接 `localStorage.setItem` |
 | `tests/browser-regexp-guard.test.mjs` | 浏览器会执行的 `src/`、`data/` 与页面内联脚本禁用正则后行断言，避免旧 WebKit 解析时整页失败 |
 | `tests/nested-links-guard.test.mjs` | 页面（根目录 + `tools/`）不得出现 `<a>` 嵌套 `<a>`；注释、脚本、样式里的标记不参与判断 |
+| `tests/fake-button-guard.test.mjs` | `div` / `span` 等静态元素挂 `onclick` 时必须同时有 `role`、`tabIndex`、`keydown`；页面内联 onclick 同样拦截 |
+| `tests/puzzle-image-fallback-guard.test.mjs` | 2–7 阶降级图必须反映公式；其它项目或解析失败时有公式就不生成静态图，避免假装完整魔方 |

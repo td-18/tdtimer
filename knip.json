@@ -2,15 +2,10 @@
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": [
     "knip-entry.mjs",
-    "tools/generate-444-pool.mjs",
-    "tools/verify-444-pool.mjs",
-    "tools/bench-444-pool.mjs",
-    "tools/build-arch-map.mjs",
     "tests/*.test.mjs"
   ],
   "project": ["src/**/*.js", "tools/**/*.mjs", "tests/**/*.mjs", "*.js"],
   "ignore": [
-    "data/lsll-one-step/**",
     "src/main.js",
     "tools/analyze-333.mjs",
     "tools/bench-444.mjs",

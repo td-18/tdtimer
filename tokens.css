@@ -1,0 +1,16 @@
+/* ===== 设计令牌：唯一事实来源 ===== */
+/* 改值先改这里，再同步 docs/ai/tokens.md；由 tests/tokens-drift.test.mjs 双向校验。 */
+:root {
+    --color-ink: #0f2341;
+    --color-muted: #52657a;
+    --color-accent: #1b5eb5;
+    --color-border: #cbdceb;
+    --color-bg-start: #f0f6fc;
+    --color-bg-end: #e6f2fd;
+    --color-surface: #ffffff;
+    --color-dim: #8a99ab;
+    --color-subtle: #5b6b7f;
+    --color-danger: #b42318;
+    --color-ok: #1c7a3a;
+    --color-panel: #eef3f8;
+}

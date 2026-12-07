@@ -4,54 +4,55 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>公式候选生成 · TDtimer</title>
+<link rel="stylesheet" href="tokens.css">
 <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-    body{background:linear-gradient(135deg,#f0f6fc 0%,#ffffff 50%,#e6f2fd 100%);color:#111;min-height:100vh;padding:24px 16px 48px}
+    body{background:linear-gradient(135deg,var(--color-bg-start) 0%,var(--color-surface) 50%,var(--color-bg-end) 100%);color:#111;min-height:100vh;padding:24px 16px 48px}
     .wrap{max-width:780px;margin:0 auto}
-    h1{font-size:22px;font-weight:800;color:#0f2341;margin-bottom:6px;text-align:center;letter-spacing:1px}
-    .hint{font-size:13px;color:#5b6b7f;text-align:center;margin-bottom:18px;line-height:1.6}
-    .card{background:#fff;border:1px solid #dbe7f2;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,35,65,0.04)}
-    label{display:block;font-size:12px;font-weight:700;color:#5b6b7f;letter-spacing:.5px;margin-bottom:6px}
-    select,textarea,input[type=number]{width:100%;padding:9px 10px;border:1px solid #cbdceb;border-radius:9px;font-size:14px;color:#0f2341;background:#fff;outline:none}
+    h1{font-size:22px;font-weight:800;color:var(--color-ink);margin-bottom:6px;text-align:center;letter-spacing:1px}
+    .hint{font-size:13px;color:var(--color-subtle);text-align:center;margin-bottom:18px;line-height:1.6}
+    .card{background:var(--color-surface);border:1px solid #dbe7f2;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,35,65,0.04)}
+    label{display:block;font-size:12px;font-weight:700;color:var(--color-subtle);letter-spacing:.5px;margin-bottom:6px}
+    select,textarea,input[type=number]{width:100%;padding:9px 10px;border:1px solid var(--color-border);border-radius:9px;font-size:14px;color:var(--color-ink);background:var(--color-surface);outline:none}
     textarea{resize:vertical;font-family:ui-monospace,Consolas,monospace;line-height:1.5}
-    select:focus,textarea:focus,input:focus{border-color:#1b5eb5}
+    select:focus,textarea:focus,input:focus{border-color:var(--color-accent)}
     .field{margin-bottom:12px}
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     .faces{display:flex;flex-wrap:wrap;gap:8px}
-    .faces label{display:flex;align-items:center;gap:5px;margin:0;padding:7px 12px;border:1px solid #cbdceb;border-radius:20px;font-size:13px;font-weight:700;color:#0f2341;cursor:pointer;background:#f7fbff}
-    .faces label:has(input:checked){background:#1b5eb5;border-color:#1b5eb5;color:#fff}
-    .faces.filter label:has(input:checked){background:#0f2341;border-color:#0f2341}
-    .faces input{accent-color:#fff}
-    button{width:100%;padding:12px;border:none;border-radius:10px;background:#1b5eb5;color:#fff;font-size:15px;font-weight:800;cursor:pointer;letter-spacing:1px}
+    .faces label{display:flex;align-items:center;gap:5px;margin:0;padding:7px 12px;border:1px solid var(--color-border);border-radius:20px;font-size:13px;font-weight:700;color:var(--color-ink);cursor:pointer;background:#f7fbff}
+    .faces label:has(input:checked){background:var(--color-accent);border-color:var(--color-accent);color:var(--color-surface)}
+    .faces.filter label:has(input:checked){background:var(--color-ink);border-color:var(--color-ink)}
+    .faces input{accent-color:var(--color-surface)}
+    button{width:100%;padding:12px;border:none;border-radius:10px;background:var(--color-accent);color:var(--color-surface);font-size:15px;font-weight:800;cursor:pointer;letter-spacing:1px}
     button:disabled{background:#9db6d6;cursor:default}
-    button.secondary{background:#0f2341}
-    summary{cursor:pointer;font-size:13px;font-weight:800;color:#0f2341;letter-spacing:.5px}
+    button.secondary{background:var(--color-ink)}
+    summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--color-ink);letter-spacing:.5px}
     .checks{list-style:none;margin-top:6px}
-    .checks li{font-size:12px;line-height:1.8;color:#5b6b7f}
+    .checks li{font-size:12px;line-height:1.8;color:var(--color-subtle)}
     .checks li b{font-weight:800}
-    .checks li.ok b{color:#1c7a3a}
-    .checks li.bad b{color:#b42318}
-    .checks .dim{color:#8a99ab}
-    .mini{font-size:12px;color:#8a99ab;margin-top:6px}
-    .mini a{color:#1b5eb5;text-decoration:none;font-weight:700}
+    .checks li.ok b{color:var(--color-ok)}
+    .checks li.bad b{color:var(--color-danger)}
+    .checks .dim{color:var(--color-dim)}
+    .mini{font-size:12px;color:var(--color-dim);margin-top:6px}
+    .mini a{color:var(--color-accent);text-decoration:none;font-weight:700}
     .mini a:hover{text-decoration:underline}
-    .status{font-size:13px;color:#5b6b7f;margin-top:10px;line-height:1.75;min-height:20px}
-    .status b{color:#0f2341}
-    .status .dim{color:#8a99ab}
+    .status{font-size:13px;color:var(--color-subtle);margin-top:10px;line-height:1.75;min-height:20px}
+    .status b{color:var(--color-ink)}
+    .status .dim{color:var(--color-dim)}
     .status .warn{color:#b45309}
     .rule{border-top:1px dashed #e3ecf5;margin:14px 0}
     table{width:100%;border-collapse:collapse;font-size:13px}
-    th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #eef3f8;vertical-align:top}
-    th{font-size:11px;letter-spacing:.5px;color:#8a99ab;font-weight:700}
-    td.moves{font-family:ui-monospace,Consolas,monospace;color:#0f2341;word-break:break-word}
-    td.len{width:42px;font-weight:800;color:#1b5eb5}
-    td.from{width:66px;font-size:11px;color:#8a99ab;font-weight:700}
-    td.why{width:96px;font-size:11px;color:#b42318}
+    th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--color-panel);vertical-align:top}
+    th{font-size:11px;letter-spacing:.5px;color:var(--color-dim);font-weight:700}
+    td.moves{font-family:ui-monospace,Consolas,monospace;color:var(--color-ink);word-break:break-word}
+    td.len{width:42px;font-weight:800;color:var(--color-accent)}
+    td.from{width:66px;font-size:11px;color:var(--color-dim);font-weight:700}
+    td.why{width:96px;font-size:11px;color:var(--color-danger)}
     .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap}
-    .tag-source{background:#eef3f8;color:#5b6b7f}
-    .tag-new{background:#e3f6e8;color:#1c7a3a}
-    .tag-bad{background:#fde8e8;color:#b42318}
-    .empty{font-size:13px;color:#8a99ab;text-align:center;padding:18px 0}
+    .tag-source{background:var(--color-panel);color:var(--color-subtle)}
+    .tag-new{background:#e3f6e8;color:var(--color-ok)}
+    .tag-bad{background:#fde8e8;color:var(--color-danger)}
+    .empty{font-size:13px;color:var(--color-dim);text-align:center;padding:18px 0}
 </style>
 </head>
 <body>
@@ -545,8 +546,8 @@ runSelftestEl.addEventListener("click", async () => {
 
     const pass = results.filter((row) => row.ok).length;
     const fail = results.length - pass;
-    selftestStatusEl.innerHTML = `共 ${results.length} 项：<b style="color:#1c7a3a">通过 ${pass}</b>`
-        + (fail ? `，<b style="color:#b42318">失败 ${fail}</b>` : "");
+    selftestStatusEl.innerHTML = `共 ${results.length} 项：<b style="color:var(--color-ok)">通过 ${pass}</b>`
+        + (fail ? `，<b style="color:var(--color-danger)">失败 ${fail}</b>` : "");
     selftestListEl.innerHTML = results.map((row) => {
         const detail = row.detail ? ` <span class="dim">${row.detail}</span>` : "";
         return `<li class="${row.ok ? "ok" : "bad"}"><b>${row.ok ? "PASS" : "FAIL"}</b> ${row.name}${detail}</li>`;

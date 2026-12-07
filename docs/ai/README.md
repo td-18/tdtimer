@@ -12,7 +12,7 @@
 | `bluetooth-decode.md` | 蓝牙解码分层、逆向流程、fixture 契约与回放 |
 | `decisions.md` | TDtimer 的项目决策，只追加 |
 | `guards.md` | 守卫 / 对账测试登记表，与 `@guard-registry` 标记双向校验 |
-| `tokens.md` | 设计令牌登记表，与 `styles.css` 的 `:root` 双向校验 |
+| `tokens.md` | 设计令牌登记表，与 `tokens.css` 的 `:root` 双向校验；候选缓存见 `token-candidates.json` |
 | `preferences.md` | 已迁移到资料库，仅保留入口 |
 | `workflow.md` | 已迁移到资料库，仅保留入口 |
 

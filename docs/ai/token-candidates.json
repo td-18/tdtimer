@@ -1,0 +1,15 @@
+{
+  "description": "HTML 内联色的候选缓存。单次出现的颜色先记在这里，不改令牌；同一值第二次出现（命中缓存）时必须升级为令牌并从这里移除。由 tests/tokens-drift.test.mjs 校验。",
+  "candidates": [
+    { "value": "#111111", "firstSeen": "solver.html", "note": "正文文字" },
+    { "value": "#dbe7f2", "firstSeen": "solver.html", "note": "卡片边框" },
+    { "value": "#f7fbff", "firstSeen": "solver.html", "note": "浅底按钮" },
+    { "value": "#9db6d6", "firstSeen": "solver.html", "note": "禁用按钮" },
+    { "value": "#b45309", "firstSeen": "solver.html", "note": "警告文字" },
+    { "value": "#e3ecf5", "firstSeen": "solver.html", "note": "虚线分隔线" },
+    { "value": "#e3f6e8", "firstSeen": "solver.html", "note": "成功标签底色" },
+    { "value": "#fde8e8", "firstSeen": "solver.html", "note": "错误标签底色" },
+    { "value": "#888888", "firstSeen": "timer.html", "note": "记录提示文字" },
+    { "value": "#c82423", "firstSeen": "timer.html", "note": "错误提示文字" }
+  ]
+}

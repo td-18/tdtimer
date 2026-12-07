@@ -2,7 +2,7 @@
 
 ## 技术栈
 
-- 纯静态站点：五个入口 HTML + `styles.css` + 原生 ES Module，无打包、无构建。
+- 纯静态站点：入口 HTML + `tokens.css` + `styles.css` + 原生 ES Module，无打包、无构建。
 - 部署：Cloudflare Pages，推送即上线。
 - 外部能力：cubing.js 通过 CDN 提供部分打乱兜底、公式 3D 和 SQ1 状态计算；
   打乱和 3D 加载均有 5 秒超时，公式 3D 失败时降级为平面图。
@@ -22,6 +22,7 @@ zbll.html             ZBLL 编码页：状态出码 + 全量编码表
 zbll-guide.html       ZBLL 编码逻辑说明页（静态）
 bld.html              盲拧页：编码块（编码表 / 编码练习）+ 公式块
 favicon.svg           本地图标
+tokens.css            设计令牌 :root，页面需在 styles.css 之前引入
 styles.css            全站样式
 formulas.js           公式数据，挂到 window.FormulaDB
 data/

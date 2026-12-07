@@ -582,3 +582,26 @@
 - 相关文件：`bld.html`、`index.html`、`src/bld/letterScheme.js`、
   `src/bld/formulas.js`、`src/bld-entry.js`、`styles.css`、
   `tests/bld-letter-scheme.test.mjs`、`README.md`、`docs/ai/architecture.md`。
+
+## 2026-12-07 设计令牌与候选缓存策略
+
+- 状态：已采纳
+- 背景：UI 颜色长期硬编码，`styles.css` 与页面各写一份，改色容易漏改；
+  但直接为每个颜色建令牌会产生大量只用一次的令牌。
+- 决定：
+  - 新建 `tokens.css` 作为 `:root` 唯一事实来源，加载 `styles.css` 的页面
+    必须在它之前引入；`solver.html` 这类独立页单独引入。
+  - 颜色采用“先缓存、再升级”：第一次出现的颜色只登记到
+    `docs/ai/token-candidates.json`，不建令牌；同一颜色第二次出现（命中缓存）
+    才升级为语义令牌，并从缓存移除。
+  - 现有 HTML 中可复用的颜色一次性升级为令牌：surface、dim、subtle、
+    danger、ok、panel；`styles.css` 里同值字面量同步替换。
+  - `tests/tokens-drift.test.mjs` 校验令牌与文档双向一致、禁止字面量回流、
+    页面必须引入 `tokens.css`、候选缓存单次出现且不过期。
+  - `sq1-preview.html`（魔方贴纸配色调试页）与 `tools/*.html`（开发检查页）
+    不在 UI 令牌范围。
+- 影响：新增颜色必须先进缓存；重复使用会自动要求升级为令牌，避免一次性
+  令牌膨胀，同时保证设计令牌只有一个事实来源。
+- 相关文件：`tokens.css`、`styles.css`、`docs/ai/tokens.md`、
+  `docs/ai/token-candidates.json`、`tests/tokens-drift.test.mjs`、
+  `docs/ai/guards.md`、各入口 HTML。

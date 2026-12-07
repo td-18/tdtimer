@@ -783,10 +783,42 @@ twisty-player[data-td-fallback] {
     user-select: text; -webkit-user-select: text;
 }
 .bld-copy { margin-top: 7px; padding: 5px 10px; }
+.bld-page-tabs {
+    display: inline-flex; gap: 4px; margin-bottom: 14px; padding: 4px;
+    border-radius: 12px; background: #eef5fc;
+}
+.bld-page-tabs button {
+    padding: 7px 16px; border: 0; border-radius: 9px; background: transparent;
+    color: #52657a; font-size: 13px; font-weight: 900; cursor: pointer;
+}
+.bld-page-tabs button.active { background: #0f2341; color: #fff; }
+.bld-formula-page { padding: 18px; }
+.bld-query-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0 6px; }
+.bld-query-bar input {
+    flex: 1 1 220px; min-width: 0; padding: 9px 12px;
+    border: 1px solid #d7e6f5; border-radius: 10px; background: #fff;
+    color: #0f2341; font-size: 13px; font-weight: 700;
+}
+.bld-query-bar input:focus { outline: none; border-color: #1b5eb5; box-shadow: 0 0 0 3px rgba(27,94,181,0.12); }
+.bld-chips { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.bld-chips button {
+    padding: 6px 12px; border: 1px solid #d7e6f5; border-radius: 999px;
+    background: #fff; color: #52657a; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.bld-chips button.active { border-color: #0f2341; background: #0f2341; color: #fff; }
+.bld-formula-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin: 12px 0 4px; }
+.bld-formula-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bld-comm {
+    margin-top: 7px; padding: 3px 8px; border-radius: 7px; background: #eaf3ff;
+    color: #1b5eb5; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+}
+.bld-formula-foot .bld-copy { margin-top: 0; }
 @media (max-width: 860px) {
     .bld-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
     .bld-panel { padding: 14px; }
+    .bld-formula-page { padding: 14px; }
+    .bld-formula-grid { grid-template-columns: 1fr; }
     .bld-practice-form { grid-template-columns: 1fr; }
 }

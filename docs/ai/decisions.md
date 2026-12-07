@@ -702,3 +702,19 @@
 - 影响：重新生成 4x4 池或增删 LSLL 一步文件时必须同步更新台账，否则测试
   直接失败；常规测试读取量约 1 MB，只读不写。
 - 相关文件：`tests/data-ledger-drift.test.mjs`、`docs/ai/guards.md`。
+
+## 2026-12-07 tools 页面纳入标题登记
+
+- 状态：已采纳
+- 背景：原 `tests/pages-metadata.test.mjs` 只覆盖根目录，`tools/*.html` 以
+  “开发检查页、不对外发布”为由口头豁免。实际 6 个 tools 页都有 `<title>`，
+  豁免只是降低覆盖面；新增 tools 页漏标题或标题被改都不会被发现。
+- 决定：
+  - 页面范围扩为根目录 `*.html` + `tools/*.html`，继续双向登记、标题逐字
+    一致、标题唯一、登记表不留孤儿。
+  - 不引入 allowlist：tools 页能产生标题，不需要豁免；改成显式 allowlist
+    反而会让这些页面绕过标题校验。
+  - `docs/ai/pages.md` 补登 6 个 tools 页面。
+- 影响：新增 / 改名 tools 页或改标题必须在测试期同步登记；不影响运行时与部署。
+- 相关文件：`tests/pages-metadata.test.mjs`、`docs/ai/pages.md`、
+  `docs/ai/guards.md`。

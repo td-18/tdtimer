@@ -1,6 +1,7 @@
 // @guard-registry
-// 守卫：每个根目录 HTML 页面都必须有唯一标题，并与 docs/ai/pages.md 登记一致。
-// 漏登记、登记了不存在的页面、标题被改却忘记同步，都会失败。
+// 守卫：每个根目录与 tools/ 的 HTML 页面都必须有唯一标题，并与
+// docs/ai/pages.md 登记一致。漏登记、登记了不存在的页面、标题被改却忘记同步，
+// 都会失败。
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -15,10 +16,18 @@ function readRepoFile(relPath) {
     return readFileSync(path.join(repoRoot, relPath), "utf8");
 }
 
-function listRootHtml() {
-    return readdirSync(repoRoot)
+function listToolHtml() {
+    return readdirSync(path.join(repoRoot, "tools"))
         .filter((name) => name.endsWith(".html"))
+        .map((name) => `tools/${name}`)
         .sort();
+}
+
+function listHtmlPages() {
+    return [
+        ...readdirSync(repoRoot).filter((name) => name.endsWith(".html")).sort(),
+        ...listToolHtml(),
+    ];
 }
 
 function parseRegistry() {
@@ -37,9 +46,9 @@ function titleOf(file) {
 }
 
 const rows = parseRegistry();
-const htmlFiles = listRootHtml();
+const htmlFiles = listHtmlPages();
 
-test("页面登记表与根目录 HTML 双向一致", () => {
+test("页面登记表与根目录及 tools/ HTML 双向一致", () => {
     assert.ok(rows.length > 0, `${PAGES_DOC} 的页面登记表为空`);
     const registered = new Set(rows.map((row) => row.file));
     const actual = new Set(htmlFiles);

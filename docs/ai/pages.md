@@ -1,9 +1,9 @@
 # 页面登记表
 
-本表登记仓库根目录的每个 HTML 页面。`tests/pages-metadata.test.mjs` 校验：
+本表登记仓库根目录与 `tools/` 的每个 HTML 页面。`tests/pages-metadata.test.mjs` 校验：
 页面必须登记、登记的文件必须存在、`<title>` 必须与本表逐字一致、标题不得重复。
 
-`tools/*.html` 是开发检查页，不对外发布，暂不纳入。
+`tools/*.html` 是开发检查页，没有站内入口，但同样纳入标题与登记校验。
 
 | 页面 | 标题 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -16,3 +16,9 @@
 | `zbll-guide.html` | `TDtimer · ZBLL 编码逻辑` | 生产 | ZBLL 逻辑说明 |
 | `solver.html` | `公式候选生成 · TDtimer` | 开发 | 公式候选生成器 |
 | `sq1-preview.html` | `SQ1 3D 缩略图预览` | 开发 | SQ1 3D 调试预览 |
+| `tools/alg-search-check.html` | `求解器自检` | 开发 | 求解器冒烟检查 |
+| `tools/sq1-ref-check.html` | `SQ1 参考：twisty-player` | 开发 | SQ1 参考实现对照 |
+| `tools/sq1-thumb-check.html` | `SQ1 缩略图渲染检查` | 开发 | SQ1 缩略图渲染检查 |
+| `tools/wca-m0-check.html` | `WCA M0 check` | 开发 | WCA M0 打乱检查 |
+| `tools/wca-m1-check.html` | `WCA M1 3x3 check` | 开发 | WCA M1 3x3 打乱检查 |
+| `tools/wca-m1-more-check.html` | `WCA M1/M2/M3/M4 · 2x2 / Pyra / Skewb / Clock / SQ1 / 5-7 / Megaminx check` | 开发 | WCA M1/M2/M3/M4 多项打乱检查 |

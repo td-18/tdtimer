@@ -15,3 +15,4 @@
 | `tests/tokens-drift.test.mjs` | `tokens.css` 的 `:root` 与 `docs/ai/tokens.md` 双向一致；禁止令牌字面量回流（`styles.css` + 入口页面）；页面必须引入 `tokens.css`；`var()` 不得引用未定义令牌；候选缓存单次出现、命中即升级 |
 | `tests/pages-metadata.test.mjs` | 根目录页面必须有唯一标题，并与 `docs/ai/pages.md` 双向一致 |
 | `tests/module-references.test.mjs` | HTML 本地引用必须存在；`src/` 模块必须从入口可达或写入白名单并说明原因 |
+| `tests/architecture-tree.test.mjs` | `docs/ai/architecture.md` 目录树与实际文件双向一致（暂缓项除外） |

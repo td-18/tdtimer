@@ -21,6 +21,8 @@ training.html         训练入口：现有分组 / 套训练 + 计时记录
 zbll.html             ZBLL 编码页：状态出码 + 全量编码表
 zbll-guide.html       ZBLL 编码逻辑说明页（静态）
 bld.html              盲拧页：编码块（编码表 / 编码练习）+ 公式块
+solver.html           开发工具：公式候选生成与自检
+sq1-preview.html      开发工具：SQ1 3D 缩略图调试预览
 favicon.svg           本地图标
 tokens.css            设计令牌 :root，页面需在 styles.css 之前引入
 styles.css            全站样式
@@ -28,6 +30,7 @@ formulas.js           公式数据，挂到 window.FormulaDB
 data/
   cuberoot.js         CubeRoot 公式数据
   lsll.js             LSLL 两步数据与分类元数据
+  zbll-codes.js       ZBLL 编码表数据
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
 src/
   timer-entry.js      计时页装配
@@ -48,6 +51,8 @@ src/
   scramble.js         计时页打乱调度、cubing.js 超时与本地降级
   formula.js          公式库浏览、状态卡与 3D 演示
   training.js         训练分组、套选择与训练题生成
+  sixStickerTraining.js 六格 PLL 观察专项训练
+  cornerRecognitionTraining.js 角块识别专项训练
   formulaSets.js      项目分组 / 套的元数据
   formulaFamilies.js  家族分类规则（ZBLL、COLL 等）
   algNotation.js      公式记号、视角与项目映射

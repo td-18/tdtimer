@@ -662,3 +662,22 @@
   属于肉眼接近难辨范围，浏览器逐页校验无异常。
 - 相关文件：`tokens.css`、`styles.css`、`docs/ai/tokens.md`、
   `tests/tokens-drift.test.mjs`、`docs/ai/guards.md`。
+
+## 2026-12-07 架构目录树对账守卫
+
+- 状态：已采纳
+- 背景：`docs/ai/architecture.md` 的目录树是手工维护的，新增模块或改名后
+  容易漏更；首次接入时已发现 `solver.html`、`sq1-preview.html`、
+  `zbll-codes.js`、两个专项训练模块未登记。
+- 决定：
+  - 新增 `tests/architecture-tree.test.mjs`：解析目录树代码块，按缩进还原
+    层级；树上列出的路径必须存在（标注“暂缓 / 计划中”的除外）。
+  - 反向要求：根目录 `.html/.css/.js/.svg`、`src/` 顶层模块与目录、
+    `data/*.js` 必须出现在树上。
+  - 目录覆盖允许用子路径代表：列出 `src/zbll/code.js` 即视为登记了
+    `src/zbll/` 目录。
+  - 补齐目录树中缺失的 6 项。
+- 影响：新增或改名文件时必须同步目录树；`tools/worker/` 仍标注暂缓，
+  守卫跳过存在性检查，创建后应去掉标注。
+- 相关文件：`docs/ai/architecture.md`、`tests/architecture-tree.test.mjs`、
+  `docs/ai/guards.md`。

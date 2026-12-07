@@ -1,12 +1,12 @@
 // 由 tools/build-arch-map.mjs 生成，请勿手改；改完 src 模块后重跑脚本。
-// 「架构与依赖」板块的数据快照。
+// 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-07",
     "srcCount": 102,
-    "srcLoc": 28253,
-    "testCount": 60,
-    "guardCount": 18,
+    "srcLoc": 28257,
+    "testCount": 61,
+    "guardCount": 19,
     "lockDeps": 80
   },
   "tree": {
@@ -72,6 +72,24 @@ export const ARCH_MAP_DATA = {
             "note": "开发工具：SQ1 3D 缩略图调试",
             "kind": "pages",
             "children": null
+          },
+          {
+            "label": "main.js",
+            "note": "旧入口兼容，转发到 timer-entry",
+            "kind": "pages",
+            "children": null,
+            "meta": {
+              "file": "src/main.js"
+            }
+          },
+          {
+            "label": "archMap.js",
+            "note": "架构与依赖页装配与渲染",
+            "kind": "pages",
+            "children": null,
+            "meta": {
+              "file": "src/archMap.js"
+            }
           }
         ]
       },
@@ -238,6 +256,51 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/scramble/wca/worker.js"
+            }
+          },
+          {
+            "label": "scramble.js",
+            "note": "计时页打乱调度、超时与本地降级",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble.js"
+            }
+          },
+          {
+            "label": "loadGuard.js",
+            "note": "Promise 超时保护（打乱与 3D 共用）",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/loadGuard.js"
+            }
+          },
+          {
+            "label": "puzzles/index.js",
+            "note": "按项目注册 provider",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble/wca/puzzles/index.js"
+            }
+          },
+          {
+            "label": "lib/perm.js",
+            "note": "排列工具",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble/wca/puzzles/lib/perm.js"
+            }
+          },
+          {
+            "label": "scaffold.js",
+            "note": "占位 provider 模板",
+            "kind": "scramble",
+            "children": null,
+            "meta": {
+              "file": "src/scramble/wca/puzzles/scaffold.js"
             }
           },
           {
@@ -542,8 +605,8 @@ export const ARCH_MAP_DATA = {
             ]
           },
           {
-            "label": "bigcube 5/6/7 阶",
-            "note": "共享大魔方随机状态",
+            "label": "bigcube 大魔方公共层",
+            "note": "5/6/7 阶共享随机状态与协议",
             "kind": "scramble",
             "children": [
               {
@@ -562,6 +625,54 @@ export const ARCH_MAP_DATA = {
                 "children": null,
                 "meta": {
                   "file": "src/scramble/wca/puzzles/bigcube/random.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "555 五阶",
+            "note": "复用 bigcube provider",
+            "kind": "scramble",
+            "children": [
+              {
+                "label": "provider.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/555/provider.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "666 六阶",
+            "note": "复用 bigcube provider",
+            "kind": "scramble",
+            "children": [
+              {
+                "label": "provider.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/666/provider.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "777 七阶",
+            "note": "复用 bigcube provider",
+            "kind": "scramble",
+            "children": [
+              {
+                "label": "provider.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/777/provider.js"
                 }
               }
             ]
@@ -1092,7 +1203,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "架构对账",
-            "note": "architecture-tree / module-references",
+            "note": "architecture-tree / module-references / arch-map-drift",
             "kind": "tests",
             "children": null
           },
@@ -1213,7 +1324,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/archMap.js",
-      "size": 13376,
+      "size": 13454,
       "out": [],
       "inDegree": 0
     },

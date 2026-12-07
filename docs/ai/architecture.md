@@ -256,6 +256,9 @@ node --test tests/hardware-*.test.mjs
 # 静态检查（首次先 npm install）
 npm run lint
 
+# 重新生成「架构与依赖」数据快照（改完 src 模块后）
+node tools/build-arch-map.mjs
+
 # 刷新一步 LSLL 全量数据
 node tools/fetch-lsll-full.mjs
 node tools/fetch-lsll-full.mjs ap am f

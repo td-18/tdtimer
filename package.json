@@ -10,7 +10,8 @@
     "test:444": "node --test tests/wca-444-*.test.mjs tests/wca-m3-444.test.mjs",
     "pool:generate": "node tools/generate-444-pool.mjs",
     "pool:verify": "node tools/verify-444-pool.mjs",
-    "pool:bench": "node tools/bench-444-pool.mjs"
+    "pool:bench": "node tools/bench-444-pool.mjs",
+    "arch:map": "node tools/build-arch-map.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

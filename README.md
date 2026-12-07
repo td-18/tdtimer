@@ -8,7 +8,8 @@
   各功能页独立加载，进入后才加载对应数据。`架构与依赖` 固定排在最后，
   新增板块只能插在它前面；蓝牙与设置只在计时页。
 - **架构与依赖**：交互式架构导图、模块 import 依赖清单和外部依赖说明；
-  数据由 `tools/build-arch-map.mjs` 从源码生成，页面本身不加载公式或计时模块。
+  数据由 `tools/build-arch-map.mjs` 从源码生成，页面本身不加载公式或计时模块；
+  快照与源码不同步时 `tests/arch-map-drift.test.mjs` 会失败。
 - **ZBLL 编码**：首页新增 `ZBLL` 入口，提供 470 条 ZBLL 的 3 位短码表
   （类 + 角码 + 棱码）和状态出码工具；公式库里的 ZBLL 保持原样。
   规则见 [`docs/zb-encoding.md`](./docs/zb-encoding.md)。

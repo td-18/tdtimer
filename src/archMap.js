@@ -224,6 +224,7 @@ const statItems = [
     [DATA.meta.testCount, "个测试文件"],
     [DATA.meta.guardCount, "个守卫"],
     ["0", "个运行时 npm 依赖"],
+    [DATA.meta.generated, "更新日期"],
 ];
 for (const [value, label] of statItems) {
     const card = el("div", "arch-stat");

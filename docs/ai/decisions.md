@@ -736,3 +736,19 @@
 - 相关文件：`arch.html`、`arch-map.css`、`src/archMap.js`、
   `data/arch-map.js`、`tools/build-arch-map.mjs`、
   `tests/home-order-guard.test.mjs`、`docs/ai/pages.md`、`docs/ai/guards.md`。
+
+## 2026-12-07 架构与依赖数据必须与源码同步
+
+- 状态：已采纳。
+- 背景：`data/arch-map.js` 是生成出来的快照，源码改了它不会自动变；
+  不拦的话页面会展示过期的模块依赖。
+- 决定：
+  - 生成逻辑收敛到 `tools/build-arch-map.mjs` 的 `buildArchMapData()`，
+    脚本只负责写文件，测试直接复用同一份生成逻辑。
+  - 新增 `tests/arch-map-drift.test.mjs`：快照与重新生成结果不一致、
+    `src/` 模块没进导图树、树里引用了不存在的文件，都会失败。
+  - 改完 `src/` 模块后重跑 `node tools/build-arch-map.mjs`，
+    或 `npm run arch:map`；新增模块需先在生成脚本里补分组。
+- 影响：常规测试会多跑一次轻量源码扫描；数据不再靠人工记得更新。
+- 相关文件：`tools/build-arch-map.mjs`、`tests/arch-map-drift.test.mjs`、
+  `data/arch-map.js`、`package.json`、`docs/ai/guards.md`。

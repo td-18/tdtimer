@@ -22,3 +22,5 @@
 | `tests/modal-dismiss-guard.test.mjs` | 每个 `.modal-card-overlay` 遮罩弹窗都必须绑定外部点击关闭；无遮罩浮卡不在范围 |
 | `tests/dropdown-viewport-guard.test.mjs` | 项目下拉的越界钳制计算、绝对定位与 `max-width` 兜底、`resize` 重新钳制；防止窄屏右缘被裁 |
 | `tests/storage-write-guard.test.mjs` | 除 `src/storage.js` 的 `safeLS` 外，源码不得直接 `localStorage.setItem` |
+| `tests/browser-regexp-guard.test.mjs` | 浏览器会执行的 `src/`、`data/` 与页面内联脚本禁用正则后行断言，避免旧 WebKit 解析时整页失败 |
+| `tests/nested-links-guard.test.mjs` | 页面（根目录 + `tools/`）不得出现 `<a>` 嵌套 `<a>`；注释、脚本、样式里的标记不参与判断 |

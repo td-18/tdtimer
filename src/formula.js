@@ -1340,6 +1340,9 @@ function renderFormulaRows(raw, containerDiv, puzzleKey, puzzleType, catKey = ""
         item.className = "formulaItem";
         item.dataset.open = "false";
         item.dataset.caseName = name;
+        item.tabIndex = 0;
+        item.setAttribute("role", "button");
+        item.setAttribute("aria-expanded", "false");
 
         const nameEl = document.createElement("b");
         nameEl.textContent = name;
@@ -1350,13 +1353,14 @@ function renderFormulaRows(raw, containerDiv, puzzleKey, puzzleType, catKey = ""
         viewer.className = "twistContainer";
         item.appendChild(viewer);
 
-        item.onclick = (e) => {
-            if (e.target.tagName.toLowerCase() === "twisty-player") return;
+        const toggleItem = (event) => {
+            if (event && event.target.tagName.toLowerCase() === "twisty-player") return;
             const box = item.querySelector(".twistContainer");
 
             if (item.dataset.open === "true") {
                 while (box.firstChild) box.removeChild(box.firstChild);
                 item.dataset.open = "false";
+                item.setAttribute("aria-expanded", "false");
                 return;
             }
 
@@ -1365,6 +1369,7 @@ function renderFormulaRows(raw, containerDiv, puzzleKey, puzzleType, catKey = ""
                 const t = el.querySelector(".twistContainer");
                 if (t) while (t.firstChild) t.removeChild(t.firstChild);
                 el.dataset.open = "false";
+                el.setAttribute("aria-expanded", "false");
             });
 
             // 只在展示层转换 CubeRoot 的原始记法，不回写公式数据
@@ -1381,6 +1386,14 @@ function renderFormulaRows(raw, containerDiv, puzzleKey, puzzleType, catKey = ""
                 box.textContent = "⚠️ 当前环境不支持3D渲染";
             }
             item.dataset.open = "true";
+            item.setAttribute("aria-expanded", "true");
+        };
+        item.onclick = toggleItem;
+        item.onkeydown = (event) => {
+            if (event.target !== item) return;
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            toggleItem();
         };
 
         rowsDiv.appendChild(item);

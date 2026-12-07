@@ -40,7 +40,11 @@ function setStatus(next, error) {
         } else if (next === "failed") {
             el.setAttribute("data-td-fallback-state", "failed");
             const note = el.querySelector(".twistyFallbackNote");
-            if (note) note.textContent = "3D 加载失败，已显示平面图";
+            if (note) {
+                note.textContent = el.querySelector("svg")
+                    ? "3D 加载失败，已显示平面图"
+                    : "3D 加载失败，请刷新重试";
+            }
         }
     });
     dispatchStatus(error);
@@ -116,22 +120,25 @@ export function fallbackSVGFor(puzzle, alg, size = 108) {
             const facelets = applyAlgToFaceletsForPuzzle(cubeKey, alg || "");
             return cubeThumbSVG(facelets, size, { forceFlat: true });
         } catch {
-            // 非标准记法或暂不支持的解析路径统一落到六面展开图。
+            // 非标准记法：有公式时不画“已复原”的假状态，等 3D 引擎。
+            return alg ? "" : genericCubeNetSVG(size);
         }
     }
-    return genericCubeNetSVG(size);
+    // 非 2–7 阶项目同理：只有无公式（复原态）时才允许画完整网图。
+    return alg ? "" : genericCubeNetSVG(size);
 }
 
 export function decorateTwistyElement(el, options = {}) {
     if (!el || status === "ready") return;
     const stateText = status === "failed" ? "failed" : status === "loading" ? "loading" : "idle";
-    const noteText = stateText === "failed"
-        ? "3D 加载失败，已显示平面图"
-        : "3D 加载中，暂以平面图显示";
+    const svg = fallbackSVGFor(options.puzzle, options.alg);
+    const noteText = svg
+        ? (stateText === "failed" ? "3D 加载失败，已显示平面图" : "3D 加载中，暂以平面图显示")
+        : (stateText === "failed" ? "3D 加载失败，请刷新重试" : "3D 加载中…");
     el.setAttribute("data-td-fallback", "");
     el.setAttribute("data-td-fallback-state", stateText);
     if (typeof options.onReady === "function") el._tdOnReady = options.onReady;
-    el.innerHTML = `<span class="twistyFallbackInner">${fallbackSVGFor(options.puzzle, options.alg)}`
+    el.innerHTML = `<span class="twistyFallbackInner">${svg}`
         + `<span class="twistyFallbackNote">${noteText}</span></span>`;
     el.setAttribute("aria-label", options.label || "魔方状态平面图");
 }

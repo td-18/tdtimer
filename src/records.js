@@ -62,6 +62,8 @@ export function renderHist() {
     r.forEach((x, i) => {
         const row = document.createElement("div");
         row.className = "history-item";
+        row.tabIndex = 0;
+        row.setAttribute("role", "button");
 
         const left = document.createElement("span");
         left.className = "history-left";
@@ -100,11 +102,17 @@ export function renderHist() {
         row.appendChild(left);
         row.appendChild(date);
 
-        row.onclick = () => {
+        const openDetail = () => {
             activeHistoryIdx = i;
             document.getElementById("detailScramble").textContent = x.scramble;
             document.getElementById("detailDate").textContent = "记录时间: " + x.date;
             document.getElementById("detailModal").classList.add("show");
+        };
+        row.onclick = openDetail;
+        row.onkeydown = (event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            openDetail();
         };
 
         box.appendChild(row);

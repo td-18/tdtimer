@@ -681,3 +681,24 @@
   守卫跳过存在性检查，创建后应去掉标注。
 - 相关文件：`docs/ai/architecture.md`、`tests/architecture-tree.test.mjs`、
   `docs/ai/guards.md`。
+
+## 2026-12-07 数据台账对账守卫
+
+- 状态：已采纳
+- 背景：4x4 随机状态池由 `manifest.json` 记录分片大小与 SHA-256，但只有手动
+  `tools/verify-444-pool.mjs` 会核对，`node --test` 不拦截；LSLL 一步数据虽有
+  `tests/lsll-data.test.mjs` 校验声明文件的内容与条目数，但台账外的孤儿
+  `data/lsll-one-step/*.js` 不会报错。两类“台账改了、文件没跟上”的漂移都
+  可能在测试期静默通过。
+- 决定：
+  - 新增 `tests/data-ledger-drift.test.mjs`，只做台账与文件的对账，不重复
+    解码、记法或全模型校验。
+  - 444：校验 manifest 自洽（version、尺寸、分片顺序、count 之和）、
+    声明文件与目录 `*.bin` 双向一致、每个分片的大小和 SHA-256 与磁盘一致。
+  - LSLL：校验 `families[].file` 与 `data/lsll-one-step/*.js` 文件集合双向一致，
+    防止孤儿文件；内容与 count 仍归 `tests/lsll-data.test.mjs`。
+  - 内容级验证继续由 `tools/verify-444-pool.mjs` 承担，避免把大计算塞进
+    常规测试。
+- 影响：重新生成 4x4 池或增删 LSLL 一步文件时必须同步更新台账，否则测试
+  直接失败；常规测试读取量约 1 MB，只读不写。
+- 相关文件：`tests/data-ledger-drift.test.mjs`、`docs/ai/guards.md`。

@@ -16,3 +16,4 @@
 | `tests/pages-metadata.test.mjs` | 根目录页面必须有唯一标题，并与 `docs/ai/pages.md` 双向一致 |
 | `tests/module-references.test.mjs` | HTML 本地引用必须存在；`src/` 模块必须从入口可达或写入白名单并说明原因 |
 | `tests/architecture-tree.test.mjs` | `docs/ai/architecture.md` 目录树与实际文件双向一致（暂缓项除外） |
+| `tests/data-ledger-drift.test.mjs` | 444 池 `manifest.json` 与 `*.bin` 分片的声明、文件、大小、SHA-256 双向一致；`data/lsll.js` 的 `families[]` 与 `data/lsll-one-step/*.js` 文件集合双向一致 |

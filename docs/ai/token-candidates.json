@@ -1,15 +1,177 @@
 {
-  "description": "HTML 内联色的候选缓存。单次出现的颜色先记在这里，不改令牌；同一值第二次出现（命中缓存）时必须升级为令牌并从这里移除。由 tests/tokens-drift.test.mjs 校验。",
+  "description": "UI 颜色的候选缓存。单次出现的颜色先记在这里，不改令牌；同一值第二次出现（命中缓存）时必须升级为令牌并从这里移除。扫描范围：styles.css 与入口页面（sq1-preview.html 除外）。由 tests/tokens-drift.test.mjs 校验。",
   "candidates": [
-    { "value": "#111111", "firstSeen": "solver.html", "note": "正文文字" },
-    { "value": "#dbe7f2", "firstSeen": "solver.html", "note": "卡片边框" },
-    { "value": "#f7fbff", "firstSeen": "solver.html", "note": "浅底按钮" },
-    { "value": "#9db6d6", "firstSeen": "solver.html", "note": "禁用按钮" },
-    { "value": "#b45309", "firstSeen": "solver.html", "note": "警告文字" },
-    { "value": "#e3ecf5", "firstSeen": "solver.html", "note": "虚线分隔线" },
-    { "value": "#e3f6e8", "firstSeen": "solver.html", "note": "成功标签底色" },
-    { "value": "#fde8e8", "firstSeen": "solver.html", "note": "错误标签底色" },
-    { "value": "#888888", "firstSeen": "timer.html", "note": "记录提示文字" },
-    { "value": "#c82423", "firstSeen": "timer.html", "note": "错误提示文字" }
+    {
+      "value": "#f0c36b",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#a3c2e0",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#dddddd",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#b9d4f2",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#fff7e6",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#f0d49a",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#f5f7fa",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#eeeeee",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#9aa7b5",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#e08a00",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#cccccc",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#22aa22",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#dd2222",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#7fb596",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#eefaf3",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#b9dcc9",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#f4fbf7",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#67a983",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#edf9f2",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#b12828",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#1c1c1c",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#4a4a4a",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#f2f5f8",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#8a6d3b",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#f0d9a8",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#9aa9ba",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#b9cbe0",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#b6c4d4",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#fff3d6",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#8a6a12",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#64748b",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#0f7a3d",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#f5f9ff",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#f3cf9a",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#fff4e5",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#9a5b00",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#fbfdff",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#dbe7f2",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#9db6d6",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#b45309",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#e3ecf5",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#e3f6e8",
+      "note": "undefined 单次使用"
+    },
+    {
+      "value": "#fde8e8",
+      "note": "undefined 单次使用"
+    }
   ]
 }

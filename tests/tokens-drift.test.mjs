@@ -119,7 +119,9 @@ test("每个令牌都至少被 var() 引用一次", () => {
 test("令牌值不得在 :root 之外以字面量出现", () => {
     const outside = [
         { file: STYLES, text: readRepoFile(STYLES) },
-        ...htmlFiles.map((file) => ({ file, text: readRepoFile(file) })),
+        ...htmlFiles
+            .filter((file) => !CACHE_EXCLUDED.has(file))
+            .map((file) => ({ file, text: readRepoFile(file) })),
     ];
     for (const { file, text } of outside) {
         for (const [value, count] of collectHex(text)) {
@@ -141,7 +143,7 @@ test("加载 styles.css 的页面必须同时引入 tokens.css", () => {
 });
 
 test("候选缓存：单次出现、未过期、不是令牌值", () => {
-    const scoped = htmlFiles.filter((file) => !CACHE_EXCLUDED.has(file));
+    const scoped = [STYLES, ...htmlFiles.filter((file) => !CACHE_EXCLUDED.has(file))];
     const counts = new Map();
     for (const file of scoped) {
         for (const [value, count] of collectHex(readRepoFile(file))) {
@@ -151,7 +153,7 @@ test("候选缓存：单次出现、未过期、不是令牌值", () => {
 
     for (const [value, count] of counts) {
         if (tokenValues.has(value)) {
-            assert.fail(`${value} 是令牌值却仍以字面量出现在页面中`);
+            assert.fail(`${value} 是令牌值却仍以字面量出现在页面或 styles.css 中`);
         }
         assert.ok(candidates.has(value), `${value} 未登记到 ${CANDIDATES_DOC}（新颜色先写缓存）`);
         assert.ok(
@@ -162,7 +164,7 @@ test("候选缓存：单次出现、未过期、不是令牌值", () => {
 
     for (const value of candidates) {
         assert.ok(!tokenValues.has(value), `${value} 已是令牌，不应留在候选缓存`);
-        assert.ok(counts.has(value), `${value} 已过期：候选缓存中的颜色在页面里不再出现`);
+        assert.ok(counts.has(value), `${value} 已过期：候选缓存中的颜色在页面或 styles.css 里不再出现`);
     }
 });
 

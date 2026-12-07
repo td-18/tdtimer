@@ -12,4 +12,4 @@
 | `tests/guards-registry.test.mjs` | 本表与 `@guard-registry` 标记双向一致 |
 | `tests/load-guard.test.mjs` | 外部资源超时后必须降级，不能无限等待 |
 | `tests/wca-lazy-providers.test.mjs` | 打乱实现按需加载，注册时不得顺带加载实现体 |
-| `tests/tokens-drift.test.mjs` | `tokens.css` 的 `:root` 与 `docs/ai/tokens.md` 双向一致；禁止令牌字面量回流；页面必须引入 `tokens.css`；候选缓存命中必须升级为令牌 |
+| `tests/tokens-drift.test.mjs` | `tokens.css` 的 `:root` 与 `docs/ai/tokens.md` 双向一致；禁止令牌字面量回流（`styles.css` + 入口页面）；页面必须引入 `tokens.css`；候选缓存单次出现、命中即升级 |

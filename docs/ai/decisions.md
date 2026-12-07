@@ -605,3 +605,21 @@
 - 相关文件：`tokens.css`、`styles.css`、`docs/ai/tokens.md`、
   `docs/ai/token-candidates.json`、`tests/tokens-drift.test.mjs`、
   `docs/ai/guards.md`、各入口 HTML。
+
+## 2026-12-07 styles.css 重复色批量升级
+
+- 状态：已采纳
+- 背景：`styles.css` 还有 88 种非令牌色，其中 51 种出现 2 次以上，
+  按“命中缓存即升级”的规则应全部令牌化。
+- 决定：
+  - 51 个重复色按色系批量升级为 `--color-{neutral,blue,amber,red,green}-NN`，
+    编号按亮度从浅到深；保留原有语义令牌，语义优先。
+  - 37 个 `styles.css` 单次色与 6 个页面单次色进入候选缓存，共 43 条。
+  - 守卫扫描范围从页面扩展到 `styles.css` + 入口页面，重复即要求升级。
+  - `sq1-preview.html` 继续排除：它的 `#555555` 是魔方贴纸配色，
+    与 UI 令牌同名只是数值巧合。
+- 影响：令牌总数 12 → 63；`styles.css` 中不再有重复色字面量，
+  视觉值未改，所有替换都是同值 `var()`。
+- 相关文件：`tokens.css`、`styles.css`、`docs/ai/tokens.md`、
+  `docs/ai/token-candidates.json`、`tests/tokens-drift.test.mjs`、
+  `docs/ai/guards.md`。

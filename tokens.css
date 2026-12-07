@@ -1,5 +1,6 @@
 /* ===== 设计令牌：唯一事实来源 ===== */
 /* 改值先改这里，再同步 docs/ai/tokens.md；由 tests/tokens-drift.test.mjs 双向校验。 */
+/* 语义令牌用于主要角色；色系令牌用于历史样式收敛，编号越小越浅。 */
 :root {
     --color-ink: #0f2341;
     --color-muted: #52657a;
@@ -13,4 +14,65 @@
     --color-danger: #b42318;
     --color-ok: #1c7a3a;
     --color-panel: #eef3f8;
+
+    /* 中性系 */
+    --color-neutral-01: #999999;
+    --color-neutral-02: #8593a3;
+    --color-neutral-03: #7b8da1;
+    --color-neutral-04: #7b8ca1;
+    --color-neutral-05: #7b8a9c;
+    --color-neutral-06: #888888;
+    --color-neutral-07: #6b7c90;
+    --color-neutral-08: #607287;
+    --color-neutral-09: #666666;
+    --color-neutral-10: #555555;
+    --color-neutral-11: #333333;
+    --color-neutral-12: #111111;
+
+    /* 蓝色系 */
+    --color-blue-01: #f8fbff;
+    --color-blue-02: #f7fbff;
+    --color-blue-03: #f3f8ff;
+    --color-blue-04: #f2f8ff;
+    --color-blue-05: #f1f7ff;
+    --color-blue-06: #eef6ff;
+    --color-blue-07: #eef5ff;
+    --color-blue-08: #eef5fc;
+    --color-blue-09: #f0f5fa;
+    --color-blue-10: #eaf3ff;
+    --color-blue-11: #eef4fb;
+    --color-blue-12: #e3edf8;
+    --color-blue-13: #e2ecf7;
+    --color-blue-14: #e2ecf6;
+    --color-blue-15: #dce9f7;
+    --color-blue-16: #d7e6f5;
+    --color-blue-17: #b9d3ee;
+    --color-blue-18: #9fc1e6;
+    --color-blue-19: #8db6dd;
+    --color-blue-20: #7faad8;
+    --color-blue-21: #7da4cd;
+    --color-blue-22: #33475f;
+    --color-blue-23: #123d6b;
+    --color-blue-24: #17365f;
+
+    /* 琥珀系 */
+    --color-amber-01: #fff8e8;
+    --color-amber-02: #fff8e6;
+    --color-amber-03: #f0d48a;
+    --color-amber-04: #ffbb00;
+    --color-amber-05: #7a5412;
+    --color-amber-06: #7a5a00;
+
+    /* 红色系 */
+    --color-red-01: #fff2f2;
+    --color-red-02: #fff0f0;
+    --color-red-03: #ffcccc;
+    --color-red-04: #d95c5c;
+    --color-red-05: #c82423;
+    --color-red-06: #a32020;
+
+    /* 绿色系 */
+    --color-green-01: #eaf8f0;
+    --color-green-02: #2e9b62;
+    --color-green-03: #17613d;
 }

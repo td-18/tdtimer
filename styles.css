@@ -55,20 +55,33 @@ body{
 .puzzleOption.active{background:var(--color-ink); color:var(--color-surface); border-radius:8px; margin:0 6px; padding:9px 14px;}
 
 /* ===== 首页 ===== */
-.home-main { max-width: 980px; margin: 55px auto 0; }
-.home-main-simple { margin-top: 24px; }
-.module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.home-main { max-width: 980px; margin: 48px auto 0; padding: 0 8px; }
+.home-main-simple { margin-top: 32px; }
+.home-hero { margin-bottom: 24px; }
+.home-title { margin: 0; color: var(--color-ink); font-size: 32px; font-weight: 900; letter-spacing: -0.5px; }
+.home-subtitle { margin: 6px 0 0; color: var(--color-muted); font-size: 14px; }
+.module-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .module-card {
-    position: relative; min-height: 120px; padding: 24px;
-    display: flex; flex-direction: column; gap: 12px;
+    position: relative; min-height: 148px; padding: 20px 22px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
     border: 1px solid var(--color-blue-15); border-radius: 18px;
-    background: rgba(255,255,255,0.88); color: var(--color-muted); text-decoration: none;
+    background: rgba(255,255,255,0.9); color: var(--color-muted); text-decoration: none;
     box-shadow: 0 10px 30px rgba(15,35,65,0.05);
     transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 .module-card:hover { transform: translateY(-4px); border-color: var(--color-blue-18); box-shadow: 0 16px 36px rgba(15,35,65,0.1); }
-.module-card strong { margin-top: auto; color: var(--color-ink); font-size: 27px; }
+.module-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .module-card-index { color: var(--color-blue-21); font-size: 12px; font-weight: 900; letter-spacing: 1px; }
+.module-card-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--color-blue-07); color: var(--color-accent);
+    flex-shrink: 0;
+}
+.module-card-icon svg { width: 26px; height: 26px; display: block; }
+.module-card-body { display: flex; flex-direction: column; gap: 4px; }
+.module-card strong { color: var(--color-ink); font-size: 24px; line-height: 1.2; }
+.module-card-desc { color: var(--color-muted); font-size: 13px; line-height: 1.4; }
 
 /* ===== 页面容器 ===== */
 .page { max-width: 900px; margin: 0 auto; }
@@ -531,9 +544,15 @@ twisty-player[data-td-fallback] {
     .timer-tools { gap: 2px; }
     .module-exit { padding: 6px 8px; font-size: 12px; }
     #puzzleMainBtn { padding: 5px 12px; }
-    .home-main { margin-top: 14px; }
-    .module-grid { grid-template-columns: 1fr; }
-    .module-card { min-height: 100px; }
+    .home-main { margin-top: 14px; padding: 0 4px; }
+    .home-hero { margin-bottom: 16px; }
+    .home-title { font-size: 26px; }
+    .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .module-card { min-height: 118px; padding: 14px; gap: 12px; border-radius: 14px; }
+    .module-card-icon { width: 36px; height: 36px; border-radius: 10px; }
+    .module-card-icon svg { width: 22px; height: 22px; }
+    .module-card strong { font-size: 19px; }
+    .module-card-desc { font-size: 12px; }
     .sixStickerTraining { padding: 16px; }
     .sixStickerHeader { flex-direction: column; gap: 12px; }
     .sixStickerHeader h2 { font-size: 24px; }

@@ -8,10 +8,11 @@ import { createServer } from "node:http";
 import { createHash } from "node:crypto";
 import { gzipSync, brotliCompressSync, constants as zlibConstants } from "node:zlib";
 import { statSync, existsSync, mkdirSync, readdirSync, rmSync, utimesSync, readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import path from "node:path";
 import process from "node:process";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function parseArgs(argv) {
     const out = { port: 8765, stopAfterRequests: 0 };

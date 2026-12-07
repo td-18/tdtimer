@@ -41,6 +41,9 @@
 验证要求：
 
 - 纯逻辑 / 数据：`node --test tests/*.test.mjs`
+- 未引用检查：`npm run knip`（只拦未引用文件 / 依赖 / 漏声明 / 命令行工具）；
+  清理死代码时用 `npm run knip:all` 看导出清单。页面入口变动要同步
+  `knip-entry.mjs`，否则页面模块会被误报。
 - 界面 / 交互 / 3D / 打乱：本地起服务并用浏览器实测，控制台无报错
   ```bash
   # Linux / macOS（Node 版，行为与 Windows 的 serve.ps1 对齐）
@@ -50,8 +53,8 @@
   # Windows PowerShell 5.1
   powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
   ```
-- 开发环境：Node.js ≥ 20（测试用 `node --test`），依赖仅 eslint（`npm install`）；
-  前端本身无构建、无运行时依赖。
+- 开发环境：Node.js ≥ 20（测试用 `node --test`），依赖仅 eslint 与 knip
+  （`npm install`）；前端本身无构建、无运行时依赖。
 
 ## 文档分层
 

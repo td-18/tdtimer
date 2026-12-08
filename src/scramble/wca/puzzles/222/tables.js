@@ -162,11 +162,6 @@ export function getTables(onProgress) {
     return buildingPromise;
 }
 
-export function clearTablesCache() {
-    cachedTables = null;
-    buildingPromise = null;
-}
-
 // 供测试和外部校验使用：把一组动作作用到规范状态上。
 export function applyCanonicalMoves(index, moves) {
     let state = index;

@@ -107,8 +107,3 @@ export function getTables(onProgress) {
 
     return buildingPromise;
 }
-
-export function clearTablesCache() {
-    cachedTables = null;
-    buildingPromise = null;
-}

@@ -12,12 +12,10 @@
 
 import { rankPerm, unrankPerm } from "../lib/perm.js";
 
-export const EDGE_NAMES = ["UF", "UL", "UR", "DF", "DR", "DB"];
 export const FACE_NAMES = ["U", "L", "R", "B"];
 export const TIP_NAMES = ["u", "l", "r", "b"];
 
 export const STATE_COUNT = 1866240;
-export const MIN_DISTANCE = 6;
 
 const SOLVED = Object.freeze({
     ep: Object.freeze([0, 1, 2, 3, 4, 5]),
@@ -236,18 +234,6 @@ export function decodeState(index) {
         eo: EO_BITS[eoIndex].slice(),
         co: CO_DIGITS[coIndex].slice(),
     };
-}
-
-export function permPositionTable() {
-    return EP_PERMS;
-}
-
-export function orientationBitTable() {
-    return EO_BITS;
-}
-
-export function tipDigitTable() {
-    return CO_DIGITS;
 }
 
 export function buildMoveTables() {

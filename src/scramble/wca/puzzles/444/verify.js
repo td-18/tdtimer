@@ -247,11 +247,6 @@ export function parseAlg(alg) {
     return { tokens, moves, errors };
 }
 
-export function formatMove(move) {
-    const suffix = move.turns === 2 ? "2" : move.turns === 3 ? "'" : "";
-    return `${move.face}${move.wide ? "w" : ""}${suffix}`;
-}
-
 export function invertMoves(moves) {
     return moves
         .slice()

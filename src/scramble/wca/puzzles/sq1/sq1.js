@@ -669,7 +669,6 @@ export function getRandomSquareOneScramble(randomInt = Math.random) {
     return null;
 }
 
-export const SQ1_MIN_MOVES = 11;
 export const SQ1_MIN_SLASHES = 11;
 
 // 解析 WCA 记法并作用到状态；用于测试和校验。
@@ -725,6 +724,3 @@ export function countSlashes(scramble) {
     return (String(scramble ?? "").match(/\//g) || []).length;
 }
 
-export function countMoves(scramble) {
-    return String(scramble ?? "").replace(/\//g, " / ").trim().split(/\s+/).filter(Boolean).length;
-}

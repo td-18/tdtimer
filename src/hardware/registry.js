@@ -16,9 +16,6 @@ export const NAME_PREFIXES = ["GAN", "Gan", "gan", "MG", "AiCube"];
 
 export const OPTIONAL_SERVICES = allServiceUUIDs();
 
-export const PROFILE_GAN_TIMER = { kind: "gan-timer", label: "GAN 智能计时器" };
-export const PROFILE_GAN_CUBE = (gen) => ({ kind: "gan-cube", gen, label: `GAN 智能魔方 Gen${gen}` });
-
 export { normalizeUUID };
 
 // 返回最小画像，保持既有形状；连接流程用 resolveProfile 取完整画像

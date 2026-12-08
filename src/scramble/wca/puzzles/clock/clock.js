@@ -55,14 +55,6 @@ export function solvedState() {
     return new Array(DIAL_COUNT).fill(0);
 }
 
-export function cloneState(state) {
-    return state.slice();
-}
-
-export function stateKey(state) {
-    return state.join(",");
-}
-
 export function isSolvedState(state) {
     for (let i = 0; i < DIAL_COUNT; i++) {
         if (state[i] % CLICKS !== 0) return false;

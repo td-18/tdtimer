@@ -31,13 +31,6 @@ export function randomInt(maxExclusive) {
     return value % maxExclusive;
 }
 
-export function randomPick(list) {
-    if (!Array.isArray(list) || list.length === 0) {
-        throw new RangeError("randomPick 需要非空数组");
-    }
-    return list[randomInt(list.length)];
-}
-
 export function shuffleInPlace(list, intFn = randomInt) {
     if (!Array.isArray(list)) throw new TypeError("shuffleInPlace 需要数组");
     for (let i = list.length - 1; i > 0; i--) {

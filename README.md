@@ -135,7 +135,7 @@ AI / 多 agent 协作约定见 [`AGENTS.md`](./AGENTS.md)，
 ## 四阶打乱说明
 
 四阶使用本地三子阶段随机状态求解器。首把在求解器建表完成前读取 200 条
-约 9 KB 的离线兜底池，之后由本地 worker 生成；求解器失败时回退 20,000 条
+约 9 KB 的离线兜底池，之后由本地 worker 生成；求解器失败时回退 10,000 条
 离线池，再失败交给 cubing.js。打乱仅供个人计时训练，不适合正式 WCA 比赛。
 
 Copyright (C) 2026 TDtimer contributors.

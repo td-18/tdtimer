@@ -310,20 +310,19 @@ node tools/fetch-lsll-full.mjs ap am f
   （`first-pool-data.js`，base64 约 12.6 KB；二进制分片与 manifest 在
   `data/scramble-pools/444-first/` 作为校验台账保留）。provider `init()`
   只预取该池，不启动建表；计时页首屏后 600 ms 预加载四阶 provider 和池。
-- 故障兜底：求解器失败或超时回退 20,000 条离线池，再失败交给 cubing.js。
-  20k 池不再出现在正常路径。
-- 20k 故障兜底：`puzzles/444/provider.js` 加载 `pool.js`；`pool.js` 只依赖
-  `pool-format.js`、`alphabet.js` 和随机源，不导入 `solver.js` 或贴纸模型。
-- 四阶池包含 20,000 条离线随机状态打乱，拆为 20 个分片；每个分片 1,000 条，
-  原始体积约 45–46 KB。
-- 20k 兜底池第一次使用时按全局随机索引只下载命中的分片；默认缓存全部 20 片，
-  整池原始字节实测 918,921 B。缓存保存原始视图与 `Uint32Array` 条目偏移，
+- 故障兜底：求解器失败或超时回退 10,000 条离线池，再失败交给 cubing.js。
+  10k 池不再出现在正常路径。
+- 10k 故障兜底：`puzzles/444/provider.js` 加载 `pool.js`；`pool.js` 只依赖
+  `pool-format.js`、`alphabet.js` 和随机源，不导入三阶段求解器或贴纸模型。
+- 四阶池包含 10,000 条离线随机状态打乱，拆为 10 个分片；每个分片 1,000 条，
+  原始体积约 46 KB。
+- 10k 兜底池第一次使用时按全局随机索引只下载命中的分片；默认缓存全部 10 片，
+  整池原始字节约 459 KB。缓存保存原始视图与 `Uint32Array` 条目偏移，
   不再把每片 1,000 条 materialize 成 JS 数组。
-- 新默认不传上限（`DEFAULT_CACHE_LIMIT = CHUNK_COUNT`）跑 21,000 题实测：
+- 旧 20k 池不传上限（`DEFAULT_CACHE_LIMIT = CHUNK_COUNT`）跑 21,000 题实测：
   命中率 99.9%、分片加载 / 题 0.001、每题传输 44 B、平均 0.010 ms、
   median 0.003 ms、堆 16.9 MB；改前默认 4 片对应 20% / 0.80 / 36,757 B /
-  2.38 ms / 65.3 MB。显式传 20 的旧探针测得 21.1 MB（复测 17.2 MB）/
-  0.013 ms，保留为历史口径，不再代表当前默认。
+  2.38 ms / 65.3 MB。这些是 20k 历史口径，10k 池沿用同一缓存实现。
 - 浏览器新默认 50 题发出 19 次分片请求、命中 19 个不同分片；批量 20 题为
   22 ms（改前 175.1 ms），单题 median 6 ms、p95 14.6 ms、max 85.2 ms，
   manifest 请求 1 次，控制台 0 error / 0 warning。旧 LRU=4 的 41 次请求 /
@@ -342,19 +341,20 @@ node tools/fetch-lsll-full.mjs ap am f
   同一轮内不重复，跨轮重新洗牌；新轮第一条若等于上一把实际展示的索引，
   会与另一随机位置交换，保持每轮完整排列且避免跨轮直接相邻重复。
   `shuffleSource(bound)` 可注入以复现顺序，`randomIndex` 仅用于带放回模式。
-  标准池顺序数组约占 40 KB。
+  标准 10k 池顺序数组约占 20 KB。
 - 失败索引最多重试 2 次，之后丢弃并累计到 `droppedIndexCount()`；超过池尺寸 5%
   时告警。manifest 尺寸变化会立即清空旧失败队列，永久坏片不会钉死 4x4 provider。
 - 分片失败或格式错误时 provider 返回 `DELEGATE_LEGACY`，由 cubing.js 降级。
 - 四阶打乱仅供个人计时训练，不适合正式 WCA 比赛。
-- `solver.js` 仅作为离线池生成工具依赖；运行时替换层实测 31.9 KB，
-  含共享 `rng.js`，其中 `pool.js` 本身约 20.6 KB；比改前 28.5 KB
-  增加 3.4 KB，用于零拷贝偏移索引、promise 去重和跨轮守卫。
-- 2026-12-01 以 seed `20261201`、8 workers、task size 250 重新生成 20,000 条：
-  总墙钟 661.3 s、30.24 条/秒、峰值进程 RSS 1,716.4 MB；8 个 worker 各完成
-  10 个 task，init 均为 1 次，并行利用率 97.8%。
+- `three-phase-solver.js` 仅作为离线池生成 / 基准工具依赖；运行时替换层
+  实测约 31.9 KB，含共享 `rng.js`，其中 `pool.js` 本身约 20.6 KB。
+- 2026-12-08 以 seed `20261208`、8 workers、task size 100 重新生成 10,000 条：
+  总墙钟 1035.4 s、9.66 条/秒、峰值进程 RSS 1,058.9 MB；每个 worker 12–13 个
+  task，init 均为 1 次，并行利用率 96.1%。
 - Chromium 冷服务为 import 47.7 ms、首次 `next()` 64.0 ms、后续 10.2 ms；
   服务预热并重载页面后为 import 22.9 ms、首次 `next()` 60.4 ms、后续 7.9 ms。
-  控制台 0 error / 0 warning，真实链路未请求 `solver.js`。
-- 替换前后各做一次 20,000 条全模型校验：临时池 37.25 s，真实目录 37.89 s。
+  这些是旧 20k 池历史口径；控制台 0 error / 0 warning。
+- 10k 池发布校验：10,000 条唯一、10 片、最大 46,041 B，全部贴纸模型校验
+  30.68 s；`bench-444-pool.mjs 1000` 为 median 0.03 ms、p95 0.06 ms、
+  heap 15 MB、RSS 59.2 MB。
 - `centers.js` 已改为紧凑 typed-array A*，作为后续本地完整求解基础。

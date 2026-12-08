@@ -4,7 +4,7 @@
 //
 // 算法本体在 vendor/cstimer-scramble/（csTimer / 魔方根，GPLv3），
 // 这里只按 vendor README 的加载顺序在 Node 主 realm 里求值，暴露和
-// 旧 solver.js 相同的两个入口：
+// 旧离线求解器相同的两个入口：
 //   initFourByFourSolver()
 //   generateFourByFourScramble()
 //

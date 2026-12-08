@@ -787,3 +787,38 @@
   `tests/wca-444-provider.test.mjs`、`tests/wca-444-three-phase-client.test.mjs`、
   `tests/data-ledger-drift.test.mjs`、`data/scramble-pools/444-first/*`、
   `docs/ai/architecture.md`、`THIRD_PARTY_NOTICES.md`、`README.md`。
+
+## 2026-12-08 删除旧四阶求解器，改用三阶段生成 10k 兜底池
+
+- 状态：已采纳（分支 `feat/444-three-phase`，未推送）
+- 背景：运行时已经改用三阶段求解器，旧 `puzzles/444/solver.js` 只服务
+  20,000 条离线池生成，继续保留会维持一份 202 KB 的重复实现；用户要求
+  去掉旧求解器，并用当前三阶段求解器生成备用池，池规模缩到 10,000 条。
+- 决定：
+  - 删除 `src/scramble/wca/puzzles/444/solver.js` 和依赖它的
+    `tools/bench-444.mjs`；池生成 worker 改为导入
+    `three-phase-solver.js`。
+  - 备用池从 20,000 条 / 20 片缩为 10,000 条 / 10 片，仍保持 TD44 v1、
+    每片 1,000 条和现有 manifest / SHA / 字母表指纹校验。
+  - 生成器默认改为 10,000 条、task size 100、task timeout 300 秒、
+    workers 最多 8；manifest 的 `generatorVersion` 改为
+    `tdtimer-444-three-phase-v1`。
+  - 200 条首把池保持不变；运行时路径仍是首把池 → 三阶段 → 10k 池 →
+    cubing.js。
+  - 生成 10k 池时同步删除旧 010–019 分片，避免台账外孤儿文件。
+- 影响：
+  - 仓库去掉旧求解器 202 KB，池数据从约 919 KB 降到约 459 KB。
+  - 10k 池生成实测 1035.4 s（17 分 15 秒）、9.66 条/秒、峰值 RSS
+    1058.9 MB；8 workers / 100 tasks 并行利用率 96.1%。
+  - 全量发布校验 10,000 条唯一、10 片、最大 46,041 B，用时 30.68 s；
+    `bench-444-pool.mjs 1000` 为 median 0.03 ms、p95 0.06 ms、heap 15 MB。
+  - 10k 池的缓存、抽样和故障兜底语义不变；默认缓存片数由 20 变 10。
+  - `tools/bench-444.mjs` 删除，池性能改看 `bench-444-pool.mjs`，
+    求解器性能看 `bench-444-three-phase.mjs`。
+- 相关文件：`src/scramble/wca/puzzles/444/solver.js`（删除）、
+  `tools/bench-444.mjs`（删除）、`tools/generate-444-pool-worker.mjs`、
+  `tools/generate-444-pool.mjs`、`src/scramble/wca/puzzles/444/pool.js`、
+  `tools/verify-444-pool.mjs`、`data/scramble-pools/444/*`、
+  `tests/wca-444-verify.test.mjs`、`tests/wca-444-pool.test.mjs`、
+  `tests/wca-444-pool-real.test.mjs`、`tests/wca-444-pool-generator.test.mjs`、
+  444 / WCA README、`docs/ai/architecture.md`、`THIRD_PARTY_NOTICES.md`。

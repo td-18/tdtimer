@@ -108,7 +108,7 @@ test("4x4 池生成器：小规模分片、任务余数和 worker 收口", { tim
         assert.match(manifest.shards[0].sha256, /^[a-f0-9]{64}$/);
         assert.equal(manifest.alphabetHash, "e31003fd");
         assert.equal(manifest.moveCount, 36);
-        assert.equal(manifest.generatorVersion, "tdtimer-444-worker-v3");
+        assert.equal(manifest.generatorVersion, "tdtimer-444-three-phase-v1");
         assert.equal(manifest.nodeVersion, process.version);
         assert.equal(manifest.seed, 20261201);
     } finally {

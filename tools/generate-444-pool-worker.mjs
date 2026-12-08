@@ -12,7 +12,7 @@ function mulberry32(seed) {
     };
 }
 
-// solver.js 在模块加载期就会用 Math.random 和 crypto 取种，必须先替换再动态导入。
+// 三阶段 vendor 在 init 时用 Math.random / crypto 取种；必须先替换再加载。
 const deterministicRandom = mulberry32(workerData.seed);
 Math.random = deterministicRandom;
 if (globalThis.crypto && typeof globalThis.crypto.getRandomValues === "function") {
@@ -25,7 +25,7 @@ if (globalThis.crypto && typeof globalThis.crypto.getRandomValues === "function"
     };
 }
 
-const solver = await import("../src/scramble/wca/puzzles/444/solver.js");
+const solver = await import("../src/scramble/wca/puzzles/444/three-phase-solver.js");
 const { MOVE_NAMES } = await import("../src/scramble/wca/puzzles/444/alphabet.js");
 const { verifyScramble } = await import("../src/scramble/wca/puzzles/444/verify.js");
 

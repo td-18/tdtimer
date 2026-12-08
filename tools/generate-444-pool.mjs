@@ -26,13 +26,13 @@ export function parseArgs(argv) {
         return raw === undefined ? fallback : Number(raw);
     };
 
-    const poolSize = numberOption("--pool-size", 20000);
+    const poolSize = numberOption("--pool-size", 10000);
     const chunkSize = numberOption("--chunk-size", 1000);
-    const taskSize = numberOption("--task-size", 250);
+    const taskSize = numberOption("--task-size", 100);
     const defaultWorkers = Math.max(
         1,
         Math.min(
-            12,
+            8,
             typeof availableParallelism === "function"
                 ? availableParallelism()
                 : cpus().length
@@ -41,7 +41,7 @@ export function parseArgs(argv) {
     const workers = numberOption("--workers", defaultWorkers);
     const rawSeed = values.get("--seed");
     const seed = rawSeed === undefined ? Date.now() >>> 0 : Number(rawSeed);
-    const taskTimeoutSeconds = numberOption("--task-timeout", 120);
+    const taskTimeoutSeconds = numberOption("--task-timeout", 300);
     const output = path.resolve(values.get("--output") || "data/scramble-pools/444");
 
     if (!Number.isInteger(poolSize) || poolSize < 1) {
@@ -80,7 +80,7 @@ export class WorkerRunner {
         this.pending = new Map();
         this.initReport = null;
         this.lastError = null;
-        this.taskTimeoutMs = options.taskTimeoutMs ?? 120000;
+        this.taskTimeoutMs = options.taskTimeoutMs ?? 300000;
         this.terminationPromise = null;
         const workerData = {
             workerIndex,
@@ -321,11 +321,11 @@ export function createPoolManifest({ options, chunkCount, workerCount, shards })
         taskSize: options.taskSize,
         workers: workerCount,
         generatedAt: new Date().toISOString(),
-        source: "TDtimer csTimer-compatible random-state solver",
+        source: "TDtimer 4x4 three-phase random-state solver",
         personalUseOnly: true,
         warning: "四阶打乱仅供个人计时训练，不适合正式 WCA 比赛。",
         alphabetHash: moveNamesFingerprint(),
-        generatorVersion: "tdtimer-444-worker-v3",
+        generatorVersion: "tdtimer-444-three-phase-v1",
         nodeVersion: process.version,
         seed: options.seed,
         moveCount: MOVE_NAMES.length,

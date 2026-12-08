@@ -18,7 +18,7 @@ import {
 import {
     generateFourByFourScramble,
     initFourByFourSolver,
-} from "../src/scramble/wca/puzzles/444/solver.js";
+} from "../src/scramble/wca/puzzles/444/three-phase-solver.js";
 
 function sticker(state, face, row, column) {
     const faceIndex = FACES.indexOf(face);

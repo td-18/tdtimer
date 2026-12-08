@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-08",
-    "srcCount": 107,
-    "srcLoc": 28771,
+    "srcCount": 106,
+    "srcLoc": 21335,
     "testCount": 65,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 107 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 106 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -391,7 +391,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "444 四阶",
-            "note": "20,000 条离线随机状态池，20 个分片按需下载",
+            "note": "三子阶段运行时 + 10,000 条离线兜底池",
             "kind": "scramble",
             "children": [
               {
@@ -482,15 +482,6 @@ export const ARCH_MAP_DATA = {
                 "children": null,
                 "meta": {
                   "file": "src/scramble/wca/puzzles/444/random.js"
-                }
-              },
-              {
-                "label": "solver.js",
-                "note": "",
-                "kind": "scramble",
-                "children": null,
-                "meta": {
-                  "file": "src/scramble/wca/puzzles/444/solver.js"
                 }
               },
               {
@@ -1609,7 +1600,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/events.js",
-      "size": 10781,
+      "size": 10779,
       "out": [],
       "inDegree": 4
     },
@@ -1756,7 +1747,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/model.js",
-      "size": 10253,
+      "size": 10259,
       "out": [
         "src/scramble/wca/puzzles/444/alphabet.js"
       ],
@@ -1779,7 +1770,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/pool.js",
-      "size": 21615,
+      "size": 21612,
       "out": [
         "src/scramble/wca/rng.js",
         "src/scramble/wca/puzzles/444/alphabet.js",
@@ -1789,7 +1780,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/provider.js",
-      "size": 6712,
+      "size": 6706,
       "out": [
         "src/scramble/wca/protocol.js",
         "src/scramble/wca/puzzles/444/pool.js",
@@ -1808,12 +1799,6 @@ export const ARCH_MAP_DATA = {
       "inDegree": 0
     },
     {
-      "file": "src/scramble/wca/puzzles/444/solver.js",
-      "size": 202744,
-      "out": [],
-      "inDegree": 0
-    },
-    {
       "file": "src/scramble/wca/puzzles/444/three-phase-client.js",
       "size": 5283,
       "out": [],
@@ -1821,7 +1806,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/three-phase-solver.js",
-      "size": 3390,
+      "size": 3394,
       "out": [],
       "inDegree": 0
     },
@@ -1833,7 +1818,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/verify.js",
-      "size": 18380,
+      "size": 18386,
       "out": [],
       "inDegree": 0
     },

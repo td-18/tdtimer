@@ -65,12 +65,12 @@ function assertManifest(manifest, requireStandard) {
 
     if (requireStandard) {
         if (
-            manifest.poolSize !== 20000 ||
+            manifest.poolSize !== 10000 ||
             manifest.chunkSize !== 1000 ||
-            manifest.chunkCount !== 20 ||
+            manifest.chunkCount !== 10 ||
             manifest.personalUseOnly !== true
         ) {
-            throw new Error("manifest 不是标准 20,000 条 / 20 片个人计时池");
+            throw new Error("manifest 不是标准 10,000 条 / 10 片个人计时池");
         }
     }
     if (manifest.alphabetHash === undefined) {

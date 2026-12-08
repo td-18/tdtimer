@@ -20,7 +20,7 @@ M0 搭好了事件注册、规则、worker 协议、主线程客户端和 legacy
 | 5x5 | **ready（M3）** | 60 步本地随机转动，最多两层宽 |
 | 6x6 | **ready（M3）** | 80 步本地随机转动，最多三层宽 |
 | 7x7 | **ready（M3）** | 100 步本地随机转动，最多三层宽 |
-| 4x4 | **ready（M3）** | 读取 20,000 条离线随机状态池，按需加载 20 个分片 |
+| 4x4 | **ready（M3）** | 三子阶段随机状态；失败回退 10,000 条离线池，按需加载 10 个分片 |
 | 4BLD / 5BLD | legacy | 随机朝向交给 cubing.js；4BLD/5BLD 复用 4x4/5x5 但会委托 legacy |
 | FTO | **reserved** | 默认拒绝，等 2027 WCA 更新后再启用 |
 
@@ -249,12 +249,14 @@ Phase 1 / Phase 2 IDA*，随机状态后求解并取逆。
 
 ### 4x4
 
-当前运行时已改为个人计时用离线随机状态池：
+运行时优先使用三子阶段求解器：
 
-- `provider.js` 不再导入 `solver.js`；
+- `provider.js` 通过 `three-phase-client.js` 在打乱 worker 内嵌套 classic
+  worker，`three-phase-worker.js` 用 `importScripts` 加载 vendor；
+- 首把在求解器未就绪时读 200 条内嵌首把池，不等待建表；
+- 求解器失败或超时回退 10,000 条离线池，再失败由 cubing.js 降级；
 - `pool.js` 从 `alphabet.js` 读取动作表，不加载整个贴纸模型；
-- 每把按需获取一个约 45 KB 的二进制分片；
-- 池失败时返回 `DELEGATE_LEGACY`，由 cubing.js 降级；
+- 每把按需获取一个约 46 KB 的二进制分片，默认缓存全部 10 片；
 - 四阶打乱仅供个人计时训练，不适合正式 WCA 比赛；
 - 标准池 manifest 记录 SHA-256、字母表指纹、seed 和生成器版本；
 - 旧 version=1 manifest 缺新字段时兼容加载，只有 SHA/字母表指纹不匹配才拒绝；
@@ -262,20 +264,16 @@ Phase 1 / Phase 2 IDA*，随机状态后求解并取逆。
 - 失败抽样索引最多重试 2 次，持续坏片会被丢弃并告警，不会永久钉死队列；
 - `randomIndex` 只影响带放回模式，无放回模式可用 `shuffleSource(bound)` 复现整轮顺序。
 
-`puzzles/444/solver.js` 现在只用于开发期生成池：
+`tools/generate-444-pool.mjs` 用 `three-phase-solver.js` 离线生成 10,000 条池：
 
-- 首次初始化中心/棱块剪枝表实测 1395 ms；
-- 同一常驻 worker 只初始化一次，后续单条生成 median 165 ms、p95 699 ms；
-- 250 entry task、8 workers、seed `20261201` 生成 20,000 条实测 661.3 s，
-  30.24 条/秒，峰值进程 RSS 1716.4 MB；
-- 相同 task 配置切到 12 workers 实测 616.1 s，峰值进程 RSS 2826.3 MB；
-- 上一轮整分片任务实测 792.9 s；历史上引用的 489 s 是首个分片开始落盘后的下界，
-  不是满池总时长，不能与完整墙钟直接比较；
-- 输出平均 44.64 步的随机状态打乱；
-- 4BLD 需要随机朝向，仍委托 legacy。
+- 每个 worker 初始化一次三阶段剪枝表；
+- 8 workers / 1,000 条分片 / 100 entry task / seed `20261208` 的参数写入 manifest；
+- 生成后会做独立贴纸模型复核，4BLD 需要随机朝向，仍委托 legacy。
 
-池命中在本地 `readFileSync` 下本轮实测 median 1.5 ms、p95 3.0 ms，
-这组数字不含网络。Chromium 经真实 `data/` HTTP 路径复测：
+10k 池在本地 `readFileSync` + 全缓存下 `bench-444-pool.mjs 1000` 实测
+median 0.03 ms、p95 0.06 ms、cachedChunks 10、heap 15 MB、RSS 59.2 MB；
+生成 10k 用 1035.4 s、9.66 条/秒、峰值 RSS 1058.9 MB；发布校验 30.68 s。
+这组数字不含网络。Chromium 旧 20k 池的 HTTP 路径复测：
 
 - 冷服务首个请求：`import pool.js` 47.7 ms，首次 `next()` 64.0 ms
   （含拉取 manifest、分片和 `crypto.subtle` SHA-256 校验），
@@ -285,8 +283,7 @@ Phase 1 / Phase 2 IDA*，随机状态后求解并取逆。
 
 先前的同页热缓存口径为 import 15.5 ms、首次 `next()` 19.6 ms。两者不是同一测量
 条件：`next()` 会重新拉取 no-store manifest 和命中分片，独立页面无法完全复用
-同一池实例的状态。最新 20,000 条全模型发布校验在临时池和替换后真实目录分别为
-37.25 s / 37.89 s。
+同一池实例的状态。最新 10,000 条全模型发布校验用时 30.68 s。
 
 运行时替换层本轮 28.5 KB 包含 `provider.js`、`pool.js`、`pool-format.js`、
 `alphabet.js` 与共享 `rng.js`；其中 `pool.js` 18.1 KB。旧“四文件 19.0 KB”
@@ -366,7 +363,7 @@ node --test tests/*.test.mjs
 - `tests/wca-m2-sq1.test.mjs`：Square-1 形状/排列表、随机状态、`/` 规则、provider 输出
 - `tests/wca-m3-444.test.mjs`：4x4 随机状态、缓存、初始化进度
 - `tests/wca-444-*.test.mjs`：4x4 模型、池格式、manifest/SHA、抽样并发和生成器
-- `tests/wca-444-pool-real.test.mjs`：真实发布池、SHA-256、20,000 条全局唯一性
+- `tests/wca-444-pool-real.test.mjs`：真实发布池、SHA-256、10,000 条全局唯一性
 - `tests/wca-m3-bigcube.test.mjs`：5x5/6x6/7x7 步数、记法、同轴过滤、5BLD 委托
 - `tests/wca-m4-minx.test.mjs`：Megaminx 7 行格式、77 步、provider 输出
 - `tests/wca-m1-scaffold.test.mjs`：provider 注册表、全部本地项目 ready、scaffold 工厂
@@ -396,7 +393,7 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
   但长度分布仍可能与 TNoodle 不同。
 - Megaminx 是 Pochmann 随机转动，不是随机状态；这是 WCA 4b3e 允许的做法。
 - 5x5/6x6/7x7 是随机转动，不是随机状态；这是 WCA 4b3e 允许的做法。
-- 4x4 离线生成器来自第三方实现（csTimer，GPLv3），运行时只读取公开静态池；
+- 4x4 运行时使用第三方三子阶段实现（csTimer，GPLv3），失败回退公开静态池；
   M5 许可审计时仍需确认分发许可或替换为 clean-room 实现。
 - 4BLD/5BLD 仍走 legacy 的随机朝向；4x4/5x5 provider 收到 `randomOrientation` 会委托。
 - `rules.js` 只能验证记法结构；本地 BFS provider 用自己的距离表保证 4b3 最小步数，
@@ -414,8 +411,8 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
 - cubing.js：以仓库 LICENSE 为准。
 - 2x2 / Pyraminx / Skewb 的 M1 实现参考了公开的块级坐标和动作模型
   （Kociemba 角块编号、csTimer 的 Pyraminx / Skewb 模型），代码为本地重写。
-- 4x4 的 `solver.js` 是 csTimer（GPLv3）的离线拼接版本，包含
-  isaac / min2phase / mathlib / scramble_333_edit / scramble_444。
+- 4x4 的 `vendor/cstimer-scramble/` 是 csTimer（GPLv3）的三子阶段求解器，
+  包含 isaac / min2phase / mathlib / scramble_333_edit / scramble_444。
 - CubeRoot 公式库按 CubeRoot Pro 会员特权转载：本人以年度会员身份从
   CubeRoot 处转载公式库至本站；CubeRoot Pro 仅允许会员转载，本站无二次
   下发公式库的权利。该限制仅针对公式库内容，项目自有代码仍按 GPL-3.0-only

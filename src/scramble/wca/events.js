@@ -37,7 +37,7 @@ export const SCRAMBLERS = Object.freeze({
         label: "4x4x4",
         legacyEventId: "444",
         local: LOCAL_STATUS.READY,
-        note: "M3 本地 4x4 离线随机状态池（20,000 条，按需加载分片）",
+        note: "本地 4x4 三子阶段随机状态；失败回退 10,000 条离线池",
     }),
     "555": Object.freeze({
         id: "555",

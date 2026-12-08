@@ -6,11 +6,11 @@ import { randomInt } from "../../rng.js";
 import { MOVE_NAMES, moveNamesFingerprint } from "./alphabet.js";
 import { parseScrambleShard } from "./pool-format.js";
 
-export const POOL_SIZE = 20000;
+export const POOL_SIZE = 10000;
 export const CHUNK_SIZE = 1000;
 export const CHUNK_COUNT = POOL_SIZE / CHUNK_SIZE;
 // 默认上限等于分片总数；裁剪在 await 完成后同步执行，因此缓存不会瞬时超过上限。
-// 整池 20 片原始字节实测 918,921 B，全部保留仍远低于反复解码产生的垃圾。
+// 整池 10 片原始字节约 459 KB，全部保留仍远低于反复解码产生的垃圾。
 export const DEFAULT_CACHE_LIMIT = CHUNK_COUNT;
 const DEFAULT_BASE_URL = new URL("../../../../../data/scramble-pools/444/", import.meta.url);
 const MANIFEST_RETRY_CALLS = 20;
@@ -404,7 +404,7 @@ export function createFourByFourPool(options = {}) {
             : new Uint32Array(resolvedPoolSize);
         for (let index = 0; index < resolvedPoolSize; index++) order[index] = index;
 
-        // 标准 20,000 条池只占 40 KB。每轮一次性 Fisher–Yates 洗牌，
+        // 标准 10,000 条池只占约 20 KB。每轮一次性 Fisher–Yates 洗牌，
         // 之后每次仅同步推进游标，同一轮内不存在冲突和重抽预算。
         for (let index = resolvedPoolSize - 1; index > 0; index--) {
             const swapIndex = shuffleSource(index + 1);

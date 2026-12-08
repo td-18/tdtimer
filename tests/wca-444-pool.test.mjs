@@ -155,10 +155,10 @@ test("4x4 打乱池：SHA-256 或字母表指纹不一致时拒绝加载", async
     await assert.rejects(() => wrongAlphabetPool.next(), /alphabetHash/);
 });
 
-test("4x4 打乱池：默认池包含 20 个分片", () => {
-    assert.equal(POOL_SIZE, 20000);
+test("4x4 打乱池：默认池包含 10 个分片", () => {
+    assert.equal(POOL_SIZE, 10000);
     assert.equal(CHUNK_SIZE, 1000);
-    assert.equal(CHUNK_COUNT, 20);
+    assert.equal(CHUNK_COUNT, 10);
     assert.equal(DEFAULT_CACHE_LIMIT, CHUNK_COUNT);
 });
 

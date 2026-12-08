@@ -12,15 +12,14 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
   - `vendor/cstimer-scramble/`（四阶三子阶段求解器原始文件）
   - `src/scramble/wca/puzzles/444/three-phase-worker.js`（运行时 classic worker）
   - `src/scramble/wca/puzzles/444/three-phase-solver.js`（离线生成 / 基准适配）
-  - `src/scramble/wca/puzzles/444/solver.js`（20k 离线池生成器）
 - 说明：
-  - `solver.js` 是 csTimer 中 `isaac.js`、`min2phase.js`、`mathlib.js`、
-    `scramble_333_edit.js`、`scramble_444.js` 的离线拼接版本。
-  - `vendor/cstimer-scramble/` 原样保存上述文件，运行时由
-    `three-phase-worker.js` 通过 `importScripts` 加载。
-  - 本地修改仅包括：模块化 shim、初始化进度回调、导出适配；
+  - `vendor/cstimer-scramble/` 原样保存 csTimer 中 `isaac.js`、`min2phase.js`、
+    `mathlib.js`、`scramble_333_edit.js`、`scramble_444.js`。
+  - 运行时由 `three-phase-worker.js` 通过 `importScripts` 加载；
+    离线生成由 `three-phase-solver.js` 用 `vm.runInThisContext` 加载。
+  - 本地修改仅包括：Node / worker 加载 shim、导出适配；
     求解算法本身未修改。
-  - 对应源码可从上述仓库获取；本项目也随附完整 `solver.js` 与
+  - 对应源码可从上述仓库获取；本项目也随附完整
     `vendor/cstimer-scramble/`。
 
 ## gan-web-bluetooth
@@ -45,8 +44,7 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
 - 作者：Shuang Chen
 - 许可：GPLv3 或 MIT（双许可）
 - 使用位置：
-  - `puzzles/444/solver.js` 内的 3x3 求解阶段
-  - `vendor/cstimer-scramble/lib/min2phase.js`（运行时三子阶段收尾）
+  - `vendor/cstimer-scramble/lib/min2phase.js`（三子阶段 Phase 3 收尾）
 - 说明：本项目整体按 GPLv3 分发；min2phase 的 MIT 选项不改变
   csTimer 部分的 GPLv3 义务。
 

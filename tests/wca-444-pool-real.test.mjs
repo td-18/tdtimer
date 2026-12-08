@@ -1,5 +1,5 @@
 // 发布校验：读取仓库内真实 4x4 打乱池，确认发布所需的全部静态数据完整。
-// 该测试会解码 20,000 条并计算 20 个 SHA-256，通常需要数秒。
+// 该测试会解码 10,000 条并计算 10 个 SHA-256，通常需要数秒。
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -22,6 +22,8 @@ test("4x4 真实发布池：全部分片、SHA-256、条目和全局唯一性", 
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 
     assert.equal(manifest.version, 1);
+    assert.equal(manifest.poolSize, 10000);
+    assert.equal(manifest.chunkCount, 10);
     assert.equal(manifest.chunkCount, manifest.shards.length);
     assert.equal(manifest.poolSize, manifest.chunkCount * manifest.chunkSize);
     assert.equal(
@@ -67,7 +69,7 @@ test("4x4 真实发布池：全部分片、SHA-256、条目和全局唯一性", 
 
 test("4x4 真实发布池：加载三片时不产生 alphabetHash 告警", async () => {
     const manifest = JSON.parse(readFileSync(path.join(POOL_DIR, "manifest.json"), "utf8"));
-    const indexes = [0, 10000, 19999];
+    const indexes = [0, 5000, 9999];
     const warnings = [];
     const originalWarn = console.warn;
     console.warn = (...args) => warnings.push(args.join(" "));
@@ -94,7 +96,7 @@ test("4x4 真实发布池：加载三片时不产生 alphabetHash 告警", async
 test("4x4 发布校验：--sample 超过总数时明确报错", { timeout: 10000 }, () => {
     const result = spawnSync(
         process.execPath,
-        ["tools/verify-444-pool.mjs", "--sample", "20001"],
+        ["tools/verify-444-pool.mjs", "--sample", "10001"],
         {
             cwd: ROOT,
             encoding: "utf8",
@@ -102,5 +104,5 @@ test("4x4 发布校验：--sample 超过总数时明确报错", { timeout: 10000
         }
     );
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /--sample 20001 超过池总数 20000/);
+    assert.match(result.stderr, /--sample 10001 超过池总数 10000/);
 });

@@ -95,7 +95,7 @@ function buildTree(srcFiles) {
                 node("scaffold.js", "占位 provider 模板", "scramble", null, { file: "src/scramble/wca/puzzles/scaffold.js" }),
                 puzzleBranch("333", "333 三阶", "二阶段求解器 + 随机状态"),
                 puzzleBranch("222", "222 二阶", "随机状态"),
-                puzzleBranch("444", "444 四阶", "20,000 条离线随机状态池，20 个分片按需下载"),
+                puzzleBranch("444", "444 四阶", "三子阶段运行时 + 10,000 条离线兜底池"),
                 puzzleBranch("pyra", "pyra 金字塔", "随机状态"),
                 puzzleBranch("skewb", "skewb 斜转", "随机状态"),
                 puzzleBranch("clock", "clock 魔表", "随机状态"),

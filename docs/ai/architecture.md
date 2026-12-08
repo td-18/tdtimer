@@ -357,4 +357,4 @@ node tools/fetch-lsll-full.mjs ap am f
 - 10k 池发布校验：10,000 条唯一、10 片、最大 46,041 B，全部贴纸模型校验
   30.68 s；`bench-444-pool.mjs 1000` 为 median 0.03 ms、p95 0.06 ms、
   heap 15 MB、RSS 59.2 MB。
-- `centers.js` 已改为紧凑 typed-array A*，作为后续本地完整求解基础。
+

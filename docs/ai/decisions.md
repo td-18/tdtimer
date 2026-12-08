@@ -798,6 +798,8 @@
   - 删除 `src/scramble/wca/puzzles/444/solver.js` 和依赖它的
     `tools/bench-444.mjs`；池生成 worker 改为导入
     `three-phase-solver.js`。
+  - 删除只服务旧求解器 / 测试的 `444/model.js`、`pieces.js`、`centers.js`、
+    `random.js` 及对应三个测试；`verify.js` 独立保留。
   - 备用池从 20,000 条 / 20 片缩为 10,000 条 / 10 片，仍保持 TD44 v1、
     每片 1,000 条和现有 manifest / SHA / 字母表指纹校验。
   - 生成器默认改为 10,000 条、task size 100、task timeout 300 秒、
@@ -816,6 +818,9 @@
   - `tools/bench-444.mjs` 删除，池性能改看 `bench-444-pool.mjs`，
     求解器性能看 `bench-444-three-phase.mjs`。
 - 相关文件：`src/scramble/wca/puzzles/444/solver.js`（删除）、
+  `model.js`、`pieces.js`、`centers.js`、`random.js`（删除）、
+  `tests/wca-444-model.test.mjs`、`tests/wca-444-pieces.test.mjs`、
+  `tests/wca-444-centers.test.mjs`（删除）、
   `tools/bench-444.mjs`（删除）、`tools/generate-444-pool-worker.mjs`、
   `tools/generate-444-pool.mjs`、`src/scramble/wca/puzzles/444/pool.js`、
   `tools/verify-444-pool.mjs`、`data/scramble-pools/444/*`、

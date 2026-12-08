@@ -9,7 +9,7 @@ import path from "node:path";
 
 import { decodeScrambleShard } from "../src/scramble/wca/puzzles/444/pool-format.js";
 import { validateScramble } from "../src/scramble/wca/rules.js";
-import { MOVE_NAMES as MOVE_NAMES_444 } from "../src/scramble/wca/puzzles/444/model.js";
+import { MOVE_NAMES as MOVE_NAMES_444 } from "../src/scramble/wca/puzzles/444/alphabet.js";
 import {
     WorkerRunner,
     assembleGeneratedShards,

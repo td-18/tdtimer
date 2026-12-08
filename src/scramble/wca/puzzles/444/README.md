@@ -13,7 +13,6 @@
 | `pool.js` | 按全局索引加载 20k 分片，校验 manifest、SHA-256 与字母表指纹 |
 | `pool-format.js` | TD44 v1 二进制分片编解码和严格校验 |
 | `alphabet.js` | 36 个动作的唯一字母表和 FNV-1a 指纹 |
-| `model.js` | 36 个外层/宽层动作与贴纸置换表；向后兼容地重导出 `MOVE_NAMES` |
 | `verify.js` | 不依赖离线求解器的独立贴纸模型校验 |
 | `three-phase-solver.js` | 仅用于离线生成 10k 池 / 基准，不被 provider、pool 或页面导入 |
 

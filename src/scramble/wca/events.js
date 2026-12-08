@@ -144,7 +144,7 @@ export const EVENTS = Object.freeze([
         nameZh: "四阶",
         scrambler: "444",
         legacyEventId: "444",
-        note: "本地离线随机状态池；仅供个人计时训练",
+        note: "本地三子阶段随机状态；首次未就绪读 200 条兜底池，仅供个人计时训练",
     }),
     defineEvent("555", {
         name: "5x5x5 Cube",

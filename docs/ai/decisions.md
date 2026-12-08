@@ -752,3 +752,38 @@
 - 影响：常规测试会多跑一次轻量源码扫描；数据不再靠人工记得更新。
 - 相关文件：`tools/build-arch-map.mjs`、`tests/arch-map-drift.test.mjs`、
   `data/arch-map.js`、`package.json`、`docs/ai/guards.md`。
+
+## 2026-12-08 四阶运行时改为三子阶段 + 200 条首把兜底池
+
+- 状态：已采纳（分支 `feat/444-three-phase`，未推送）
+- 背景：4x4 改用三子阶段求解器后，首次建表约 1.8–1.9 s，直接放在首把
+  路径上会明显卡顿；实测建表后堆 +45 MB、RSS +82 MB。现有 20,000 条
+  离线池首把虽快，但用户希望运行时使用本地随机状态求解器。
+- 决定：
+  - 正常路径改为三子阶段求解器：在现有打乱 worker 内嵌套 classic worker，
+    `importScripts` 加载 `vendor/cstimer-scramble/`；建表完成后缓存一条
+    warmup 打乱。
+  - 新增 200 条首把兜底池 `data/scramble-pools/444-first/`，沿用 TD44 v1
+    单分片格式，由三阶段求解器离线生成并逐条独立校验；运行时把同一分片
+    以 base64 内嵌到 `first-pool-data.js`，避免首把再发分片请求。
+  - 首把只在求解器未就绪时读 200 池；求解器已就绪则直接生成。后续请求
+    一律走求解器；失败或超时回退 20,000 条池，再失败交给 cubing.js。
+  - provider `init()` 只预取首把池，不启动建表；计时页首屏后 600 ms
+    预加载四阶 provider 模块和首把池，不启动三阶段建表，避免为没玩四阶
+    的用户常驻求解器内存。建表在首次生成后后台完成。
+  - 首把池只覆盖首次，不参与后续出乱。20k 池保留为故障兜底，正常路径
+    不再下载其分片。
+- 影响：
+  - 首把从约 1.8 s 建表变成约 9 KB 单分片读取；后续由本地 worker 生成，
+    通常 0.2–0.6 s，并会在第一把计时期间预取。
+  - 打乱 worker 内多一个求解器 worker，运行内存增加约 45–80 MB；嵌套
+    worker 与移动端内存需要在目标浏览器实测。
+  - vendor 代码进入运行时，GPLv3 声明同步更新；三阶段 worker 不参与
+    Node 测试，由本地服务浏览器实测覆盖。
+- 相关文件：`src/scramble/wca/puzzles/444/provider.js`、
+  `three-phase-worker.js`、`three-phase-client.js`、`first-pool.js`、
+  `first-pool-data.js`、`pool.js`、`src/timer-entry.js`、
+  `tools/generate-444-first-pool.mjs`、`tests/wca-444-first-pool.test.mjs`、
+  `tests/wca-444-provider.test.mjs`、`tests/wca-444-three-phase-client.test.mjs`、
+  `tests/data-ledger-drift.test.mjs`、`data/scramble-pools/444-first/*`、
+  `docs/ai/architecture.md`、`THIRD_PARTY_NOTICES.md`、`README.md`。

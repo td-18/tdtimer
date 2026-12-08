@@ -26,7 +26,7 @@ const BUILTINS = [
     },
     {
         id: "444",
-        algorithm: "personal-random-state-pool",
+        algorithm: "three-phase-random-state",
         load: () => import("./444/provider.js").then((m) => m.createFourByFourProvider),
     },
     {

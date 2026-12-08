@@ -108,7 +108,8 @@ docs/                 项目文档与 AI 文档库
 - 计时页只加载计时、成绩、打乱与平面状态图，不加载公式数据；蓝牙模块
   在首次点击蓝牙按钮、卡片打开时按需加载，不进入首屏主链路。
 - 计时页在 HTML 中低优先级 `modulepreload` 打乱 worker 启动包，首把打乱
-  直接复用缓存；各项目 provider 仍在选中项目时按需加载。
+  直接复用缓存；各项目 provider 仍在选中项目时按需加载。首屏后 600 ms
+  额外预加载四阶 provider 模块和 200 条首把池，不加载 vendor 或建表。
 - 公式页加载 `data/cuberoot.js`、`data/lsll.js`、`formulas.js` 和公式浏览模块，
   不加载计时、成绩或蓝牙。
 - 训练页加载公式数据、训练、计时和成绩，不加载 WCA worker；训练题由公式求逆生成。
@@ -300,13 +301,22 @@ node tools/fetch-lsll-full.mjs ap am f
 | CS / CSP | SQ1 形状 / 形状加配色 |
 | OBL | SQ1 顶层与底层排列 |
 
-## 4x4 个人计时随机状态池
+## 4x4 个人计时随机状态
 
-- 运行时 `puzzles/444/provider.js` 加载 `pool.js`；`pool.js` 只依赖
+- 正常路径：`provider.js` 在现有打乱 worker 内嵌套 classic worker，
+  `three-phase-worker.js` 用 `importScripts` 加载 `vendor/cstimer-scramble/`
+  并生成 444wca。首次建表约 1.8–1.9 s，之后单条约 0.2–0.6 s。
+- 首把兜底：求解器未就绪时，只让第一把读 200 条内嵌首把池
+  （`first-pool-data.js`，base64 约 12.6 KB；二进制分片与 manifest 在
+  `data/scramble-pools/444-first/` 作为校验台账保留）。provider `init()`
+  只预取该池，不启动建表；计时页首屏后 600 ms 预加载四阶 provider 和池。
+- 故障兜底：求解器失败或超时回退 20,000 条离线池，再失败交给 cubing.js。
+  20k 池不再出现在正常路径。
+- 20k 故障兜底：`puzzles/444/provider.js` 加载 `pool.js`；`pool.js` 只依赖
   `pool-format.js`、`alphabet.js` 和随机源，不导入 `solver.js` 或贴纸模型。
 - 四阶池包含 20,000 条离线随机状态打乱，拆为 20 个分片；每个分片 1,000 条，
   原始体积约 45–46 KB。
-- 第一次四阶打乱按全局随机索引只下载命中的分片；默认缓存全部 20 片，
+- 20k 兜底池第一次使用时按全局随机索引只下载命中的分片；默认缓存全部 20 片，
   整池原始字节实测 918,921 B。缓存保存原始视图与 `Uint32Array` 条目偏移，
   不再把每片 1,000 条 materialize 成 JS 数组。
 - 新默认不传上限（`DEFAULT_CACHE_LIMIT = CHUNK_COUNT`）跑 21,000 题实测：

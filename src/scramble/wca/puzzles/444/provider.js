@@ -1,30 +1,115 @@
-// SPDX-License-Identifier: GPL-3.0-only
+﻿// SPDX-License-Identifier: GPL-3.0-only
 //
 // 4x4x4 个人计时用随机状态打乱 provider。
 //
-// 运行时只读取离线验证过的随机状态池；分片不可用时交给 cubing.js。
-// 该随机池公开可下载，不适合正式 WCA 比赛。
+// 正常路径：三子阶段求解器在独立 worker 内建表并生成打乱。
+// 首次兜底：求解器尚未就绪时，只让第一把读取 200 条离线小池。
+// 故障兜底：求解器失败或超时后，回退到原有 20,000 条离线池；再失败
+// 交给 cubing.js。离线池公开可下载，不适合正式 WCA 比赛。
 
 import { createCodedError, ERROR_CODES } from "../../protocol.js";
 import { createFourByFourPool } from "./pool.js";
+import { createFirstScramblePool } from "./first-pool.js";
+import { createThreePhaseClient } from "./three-phase-client.js";
 
 export function createFourByFourProvider(options = {}) {
     const pool = options.pool || createFourByFourPool(options.poolOptions);
+    const firstPool = options.firstPool || createFirstScramblePool();
+    const solver = options.solver || createThreePhaseClient(options.solverOptions);
+    const log = options.logger || console;
     const meta = {
-        algorithm: "personal-random-state-pool",
+        algorithm: "three-phase-random-state",
         randomState: true,
         personalUseOnly: true,
         tableBuildMs: 0,
+        firstPoolMs: 0,
+        lastSource: null,
         minLength: null,
         maxLength: null,
         avgLength: null,
         retries: 0,
     };
 
+    let started = false;
+    let solverStartPromise = null;
+    let firstScramblePromise = null;
+    let firstHandled = false;
+
+    function startSolver() {
+        if (!solverStartPromise) {
+            solverStartPromise = Promise.resolve()
+                .then(() => solver.start())
+                .then(() => {
+                    if (Number.isFinite(solver.initMs)) meta.tableBuildMs = solver.initMs;
+                })
+                .catch((error) => {
+                    log.warn("[4x4 三子阶段] 初始化失败，后续走离线池", error);
+                });
+        }
+        return solverStartPromise;
+    }
+
+    function ensureStarted() {
+        if (started) return;
+        started = true;
+        if (solver.isReady()) {
+            startSolver();
+            return;
+        }
+        // 先让首把池请求出发，再建表：vendor 体积远大于首把池，
+        // 同时发请求会在串行网络上把首把池排在后面。
+        takeFirstScramble().finally(() => startSolver());
+    }
+
+    function takeFirstScramble() {
+        if (!firstScramblePromise) {
+            const startedAt = performance.now();
+            firstScramblePromise = Promise.resolve()
+                .then(() => firstPool.next())
+                .then((text) => String(text || "").trim())
+                .catch((error) => {
+                    log.warn("[4x4 首把池] 读取失败，改走求解器或 20k 池", error);
+                    return "";
+                })
+                .then((text) => {
+                    meta.firstPoolMs = performance.now() - startedAt;
+                    return text;
+                });
+        }
+        return firstScramblePromise;
+    }
+
+    async function nextScramble({ first }) {
+        if (first && !solver.isReady()) {
+            const fallback = await takeFirstScramble();
+            if (fallback) {
+                meta.lastSource = "first-pool";
+                return fallback;
+            }
+        }
+
+        try {
+            const text = await solver.generate();
+            if (text) {
+                meta.lastSource = "three-phase";
+                return text;
+            }
+        } catch (error) {
+            log.warn("[4x4 三子阶段] 生成失败，回退离线池", error);
+        }
+
+        const fallback = String((await pool.next()) || "").trim();
+        if (fallback) meta.lastSource = "pool";
+        return fallback;
+    }
+
     return {
         meta,
 
         async init() {
+            // 只预热首把池和 provider 模块，不启动建表；建表留到首次生成，
+            // 避免用户在计时页停留但没玩四阶时白占 30 MB 内存。
+            if (!solver.isReady()) takeFirstScramble();
             return meta;
         },
 
@@ -35,6 +120,8 @@ export function createFourByFourProvider(options = {}) {
                     `${event.id} 需要随机朝向，交给 legacy`
                 );
             }
+
+            ensureStarted();
 
             const scrambles = [];
             const seen = new Set();
@@ -47,7 +134,10 @@ export function createFourByFourProvider(options = {}) {
             try {
                 while (scrambles.length < count && attempts < maxAttempts) {
                     attempts++;
-                    const text = String(await pool.next() || "").trim();
+                    const isFirst = !firstHandled;
+                    if (isFirst) firstHandled = true;
+
+                    const text = await nextScramble({ first: isFirst });
                     if (!text) {
                         meta.retries++;
                         continue;
@@ -73,7 +163,7 @@ export function createFourByFourProvider(options = {}) {
             } catch (error) {
                 throw createCodedError(
                     ERROR_CODES.DELEGATE_LEGACY,
-                    "4x4 离线打乱池不可用，交给 cubing.js",
+                    "4x4 打乱生成失败，交给 cubing.js",
                     { cause: String(error) }
                 );
             }
@@ -81,7 +171,7 @@ export function createFourByFourProvider(options = {}) {
             if (scrambles.length !== count) {
                 throw createCodedError(
                     ERROR_CODES.DELEGATE_LEGACY,
-                    `4x4 离线打乱池没有返回 ${count} 条不重复打乱`
+                    `4x4 没有返回 ${count} 条不重复打乱`
                 );
             }
 

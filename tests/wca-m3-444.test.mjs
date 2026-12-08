@@ -7,23 +7,46 @@ import { ERROR_CODES } from "../src/scramble/wca/protocol.js";
 
 const SAMPLE = "Uw R U' R' Uw' F R' F' Rw U2 L' Dw";
 
-test("4x4 provider：优先使用离线随机状态池", async () => {
-    let calls = 0;
-    const provider = createFourByFourProvider({
-        pool: {
-            async next() {
-                calls++;
-                return SAMPLE;
-            },
+function createSolver({ ready = true, text = SAMPLE, fail = false } = {}) {
+    return {
+        initMs: 12,
+        async start() {},
+        isReady() {
+            return ready;
         },
+        async generate() {
+            if (fail) throw new Error("solver failed");
+            return text;
+        },
+    };
+}
+
+function createPool(values = [SAMPLE]) {
+    const queue = values.slice();
+    return {
+        calls: 0,
+        async next() {
+            this.calls++;
+            if (queue.length === 0) throw new Error("pool exhausted");
+            return queue.shift();
+        },
+    };
+}
+
+test("4x4 provider：优先使用三子阶段求解器", async () => {
+    const pool = createPool();
+    const provider = createFourByFourProvider({
+        pool,
+        firstPool: createPool(["FIRST"]),
+        solver: createSolver(),
     });
     const init = await provider.init();
-    assert.equal(init.algorithm, "personal-random-state-pool");
+    assert.equal(init.algorithm, "three-phase-random-state");
     assert.equal(init.randomState, true);
     assert.equal(init.personalUseOnly, true);
 
     const scrambles = await provider.generate({ count: 2 });
-    assert.equal(calls, 2);
+    assert.equal(pool.calls, 0);
     for (const text of scrambles) {
         assert.equal(validateScramble("444", text).ok, true);
     }
@@ -31,13 +54,12 @@ test("4x4 provider：优先使用离线随机状态池", async () => {
     assert.equal(provider.meta.maxLength, 12);
 });
 
-test("4x4 provider：池失败时交给 cubing.js 降级", async () => {
+test("4x4 provider：求解器和 20k 池都失败时交给 cubing.js 降级", async () => {
     const provider = createFourByFourProvider({
-        pool: {
-            async next() {
-                throw new Error("分片不可用");
-            },
-        },
+        pool: createPool([]),
+        firstPool: createPool([]),
+        solver: createSolver({ fail: true }),
+        logger: { warn() {} },
     });
     await assert.rejects(
         () => provider.generate({ count: 1 }),
@@ -47,7 +69,9 @@ test("4x4 provider：池失败时交给 cubing.js 降级", async () => {
 
 test("4x4 provider：4BLD 仍交给 legacy 随机朝向", async () => {
     const provider = createFourByFourProvider({
-        pool: { next: async () => SAMPLE },
+        pool: createPool(),
+        firstPool: createPool(),
+        solver: createSolver(),
     });
     await assert.rejects(
         () => provider.generate({
@@ -60,7 +84,9 @@ test("4x4 provider：4BLD 仍交给 legacy 随机朝向", async () => {
 
 test("4x4 provider：count=0 时统计值不出现 NaN", async () => {
     const provider = createFourByFourProvider({
-        pool: { next: async () => SAMPLE },
+        pool: createPool(),
+        firstPool: createPool(),
+        solver: createSolver(),
     });
     const scrambles = await provider.generate({ count: 0 });
     assert.deepEqual(scrambles, []);

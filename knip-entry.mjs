@@ -53,6 +53,7 @@ import { normalizeFormulaAlg } from "./src/algNotation.js";
 
 // Worker 入口
 import "./src/scramble/wca/worker.js";
+import "./src/scramble/wca/puzzles/444/three-phase-worker.js";
 
 void [
     COMMON_FAMILIES,

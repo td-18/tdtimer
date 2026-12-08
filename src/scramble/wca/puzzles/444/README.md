@@ -6,13 +6,31 @@
 
 | 文件 | 内容 |
 |---|---|
-| `provider.js` | 读取离线随机状态池；池失败时委托 cubing.js |
-| `pool.js` | 按全局索引加载分片，校验 manifest、SHA-256 与字母表指纹 |
+| `provider.js` | 三子阶段求解器 + 200 条首把兜底 + 20k 故障兜底 |
+| `three-phase-worker.js` | classic worker：加载 vendor、建表、生成 444wca |
+| `three-phase-client.js` | provider 侧 worker 封装：启动、超时、失败收口 |
+| `first-pool.js` | 200 条首把兜底池客户端，单分片 |
+| `pool.js` | 按全局索引加载 20k 分片，校验 manifest、SHA-256 与字母表指纹 |
 | `pool-format.js` | TD44 v1 二进制分片编解码和严格校验 |
 | `alphabet.js` | 36 个动作的唯一字母表和 FNV-1a 指纹 |
 | `model.js` | 36 个外层/宽层动作与贴纸置换表；向后兼容地重导出 `MOVE_NAMES` |
 | `verify.js` | 不依赖离线求解器的独立贴纸模型校验 |
-| `solver.js` | 仅用于离线生成池，不被 provider、pool 或页面导入 |
+| `solver.js` | 仅用于离线生成 20k 池，不被 provider、pool 或页面导入 |
+
+## 运行时路径
+
+- 正常出乱：`provider.js` 通过 `three-phase-client.js` 在现有打乱 worker 内
+  嵌套一个 classic worker；`three-phase-worker.js` 用 `importScripts` 加载
+  `vendor/cstimer-scramble/`，首次建表约 1.8–1.9 s，随后每把约 0.2–0.6 s。
+- 首把兜底：200 条首把池以 base64 内嵌在 `first-pool-data.js`，运行时不再
+  发 manifest / 分片请求；`data/scramble-pools/444-first/` 的二进制分片和
+  manifest 作为校验台账保留。provider `init()` 只预取首把池，不启动建表。
+- 预加载：计时页首屏后 600 ms 预加载四阶 provider 模块和首把池，不启动
+  三阶段建表，也不会为没玩四阶的用户常驻求解器内存。
+- 故障兜底：求解器失败或超时后，回退到 20,000 条离线池；再失败交给
+  cubing.js。20k 池不再出现在正常路径，只作为故障兜底保留。
+- 200 条首把池由三阶段求解器离线生成并逐条独立校验，只覆盖首次冷启动，
+  不参与后续出乱。
 
 标准池为 20,000 条随机状态打乱，拆成 20 个二进制分片，每片 1,000 条。
 运行时每把最多请求一个分片，默认缓存全部 20 片。整池原始字节仅
@@ -93,6 +111,11 @@ fetch / JSON 解析失败以及可选字段暂时缺失属于临时错误：结�
 ## 生成
 
 ```powershell
+# 200 条首把兜底池（默认 seed 20261208）
+npm run pool:generate-first
+node tools/generate-444-first-pool.mjs --count 200 --seed 20261208
+
+# 20,000 条完整池
 npm run pool:generate -- --seed 12345
 node tools/generate-444-pool.mjs `
   --pool-size 200 --chunk-size 100 --task-size 50 --workers 2 `
@@ -172,6 +195,13 @@ npm run test:444
 | 满池峰值 RSS（12 workers） | 2826.3 MB |
 | 求解器初始化 | 1395 ms |
 | 单条随机状态生成 | median 165 ms，p95 699 ms |
+| 三子阶段初始化（含首条，Node 26.13.1） | 1814–1931 ms；建表后堆 +45 MB、RSS +82 MB |
+| 三子阶段后续单条 | median 186–202 ms，p95 522–631 ms |
+| 200 条首把池 | 9,185 B（1 个分片）+ 12,566 B 内嵌数据模块 |
+| 浏览器本地：预加载完成后切四阶首把 | 约 155 ms，来源为首把池 |
+| 浏览器本地：预加载未完成时首把 | 约 1.5 s，主要是 provider 模块加载 |
+| 浏览器本地：首次生成后建表 | 2019.9 ms（后台完成，不阻塞首把） |
+| 浏览器本地：后续单把 | warmup 0.7 ms；再下一条约 219 ms |
 | 独立 `verifyScramble()` | 中位数 2.7 ms/条 |
 | 平均打乱长度 | 44.64 步 |
 | 运行时替换层 | 31.9 KB（含共享 `rng.js`；`pool.js` 本身 20.6 KB） |
@@ -236,8 +266,10 @@ npm run test:444
 node --test tests/wca-444-pool-real.test.mjs
 ```
 
-`test:444` 覆盖模型、块、中心、校验、池格式、池加载和生成器小池；
-真实池测试单独明确文件名，便于把发布校验和快速逻辑测试区分开。
+`test:444` 覆盖模型、块、中心、校验、池格式、池加载、生成器小池、
+200 条首把池数据和 provider 混合路径；真实池测试单独明确文件名，便于把
+发布校验和快速逻辑测试区分开。三阶段 worker 本身依赖浏览器 Worker 与
+`importScripts`，由本地服务浏览器实测覆盖，不放进 Node 测试。
 
 ## 许可
 

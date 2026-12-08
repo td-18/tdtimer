@@ -1,4 +1,4 @@
-import { state } from "./state.js";
+import { pList, state } from "./state.js";
 import { initNav, initPuzzleDropdown } from "./ui.js";
 import { initTimer } from "./timer.js";
 import { initRecordsUI, renderHist } from "./records.js";
@@ -80,6 +80,17 @@ initPuzzleDropdown(async (puzzle) => {
     renderHist();
 });
 
+// 四阶 provider 和 200 条首把池体积不大；页面空闲时提前加载，
+// 让首次切到四阶不再等 provider 模块和首把池。只加载模块与池数据，
+// 不启动三阶段建表，不占 30 MB 求解器内存。
+function preloadFourByFourSoon() {
+    const puzzle = pList.find((item) => item.key === "4x4x4");
+    if (!puzzle || state.puzzle.key === puzzle.key) return;
+    // 不阻塞首屏；600 ms 后再拉 provider 模块和首把池。
+    setTimeout(() => preloadLocalProvider(puzzle), 600);
+}
+
 renderHist();
 genScr();
 loadCubing();
+preloadFourByFourSoon();

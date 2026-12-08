@@ -60,6 +60,7 @@ src/
   training.js         训练分组、套选择与训练题生成
   sixStickerTraining.js 六格 PLL 观察专项训练
   cornerRecognitionTraining.js 角块识别专项训练
+  dualZbllTraining.js 双面 ZBLL 专项训练
   formulaSets.js      项目分组 / 套的元数据
   formulaFamilies.js  家族分类规则（ZBLL、COLL 等）
   algNotation.js      公式记号、视角与项目映射

@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-08",
-    "srcCount": 102,
-    "srcLoc": 28257,
-    "testCount": 61,
+    "srcCount": 103,
+    "srcLoc": 28826,
+    "testCount": 62,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 102 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 103 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -809,6 +809,15 @@ export const ARCH_MAP_DATA = {
             }
           },
           {
+            "label": "dualZbllTraining.js",
+            "note": "双面 ZBLL 专项训练",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/dualZbllTraining.js"
+            }
+          },
+          {
             "label": "视图模块",
             "note": "缩略图、平面图与 3D 降级",
             "kind": "formula",
@@ -1314,7 +1323,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/algInverse.js",
       "size": 739,
       "out": [],
-      "inDegree": 4
+      "inDegree": 5
     },
     {
       "file": "src/algNotation.js",
@@ -1361,7 +1370,18 @@ export const ARCH_MAP_DATA = {
       "file": "src/cubeThumb.js",
       "size": 26314,
       "out": [],
-      "inDegree": 6
+      "inDegree": 7
+    },
+    {
+      "file": "src/dualZbllTraining.js",
+      "size": 23293,
+      "out": [
+        "src/cubeThumb.js",
+        "src/algInverse.js",
+        "src/loadGuard.js",
+        "src/storage.js"
+      ],
+      "inDegree": 1
     },
     {
       "file": "src/flatCubeView.js",
@@ -1511,7 +1531,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/loadGuard.js",
       "size": 1003,
       "out": [],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/lsllLoader.js",
@@ -2088,7 +2108,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/storage.js",
       "size": 525,
       "out": [],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/timer-entry.js",
@@ -2115,13 +2135,14 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training-entry.js",
-      "size": 859,
+      "size": 949,
       "out": [
         "src/timer.js",
         "src/records.js",
         "src/training.js",
         "src/sixStickerTraining.js",
         "src/cornerRecognitionTraining.js",
+        "src/dualZbllTraining.js",
         "src/flatCubeView.js",
         "src/state.js"
       ],
@@ -2191,20 +2212,20 @@ export const ARCH_MAP_DATA = {
       11
     ],
     [
+      "src/cubeThumb.js",
+      7
+    ],
+    [
       "src/state.js",
       7
     ],
     [
-      "src/cubeThumb.js",
-      6
+      "src/algInverse.js",
+      5
     ],
     [
       "src/scramble/wca/puzzles/lib/perm.js",
       5
-    ],
-    [
-      "src/algInverse.js",
-      4
     ],
     [
       "src/flatCubeView.js",

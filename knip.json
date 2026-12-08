@@ -14,7 +14,8 @@
     "tools/native-333.mjs",
     "tools/serve.mjs",
     "tools/serve-brotli.mjs",
-    "tools/verify-444-scramble.mjs"
+    "tools/verify-444-scramble.mjs",
+    "tools/bench-444-three-phase.mjs"
   ],
   "ignoreExportsUsedInFile": true
 }

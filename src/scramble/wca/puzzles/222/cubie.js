@@ -12,7 +12,6 @@
 
 import { rankPerm, unrankPerm } from "../lib/perm.js";
 
-export const CORNER_NAMES = ["URF", "UFL", "ULB", "UBR", "DFR", "DLF", "DBL", "DRB"];
 export const FACE_NAMES = ["U", "R", "F", "D", "L", "B"];
 
 export const CANONICAL_STATE_COUNT = 3674160;
@@ -267,14 +266,6 @@ for (let index = 0; index < 729; index++) {
     ORI_DIGITS[index] = digits;
 }
 
-export function permIndexToPositions(permIndex) {
-    return PERM_POS[permIndex].slice();
-}
-
-export function oriIndexToDigits(oriIndex) {
-    return ORI_DIGITS[oriIndex].slice();
-}
-
 export function encodeCube(state) {
     const normalized = normalizeCube(state);
     const positions = new Array(7);
@@ -338,15 +329,6 @@ export function applyCanonicalMove(index, move) {
     for (let i = 0; i < 6; i++) nextOriIndex = nextOriIndex * 3 + nextOrientations[i];
 
     return rankPerm(nextPositions) * 729 + nextOriIndex;
-}
-
-export function randomCube(randomInt) {
-    if (typeof randomInt !== "function") {
-        throw new TypeError("randomCube 需要 randomInt(maxExclusive)");
-    }
-
-    // 均匀取一个规范状态，再解码回块级模型。
-    return decodeCube(randomInt(CANONICAL_STATE_COUNT));
 }
 
 export function movesToString(moves) {

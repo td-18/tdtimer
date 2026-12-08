@@ -189,10 +189,6 @@ export function moveInto(cube, move, out) {
     return multiply(cube, getMoveCubes()[move], out);
 }
 
-export function applyMove(cube, move) {
-    return moveInto(cube, move, new CubieCube());
-}
-
 export function applyMoves(cube, moves) {
     let current = cube.clone();
     let next = new CubieCube();

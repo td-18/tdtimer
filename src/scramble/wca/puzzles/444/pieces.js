@@ -176,16 +176,6 @@ for (let move = 0; move < MOVE_COUNT; move++) {
     }
 }
 
-function copyState(state) {
-    return {
-        cp: state.cp.slice(),
-        co: state.co.slice(),
-        wp: state.wp.slice(),
-        wo: state.wo.slice(),
-        ct: state.ct.slice(),
-    };
-}
-
 export function createSolvedPieces() {
     const cp = new Uint8Array(CORNER_COUNT);
     const co = new Uint8Array(CORNER_COUNT);
@@ -441,10 +431,6 @@ export function validatePieces(state) {
 
 export function isLegalPieces(state) {
     return validatePieces(state).ok;
-}
-
-export function clonePieces(state) {
-    return copyState(state);
 }
 
 export {

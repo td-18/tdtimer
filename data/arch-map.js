@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-08",
     "srcCount": 106,
-    "srcLoc": 21335,
+    "srcLoc": 21156,
     "testCount": 65,
     "guardCount": 19,
     "lockDeps": 138
@@ -1498,7 +1498,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/registry.js",
-      "size": 1675,
+      "size": 1478,
       "out": [
         "src/hardware/protocols/gan.js",
         "src/hardware/protocols/gan-timer.js",
@@ -1646,7 +1646,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/222/cubie.js",
-      "size": 12578,
+      "size": 12003,
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
@@ -1665,7 +1665,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/222/tables.js",
-      "size": 6530,
+      "size": 6432,
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js",
         "src/scramble/wca/puzzles/222/cubie.js"
@@ -1682,7 +1682,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/333/cubie.js",
-      "size": 12090,
+      "size": 11993,
       "out": [],
       "inDegree": 12
     },
@@ -1708,7 +1708,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/333/tables.js",
-      "size": 9508,
+      "size": 9443,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
@@ -1755,7 +1755,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/pieces.js",
-      "size": 16050,
+      "size": 15766,
       "out": [
         "src/scramble/wca/puzzles/444/model.js",
         "src/scramble/wca/puzzles/333/cubie.js"
@@ -1818,7 +1818,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/verify.js",
-      "size": 18386,
+      "size": 18211,
       "out": [],
       "inDegree": 0
     },
@@ -1864,7 +1864,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/clock/clock.js",
-      "size": 12270,
+      "size": 12132,
       "out": [],
       "inDegree": 1
     },
@@ -1899,7 +1899,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/lib/perm.js",
-      "size": 2675,
+      "size": 1466,
       "out": [],
       "inDegree": 5
     },
@@ -1921,7 +1921,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/pyra/cubie.js",
-      "size": 10447,
+      "size": 10154,
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
@@ -1940,7 +1940,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/pyra/tables.js",
-      "size": 4120,
+      "size": 4022,
       "out": [
         "src/scramble/wca/puzzles/pyra/cubie.js"
       ],
@@ -1956,7 +1956,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/skewb/cubie.js",
-      "size": 12321,
+      "size": 12008,
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
@@ -1975,7 +1975,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/skewb/tables.js",
-      "size": 4014,
+      "size": 3916,
       "out": [
         "src/scramble/wca/puzzles/skewb/cubie.js"
       ],
@@ -1993,7 +1993,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/sq1/sq1.js",
-      "size": 23639,
+      "size": 23461,
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
@@ -2001,7 +2001,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/rng.js",
-      "size": 2937,
+      "size": 2729,
       "out": [],
       "inDegree": 12
     },
@@ -2053,7 +2053,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/cases.js",
-      "size": 2642,
+      "size": 2437,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
@@ -2210,7 +2210,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/twistyView.js",
-      "size": 5401,
+      "size": 5339,
       "out": [
         "src/loadGuard.js",
         "src/cubeThumb.js"
@@ -2227,7 +2227,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/zbll/code.js",
-      "size": 15368,
+      "size": 15057,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js"

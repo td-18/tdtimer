@@ -24,14 +24,6 @@ export function caseFromFormula(formula) {
     return { source: movesToString(moves), moves, cube };
 }
 
-export function caseSummary(entry) {
-    return {
-        source: entry.source,
-        length: entry.moves.length,
-        solvedBySource: isSolved(applyMoves(entry.cube, entry.moves)),
-    };
-}
-
 // 动作串 -> 状态。空串表示复原态，方便“任意起止”里把一端留空。
 export function cubeFromText(text) {
     const source = String(text ?? "").trim();

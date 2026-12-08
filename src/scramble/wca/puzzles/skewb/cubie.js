@@ -21,7 +21,6 @@ export const FIXED_ORI_COUNT = 81;
 export const TWIST_ORI_COUNT = 27;
 export const INDEX_COUNT = CENTER_COUNT * CORNER_PERM_COUNT * FIXED_ORI_COUNT * TWIST_ORI_COUNT;
 export const REACHABLE_COUNT = 3149280;
-export const MIN_DISTANCE = 7;
 
 export const MOVE_NAMES = ["R", "U", "L", "B"];
 
@@ -250,22 +249,6 @@ export function decodeState(index) {
         fixed: FIXED_DIGITS[fixedIndex].slice(),
         twist: TWIST_DIGITS[twistIndex].slice(),
     };
-}
-
-export function centerPermTable() {
-    return CENTER_PERMS;
-}
-
-export function evenCornerPermTable() {
-    return EVEN_CORNER_PERMS;
-}
-
-export function fixedDigitTable() {
-    return FIXED_DIGITS;
-}
-
-export function twistDigitTable() {
-    return TWIST_DIGITS;
 }
 
 export function buildMoveTables() {

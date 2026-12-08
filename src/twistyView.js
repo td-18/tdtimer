@@ -80,10 +80,6 @@ export function loadTwisty(options = {}) {
     return loading;
 }
 
-export function getTwistyStatus() {
-    return status;
-}
-
 function genericCubeNetSVG(size = 108) {
     const colors = {
         U: "#ffffff",

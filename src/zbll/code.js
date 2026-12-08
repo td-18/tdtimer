@@ -331,16 +331,6 @@ export function describeEncoding(info) {
     };
 }
 
-// 给定状态，尝试 4 个 U 方向，返回所有能编码的结果（调试用）
-export function encodeCandidates(facelets) {
-    const out = [];
-    for (let t = 0; t < 4; t++) {
-        const info = encodeWithDirection(facelets, t);
-        if (info) out.push(info);
-    }
-    return out;
-}
-
 // 由公式还原它要解决的初始状态：
 // 公式是“把状态还原”，所以对复原魔方做逆公式，就得到初始状态。
 export function caseFacelets(alg) {

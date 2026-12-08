@@ -322,7 +322,3 @@ export function getTables(onProgress) {
     }
     return tablesPromise;
 }
-
-export function resetTables() {
-    tablesPromise = null;
-}

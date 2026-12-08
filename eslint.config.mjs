@@ -28,6 +28,8 @@ export default [
             "ai-docs/**",
             // csTimer 的 4x4 求解器，第三方遗留代码，不参与本项目风格清理。
             "src/scramble/wca/puzzles/444/solver.js",
+            // vendored 第三方代码（csTimer 四阶三子阶段求解器，见 vendor/cstimer-scramble/README.md）。
+            "vendor/**",
         ],
     },
     {

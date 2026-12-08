@@ -2,7 +2,7 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-07",
+    "generated": "2026-12-08",
     "srcCount": 102,
     "srcLoc": 28257,
     "testCount": 61,
@@ -1312,7 +1312,7 @@ export const ARCH_MAP_DATA = {
   "modules": [
     {
       "file": "src/algInverse.js",
-      "size": 758,
+      "size": 739,
       "out": [],
       "inDegree": 4
     },
@@ -1330,7 +1330,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/bld-entry.js",
-      "size": 16602,
+      "size": 16172,
       "out": [
         "src/bld/letterScheme.js",
         "src/bld/formulas.js"
@@ -1339,7 +1339,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/bld/formulas.js",
-      "size": 14486,
+      "size": 14114,
       "out": [],
       "inDegree": 1
     },
@@ -1359,13 +1359,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/cubeThumb.js",
-      "size": 27003,
+      "size": 26314,
       "out": [],
       "inDegree": 6
     },
     {
       "file": "src/flatCubeView.js",
-      "size": 1603,
+      "size": 1557,
       "out": [
         "src/cubeThumb.js"
       ],
@@ -1373,7 +1373,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formula-entry.js",
-      "size": 67,
+      "size": 64,
       "out": [
         "src/formula.js"
       ],
@@ -1381,7 +1381,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formula.js",
-      "size": 63954,
+      "size": 62482,
       "out": [
         "src/formulaSets.js",
         "src/formulaFamilies.js",
@@ -1409,25 +1409,25 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/aes.js",
-      "size": 6416,
+      "size": 6207,
       "out": [],
       "inDegree": 1
     },
     {
       "file": "src/hardware/codec/bit-reader.js",
-      "size": 1051,
+      "size": 1028,
       "out": [],
       "inDegree": 1
     },
     {
       "file": "src/hardware/codec/crc.js",
-      "size": 624,
+      "size": 607,
       "out": [],
       "inDegree": 1
     },
     {
       "file": "src/hardware/mac.js",
-      "size": 4162,
+      "size": 4052,
       "out": [
         "src/storage.js"
       ],
@@ -1435,7 +1435,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/profiles.js",
-      "size": 3952,
+      "size": 3838,
       "out": [
         "src/hardware/protocols/gan.js",
         "src/hardware/protocols/gan-timer.js"
@@ -1444,7 +1444,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/protocols/gan-timer.js",
-      "size": 3849,
+      "size": 3730,
       "out": [
         "src/hardware/codec/crc.js"
       ],
@@ -1452,7 +1452,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/protocols/gan.js",
-      "size": 21178,
+      "size": 20649,
       "out": [
         "src/hardware/aes.js",
         "src/hardware/codec/bit-reader.js",
@@ -1462,7 +1462,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/registry.js",
-      "size": 1675,
+      "size": 1632,
       "out": [
         "src/hardware/protocols/gan.js",
         "src/hardware/protocols/gan-timer.js",
@@ -1473,7 +1473,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/replay.js",
-      "size": 4301,
+      "size": 4188,
       "out": [
         "src/hardware/mac.js",
         "src/hardware/profiles.js"
@@ -1482,7 +1482,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/session.js",
-      "size": 15019,
+      "size": 14644,
       "out": [
         "src/hardware/transport.js",
         "src/hardware/registry.js",
@@ -1492,13 +1492,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/transport.js",
-      "size": 8805,
+      "size": 8583,
       "out": [],
       "inDegree": 3
     },
     {
       "file": "src/hardware/ui.js",
-      "size": 7893,
+      "size": 7682,
       "out": [
         "src/hardware/session.js",
         "src/hardware/transport.js",
@@ -1509,19 +1509,19 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/loadGuard.js",
-      "size": 1037,
+      "size": 1003,
       "out": [],
       "inDegree": 2
     },
     {
       "file": "src/lsllLoader.js",
-      "size": 4701,
+      "size": 4581,
       "out": [],
       "inDegree": 2
     },
     {
       "file": "src/main.js",
-      "size": 118,
+      "size": 116,
       "out": [],
       "inDegree": 0
     },
@@ -1543,7 +1543,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble.js",
-      "size": 10269,
+      "size": 9977,
       "out": [
         "src/state.js",
         "src/scramble/wca/index.js",
@@ -1564,7 +1564,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/events.js",
-      "size": 10740,
+      "size": 10380,
       "out": [],
       "inDegree": 4
     },
@@ -1604,7 +1604,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/providers.js",
-      "size": 1169,
+      "size": 1131,
       "out": [],
       "inDegree": 2
     },
@@ -1638,7 +1638,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/333/analyze.js",
-      "size": 4899,
+      "size": 4769,
       "out": [
         "src/scramble/wca/puzzles/333/tables.js"
       ],
@@ -1680,13 +1680,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/alphabet.js",
-      "size": 848,
+      "size": 819,
       "out": [],
       "inDegree": 2
     },
     {
       "file": "src/scramble/wca/puzzles/444/centers.js",
-      "size": 15587,
+      "size": 15104,
       "out": [
         "src/scramble/wca/puzzles/444/pieces.js"
       ],
@@ -1694,7 +1694,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/model.js",
-      "size": 10253,
+      "size": 9962,
       "out": [
         "src/scramble/wca/puzzles/444/alphabet.js"
       ],
@@ -1702,7 +1702,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/pieces.js",
-      "size": 16050,
+      "size": 15586,
       "out": [
         "src/scramble/wca/puzzles/444/model.js",
         "src/scramble/wca/puzzles/333/cubie.js"
@@ -1711,13 +1711,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/pool-format.js",
-      "size": 4768,
+      "size": 4642,
       "out": [],
       "inDegree": 1
     },
     {
       "file": "src/scramble/wca/puzzles/444/pool.js",
-      "size": 21615,
+      "size": 21063,
       "out": [
         "src/scramble/wca/rng.js",
         "src/scramble/wca/puzzles/444/alphabet.js",
@@ -1727,7 +1727,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/provider.js",
-      "size": 3456,
+      "size": 3361,
       "out": [
         "src/scramble/wca/protocol.js",
         "src/scramble/wca/puzzles/444/pool.js"
@@ -1736,7 +1736,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/random.js",
-      "size": 2148,
+      "size": 2078,
       "out": [
         "src/scramble/wca/rng.js",
         "src/scramble/wca/puzzles/444/pieces.js"
@@ -1751,7 +1751,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/verify.js",
-      "size": 18380,
+      "size": 17769,
       "out": [],
       "inDegree": 0
     },
@@ -1813,7 +1813,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/index.js",
-      "size": 5719,
+      "size": 5564,
       "out": [
         "src/scramble/wca/providers.js",
         "src/scramble/wca/puzzles/333/provider.js",
@@ -1949,7 +1949,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/worker.js",
-      "size": 10535,
+      "size": 10214,
       "out": [
         "src/scramble/wca/protocol.js",
         "src/scramble/wca/events.js",
@@ -1961,7 +1961,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/sixStickerTraining.js",
-      "size": 13667,
+      "size": 13331,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
@@ -2068,7 +2068,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/sq1Thumb.js",
-      "size": 21608,
+      "size": 21198,
       "out": [],
       "inDegree": 1
     },
@@ -2092,7 +2092,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer-entry.js",
-      "size": 2501,
+      "size": 2416,
       "out": [
         "src/state.js",
         "src/ui.js",
@@ -2106,7 +2106,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer.js",
-      "size": 7523,
+      "size": 7281,
       "out": [
         "src/state.js",
         "src/records.js"
@@ -2115,7 +2115,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training-entry.js",
-      "size": 884,
+      "size": 859,
       "out": [
         "src/timer.js",
         "src/records.js",
@@ -2129,7 +2129,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training.js",
-      "size": 10319,
+      "size": 10026,
       "out": [
         "src/state.js",
         "src/formulaSets.js",
@@ -2143,7 +2143,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/twistyView.js",
-      "size": 5401,
+      "size": 5257,
       "out": [
         "src/loadGuard.js",
         "src/cubeThumb.js"
@@ -2152,7 +2152,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/ui.js",
-      "size": 5313,
+      "size": 5167,
       "out": [
         "src/state.js"
       ],
@@ -2160,7 +2160,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/zbll/code.js",
-      "size": 15368,
+      "size": 15015,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js"
@@ -2169,7 +2169,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/zbll/main.js",
-      "size": 17692,
+      "size": 17236,
       "out": [
         "src/cubeThumb.js",
         "src/zbll/code.js"

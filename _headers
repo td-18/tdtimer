@@ -1,0 +1,14 @@
+# 静态资源缓存策略（Workers 静态资源与 Pages `_headers` 同格式）
+# 注意：HTML 必须保持 max-age=0，否则推送更新后浏览器拿不到新版本。
+
+/data/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/src/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.css
+  Cache-Control: public, max-age=604800
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate

@@ -28,6 +28,7 @@ import {
     missingCases,
     normalizeRecords,
     scheduleDualPick,
+    scrambleFromState,
     seenFromList,
     seenToList,
     shuffleNames,
@@ -84,6 +85,28 @@ test("合成状态与打乱公式应用结果逐贴纸一致", () => {
         const built = buildDualZbllScramble(caseA, caseB);
         const applied = applyAlgToFacelets(built.scramble, SOLVED_FACELETS);
         assert.equal(applied, built.combinedState, `${caseA.name} × ${caseB.name} 打乱结果应与合成一致`);
+    }
+});
+
+test("打乱由状态求解取逆：只含面转且还原出同一状态", () => {
+    const code = fs.readFileSync(
+        new URL("../vendor/cstimer-scramble/lib/min2phase.js", import.meta.url),
+        "utf8"
+    );
+    const solver = new Function(code + "\n;return min2phase;")();
+    assert.equal(scrambleFromState(SOLVED_FACELETS, null), "", "没有求解器时不生成打乱");
+
+    const step = Math.max(1, Math.floor(DB.cases.length / 6));
+    for (let i = 0; i < DB.cases.length; i += step) {
+        const caseA = DB.cases[i];
+        const caseB = DB.cases[(i + 137) % DB.cases.length];
+        const built = buildDualZbllScramble(caseA, caseB, solver);
+        assert.match(built.scramble, /^[URFDLB2' ]+$/, `${caseA.name} 打乱不应出现宽动作或中层转`);
+        assert.equal(
+            applyAlgToFacelets(built.scramble, SOLVED_FACELETS),
+            built.combinedState,
+            `${caseA.name} × ${caseB.name} 求解取逆后应还原出同一状态`
+        );
     }
 });
 

@@ -128,8 +128,9 @@ export function mergeDualState(topState, bottomState) {
 }
 
 // 一把双面题：打乱公式 + 合成状态 + 两层安装态。
-// 打乱公式逐段带转正尾巴，测试断言「公式应用结果 == 逐贴纸合成」。
-export function buildDualZbllScramble(caseA, caseB) {
+// 打乱优先用求解器：把合成状态解回还原态，再取逆，保证只有 URFDLB 面转，
+// 不出现宽动作、中层（M/S/E）和整体转体（x/y/z）。没有求解器时退回公式打乱。
+export function buildDualZbllScramble(caseA, caseB, solver) {
     const top = installWithOrientation(applyAlgToFacelets(invertAlg(caseA.alg), SOLVED_FACELETS));
     const bottom = installWithOrientation(
         applyAlgToFacelets("x2 " + invertAlg(caseB.alg) + " x2", SOLVED_FACELETS)
@@ -137,7 +138,9 @@ export function buildDualZbllScramble(caseA, caseB) {
     const topState = top.facelets;
     const bottomState = bottom.facelets;
     const bottomView = applyAlgToFacelets("x2", bottomState);
-    const scramble = [
+    const combinedState = mergeDualState(topState, bottomState);
+    const solved = scrambleFromState(combinedState, solver);
+    const scramble = solved || [
         invertAlg(caseA.alg),
         top.suffix,
         "x2",
@@ -145,8 +148,17 @@ export function buildDualZbllScramble(caseA, caseB) {
         "x2",
         bottom.suffix,
     ].filter(Boolean).join(" ");
-    const combinedState = mergeDualState(topState, bottomState);
     return { scramble, combinedState, topState, bottomState, bottomView };
+}
+
+// 状态 → 解法 → 取逆。解法只用面转，输出因此也不会带宽动作或中层转。
+export function scrambleFromState(state, solver) {
+    if (!solver || typeof solver.solve !== "function") return "";
+    const fd = String(state || "");
+    if (fd.length !== 54) return "";
+    const solution = String(solver.solve(fd.toUpperCase()) || "").replace(/\s+/g, " ").trim();
+    if (!solution) return "";
+    return invertAlg(solution).replace(/\s+/g, " ").trim();
 }
 
 // 三层约束检查（测试与自检共用）。
@@ -378,6 +390,22 @@ export function ensureZbllData(timeoutMs = 15000) {
     }), timeoutMs, "ZBLL 编码表");
 }
 
+// 动态加载 min2phase 求解器（cstimer 同款）：只用来把状态解回还原态。
+export function ensureMin2Phase(timeoutMs = 15000) {
+    const ready = () => window.min2phase && typeof window.min2phase.solve === "function";
+    if (ready()) return Promise.resolve(window.min2phase);
+    return settleWithin(new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "vendor/cstimer-scramble/lib/min2phase.js";
+        script.onload = () => {
+            if (ready()) resolve(window.min2phase);
+            else reject(new Error("打乱求解器加载异常"));
+        };
+        script.onerror = () => reject(new Error("打乱求解器加载失败"));
+        document.head.appendChild(script);
+    }), timeoutMs, "打乱求解器");
+}
+
 export function initDualZbllTrainingUI() {
     const modal = document.getElementById("specialTrainingModal");
     const openBtn = document.getElementById("btnSpecialTrain");
@@ -419,6 +447,7 @@ export function initDualZbllTrainingUI() {
 
     const state = {
         db: null,
+        solver: null,
         pool: [],
         current: null,
         slot: "top",
@@ -759,7 +788,7 @@ export function initDualZbllTrainingUI() {
         roundMs.last = 0;
         persistMeta();
 
-        const built = buildDualZbllScramble(caseA, caseB);
+        const built = buildDualZbllScramble(caseA, caseB, state.solver);
         state.current = { top: caseA, bottom: caseB, built };
 
         if (startView) startView.hidden = true;
@@ -832,12 +861,17 @@ export function initDualZbllTrainingUI() {
         if (notice) notice.textContent = "";
         if (!state.db) {
             if (notice) notice.textContent = "正在加载 ZBLL 编码表…";
-            ensureZbllData().then((db) => {
+            ensureZbllData().then(async (db) => {
                 state.db = db;
                 refreshScope();
                 updateSummaries();
                 showStart();
                 if (notice) notice.textContent = "";
+                // 求解器只影响打乱写法；加载失败就退回公式打乱，不挡训练。
+                state.solver = await ensureMin2Phase().catch(() => null);
+                if (!state.solver && notice) {
+                    notice.textContent = "打乱求解器加载失败，暂用公式打乱（可能含中层或双层转）";
+                }
             }).catch((error) => {
                 if (notice) notice.textContent = error.message || "ZBLL 编码表加载失败，请刷新重试";
             });

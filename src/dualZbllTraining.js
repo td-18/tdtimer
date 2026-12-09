@@ -752,8 +752,8 @@ export function initDualZbllTrainingUI() {
         if (state.mode === TIMING_FORMULA) {
             const isBottom = state.slot === "bottom";
             const item = isBottom ? bottom : top;
-            const view = isBottom ? built.bottomView : built.topState;
-            if (caseThumb) caseThumb.innerHTML = cubeThumbSVG(view, 180);
+            // 平面图直接用编码表里的标准状态，和公式库 / ZBLL 页画的是同一张。
+            if (caseThumb) caseThumb.innerHTML = cubeThumbSVG(item.state, 180, { forceFlat: true });
             if (caseCaption) caseCaption.textContent = `${item.pattern}（${item.name}）`;
             if (roundTag) {
                 roundTag.textContent = `第 ${isBottom ? 2 : 1} / 2 题 · ${item.pattern}`;

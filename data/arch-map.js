@@ -1374,7 +1374,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 39486,
+      "size": 39550,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",

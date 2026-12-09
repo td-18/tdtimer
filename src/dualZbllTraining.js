@@ -6,7 +6,8 @@
 //   - 中层 4 条棱恒为还原态；
 //   - 顶层不含底面色、底层不含顶面色（上下层各自只装自己的块）；
 //   - 打乱公式 = inv(顶层公式) x2 inv(底层公式) x2，应用结果与逐贴纸合成完全一致。
-// 调度用洗牌队列：抽完一轮再重洗，配合 localStorage 记录已练集合，尽量不重复。
+// 调度用洗牌队列：抽完一轮再重洗，配合 localStorage 记录已练集合，尽量不重复；
+// DNF 或明显偏慢的 case 会提高出题权重。
 
 import { applyAlgToFacelets, cubeNetSVG, cubeThumbSVG, SOLVED_FACELETS } from "./cubeThumb.js";
 import { invertAlg } from "./algInverse.js";
@@ -44,19 +45,19 @@ export const DUAL_ZBLL_KEYS = {
 // 编码表 7 个大类（cls 字段的真实取值）。
 export const DUAL_ZBLL_CLASSES = ["H", "Pi", "U", "T", "L", "S", "AS"];
 
-// 计时模式：按单条公式（顶层 / 底层各一条计时槽）或按整条打乱。
+// 计时模式：按单个状态（一把只练一个 case）/ 按整条打乱 / 不计时。
 export const TIMING_FORMULA = "formula";
 export const TIMING_SCRAMBLE = "scramble";
-export const TIMING_MODES = [TIMING_FORMULA, TIMING_SCRAMBLE];
+export const TIMING_NONE = "none";
+export const TIMING_MODES = [TIMING_FORMULA, TIMING_SCRAMBLE, TIMING_NONE];
 export const TIMING_LABELS = {
-    [TIMING_FORMULA]: "按单条公式",
-    [TIMING_SCRAMBLE]: "按整条打乱",
+    [TIMING_FORMULA]: "按单个状态计时",
+    [TIMING_SCRAMBLE]: "按整条打乱计时",
+    [TIMING_NONE]: "只看公式不计时",
 };
-export const TIMING_SLOT_LABELS = {
-    top: "顶层公式",
-    bottom: "底层公式",
-    all: "整条打乱",
-};
+
+// 单条成绩的惩罚标记。
+export const PENALTIES = ["", "p2", "dnf"];
 
 function safeRandom(random) {
     const value = Number(random());
@@ -158,27 +159,80 @@ export function checkDualState(facelets) {
     };
 }
 
+// 出题权重：默认 1；出现过 DNF 加 3；最近一次比该 case 最佳慢 25% 以上再加 1。
+// 「DNF 加权，慢的加一次」——只影响调度概率，不改训练规则与成绩。
+export function caseWeight(records = []) {
+    const list = Array.isArray(records) ? records : [];
+    let weight = 1;
+    if (list.some((record) => record && record.penalty === "dnf")) weight += 3;
+    const latest = list[0];
+    const valid = list.filter((record) => record && record.penalty !== "dnf");
+    if (latest && latest.penalty !== "dnf" && valid.length > 1) {
+        const best = Math.min(...valid.map(effectiveMs));
+        if (best > 0 && effectiveMs(latest) > best * 1.25) weight += 1;
+    }
+    return weight;
+}
+
+// 按 case 汇总出题权重，只返回需要加权的 case。
+export function buildWeights(records = []) {
+    const byName = new Map();
+    (Array.isArray(records) ? records : []).forEach((record) => {
+        if (!record || !record.name) return;
+        if (!byName.has(record.name)) byName.set(record.name, []);
+        byName.get(record.name).push(record);
+    });
+    const weights = {};
+    byName.forEach((list, name) => {
+        const weight = caseWeight(list);
+        if (weight > 1) weights[name] = weight;
+    });
+    return weights;
+}
+
+function weightOf(weights, name) {
+    const value = Number(weights && weights[name]);
+    return Number.isFinite(value) && value > 0 ? value : 1;
+}
+
+// 按权重不放回抽一个名字。
+function pickWeighted(names, weights, random) {
+    if (!names.length) return undefined;
+    let total = 0;
+    for (const name of names) total += weightOf(weights, name);
+    let point = safeRandom(random) * total;
+    let fallback = names[names.length - 1];
+    for (const name of names) {
+        fallback = name;
+        point -= weightOf(weights, name);
+        if (point < 0) return name;
+    }
+    return fallback;
+}
+
 // 调度：从洗牌队列抽两把不同的 case（顶 / 底各一）。
 // 队列空了就整池重洗；同把内顶层与底层不取同名 case。
-export function scheduleDualPick(queue, poolNames, random = Math.random) {
+// weights 只影响抽取顺序，不改变「抽完一轮再重洗」的覆盖性质。
+export function scheduleDualPick(queue, poolNames, random = Math.random, weights = {}) {
     if (!Array.isArray(poolNames) || !poolNames.length) {
         throw new Error("双面 ZBLL 题库为空");
     }
     let rest = Array.isArray(queue) ? queue.filter((name) => poolNames.includes(name)) : [];
     if (!rest.length) rest = shuffleNames(poolNames, random);
-    const top = rest.shift();
+    const top = pickWeighted(rest, weights, random);
+    const restAfterTop = rest.filter((name) => name !== top);
     if (poolNames.length === 1) {
-        return { top, bottom: top, queue: rest };
+        return { top, bottom: top, queue: [] };
     }
-    let bottomPool = rest.filter((name) => name !== top);
+    let bottomPool = restAfterTop;
     if (!bottomPool.length) {
         bottomPool = shuffleNames(poolNames.filter((name) => name !== top), random);
     }
-    const bottom = bottomPool[0];
+    const bottom = pickWeighted(bottomPool, weights, random);
     return {
         top,
         bottom,
-        queue: rest.filter((name) => name !== bottom),
+        queue: restAfterTop.filter((name) => name !== bottom),
     };
 }
 
@@ -211,18 +265,97 @@ export function formatClock(ms) {
     return `${minutes}:${secText}.${String(hundredths).padStart(2, "0")}`;
 }
 
-// 一条计时统计记录。
-export function buildTimingRecord(ts, mode, slot, ms, caseA, caseB) {
+// 一条成绩只归属一个 case——练公式时没人关心它出现在顶层还是底层。
+export function buildCaseRecord(ts, mode, ms, item, penalty = "") {
     return {
         ts: Number(ts) || 0,
         mode,
-        slot,
+        name: item.name,
+        pattern: item.pattern,
         ms: Math.max(0, Math.round(Number(ms) || 0)),
-        top: caseA.pattern,
-        bottom: caseB.pattern,
-        topName: caseA.name,
-        bottomName: caseB.name,
+        penalty: normalizePenalty(penalty),
     };
+}
+
+export function normalizePenalty(value) {
+    return PENALTIES.includes(value) ? value : "";
+}
+
+// 惩罚后的有效时间：+2 加两秒；DNF 记为 Infinity（不参与最佳）。
+export function effectiveMs(record) {
+    if (!record) return 0;
+    const ms = Math.max(0, Math.round(Number(record.ms) || 0));
+    if (record.penalty === "dnf") return Infinity;
+    if (record.penalty === "p2") return ms + 2000;
+    return ms;
+}
+
+export function penaltyLabel(record) {
+    if (!record || !record.penalty) return "";
+    return record.penalty === "dnf" ? "DNF" : "+2";
+}
+
+// 成绩展示文案：DNF 直接写 DNF，+2 展示加罚后的时间。
+export function formatRecordMs(record) {
+    if (!record) return formatClock(0);
+    const value = effectiveMs(record);
+    return Number.isFinite(value) ? formatClock(value) : "DNF";
+}
+
+// 旧结构（slot / top / bottom）→ 新结构：一条成绩一个 case。
+// formula 记录归属被计时的那个 case；scramble 记录同时计入顶、底两个 case。
+export function normalizeRecords(list = []) {
+    const out = [];
+    (Array.isArray(list) ? list : []).forEach((raw) => {
+        if (!raw || typeof raw !== "object") return;
+        if (raw.name && raw.pattern !== undefined) {
+            out.push({
+                ts: Number(raw.ts) || 0,
+                mode: TIMING_MODES.includes(raw.mode) ? raw.mode : TIMING_FORMULA,
+                name: String(raw.name),
+                pattern: String(raw.pattern),
+                ms: Math.max(0, Math.round(Number(raw.ms) || 0)),
+                penalty: normalizePenalty(raw.penalty),
+            });
+            return;
+        }
+        const ms = Math.max(0, Math.round(Number(raw.ms) || 0));
+        const ts = Number(raw.ts) || 0;
+        const penalty = normalizePenalty(raw.penalty);
+        if (raw.mode === TIMING_SCRAMBLE) {
+            if (raw.topName) out.push({ ts, mode: TIMING_SCRAMBLE, name: raw.topName, pattern: raw.top, ms, penalty });
+            if (raw.bottomName) out.push({ ts, mode: TIMING_SCRAMBLE, name: raw.bottomName, pattern: raw.bottom, ms, penalty });
+            return;
+        }
+        const name = raw.slot === "bottom" ? raw.bottomName : raw.topName;
+        const pattern = raw.slot === "bottom" ? raw.bottom : raw.top;
+        if (name) out.push({ ts, mode: TIMING_FORMULA, name, pattern, ms, penalty });
+    });
+    return out;
+}
+
+// 按 case 分组：每组给出次数、最佳、最近一次与 DNF 数。
+export function groupRecordsByCase(records = []) {
+    const groups = [];
+    const index = new Map();
+    (Array.isArray(records) ? records : []).forEach((record) => {
+        if (!record || !record.name) return;
+        let group = index.get(record.name);
+        if (!group) {
+            group = { name: record.name, pattern: record.pattern || "", records: [] };
+            index.set(record.name, group);
+            groups.push(group);
+        }
+        group.records.push(record);
+    });
+    groups.forEach((group) => {
+        const valid = group.records.filter((record) => record.penalty !== "dnf");
+        group.count = group.records.length;
+        group.dnfCount = group.count - valid.length;
+        group.best = valid.length ? Math.min(...valid.map(effectiveMs)) : null;
+        group.latest = group.records[0] || null;
+    });
+    return groups;
 }
 
 // 动态加载 ZBLL 编码表：训练页首屏不背这 120KB，进板块才注入。
@@ -254,39 +387,27 @@ export function initDualZbllTrainingUI() {
     if (!modal || !startBtn || !panel || !exitBtn) return;
 
     const classButtons = Array.from(panel.querySelectorAll("[data-dual-cls]"));
+    const modeButtons = Array.from(panel.querySelectorAll("[data-dual-mode]"));
     const scopeSummary = panel.querySelector("#dualScopeSummary");
     const progressSummary = panel.querySelector("#dualProgressSummary");
-    const nextBtn = panel.querySelector("#btnDualNext");
     const poolHint = panel.querySelector("#dualPoolHint");
-    const topThumb = panel.querySelector("#dualTopThumb");
-    const topCaption = panel.querySelector("#dualTopCaption");
-    const bottomThumb = panel.querySelector("#dualBottomThumb");
-    const bottomCaption = panel.querySelector("#dualBottomCaption");
-    const netThumb = panel.querySelector("#dualNetThumb");
-    const netCaption = panel.querySelector("#dualNetCaption");
+    const startView = panel.querySelector("#dualStart");
+    const runView = panel.querySelector("#dualRun");
+    const resultView = panel.querySelector("#dualResult");
+    const statsView = panel.querySelector("#dualStatsPanel");
+    const roundTag = panel.querySelector("#dualRoundTag");
+    const nextBtn = panel.querySelector("#btnDualNext");
+    const caseThumb = panel.querySelector("#dualCaseThumb");
+    const caseCaption = panel.querySelector("#dualCaseCaption");
     const scrambleText = panel.querySelector("#dualScrambleText");
-    const formulaModeBtn = panel.querySelector("[data-dual-timing='formula']");
-    const scrambleModeBtn = panel.querySelector("[data-dual-timing='scramble']");
-    const timerRows = {
-        top: panel.querySelector("[data-dual-slot='top']"),
-        bottom: panel.querySelector("[data-dual-slot='bottom']"),
-        all: panel.querySelector("[data-dual-slot='all']"),
-    };
-    const timerClocks = {
-        top: panel.querySelector("#dualClockTop"),
-        bottom: panel.querySelector("#dualClockBottom"),
-        all: panel.querySelector("#dualClockAll"),
-    };
-    const timerButtons = {
-        top: panel.querySelector("#btnDualTimerTop"),
-        bottom: panel.querySelector("#btnDualTimerBottom"),
-        all: panel.querySelector("#btnDualTimerAll"),
-    };
-    const missingList = panel.querySelector("#dualMissingList");
-    const missingSummary = panel.querySelector("#dualMissingSummary");
+    const clockBtn = panel.querySelector("#btnDualClock");
+    const clockHint = panel.querySelector("#dualClockHint");
+    const resultText = panel.querySelector("#dualResultText");
+    const viewStatsBtn = panel.querySelector("#btnDualViewStats");
+    const exitRoundBtn = panel.querySelector("#btnDualExitRound");
+    const closeStatsBtn = panel.querySelector("#btnDualCloseStats");
     const statsList = panel.querySelector("#dualStatsList");
     const clearStatsBtn = panel.querySelector("#btnDualClearStats");
-    const stage = panel.querySelector(".dualStage");
     const notice = panel.querySelector("#dualNotice");
 
     const normalBlocks = [
@@ -299,31 +420,36 @@ export function initDualZbllTrainingUI() {
         db: null,
         pool: [],
         current: null,
+        slot: "top",
+        mode: (() => {
+            const saved = safeLS.get(DUAL_ZBLL_KEYS.timing)[0];
+            return TIMING_MODES.includes(saved) ? saved : TIMING_FORMULA;
+        })(),
         scope: (() => {
             const saved = safeLS.get(DUAL_ZBLL_KEYS.scope)
                 .filter((cls) => DUAL_ZBLL_CLASSES.includes(cls));
             return saved.length ? saved : DUAL_ZBLL_CLASSES.slice();
         })(),
-        timing: (() => {
-            const saved = safeLS.get(DUAL_ZBLL_KEYS.timing)[0];
-            return TIMING_MODES.includes(saved) ? saved : TIMING_FORMULA;
-        })(),
         queue: safeLS.get(DUAL_ZBLL_KEYS.queue),
         seen: seenFromList(safeLS.get(DUAL_ZBLL_KEYS.seen)),
         count: Number(safeLS.get(DUAL_ZBLL_KEYS.count)[0]) || 0,
-        times: safeLS.get(DUAL_ZBLL_KEYS.times),
+        times: normalizeRecords(safeLS.get(DUAL_ZBLL_KEYS.times)),
+        lastMs: 0,
     };
-    if (!Array.isArray(state.times)) state.times = [];
 
     let running = null;
     let ticker = null;
 
     const persistMeta = () => {
         safeLS.set(DUAL_ZBLL_KEYS.scope, state.scope);
-        safeLS.set(DUAL_ZBLL_KEYS.timing, [state.timing]);
+        safeLS.set(DUAL_ZBLL_KEYS.timing, [state.mode]);
         safeLS.set(DUAL_ZBLL_KEYS.queue, state.queue);
         safeLS.set(DUAL_ZBLL_KEYS.seen, seenToList(state.seen));
         safeLS.set(DUAL_ZBLL_KEYS.count, [state.count]);
+    };
+
+    const persistTimes = () => {
+        safeLS.set(DUAL_ZBLL_KEYS.times, state.times);
     };
 
     const refreshScope = () => {
@@ -344,46 +470,82 @@ export function initDualZbllTrainingUI() {
             poolHint.hidden = state.pool.length >= 2;
             poolHint.textContent = "所选范围至少需要 2 个 case 才能组成一把双面题";
         }
-        if (nextBtn) nextBtn.disabled = state.pool.length < 2;
-    };
-
-    const renderMissing = () => {
-        if (!missingList || !missingSummary) return;
-        const rest = missingCases(state.pool, state.seen);
-        missingSummary.textContent = rest.length
-            ? `本范围还有 ${rest.length} 个 case 没出过题`
-            : "本范围所有 case 都已出过题，队列重新洗牌继续练";
-        missingList.replaceChildren();
-        rest.forEach((item) => {
-            const row = document.createElement("li");
-            row.textContent = `${item.pattern} · ${item.name}`;
-            missingList.appendChild(row);
+        modeButtons.forEach((button) => {
+            const on = button.dataset.dualMode === state.mode;
+            button.classList.toggle("active", on);
+            button.setAttribute("aria-pressed", String(on));
         });
+        if (nextBtn) nextBtn.disabled = state.pool.length < 2;
     };
 
     const renderStats = () => {
         if (!statsList) return;
         statsList.replaceChildren();
-        if (!state.times.length) {
-            const empty = document.createElement("li");
+        const groups = groupRecordsByCase(state.times);
+        if (!groups.length) {
+            const empty = document.createElement("p");
             empty.className = "dualStatsEmpty";
             empty.textContent = "还没有计时记录";
             statsList.appendChild(empty);
             return;
         }
-        state.times.forEach((record) => {
-            const row = document.createElement("li");
-            const when = new Date(record.ts);
-            const stamp = `${when.getMonth() + 1}-${String(when.getDate()).padStart(2, "0")} `
-                + `${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}`;
-            const slotText = record.mode === TIMING_FORMULA ? (TIMING_SLOT_LABELS[record.slot] || record.slot) : TIMING_SLOT_LABELS.all;
-            row.textContent = `${stamp} · ${slotText} · ${formatClock(record.ms)} · ${record.top} × ${record.bottom}`;
-            statsList.appendChild(row);
+        groups.forEach((group) => {
+            const card = document.createElement("section");
+            card.className = "dualCaseGroup";
+            const head = document.createElement("div");
+            head.className = "dualCaseHead";
+            const title = document.createElement("strong");
+            title.textContent = group.pattern ? `${group.pattern}（${group.name}）` : group.name;
+            const meta = document.createElement("span");
+            const best = group.best === null ? "—" : formatClock(group.best);
+            meta.textContent = `${group.count} 次 · 最佳 ${best}`
+                + (group.dnfCount ? ` · DNF ${group.dnfCount}` : "");
+            head.append(title, meta);
+            card.appendChild(head);
+
+            const list = document.createElement("ol");
+            list.className = "dualRecordList";
+            group.records.forEach((record) => {
+                list.appendChild(renderRecordRow(record));
+            });
+            card.appendChild(list);
+            statsList.appendChild(card);
         });
     };
 
-    const setClock = (slot, text) => {
-        if (timerClocks[slot]) timerClocks[slot].textContent = text;
+    const renderRecordRow = (record) => {
+        const row = document.createElement("li");
+        row.className = "dualRecordRow";
+        if (record.penalty) row.dataset.penalty = record.penalty;
+
+        const when = new Date(record.ts);
+        const stamp = document.createElement("span");
+        stamp.className = "dualRecordStamp";
+        stamp.textContent = `${when.getMonth() + 1}-${String(when.getDate()).padStart(2, "0")} `
+            + `${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}`;
+
+        const value = document.createElement("span");
+        value.className = "dualRecordValue";
+        value.textContent = formatRecordMs(record);
+
+        const actions = document.createElement("span");
+        actions.className = "dualRecordActions";
+        [["p2", "+2"], ["dnf", "DNF"], ["", "清除"]].forEach(([penalty, label]) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "dualPenaltyBtn";
+            button.textContent = label;
+            button.classList.toggle("active", record.penalty === penalty);
+            button.addEventListener("click", () => {
+                record.penalty = penalty;
+                persistTimes();
+                renderStats();
+            });
+            actions.appendChild(button);
+        });
+
+        row.append(stamp, value, actions);
+        return row;
     };
 
     const stopTicker = () => {
@@ -393,98 +555,136 @@ export function initDualZbllTrainingUI() {
         }
     };
 
-    const stopTimer = () => {
-        if (!running) return;
-        stopTicker();
-        const { slot, start } = running;
-        const ms = Date.now() - start;
-        setClock(slot, formatClock(ms));
-        const btn = timerButtons[slot];
-        if (btn) btn.textContent = "开始";
-        running = null;
-        refreshTimerButtons();
-        if (state.current && state.db) {
-            const record = buildTimingRecord(Date.now(), state.timing, slot, ms, state.current.top, state.current.bottom);
-            state.times.unshift(record);
-            safeLS.set(DUAL_ZBLL_KEYS.times, state.times);
-            renderStats();
-        }
+    const setClock = (text) => {
+        if (clockBtn) clockBtn.textContent = text;
     };
 
-    const startTimer = (slot) => {
-        if (running || !state.current) return;
-        running = { slot, start: Date.now() };
-        if (timerButtons[slot]) timerButtons[slot].textContent = "停止";
-        refreshTimerButtons();
-        setClock(slot, formatClock(0));
+    const stopClock = () => {
+        if (!running) return;
+        stopTicker();
+        const ms = performance.now() - running.start;
+        running = null;
+        if (clockBtn) clockBtn.classList.remove("running");
+        state.lastMs = ms;
+        recordResult(ms);
+        showResult(ms);
+    };
+
+    const startClock = () => {
+        if (state.mode === TIMING_NONE || !state.current) return;
+        running = { start: performance.now() };
+        if (clockBtn) {
+            clockBtn.classList.add("running");
+            clockBtn.textContent = formatClock(0);
+        }
+        if (clockHint) clockHint.textContent = "点击数字或按空格停表";
         stopTicker();
         ticker = setInterval(() => {
             if (!running) return;
-            setClock(slot, formatClock(Date.now() - running.start));
+            setClock(formatClock(performance.now() - running.start));
         }, 50);
     };
 
-    const refreshTimerButtons = () => {
-        const slots = state.timing === TIMING_FORMULA ? ["top", "bottom"] : ["all"];
-        Object.keys(timerButtons).forEach((slot) => {
-            const btn = timerButtons[slot];
-            if (!btn) return;
-            const visible = slots.includes(slot);
-            const row = timerRows[slot];
-            if (row) row.hidden = !visible;
-            btn.disabled = !state.current || Boolean(running && running.slot !== slot);
-        });
-    };
-
-    const toggleTimer = (slot) => {
-        if (running && running.slot === slot) {
-            stopTimer();
+    const recordResult = (ms) => {
+        if (!state.current) return;
+        const { top, bottom } = state.current;
+        const ts = Date.now();
+        if (state.mode === TIMING_SCRAMBLE) {
+            state.times.unshift(buildCaseRecord(ts, TIMING_SCRAMBLE, ms, top));
+            state.times.unshift(buildCaseRecord(ts, TIMING_SCRAMBLE, ms, bottom));
+        } else if (state.mode === TIMING_FORMULA) {
+            const item = state.slot === "bottom" ? bottom : top;
+            state.times.unshift(buildCaseRecord(ts, TIMING_FORMULA, ms, item));
+        } else {
             return;
         }
-        startTimer(slot);
+        persistTimes();
     };
 
-    const renderQuestion = () => {
+    const showResult = (ms) => {
+        if (runView) runView.hidden = true;
+        if (resultView) resultView.hidden = false;
+        if (resultText) {
+            const names = state.current
+                ? `${state.current.top.pattern} × ${state.current.bottom.pattern}`
+                : "";
+            resultText.textContent = `${formatClock(ms)} · ${names}`;
+        }
+    };
+
+    const renderCase = () => {
+        if (!state.current) return;
+        const { top, bottom, built } = state.current;
+        if (state.mode === TIMING_FORMULA) {
+            const isBottom = state.slot === "bottom";
+            const item = isBottom ? bottom : top;
+            const view = isBottom ? built.bottomView : built.topState;
+            if (caseThumb) caseThumb.innerHTML = cubeThumbSVG(view, 180);
+            if (caseCaption) caseCaption.textContent = `${item.pattern}（${item.name}）`;
+            if (roundTag) roundTag.textContent = `本题：${item.pattern}`;
+        } else {
+            if (caseThumb) caseThumb.innerHTML = cubeNetSVG(built.combinedState, 280);
+            if (caseCaption) {
+                caseCaption.textContent = `${top.pattern}（${top.name}） × ${bottom.pattern}（${bottom.name}）`;
+            }
+            if (roundTag) roundTag.textContent = "整条打乱";
+        }
+        if (scrambleText) scrambleText.textContent = built.scramble;
+    };
+
+    const startRound = () => {
         if (!state.db || state.pool.length < 2) return;
-        if (running) stopTimer();
+        if (running) stopClock();
         const poolNames = state.pool.map((item) => item.name);
-        const pick = scheduleDualPick(state.queue, poolNames);
+        const weights = buildWeights(state.times);
+        const pick = scheduleDualPick(state.queue, poolNames, Math.random, weights);
         state.queue = pick.queue;
         const byName = new Map(state.pool.map((item) => [item.name, item]));
         const caseA = byName.get(pick.top);
         const caseB = byName.get(pick.bottom);
+        if (!caseA || !caseB) return;
         state.count += 1;
         state.seen[caseA.name] = (state.seen[caseA.name] || 0) + 1;
         state.seen[caseB.name] = (state.seen[caseB.name] || 0) + 1;
+        state.slot = state.slot === "top" ? "bottom" : "top";
         persistMeta();
 
         const built = buildDualZbllScramble(caseA, caseB);
-        state.current = { top: caseA, bottom: caseB, ...built };
+        state.current = { top: caseA, bottom: caseB, built };
 
-        if (topThumb) topThumb.innerHTML = cubeThumbSVG(built.topState, 150);
-        if (bottomThumb) bottomThumb.innerHTML = cubeThumbSVG(built.bottomView, 150);
-        if (netThumb) netThumb.innerHTML = cubeNetSVG(built.combinedState, 260);
-        if (topCaption) topCaption.textContent = `顶层 ${caseA.pattern}（${caseA.name}）`;
-        if (bottomCaption) bottomCaption.textContent = `底层 ${caseB.pattern}（${caseB.name}，翻面视角）`;
-        if (netCaption) netCaption.textContent = "整把打乱状态（核对用）";
-        if (scrambleText) scrambleText.textContent = built.scramble;
+        if (startView) startView.hidden = true;
+        if (resultView) resultView.hidden = true;
+        if (statsView) statsView.hidden = true;
+        if (runView) runView.hidden = false;
         if (notice) notice.textContent = "";
-        if (stage) stage.hidden = false;
-
-        Object.keys(timerClocks).forEach((slot) => setClock(slot, formatClock(0)));
-        refreshTimerButtons();
+        renderCase();
+        setClock(formatClock(0));
         updateSummaries();
-        renderMissing();
+        if (state.mode === TIMING_NONE) {
+            if (clockBtn) clockBtn.hidden = true;
+            if (clockHint) clockHint.textContent = "不计时模式：看完点「下一把」";
+        } else {
+            if (clockBtn) clockBtn.hidden = false;
+            startClock();
+        }
     };
 
-    const setTimingMode = (mode) => {
+    const showStart = () => {
+        if (running) stopClock();
+        if (startView) startView.hidden = false;
+        if (runView) runView.hidden = true;
+        if (resultView) resultView.hidden = true;
+        if (statsView) statsView.hidden = true;
+        state.current = null;
+        updateSummaries();
+    };
+
+    const setMode = (mode) => {
         if (!TIMING_MODES.includes(mode)) return;
-        if (running) stopTimer();
-        state.timing = mode;
-        safeLS.set(DUAL_ZBLL_KEYS.timing, [mode]);
-        if (formulaModeBtn) formulaModeBtn.classList.toggle("active", mode === TIMING_FORMULA);
-        if (scrambleModeBtn) scrambleModeBtn.classList.toggle("active", mode === TIMING_SCRAMBLE);
-        refreshTimerButtons();
+        state.mode = mode;
+        persistMeta();
+        updateSummaries();
+        startRound();
     };
 
     const setScopeFromButtons = () => {
@@ -500,8 +700,7 @@ export function initDualZbllTrainingUI() {
         });
         refreshScope();
         updateSummaries();
-        renderMissing();
-        if (state.pool.length >= 2) renderQuestion();
+        if (!startView || startView.hidden) showStart();
     };
 
     const closeModal = () => {
@@ -513,26 +712,26 @@ export function initDualZbllTrainingUI() {
         closeModal();
         normalBlocks.forEach((block) => { block.hidden = true; });
         panel.hidden = false;
-        updateSummaries();
-        renderMissing();
-        renderStats();
-        setTimingMode(state.timing);
+        if (notice) notice.textContent = "";
         if (!state.db) {
             if (notice) notice.textContent = "正在加载 ZBLL 编码表…";
             ensureZbllData().then((db) => {
                 state.db = db;
                 refreshScope();
-                if (notice) notice.textContent = "";
                 updateSummaries();
-                renderMissing();
-                renderQuestion();
+                showStart();
+                if (notice) notice.textContent = "";
             }).catch((error) => {
                 if (notice) notice.textContent = error.message || "ZBLL 编码表加载失败，请刷新重试";
             });
+        } else {
+            updateSummaries();
+            showStart();
         }
     };
 
     const hideSpecial = () => {
+        if (running) stopClock();
         panel.hidden = true;
         normalBlocks.forEach((block) => { block.hidden = false; });
     };
@@ -543,24 +742,50 @@ export function initDualZbllTrainingUI() {
         button.setAttribute("aria-pressed", String(on));
         button.addEventListener("click", setScopeFromButtons);
     });
+    modeButtons.forEach((button) => {
+        button.addEventListener("click", () => setMode(button.dataset.dualMode));
+    });
     startBtn.addEventListener("click", showSpecial);
     exitBtn.addEventListener("click", hideSpecial);
-    if (nextBtn) nextBtn.addEventListener("click", renderQuestion);
-    if (formulaModeBtn) formulaModeBtn.addEventListener("click", () => setTimingMode(TIMING_FORMULA));
-    if (scrambleModeBtn) scrambleModeBtn.addEventListener("click", () => setTimingMode(TIMING_SCRAMBLE));
-    if (timerButtons.top) timerButtons.top.addEventListener("click", () => toggleTimer("top"));
-    if (timerButtons.bottom) timerButtons.bottom.addEventListener("click", () => toggleTimer("bottom"));
-    if (timerButtons.all) timerButtons.all.addEventListener("click", () => toggleTimer("all"));
+    if (nextBtn) nextBtn.addEventListener("click", () => { if (state.db) startRound(); });
+    if (clockBtn) clockBtn.addEventListener("click", stopClock);
+    if (viewStatsBtn) {
+        viewStatsBtn.addEventListener("click", () => {
+            if (resultView) resultView.hidden = true;
+            if (statsView) statsView.hidden = false;
+            renderStats();
+        });
+    }
+    if (closeStatsBtn) {
+        closeStatsBtn.addEventListener("click", () => {
+            if (statsView) statsView.hidden = true;
+            if (resultView) resultView.hidden = false;
+        });
+    }
+    if (exitRoundBtn) exitRoundBtn.addEventListener("click", hideSpecial);
     if (clearStatsBtn) {
         clearStatsBtn.addEventListener("click", () => {
             if (!state.times.length) return;
             if (!window.confirm("清空全部双面 ZBLL 计时记录？")) return;
             state.times = [];
-            safeLS.set(DUAL_ZBLL_KEYS.times, state.times);
+            persistTimes();
             renderStats();
         });
     }
-    if (stage) stage.hidden = true;
 
-    refreshTimerButtons();
+    // 空格停表：只在面板可见时接管，避免和主页计时器的空格冲突。
+    document.addEventListener("keydown", (event) => {
+        if (event.code !== "Space" || panel.hidden || !running) return;
+        const target = event.target;
+        if (target && typeof target.closest === "function" &&
+            target.closest('input,textarea,select,[contenteditable="true"]')) return;
+        event.preventDefault();
+        if (event.repeat) return;
+        stopClock();
+    });
+
+    if (resultView) resultView.hidden = true;
+    if (runView) runView.hidden = true;
+    if (statsView) statsView.hidden = true;
+    updateSummaries();
 }

@@ -827,3 +827,29 @@
   `tests/wca-444-verify.test.mjs`、`tests/wca-444-pool.test.mjs`、
   `tests/wca-444-pool-real.test.mjs`、`tests/wca-444-pool-generator.test.mjs`、
   444 / WCA README、`docs/ai/architecture.md`、`THIRD_PARTY_NOTICES.md`。
+
+## 2026-12-09 双面 ZBLL 训练改为进入即计时、按 case 记成绩
+
+- 状态：已采纳
+- 背景：原面板把顶层图、底层图、整把网图和打乱公式平铺，计时区是「顶层公式 /
+  底层公式 / 整条打乱」三行小按钮，要手动选槽才开始。用户要求排版重做：进入即
+  计时，上层只给打乱，下层给图与编码；进入前先选练法（单状态 / 整条打乱 / 只看
+  公式不计时）；结束后给「查看成绩」和「退出」，点查看才展示成绩，成绩按状态给
+  并可标 +2 / DNF；标记要影响后面的出题频率。
+- 决定：
+  - 面板拆成三屏：模式选择（含大类范围）→ 训练（上层打乱、下层图 + 编码、单个
+    大数字计时）→ 结算（查看成绩 / 退出）。
+  - 三种模式：`formula` 一把只练一个 case，顶层 / 底层轮流；`scramble` 一把一笔；
+    `none` 不计时、不记录成绩，只给打乱和状态。
+  - 成绩记录改成「一条成绩只归属一个 case」：`{ts, mode, name, pattern, ms,
+    penalty}`；`scramble` 模式的一笔同时记到这把里的两个 case，统计时按 case 汇总。
+  - 单条成绩可标 `+2` / `DNF`：+2 计入 2 秒，DNF 不参与最佳但保留次数。
+  - 出题权重：出现过 DNF 的 case 权重 +3，最近一次比该 case 最佳慢 25% 以上的
+    再 +1；只改 `scheduleDualPick` 的抽取顺序，不改「抽完一轮再重洗」的覆盖性质。
+  - 旧 `slot / top / bottom` 结构在读取时迁移成新结构（`normalizeRecords`），
+    不改 localStorage key。
+  - 面板可见时主计时器忽略空格与点击，避免两套计时抢事件。
+- 影响：普通训练、计时页、成绩与旧 key 不变；旧双面成绩读入后自动转换。
+  `none` 模式不写成绩，但仍计入「已出」与已练集合。
+- 相关文件：`training.html`、`src/dualZbllTraining.js`、`src/timer.js`、
+  `styles.css`、`tests/dual-zbll-training.test.mjs`、`data/arch-map.js`。

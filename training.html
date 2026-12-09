@@ -92,12 +92,15 @@
             <div>
                 <p class="sixStickerEyebrow">专项训练</p>
                 <h2 id="dualZbllTitle">双面 ZBLL 训练</h2>
-                <p>一把打乱装两道题：顶层与底层各藏一个 ZBLL case，中层不动、上下层互不混色，打乱一次练两把。</p>
+                <p>一把打乱同时装进顶层与底层各一个 ZBLL case，中层不动、上下层互不混色。进入即计时，成绩按 case 记录。</p>
             </div>
             <button type="button" id="btnExitDualZbll" class="sixStickerExit">返回普通训练</button>
         </div>
 
-        <div class="dualControls">
+        <p id="dualNotice" class="sixStickerFeedback" role="status" aria-live="polite"></p>
+
+        <!-- 进入前：选范围与练法 -->
+        <div id="dualStart" class="dualStart">
             <div class="dualClassRow" role="group" aria-label="选择 ZBLL 大类">
                 <button type="button" data-dual-cls="H">H</button>
                 <button type="button" data-dual-cls="Pi">Pi</button>
@@ -107,73 +110,67 @@
                 <button type="button" data-dual-cls="S">S</button>
                 <button type="button" data-dual-cls="AS">AS</button>
             </div>
-            <div class="dualActions">
-                <button type="button" id="btnDualNext" class="sixNextBtn">下一把</button>
+            <div class="dualStatusRow">
+                <span id="dualScopeSummary"></span>
+                <span id="dualProgressSummary"></span>
+            </div>
+            <p id="dualPoolHint" class="sixStickerFeedback" hidden></p>
+
+            <div class="dualModePick" role="group" aria-label="训练模式">
+                <button type="button" class="dualModeOption" data-dual-mode="formula">
+                    <strong>按单个状态计时</strong>
+                    <span>一把只练一个 case，顶层 / 底层轮流，成绩记到该 case。</span>
+                </button>
+                <button type="button" class="dualModeOption" data-dual-mode="scramble">
+                    <strong>按整条打乱计时</strong>
+                    <span>一把一笔，成绩同时计入这把里的两个 case。</span>
+                </button>
+                <button type="button" class="dualModeOption" data-dual-mode="none">
+                    <strong>只看公式，不计时</strong>
+                    <span>只给打乱和状态，用来背公式、核对编码。</span>
+                </button>
             </div>
         </div>
 
-        <p id="dualNotice" class="sixStickerFeedback" role="status" aria-live="polite"></p>
-        <p id="dualPoolHint" class="sixStickerFeedback" hidden></p>
-        <div class="dualStatusRow">
-            <span id="dualScopeSummary"></span>
-            <span id="dualProgressSummary"></span>
-        </div>
-
-        <div class="dualStage">
-            <div class="dualCards">
-                <figure class="dualCard">
-                    <div id="dualTopThumb" class="dualThumb"></div>
-                    <figcaption id="dualTopCaption"></figcaption>
-                </figure>
-                <figure class="dualCard">
-                    <div id="dualBottomThumb" class="dualThumb"></div>
-                    <figcaption id="dualBottomCaption"></figcaption>
-                </figure>
+        <!-- 训练：上层打乱，下层图与编码 -->
+        <div id="dualRun" class="dualRun" hidden>
+            <div class="dualRunBar">
+                <span id="dualRoundTag" class="dualRoundTag"></span>
+                <button type="button" id="btnDualNext" class="sixNextBtn">下一把</button>
             </div>
             <div class="dualScrambleBox">
                 <p class="dualScrambleLabel">打乱公式</p>
                 <p id="dualScrambleText" class="dualScrambleText"></p>
             </div>
-            <figure class="dualCard dualNetCard">
-                <div id="dualNetThumb" class="dualThumb"></div>
-                <figcaption id="dualNetCaption"></figcaption>
-            </figure>
-        </div>
-
-        <div class="dualTimers">
-            <div class="dualTimingModes" role="group" aria-label="计时模式">
-                <button type="button" data-dual-timing="formula" class="active">按单条公式</button>
-                <button type="button" data-dual-timing="scramble">按整条打乱</button>
+            <div class="dualCaseBox">
+                <div id="dualCaseThumb" class="dualThumb"></div>
+                <p id="dualCaseCaption" class="dualCaseCaption"></p>
             </div>
-            <div class="dualTimerRow" data-dual-slot="top">
-                <span class="dualTimerLabel">顶层公式</span>
-                <span class="dualTimerClock" id="dualClockTop">0.00</span>
-                <button type="button" id="btnDualTimerTop" class="dualTimerBtn">开始</button>
-            </div>
-            <div class="dualTimerRow" data-dual-slot="bottom">
-                <span class="dualTimerLabel">底层公式</span>
-                <span class="dualTimerClock" id="dualClockBottom">0.00</span>
-                <button type="button" id="btnDualTimerBottom" class="dualTimerBtn">开始</button>
-            </div>
-            <div class="dualTimerRow" data-dual-slot="all" hidden>
-                <span class="dualTimerLabel">整条打乱</span>
-                <span class="dualTimerClock" id="dualClockAll">0.00</span>
-                <button type="button" id="btnDualTimerAll" class="dualTimerBtn">开始</button>
+            <div class="dualClockBox">
+                <button type="button" id="btnDualClock" class="dualBigClock">0.00</button>
+                <p id="dualClockHint" class="dualClockHint">点击数字或按空格停表</p>
             </div>
         </div>
 
-        <div class="dualMissing">
-            <h3>未出过的 case</h3>
-            <p id="dualMissingSummary" class="dualMissingSummary"></p>
-            <ul id="dualMissingList" class="dualMissingList"></ul>
+        <!-- 结束：查看成绩 / 退出 -->
+        <div id="dualResult" class="dualResult" hidden>
+            <p id="dualResultText" class="dualResultText"></p>
+            <div class="dualResultActions">
+                <button type="button" id="btnDualViewStats" class="dualResultPrimary">查看成绩</button>
+                <button type="button" id="btnDualExitRound" class="dualResultSecondary">退出</button>
+            </div>
         </div>
 
-        <div class="dualStats">
+        <!-- 成绩：按 case 分组，单条可标 +2 / DNF -->
+        <div id="dualStatsPanel" class="dualStats" hidden>
             <div class="dualStatsHead">
-                <h3>计时统计</h3>
-                <button type="button" id="btnDualClearStats">清空</button>
+                <h3>成绩（按 case）</h3>
+                <div class="dualStatsButtons">
+                    <button type="button" id="btnDualCloseStats">关闭</button>
+                    <button type="button" id="btnDualClearStats">清空</button>
+                </div>
             </div>
-            <ul id="dualStatsList" class="dualStatsList"></ul>
+            <div id="dualStatsList" class="dualStatsList"></div>
         </div>
     </section>
 

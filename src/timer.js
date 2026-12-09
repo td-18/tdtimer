@@ -167,6 +167,7 @@ export function initTimer(options = {}) {
             target.closest("input") ||
             target.closest("label") ||
             target.closest(".trainerPanel") ||
+            target.closest("#dualZbllTraining") ||
             target.closest("#puzzleDropdownList") ||
             target.closest(".puzzleOption") ||
             target.closest("#detailModal") ||
@@ -181,6 +182,12 @@ export function initTimer(options = {}) {
     function isFormControl(target) {
         return !!(target && typeof target.closest === "function" &&
             target.closest('input,textarea,select,[contenteditable="true"]'));
+    }
+
+    // 双面 ZBLL 面板有自己的空格停表，主页计时器不要抢。
+    function isDualPanelOpen() {
+        const panel = document.getElementById("dualZbllTraining");
+        return !!(panel && !panel.hidden);
     }
 
     function down(target) {
@@ -213,6 +220,7 @@ export function initTimer(options = {}) {
     document.addEventListener("keydown", (e) => {
         if (e.code !== "Space") return;
         if (isFormControl(e.target)) return;
+        if (isDualPanelOpen()) return;
         e.preventDefault();
         if (e.repeat) return;
         pressing = true;
@@ -222,6 +230,7 @@ export function initTimer(options = {}) {
     document.addEventListener("keyup", (e) => {
         if (e.code !== "Space") return;
         if (isFormControl(e.target)) return;
+        if (isDualPanelOpen()) return;
         e.preventDefault();
         if (pressing) {
             pressing = false;

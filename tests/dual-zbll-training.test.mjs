@@ -13,19 +13,26 @@ import { safeLS } from "../src/storage.js";
 import {
     bottomInstallFacelets,
     buildCasePool,
+    buildCaseRecord,
     buildDualZbllScramble,
-    buildTimingRecord,
+    buildWeights,
+    caseWeight,
     checkDualState,
     DUAL_ZBLL_CLASSES,
     DUAL_ZBLL_KEYS,
+    effectiveMs,
     formatClock,
+    formatRecordMs,
+    groupRecordsByCase,
     mergeDualState,
     missingCases,
+    normalizeRecords,
     scheduleDualPick,
     seenFromList,
     seenToList,
     shuffleNames,
     TIMING_FORMULA,
+    TIMING_SCRAMBLE,
     U_LAYER_POS,
     E_LAYER_POS,
     D_LAYER_POS,
@@ -210,15 +217,88 @@ test("formatClock：厘秒、进位与分钟格式", () => {
     assert.equal(formatClock(NaN), "0.00");
 });
 
-test("buildTimingRecord：字段完整且用时取整", () => {
-    const record = buildTimingRecord(1700000000000, TIMING_FORMULA, "top", 1234.6, DB.cases[0], DB.cases[5]);
+test("buildCaseRecord：一条成绩只记一个 case，惩罚取整落盘", () => {
+    const record = buildCaseRecord(1700000000000, TIMING_FORMULA, 1234.6, DB.cases[0], "p2");
     assert.equal(record.ts, 1700000000000);
     assert.equal(record.mode, TIMING_FORMULA);
-    assert.equal(record.slot, "top");
     assert.equal(record.ms, 1235);
-    assert.equal(record.top, DB.cases[0].pattern);
-    assert.equal(record.bottom, DB.cases[5].pattern);
-    assert.ok(record.topName && record.bottomName);
+    assert.equal(record.name, DB.cases[0].name);
+    assert.equal(record.pattern, DB.cases[0].pattern);
+    assert.equal(record.penalty, "p2");
+    assert.equal(buildCaseRecord(1, TIMING_FORMULA, 100, DB.cases[0], "nope").penalty, "");
+});
+
+test("effectiveMs：+2 加两秒，DNF 记为 Infinity", () => {
+    const base = buildCaseRecord(1, TIMING_FORMULA, 10000, DB.cases[0]);
+    assert.equal(effectiveMs(base), 10000);
+    assert.equal(effectiveMs({ ...base, penalty: "p2" }), 12000);
+    assert.equal(effectiveMs({ ...base, penalty: "dnf" }), Infinity);
+    assert.equal(formatRecordMs(base), "10.00");
+    assert.equal(formatRecordMs({ ...base, penalty: "p2" }), "12.00");
+    assert.equal(formatRecordMs({ ...base, penalty: "dnf" }), "DNF");
+    assert.equal(effectiveMs(null), 0);
+});
+
+test("groupRecordsByCase：按 case 汇总次数、最佳与 DNF", () => {
+    const a = DB.cases[0];
+    const b = DB.cases[1];
+    const records = [
+        buildCaseRecord(3, TIMING_FORMULA, 9000, a, "dnf"),
+        buildCaseRecord(2, TIMING_FORMULA, 5000, a),
+        buildCaseRecord(1, TIMING_FORMULA, 4000, b),
+    ];
+    const groups = groupRecordsByCase(records);
+    assert.equal(groups.length, 2);
+    assert.equal(groups[0].name, a.name);
+    assert.equal(groups[0].count, 2);
+    assert.equal(groups[0].dnfCount, 1);
+    assert.equal(groups[0].best, 5000, "DNF 不参与最佳");
+    assert.equal(groups[0].latest.ms, 9000);
+    assert.equal(groups[1].best, 4000);
+    assert.deepEqual(groupRecordsByCase("bad"), []);
+});
+
+test("caseWeight：DNF 加 3，最近一次明显偏慢再加 1", () => {
+    const item = DB.cases[0];
+    const mk = (ms, penalty = "", ts = 0) => buildCaseRecord(ts, TIMING_FORMULA, ms, item, penalty);
+    assert.equal(caseWeight([]), 1);
+    assert.equal(caseWeight([mk(5000)]), 1);
+    assert.equal(caseWeight([mk(5000, "dnf")]), 4);
+    // 最近一次 8.00s，历史最佳 5.00s -> 超过 25%，加 1。
+    assert.equal(caseWeight([mk(8000, "", 9), mk(5000, "", 8)]), 2);
+    // 最近一次 5.50s，未超过 25%，不加。
+    assert.equal(caseWeight([mk(5500, "", 9), mk(5000, "", 8)]), 1);
+    assert.deepEqual(buildWeights([mk(5000, "dnf"), mk(5000)]), { [item.name]: 4 });
+});
+
+test("normalizeRecords：旧 slot / 整条打乱结构迁移成按 case 的成绩", () => {
+    const a = DB.cases[0];
+    const b = DB.cases[5];
+    const legacy = [
+        { ts: 2, mode: TIMING_SCRAMBLE, slot: "all", ms: 9000, top: a.pattern, bottom: b.pattern, topName: a.name, bottomName: b.name },
+        { ts: 1, mode: TIMING_FORMULA, slot: "bottom", ms: 7000, top: a.pattern, bottom: b.pattern, topName: a.name, bottomName: b.name },
+    ];
+    const migrated = normalizeRecords(legacy);
+    assert.equal(migrated.length, 3);
+    assert.deepEqual(migrated.slice(0, 2).map((row) => row.name), [a.name, b.name]);
+    assert.equal(migrated[2].name, b.name, "slot=bottom 归属底层 case");
+    assert.equal(migrated[2].mode, TIMING_FORMULA);
+    assert.equal(migrated[2].penalty, "");
+    assert.deepEqual(normalizeRecords("bad"), []);
+});
+
+test("scheduleDualPick：加权后 DNF case 更容易先出", () => {
+    const pool = ["a", "b", "c"];
+    const weights = { a: 9 };
+    let hits = 0;
+    for (let i = 0; i < 200; i++) {
+        const random = () => (i % 200) / 200;
+        const pick = scheduleDualPick([], pool, random, weights);
+        if (pick.top === "a") hits += 1;
+    }
+    assert.ok(hits > 200 / 3, `加权后 a 的出题次数应高于均值，实际 ${hits}`);
+    const plain = scheduleDualPick([], pool, () => 0.5);
+    assert.notEqual(plain.top, plain.bottom);
 });
 
 test("大类常量与编码表 classes 一致", () => {

@@ -2,9 +2,9 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-08",
+    "generated": "2026-12-09",
     "srcCount": 103,
-    "srcLoc": 20427,
+    "srcLoc": 20661,
     "testCount": 63,
     "guardCount": 19,
     "lockDeps": 138
@@ -1374,7 +1374,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 23859,
+      "size": 31878,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
@@ -1706,13 +1706,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/first-pool-data.js",
-      "size": 12566,
+      "size": 12572,
       "out": [],
       "inDegree": 1
     },
     {
       "file": "src/scramble/wca/puzzles/444/first-pool.js",
-      "size": 1854,
+      "size": 1905,
       "out": [
         "src/scramble/wca/rng.js",
         "src/scramble/wca/puzzles/444/alphabet.js",
@@ -1739,7 +1739,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/provider.js",
-      "size": 6706,
+      "size": 6891,
       "out": [
         "src/scramble/wca/protocol.js",
         "src/scramble/wca/puzzles/444/pool.js",
@@ -1750,19 +1750,19 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/three-phase-client.js",
-      "size": 5283,
+      "size": 5445,
       "out": [],
       "inDegree": 1
     },
     {
       "file": "src/scramble/wca/puzzles/444/three-phase-solver.js",
-      "size": 3394,
+      "size": 3488,
       "out": [],
       "inDegree": 0
     },
     {
       "file": "src/scramble/wca/puzzles/444/three-phase-worker.js",
-      "size": 2764,
+      "size": 2858,
       "out": [],
       "inDegree": 0
     },
@@ -2123,7 +2123,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer.js",
-      "size": 7523,
+      "size": 7891,
       "out": [
         "src/state.js",
         "src/records.js"

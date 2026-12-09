@@ -53,6 +53,19 @@ export default [
         rules: correctnessRules,
     },
     {
+        // 根目录的 Node 侧 .mjs（knip-entry.mjs 镜像页面入口）。此前没有配置块
+        // 匹配它，eslint . 会静默跳过，等于没检查。
+        files: ["*.mjs"],
+        languageOptions: {
+            ecmaVersion: "latest",
+            sourceType: "module",
+            globals: {
+                ...globals.node,
+            },
+        },
+        rules: correctnessRules,
+    },
+    {
         files: ["tests/**/*.mjs", "tools/**/*.mjs", "eslint.config.mjs"],
         languageOptions: {
             ecmaVersion: "latest",

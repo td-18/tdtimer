@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "TDtimer 开发期静态检查；不参与前端构建",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
   "scripts": {
     "lint": "eslint .",
     "knip": "knip --include files,dependencies,unlisted,binaries",

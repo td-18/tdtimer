@@ -862,3 +862,51 @@
   `none` 模式不写成绩，但仍计入「已出」与已练集合。
 - 相关文件：`training.html`、`src/dualZbllTraining.js`、`src/timer.js`、
   `styles.css`、`tests/dual-zbll-training.test.mjs`、`data/arch-map.js`。
+
+## 2026-12-10 补齐仓库配置：行尾、缩进、Node 版本与 ESLint 覆盖
+
+- 状态：已采纳
+- 背景：用户要求一次性配好全部技术栈与要求，之后不再因配置问题反复询问。盘点后
+  发现四个实际缺口，且其中两个已经造成测试失败，不是纯粹的"预防性配置"：
+  1. **没有 `.gitattributes`**：行尾完全取决于各机器的 `core.autocrlf`。
+     `data/arch-map.js` 的模块 `size` 是在 CRLF 工作区生成的，导致 LF 机器上
+     `tests/arch-map-drift.test.mjs` 必然失败——62 个模块 size 不符，其中 61 个
+     差值恰好等于该文件行数（CRLF 多出的字节），`src/sq1Thumb.js` 差 410 则是
+     混合行尾。去掉 `size` / `generated` 后两边完全一致，证明是行尾而非内容漂移。
+  2. **`knip-entry.mjs` 没有任何 ESLint 配置块匹配**：`eslint .` 静默跳过它，
+     等于没检查（已用注入未使用变量的方式验证修复前不报错、修复后报错）。
+  3. **`package.json` 没有 `engines`**：文档只写"Node.js ≥ 20"，但 eslint 10.15.0
+     要求 `^20.19.0 || ^22.13.0 || >=24`，20.0–20.18 装得上却跑不了。
+  4. **Git 身份未配置**：历史提交全部是 `td-18 <td-18@users.noreply.github.com>`，
+     但全局和仓库都没有 `user.name` / `user.email`，每次提交都会失败。
+- 决定：
+  - 新增 `.gitattributes`：`* text=auto eol=lf` 把文本钉死为 LF，检出不再依赖
+    嗅探；`*.bin / *.wasm / *.dat` 标 `binary`；`vendor/**` 只钉 `eol=lf` 而
+    **不写 `-text`**，避免 vendored `.js` 变二进制后无法在 `git diff` 里审阅。
+  - 新增 `.editorconfig`：只描述仓库既有事实——JS / MJS / CSS / HTML / PS1 为
+    4 空格，JSON 与 Markdown 列表为 2 空格，LF、末尾换行、去行尾空白；Markdown
+    的 `trim_trailing_whitespace = false` 保留两空格硬换行；`vendor/**` 与二进制
+    全部 `unset`，不引入 Prettier / Biome，不批量改写已有文件。
+  - 新增 `.nvmrc` 固定 `24.23.0`（当前本机版本）；`package.json` 补
+    `engines.node = "^20.19.0 || ^22.13.0 || >=24"`，与 eslint 的实际要求对齐，
+    同步更新 `package-lock.json` 根条目，`npm ci` 已验证通过。
+  - `eslint.config.mjs` 增加 `files: ["*.mjs"]` 块，覆盖根目录 Node 侧 `.mjs`。
+  - 仓库级（`--local`）写入 `user.name` / `user.email` 与
+    `http.https://github.com.proxy = http://127.0.0.1:7897`；只对 github.com 生效，
+    不动全局 `~/.gitconfig`，Gitee 保持直连。
+  - 重跑 `npm run arch:map` 重新生成 `data/arch-map.js`：62 处 `size` 全部减小，
+    合计 583,777 → 568,429 字节，差异仅限 `size` 字段；连续两次生成哈希一致，
+    确认幂等。
+  - `AGENTS.md` 的开发环境条目改为写明 `engines` 区间、`npm ci`、行尾与快照维护
+    约定，以及"全量 `npm test` 会并发起本地服务，定位单点失败要单独跑该文件"。
+- 影响：`npm test` 由 349 通过 / 2 失败变为 351 通过 / 0 失败；`npm run lint`、
+  `npm run knip`、`npm ci` 均通过。仓库索引未被 renormalize（仍为 314 个
+  `i/lf` + 11 个 `i/-text`），说明既有内容已是 LF，`.gitattributes` 只是把这一
+  事实钉住。`core.autocrlf=true` 模拟下检出仍为 `w/lf`，跨平台一致。
+- 未纳入：CI（项目当前无 `.github/`，且"不引入构建步骤"是硬约束，故不新增
+  workflow）；`data/cuberoot.js` 与 `data/scramble-pools/444-first/manifest.json`
+  在 `--eol` 显示 `i/none`，原因是整份不含任何 CR / LF 字节（单行文件），不是
+  被判成二进制，无需特殊处理。
+- 相关文件：`.gitattributes`、`.editorconfig`、`.nvmrc`、`package.json`、
+  `package-lock.json`、`eslint.config.mjs`、`data/arch-map.js`、`AGENTS.md`、
+  `docs/ai/decisions.md`。

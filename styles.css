@@ -886,6 +886,11 @@ twisty-player[data-td-fallback] {
 .dualModeOption.active { border-color:var(--color-accent); background:var(--color-blue-07); }
 .dualRun { display:flex; flex-direction:column; gap:14px; margin-top:16px; }
 .dualRunBar { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.dualRunActions { display:flex; gap:8px; }
+.dualFinishBtn {
+    padding:9px 18px; border:1px solid var(--color-border); border-radius:9px;
+    background:var(--color-surface); color:var(--color-muted); font-size:13px; font-weight:900; cursor:pointer;
+}
 .dualRoundTag { color:var(--color-ink); font-size:14px; font-weight:900; }
 .dualScrambleBox {
     padding:12px 14px; border:1px dashed var(--color-accent); border-radius:14px;

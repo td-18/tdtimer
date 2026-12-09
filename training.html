@@ -120,7 +120,7 @@
             <div class="dualModePick" role="group" aria-label="训练模式">
                 <button type="button" class="dualModeOption" data-dual-mode="formula">
                     <strong>按单个状态计时</strong>
-                    <span>一把两题：先练一个 case、再练另一个，各记一笔到各自的 case。</span>
+                    <span>一把两题：先练一个 case、再练另一个，各记一笔到各自的 case；练完自动换下一把，整次训练结束才结算。</span>
                 </button>
                 <button type="button" class="dualModeOption" data-dual-mode="scramble">
                     <strong>按整条打乱计时</strong>
@@ -137,7 +137,10 @@
         <div id="dualRun" class="dualRun" hidden>
             <div class="dualRunBar">
                 <span id="dualRoundTag" class="dualRoundTag"></span>
-                <button type="button" id="btnDualNext" class="sixNextBtn">下一把</button>
+                <div class="dualRunActions">
+                    <button type="button" id="btnDualNext" class="sixNextBtn">下一把</button>
+                    <button type="button" id="btnDualFinish" class="dualFinishBtn">结束训练</button>
+                </div>
             </div>
             <div class="dualScrambleBox">
                 <p class="dualScrambleLabel">打乱公式</p>

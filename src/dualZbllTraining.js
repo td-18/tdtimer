@@ -397,6 +397,7 @@ export function initDualZbllTrainingUI() {
     const statsView = panel.querySelector("#dualStatsPanel");
     const roundTag = panel.querySelector("#dualRoundTag");
     const nextBtn = panel.querySelector("#btnDualNext");
+    const finishBtn = panel.querySelector("#btnDualFinish");
     const caseThumb = panel.querySelector("#dualCaseThumb");
     const caseCaption = panel.querySelector("#dualCaseCaption");
     const scrambleText = panel.querySelector("#dualScrambleText");
@@ -441,6 +442,8 @@ export function initDualZbllTrainingUI() {
     let readyTimer = null;
     // 单状态模式一把两题：先第 1 题、再第 2 题，各记一笔。
     const roundMs = { top: null, bottom: null, last: 0 };
+    // 整次训练的累计，结算只在整个训练结束时给。
+    const session = { scrambles: 0, questions: 0 };
     // 与主计时器一致的启动规则：按住 0.48s 进入可开始状态，松开才开始。
     const HOLD_MS = 480;
     // idle（待命）→ ready（按住）→ go（可松开开始）→ running
@@ -604,14 +607,22 @@ export function initDualZbllTrainingUI() {
         roundMs.last = ms;
         if (state.mode === TIMING_FORMULA) roundMs[slot] = ms;
         recordResult(ms);
-        // 单状态模式：第 1 题停表后直接换第 2 题，等用户自己再启动。
-        if (state.mode === TIMING_FORMULA && slot !== "bottom") {
-            state.slot = "bottom";
-            renderCase();
-            armClock();
-            if (clockHint) clockHint.textContent = "第 2 题：按住准备，松开开始";
+        session.questions += 1;
+        // 单状态模式：第 1 题停表后换第 2 题；第 2 题也停表就自动进下一把，
+        // 不打断节奏，整次训练的结算放到「结束训练」。
+        if (state.mode === TIMING_FORMULA) {
+            if (slot !== "bottom") {
+                state.slot = "bottom";
+                renderCase();
+                armClock();
+                if (clockHint) clockHint.textContent = "第 2 题：按住准备，松开开始";
+                return;
+            }
+            session.scrambles += 1;
+            startRound();
             return;
         }
+        session.scrambles += 1;
         showResult();
     };
 
@@ -684,20 +695,26 @@ export function initDualZbllTrainingUI() {
     const showResult = () => {
         if (runView) runView.hidden = true;
         if (resultView) resultView.hidden = false;
+        if (statsView) statsView.hidden = true;
         if (!resultText) return;
         if (state.mode === TIMING_FORMULA) {
-            const first = roundMs.top === null ? "—" : formatClock(roundMs.top);
-            const second = roundMs.bottom === null ? "—" : formatClock(roundMs.bottom);
-            const names = state.current
-                ? `${state.current.top.pattern} · ${state.current.bottom.pattern}`
-                : "";
-            resultText.textContent = `第 1 题 ${first} · 第 2 题 ${second}（${names}）`;
+            resultText.textContent = `本次训练 ${session.scrambles} 把 · ${session.questions} 题`;
             return;
         }
         const names = state.current
             ? `${state.current.top.pattern} × ${state.current.bottom.pattern}`
             : "";
         resultText.textContent = `${formatClock(roundMs.last)} · ${names}`;
+    };
+
+    // 结束整次训练：停表并给结算（单状态模式在这里才看汇总）。
+    const finishSession = () => {
+        abortClock();
+        if (!state.current) {
+            showStart();
+            return;
+        }
+        showResult();
     };
 
     const renderCase = () => {
@@ -810,6 +827,8 @@ export function initDualZbllTrainingUI() {
         closeModal();
         normalBlocks.forEach((block) => { block.hidden = true; });
         panel.hidden = false;
+        session.scrambles = 0;
+        session.questions = 0;
         if (notice) notice.textContent = "";
         if (!state.db) {
             if (notice) notice.textContent = "正在加载 ZBLL 编码表…";
@@ -846,6 +865,7 @@ export function initDualZbllTrainingUI() {
     startBtn.addEventListener("click", showSpecial);
     exitBtn.addEventListener("click", hideSpecial);
     if (nextBtn) nextBtn.addEventListener("click", () => { if (state.db) startRound(); });
+    if (finishBtn) finishBtn.addEventListener("click", finishSession);
     if (clockBtn) {
         clockBtn.addEventListener("pointerdown", (event) => {
             if (event.button !== undefined && event.button !== 0) return;

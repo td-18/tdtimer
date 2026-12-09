@@ -439,6 +439,8 @@ export function initDualZbllTrainingUI() {
     let running = null;
     let ticker = null;
     let readyTimer = null;
+    // 单状态模式一把两题：先第 1 题、再第 2 题，各记一笔。
+    const roundMs = { top: null, bottom: null, last: 0 };
     // 与主计时器一致的启动规则：按住 0.48s 进入可开始状态，松开才开始。
     const HOLD_MS = 480;
     // idle（待命）→ ready（按住）→ go（可松开开始）→ running
@@ -576,12 +578,17 @@ export function initDualZbllTrainingUI() {
         }
     };
 
-    const armClock = () => {
+    // 直接丢弃当前计时（换题 / 退出时用），不写成绩。
+    const abortClock = () => {
         clearReady();
-        phase = "idle";
-        running = null;
         stopTicker();
+        running = null;
+        phase = "idle";
         setClockClass("");
+    };
+
+    const armClock = () => {
+        abortClock();
         setClock(formatClock(0));
         if (clockHint) clockHint.textContent = "按住空格或数字准备，松开开始";
     };
@@ -590,11 +597,22 @@ export function initDualZbllTrainingUI() {
         if (phase !== "running" || !running) return;
         stopTicker();
         const ms = performance.now() - running.start;
+        const slot = state.slot;
         running = null;
         phase = "idle";
         setClockClass("");
+        roundMs.last = ms;
+        if (state.mode === TIMING_FORMULA) roundMs[slot] = ms;
         recordResult(ms);
-        showResult(ms);
+        // 单状态模式：第 1 题停表后直接换第 2 题，等用户自己再启动。
+        if (state.mode === TIMING_FORMULA && slot !== "bottom") {
+            state.slot = "bottom";
+            renderCase();
+            armClock();
+            if (clockHint) clockHint.textContent = "第 2 题：按住准备，松开开始";
+            return;
+        }
+        showResult();
     };
 
     const startClock = () => {
@@ -663,15 +681,23 @@ export function initDualZbllTrainingUI() {
         persistTimes();
     };
 
-    const showResult = (ms) => {
+    const showResult = () => {
         if (runView) runView.hidden = true;
         if (resultView) resultView.hidden = false;
-        if (resultText) {
+        if (!resultText) return;
+        if (state.mode === TIMING_FORMULA) {
+            const first = roundMs.top === null ? "—" : formatClock(roundMs.top);
+            const second = roundMs.bottom === null ? "—" : formatClock(roundMs.bottom);
             const names = state.current
-                ? `${state.current.top.pattern} × ${state.current.bottom.pattern}`
+                ? `${state.current.top.pattern} · ${state.current.bottom.pattern}`
                 : "";
-            resultText.textContent = `${formatClock(ms)} · ${names}`;
+            resultText.textContent = `第 1 题 ${first} · 第 2 题 ${second}（${names}）`;
+            return;
         }
+        const names = state.current
+            ? `${state.current.top.pattern} × ${state.current.bottom.pattern}`
+            : "";
+        resultText.textContent = `${formatClock(roundMs.last)} · ${names}`;
     };
 
     const renderCase = () => {
@@ -683,7 +709,9 @@ export function initDualZbllTrainingUI() {
             const view = isBottom ? built.bottomView : built.topState;
             if (caseThumb) caseThumb.innerHTML = cubeThumbSVG(view, 180);
             if (caseCaption) caseCaption.textContent = `${item.pattern}（${item.name}）`;
-            if (roundTag) roundTag.textContent = `本题：${item.pattern}`;
+            if (roundTag) {
+                roundTag.textContent = `第 ${isBottom ? 2 : 1} / 2 题 · ${item.pattern}`;
+            }
         } else {
             if (caseThumb) caseThumb.innerHTML = cubeNetSVG(built.combinedState, 280);
             if (caseCaption) {
@@ -696,8 +724,7 @@ export function initDualZbllTrainingUI() {
 
     const startRound = () => {
         if (!state.db || state.pool.length < 2) return;
-        clearReady();
-        if (phase === "running") stopClock();
+        abortClock();
         const poolNames = state.pool.map((item) => item.name);
         const weights = buildWeights(state.times);
         const pick = scheduleDualPick(state.queue, poolNames, Math.random, weights);
@@ -709,7 +736,10 @@ export function initDualZbllTrainingUI() {
         state.count += 1;
         state.seen[caseA.name] = (state.seen[caseA.name] || 0) + 1;
         state.seen[caseB.name] = (state.seen[caseB.name] || 0) + 1;
-        state.slot = state.slot === "top" ? "bottom" : "top";
+        state.slot = "top";
+        roundMs.top = null;
+        roundMs.bottom = null;
+        roundMs.last = 0;
         persistMeta();
 
         const built = buildDualZbllScramble(caseA, caseB);
@@ -733,9 +763,7 @@ export function initDualZbllTrainingUI() {
     };
 
     const showStart = () => {
-        clearReady();
-        if (phase === "running") stopClock();
-        phase = "idle";
+        abortClock();
         if (startView) startView.hidden = false;
         if (runView) runView.hidden = true;
         if (resultView) resultView.hidden = true;
@@ -796,9 +824,7 @@ export function initDualZbllTrainingUI() {
     };
 
     const hideSpecial = () => {
-        clearReady();
-        if (phase === "running") stopClock();
-        phase = "idle";
+        abortClock();
         panel.hidden = true;
         normalBlocks.forEach((block) => { block.hidden = false; });
     };

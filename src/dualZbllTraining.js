@@ -467,7 +467,7 @@ export function initDualZbllTrainingUI() {
     const updateSummaries = () => {
         const practised = state.pool.filter((item) => state.seen[item.name]).length;
         if (scopeSummary) {
-            scopeSummary.textContent = `范围 ${state.scope.length} / ${DUAL_ZBLL_CLASSES.length} 大类 · 题库 ${state.pool.length} case`;
+            scopeSummary.textContent = `本次训练范围 ${state.scope.length} / ${DUAL_ZBLL_CLASSES.length} 大类 · 题库 ${state.pool.length} case`;
         }
         if (progressSummary) {
             progressSummary.textContent = `已出 ${state.count} 把 · 本范围已练 ${practised} / ${state.pool.length}`;
@@ -780,20 +780,25 @@ export function initDualZbllTrainingUI() {
         startRound();
     };
 
-    const setScopeFromButtons = () => {
-        const selected = classButtons
+    // 大类范围是整次训练的设置：点一下切换选中，至少保留一个大类。
+    const applyScope = () => {
+        state.scope = classButtons
             .filter((button) => button.classList.contains("active"))
             .map((button) => button.dataset.dualCls)
             .filter((cls) => DUAL_ZBLL_CLASSES.includes(cls));
-        state.scope = selected.length ? selected : DUAL_ZBLL_CLASSES.slice();
-        classButtons.forEach((button) => {
-            const on = state.scope.includes(button.dataset.dualCls);
-            button.classList.toggle("active", on);
-            button.setAttribute("aria-pressed", String(on));
-        });
+        if (!state.scope.length) state.scope = DUAL_ZBLL_CLASSES.slice();
         refreshScope();
         updateSummaries();
         if (!startView || startView.hidden) showStart();
+    };
+
+    const toggleScope = (button) => {
+        const on = button.classList.contains("active");
+        const activeCount = classButtons.filter((item) => item.classList.contains("active")).length;
+        if (on && activeCount <= 1) return;
+        button.classList.toggle("active", !on);
+        button.setAttribute("aria-pressed", String(!on));
+        applyScope();
     };
 
     const closeModal = () => {
@@ -833,7 +838,7 @@ export function initDualZbllTrainingUI() {
         const on = state.scope.includes(button.dataset.dualCls);
         button.classList.toggle("active", on);
         button.setAttribute("aria-pressed", String(on));
-        button.addEventListener("click", setScopeFromButtons);
+        button.addEventListener("click", () => toggleScope(button));
     });
     modeButtons.forEach((button) => {
         button.addEventListener("click", () => setMode(button.dataset.dualMode));

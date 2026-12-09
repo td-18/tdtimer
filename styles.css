@@ -873,6 +873,7 @@ twisty-player[data-td-fallback] {
 }
 .dualClassRow button.active { border-color:var(--color-accent); background:var(--color-blue-07); color:var(--color-accent); }
 .dualStatusRow { display:flex; gap:18px; flex-wrap:wrap; margin-top:10px; color:var(--color-dim); font-size:13px; font-weight:700; }
+.dualScopeHint { margin:8px 0 0; color:var(--color-dim); font-size:12px; }
 .dualStart { display:flex; flex-direction:column; gap:14px; margin-top:16px; }
 .dualModePick { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; }
 .dualModeOption {

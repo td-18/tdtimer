@@ -1,0 +1,96 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import {
+    CubieCube,
+    applyMoves,
+    isSolved,
+    moveInto,
+    stringToMoves,
+} from "../src/scramble/wca/puzzles/333/cubie.js";
+import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
+import { htmLowerBound } from "../src/solver/optimal/lowerBound.js";
+import { searchHtmOptimal } from "../src/solver/optimal/search.js";
+
+function stateKey(cube) {
+    return [...cube.cp, ...cube.co, ...cube.ep, ...cube.eo].join("");
+}
+
+function bfsDistances(maxDepth) {
+    const distances = new Map([[stateKey(new CubieCube()), 0]]);
+    let frontier = [new CubieCube()];
+
+    for (let depth = 1; depth <= maxDepth; depth++) {
+        const next = [];
+        for (const cube of frontier) {
+            for (let move = 0; move < 18; move++) {
+                const state = new CubieCube();
+                moveInto(cube, move, state);
+                const key = stateKey(state);
+                if (distances.has(key)) continue;
+                distances.set(key, depth);
+                next.push(state);
+            }
+        }
+        frontier = next;
+    }
+
+    return distances;
+}
+
+test("HTM 原型对浅层状态返回已复核的最优解", async () => {
+    const tables = await getTables();
+    const oracle = bfsDistances(4);
+    const states = ["R", "R U", "R U F", "R U F2 L"];
+
+    for (const scramble of states) {
+        const start = applyMoves(new CubieCube(), stringToMoves(scramble));
+        const answer = searchHtmOptimal(start, {
+            lowerBound: (cube) => htmLowerBound(cube, tables),
+            maxDepth: 4,
+            nodeLimit: 100_000,
+            timeLimitMs: 10_000,
+        });
+
+        assert.equal(answer.status, "optimal", scramble);
+        assert.equal(answer.provenOptimal, true, scramble);
+        assert.equal(answer.length, answer.completedDepth, scramble);
+        assert.equal(answer.length, oracle.get(stateKey(start)), `${scramble} 与 BFS 距离不符`);
+        assert.equal(isSolved(applyMoves(start, answer.moves)), true, scramble);
+    }
+});
+
+test("HTM 原型区分深度上限与搜索中断", () => {
+    const start = applyMoves(new CubieCube(), stringToMoves("R U F"));
+    const lowerBound = () => 0;
+
+    const tooShallow = searchHtmOptimal(start, {
+        lowerBound,
+        maxDepth: 0,
+        timeLimitMs: 0,
+    });
+    assert.equal(tooShallow.status, "no-solution-within-limit");
+    assert.equal(tooShallow.provenOptimal, false);
+    assert.equal(tooShallow.completedDepth, 0);
+
+    const outOfNodes = searchHtmOptimal(start, {
+        lowerBound,
+        maxDepth: 8,
+        nodeLimit: 1,
+        timeLimitMs: 0,
+    });
+    assert.equal(outOfNodes.status, "incomplete");
+    assert.equal(outOfNodes.provenOptimal, false);
+    assert.equal(outOfNodes.reason, "node-limit");
+
+    const controller = new AbortController();
+    controller.abort();
+    const cancelled = searchHtmOptimal(start, {
+        lowerBound,
+        maxDepth: 8,
+        signal: controller.signal,
+        timeLimitMs: 0,
+    });
+    assert.equal(cancelled.status, "incomplete");
+    assert.equal(cancelled.reason, "cancelled");
+});

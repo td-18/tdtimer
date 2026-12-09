@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-09",
-    "srcCount": 104,
-    "srcLoc": 20843,
-    "testCount": 63,
+    "srcCount": 105,
+    "srcLoc": 20999,
+    "testCount": 64,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 104 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 105 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -972,13 +972,29 @@ export const ARCH_MAP_DATA = {
             }
           },
           {
-            "label": "optimal/lowerBound.js",
-            "note": "全局 HTM 投影下界（独立实验）",
+            "label": "optimal/",
+            "note": "全局 HTM 最优搜索实验（未接入功能）",
             "kind": "solver",
-            "children": null,
-            "meta": {
-              "file": "src/solver/optimal/lowerBound.js"
-            }
+            "children": [
+              {
+                "label": "lowerBound.js",
+                "note": "全局 HTM 投影下界",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/lowerBound.js"
+                }
+              },
+              {
+                "label": "search.js",
+                "note": "IDA* 搜索契约原型",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/search.js"
+                }
+              }
+            ]
           },
           {
             "label": "capacity.js",
@@ -1677,7 +1693,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/333/cubie.js",
       "size": 11993,
       "out": [],
-      "inDegree": 12
+      "inDegree": 13
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -2088,6 +2104,14 @@ export const ARCH_MAP_DATA = {
       "inDegree": 0
     },
     {
+      "file": "src/solver/optimal/search.js",
+      "size": 5215,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 0
+    },
+    {
       "file": "src/solver/selftest.js",
       "size": 10496,
       "out": [
@@ -2219,7 +2243,7 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      12
+      13
     ],
     [
       "src/scramble/wca/rng.js",

@@ -141,7 +141,10 @@ function buildTree(srcFiles) {
                 node("bidirectional.js", "动作族内双向 BFS", "solver", null, { file: "src/solver/bidirectional.js" }),
                 node("complete.js", "任意 A→B 完整解", "solver", null, { file: "src/solver/complete.js" }),
                 node("dr.js", "任意状态 → DR (G1)", "solver", null, { file: "src/solver/dr.js" }),
-                node("optimal/lowerBound.js", "全局 HTM 投影下界（独立实验）", "solver", null, { file: "src/solver/optimal/lowerBound.js" }),
+                node("optimal/", "全局 HTM 最优搜索实验（未接入功能）", "solver", [
+                    node("lowerBound.js", "全局 HTM 投影下界", "solver", null, { file: "src/solver/optimal/lowerBound.js" }),
+                    node("search.js", "IDA* 搜索契约原型", "solver", null, { file: "src/solver/optimal/search.js" }),
+                ]),
                 node("capacity.js", "搜索规模估算与长度上限", "solver", null, { file: "src/solver/capacity.js" }),
                 node("moveset.js", "动作集解析与化简", "solver", null, { file: "src/solver/moveset.js" }),
                 node("filter.js", "候选筛选（允许面 / 长度）", "solver", null, { file: "src/solver/filter.js" }),

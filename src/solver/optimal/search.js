@@ -1,0 +1,155 @@
+// 全局 HTM IDA* 原型。保持同步、无产品入口，方便先验证搜索契约。
+
+import {
+    CubieCube,
+    MOVE_NAMES,
+    cubesEqual,
+    isSolved,
+    moveInto,
+} from "../../scramble/wca/puzzles/333/cubie.js";
+
+const MOVE_COUNT = MOVE_NAMES.length;
+
+function now() {
+    return typeof performance !== "undefined" ? performance.now() : Date.now();
+}
+
+function faceOf(move) {
+    return Math.floor(move / 3);
+}
+
+function shouldSkipMove(lastMove, move) {
+    return lastMove >= 0 && faceOf(lastMove) === faceOf(move);
+}
+
+function result(status, values) {
+    return {
+        status,
+        moves: values.moves,
+        length: values.moves ? values.moves.length : null,
+        provenOptimal: status === "optimal",
+        completedDepth: values.completedDepth,
+        nodes: values.nodes,
+        elapsedMs: values.elapsedMs,
+        reason: values.reason,
+    };
+}
+
+/**
+ * 以全局 HTM 动作集搜索到复原态。
+ * lowerBound 必须同步返回可采纳的整数下界；异步表查询暂不属于此原型。
+ */
+export function searchHtmOptimal(startCube, options = {}) {
+    const startedAt = now();
+    const maxDepth = options.maxDepth ?? 8;
+    const nodeLimit = options.nodeLimit ?? 5_000_000;
+    const timeLimitMs = options.timeLimitMs ?? 5_000;
+    const lowerBound = options.lowerBound;
+    const path = new Array(maxDepth);
+    const nodes = { count: 0 };
+    let completedDepth = -1;
+    let foundMoves = null;
+    let stopReason = null;
+    const deadline = timeLimitMs > 0 ? startedAt + timeLimitMs : Infinity;
+
+    if (!(startCube instanceof CubieCube)) throw new TypeError("startCube 必须是 CubieCube");
+    if (!Number.isInteger(maxDepth) || maxDepth < 0) throw new RangeError("maxDepth 必须是非负整数");
+    if (!Number.isInteger(nodeLimit) || nodeLimit < 1) throw new RangeError("nodeLimit 必须是正整数");
+    if (typeof lowerBound !== "function") throw new TypeError("必须提供可采纳的 lowerBound(cube)");
+
+    if (isSolved(startCube)) {
+        return result("optimal", {
+            moves: [], completedDepth: 0, nodes: 0, elapsedMs: now() - startedAt, reason: null,
+        });
+    }
+
+    const startBound = lowerBound(startCube);
+    if (!Number.isInteger(startBound) || startBound < 0) {
+        throw new RangeError("lowerBound 必须返回非负整数");
+    }
+    if (startBound > maxDepth) {
+        return result("no-solution-within-limit", {
+            moves: null,
+            completedDepth: maxDepth,
+            nodes: 0,
+            elapsedMs: now() - startedAt,
+            reason: "lower-bound-exceeds-max-depth",
+        });
+    }
+
+    const visit = (cube, depth, bound, lastMove) => {
+        if (options.signal?.aborted) {
+            stopReason = "cancelled";
+            return false;
+        }
+        if (nodes.count >= nodeLimit) {
+            stopReason = "node-limit";
+            return false;
+        }
+        if (nodes.count % 1024 === 0 && now() >= deadline) {
+            stopReason = "time-limit";
+            return false;
+        }
+        nodes.count++;
+
+        const estimate = lowerBound(cube);
+        if (!Number.isInteger(estimate) || estimate < 0) {
+            throw new RangeError("lowerBound 必须返回非负整数");
+        }
+        if (depth + estimate > bound) return false;
+        if (isSolved(cube)) {
+            foundMoves = path.slice(0, depth);
+            return true;
+        }
+        if (depth === bound) return false;
+
+        for (let move = 0; move < MOVE_COUNT; move++) {
+            if (shouldSkipMove(lastMove, move)) continue;
+            path[depth] = move;
+            const nextCube = new CubieCube();
+            moveInto(cube, move, nextCube);
+            if (visit(nextCube, depth + 1, bound, move)) return true;
+            if (stopReason) return false;
+        }
+        return false;
+    };
+
+    for (let bound = startBound; bound <= maxDepth; bound++) {
+        if (visit(startCube, 0, bound, -1)) {
+            const endCube = startCube.clone();
+            for (const move of foundMoves) {
+                const nextCube = new CubieCube();
+                moveInto(endCube, move, nextCube);
+                endCube.copyFrom(nextCube);
+            }
+            const verified = cubesEqual(endCube, new CubieCube());
+            if (!verified) throw new Error("最优求解原型返回了未复核的解");
+            return result("optimal", {
+                moves: foundMoves,
+                completedDepth: bound,
+                nodes: nodes.count,
+                elapsedMs: now() - startedAt,
+                reason: null,
+            });
+        }
+        if (stopReason) {
+            return result("incomplete", {
+                moves: null,
+                completedDepth,
+                nodes: nodes.count,
+                elapsedMs: now() - startedAt,
+                reason: stopReason,
+            });
+        }
+        completedDepth = bound;
+        options.onProgress?.({ completedDepth, nextDepth: bound + 1, nodes: nodes.count });
+    }
+
+    return result("no-solution-within-limit", {
+        moves: null,
+        completedDepth,
+        nodes: nodes.count,
+        elapsedMs: now() - startedAt,
+        reason: "max-depth",
+    });
+}

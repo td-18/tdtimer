@@ -9,3 +9,7 @@ export function htmLowerBound(cube, tables) {
     const flipSlice = tables.flipSlice[coords.flip * 495 + coords.slice];
     return Math.max(twistSlice, flipSlice);
 }
+
+export function combineHtmLowerBounds(...bounds) {
+    return Math.max(...bounds);
+}

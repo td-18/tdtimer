@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-09",
-    "srcCount": 105,
-    "srcLoc": 20999,
+    "srcCount": 106,
+    "srcLoc": 21058,
     "testCount": 64,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 105 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 106 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -986,6 +986,15 @@ export const ARCH_MAP_DATA = {
                 }
               },
               {
+                "label": "cornerPermutationPdb.js",
+                "note": "40,320 状态角排列 HTM 小表",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/cornerPermutationPdb.js"
+                }
+              },
+              {
                 "label": "search.js",
                 "note": "IDA* 搜索契约原型",
                 "kind": "solver",
@@ -1693,7 +1702,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/333/cubie.js",
       "size": 11993,
       "out": [],
-      "inDegree": 13
+      "inDegree": 14
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -2096,8 +2105,16 @@ export const ARCH_MAP_DATA = {
       "inDegree": 4
     },
     {
+      "file": "src/solver/optimal/cornerPermutationPdb.js",
+      "size": 1637,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 0
+    },
+    {
       "file": "src/solver/optimal/lowerBound.js",
-      "size": 494,
+      "size": 580,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
@@ -2243,7 +2260,7 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      13
+      14
     ],
     [
       "src/scramble/wca/rng.js",

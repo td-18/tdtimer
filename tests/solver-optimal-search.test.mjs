@@ -9,7 +9,12 @@ import {
     stringToMoves,
 } from "../src/scramble/wca/puzzles/333/cubie.js";
 import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
-import { htmLowerBound } from "../src/solver/optimal/lowerBound.js";
+import { createSeededRng } from "../src/scramble/wca/rng.js";
+import { combineHtmLowerBounds, htmLowerBound } from "../src/solver/optimal/lowerBound.js";
+import {
+    buildCornerPermutationPdb,
+    cornerPermutationLowerBound,
+} from "../src/solver/optimal/cornerPermutationPdb.js";
 import { searchHtmOptimal } from "../src/solver/optimal/search.js";
 
 function stateKey(cube) {
@@ -58,6 +63,39 @@ test("HTM 原型对浅层状态返回已复核的最优解", async () => {
         assert.equal(answer.length, oracle.get(stateKey(start)), `${scramble} 与 BFS 距离不符`);
         assert.equal(isSolved(applyMoves(start, answer.moves)), true, scramble);
     }
+});
+
+test("角排列 PDB 覆盖完整投影状态并给出安全距离", () => {
+    const pdb = buildCornerPermutationPdb();
+    assert.equal(pdb.distance.length, 40_320);
+    assert.equal(pdb.moveTable.length, 40_320 * 18);
+    assert.equal(pdb.distance[0], 0);
+    assert.equal(pdb.maxDistance, 7);
+
+    for (let state = 0; state < 40_320; state++) {
+        for (let move = 0; move < 18; move++) {
+            const next = pdb.moveTable[state * 18 + move];
+            assert.ok(Math.abs(pdb.distance[state] - pdb.distance[next]) <= 1);
+        }
+    }
+
+    const cube = applyMoves(new CubieCube(), stringToMoves("R U F2 L D B2"));
+    const tablesPromise = getTables();
+    return tablesPromise.then((tables) => {
+        const baseBound = htmLowerBound(cube, tables);
+        const cornerBound = cornerPermutationLowerBound(cube, pdb);
+        assert.ok(cornerBound <= 6);
+        assert.equal(combineHtmLowerBounds(baseBound, cornerBound), Math.max(baseBound, cornerBound));
+
+        const rng = createSeededRng(20261210);
+        for (let length = 0; length <= 20; length++) {
+            for (let sample = 0; sample < 10; sample++) {
+                const path = Array.from({ length }, () => rng.nextInt(18));
+                const state = applyMoves(new CubieCube(), path);
+                assert.ok(cornerPermutationLowerBound(state, pdb) <= length);
+            }
+        }
+    });
 });
 
 test("HTM 原型区分深度上限与搜索中断", () => {

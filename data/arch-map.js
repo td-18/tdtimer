@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-09",
-    "srcCount": 106,
-    "srcLoc": 21058,
+    "srcCount": 107,
+    "srcLoc": 21140,
     "testCount": 64,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 106 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 107 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -983,6 +983,15 @@ export const ARCH_MAP_DATA = {
                 "children": null,
                 "meta": {
                   "file": "src/solver/optimal/lowerBound.js"
+                }
+              },
+              {
+                "label": "layeredBound.js",
+                "note": "可插拔下界层组合与安全回退",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/layeredBound.js"
                 }
               },
               {
@@ -2106,15 +2115,21 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/cornerPermutationPdb.js",
-      "size": 1637,
+      "size": 1838,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
       "inDegree": 0
     },
     {
+      "file": "src/solver/optimal/layeredBound.js",
+      "size": 2296,
+      "out": [],
+      "inDegree": 0
+    },
+    {
       "file": "src/solver/optimal/lowerBound.js",
-      "size": 580,
+      "size": 768,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],

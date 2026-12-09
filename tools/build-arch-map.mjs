@@ -143,6 +143,7 @@ function buildTree(srcFiles) {
                 node("dr.js", "任意状态 → DR (G1)", "solver", null, { file: "src/solver/dr.js" }),
                 node("optimal/", "全局 HTM 最优搜索实验（未接入功能）", "solver", [
                     node("lowerBound.js", "全局 HTM 投影下界", "solver", null, { file: "src/solver/optimal/lowerBound.js" }),
+                    node("layeredBound.js", "可插拔下界层组合与安全回退", "solver", null, { file: "src/solver/optimal/layeredBound.js" }),
                     node("cornerPermutationPdb.js", "40,320 状态角排列 HTM 小表", "solver", null, { file: "src/solver/optimal/cornerPermutationPdb.js" }),
                     node("search.js", "IDA* 搜索契约原型", "solver", null, { file: "src/solver/optimal/search.js" }),
                 ]),

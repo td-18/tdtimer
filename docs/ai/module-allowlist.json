@@ -6,6 +6,7 @@
     { "path": "src/scramble/wca/puzzles/scaffold.js", "reason": "占位 provider 模板，仅测试使用" },
     { "path": "src/solver/optimal/lowerBound.js", "reason": "HTM 最优求解器实验下界，尚未接入功能入口" },
     { "path": "src/solver/optimal/search.js", "reason": "HTM 最优求解器契约原型，尚未接入功能入口" },
-    { "path": "src/solver/optimal/cornerPermutationPdb.js", "reason": "HTM 最优求解器角排列小型 PDB，尚未接入功能入口" }
+    { "path": "src/solver/optimal/cornerPermutationPdb.js", "reason": "HTM 最优求解器角排列小型 PDB，尚未接入功能入口" },
+    { "path": "src/solver/optimal/layeredBound.js", "reason": "HTM 最优求解器分层下界架构，尚未接入功能入口" }
   ]
 }

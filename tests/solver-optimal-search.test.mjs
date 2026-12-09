@@ -10,11 +10,17 @@ import {
 } from "../src/scramble/wca/puzzles/333/cubie.js";
 import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
 import { createSeededRng } from "../src/scramble/wca/rng.js";
-import { combineHtmLowerBounds, htmLowerBound } from "../src/solver/optimal/lowerBound.js";
+import {
+    combineHtmLowerBounds,
+    existingTablesBoundLayer,
+    htmLowerBound,
+} from "../src/solver/optimal/lowerBound.js";
 import {
     buildCornerPermutationPdb,
+    cornerPermutationBoundLayer,
     cornerPermutationLowerBound,
 } from "../src/solver/optimal/cornerPermutationPdb.js";
+import { createLayeredHtmBound } from "../src/solver/optimal/layeredBound.js";
 import { searchHtmOptimal } from "../src/solver/optimal/search.js";
 
 function stateKey(cube) {
@@ -96,6 +102,46 @@ test("角排列 PDB 覆盖完整投影状态并给出安全距离", () => {
             }
         }
     });
+});
+
+test("分层下界取最大值，缺层或层错误时安全降级", async () => {
+    const tables = await getTables();
+    const pdb = buildCornerPermutationPdb();
+    const cube = applyMoves(new CubieCube(), stringToMoves("R U F2 L D B2"));
+    const errors = [];
+    const layered = createLayeredHtmBound({
+        layers: [
+            existingTablesBoundLayer(tables),
+            cornerPermutationBoundLayer(pdb),
+            { name: "temporarily-unavailable", admissible: true, query: () => null },
+            { name: "damaged-layer", admissible: true, query: () => Number.NaN },
+            { name: "throwing-layer", admissible: true, query: () => { throw new Error("unavailable"); } },
+        ],
+        onLayerError: ({ layer }) => errors.push(layer),
+    });
+
+    assert.equal(layered.lowerBound(cube), Math.max(
+        htmLowerBound(cube, tables),
+        cornerPermutationLowerBound(cube, pdb),
+    ));
+    assert.deepEqual(errors, ["damaged-layer", "throwing-layer"]);
+    assert.deepEqual(layered.layers, [
+        "twist-flip-slice",
+        "corner-permutation",
+        "temporarily-unavailable",
+        "damaged-layer",
+        "throwing-layer",
+    ]);
+    assert.equal(createLayeredHtmBound({ layers: [] }).lowerBound(cube), 0);
+    assert.throws(() => createLayeredHtmBound({
+        layers: [{ name: "not-proven", admissible: false, query: () => 10 }],
+    }), /admissible/);
+    assert.throws(() => createLayeredHtmBound({
+        layers: [
+            { name: "duplicate", admissible: true, query: () => 1 },
+            { name: "duplicate", admissible: true, query: () => 2 },
+        ],
+    }), /重复/);
 });
 
 test("HTM 原型区分深度上限与搜索中断", () => {

@@ -52,3 +52,11 @@ export function buildCornerPermutationPdb() {
 export function cornerPermutationLowerBound(cube, pdb) {
     return pdb.distance[getCPerm(cube)];
 }
+
+export function cornerPermutationBoundLayer(pdb) {
+    return {
+        name: "corner-permutation",
+        admissible: true,
+        query: (cube) => cornerPermutationLowerBound(cube, pdb),
+    };
+}

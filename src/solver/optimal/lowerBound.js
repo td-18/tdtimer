@@ -13,3 +13,11 @@ export function htmLowerBound(cube, tables) {
 export function combineHtmLowerBounds(...bounds) {
     return Math.max(...bounds);
 }
+
+export function existingTablesBoundLayer(tables) {
+    return {
+        name: "twist-flip-slice",
+        admissible: true,
+        query: (cube) => htmLowerBound(cube, tables),
+    };
+}

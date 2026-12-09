@@ -235,7 +235,8 @@ body:has(.modal-card-overlay.show) { overflow: hidden; }
 #timerWrap { text-align: center; margin: 10px 0 20px; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none;}
 #timeDisplay { font-size: clamp(70px, 12vw, 100px); font-weight: 900; color: var(--color-ink); font-variant-numeric: tabular-nums; letter-spacing: -2px;}
 #timeDisplay.ready { color: var(--color-amber-04); }
-#timeDisplay.go { color: #22aa22; }
+#timeDisplay.go,
+.dualBigClock.go { color: #22aa22; }
 #timeDisplay.observe { color: #dd2222; }
 #tipText { display: none; } 
 
@@ -901,6 +902,7 @@ twisty-player[data-td-fallback] {
     font-size:56px; font-weight:800; color:var(--color-ink); cursor:pointer; line-height:1.1;
 }
 .dualBigClock.running { color:var(--color-accent); }
+.dualBigClock.ready { color:var(--color-amber-04); }
 .dualClockHint { margin:0; color:var(--color-dim); font-size:13px; font-weight:700; }
 .dualResult {
     margin-top:18px; padding:20px; border:1px solid var(--color-border); border-radius:16px;

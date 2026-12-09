@@ -434,11 +434,15 @@ export function initDualZbllTrainingUI() {
         seen: seenFromList(safeLS.get(DUAL_ZBLL_KEYS.seen)),
         count: Number(safeLS.get(DUAL_ZBLL_KEYS.count)[0]) || 0,
         times: normalizeRecords(safeLS.get(DUAL_ZBLL_KEYS.times)),
-        lastMs: 0,
     };
 
     let running = null;
     let ticker = null;
+    let readyTimer = null;
+    // 与主计时器一致的启动规则：按住 0.48s 进入可开始状态，松开才开始。
+    const HOLD_MS = 480;
+    // idle（待命）→ ready（按住）→ go（可松开开始）→ running
+    let phase = "idle";
 
     const persistMeta = () => {
         safeLS.set(DUAL_ZBLL_KEYS.scope, state.scope);
@@ -559,30 +563,88 @@ export function initDualZbllTrainingUI() {
         if (clockBtn) clockBtn.textContent = text;
     };
 
+    const setClockClass = (name) => {
+        if (!clockBtn) return;
+        clockBtn.classList.remove("ready", "go", "running");
+        if (name) clockBtn.classList.add(name);
+    };
+
+    const clearReady = () => {
+        if (readyTimer) {
+            clearTimeout(readyTimer);
+            readyTimer = null;
+        }
+    };
+
+    const armClock = () => {
+        clearReady();
+        phase = "idle";
+        running = null;
+        stopTicker();
+        setClockClass("");
+        setClock(formatClock(0));
+        if (clockHint) clockHint.textContent = "按住空格或数字准备，松开开始";
+    };
+
     const stopClock = () => {
-        if (!running) return;
+        if (phase !== "running" || !running) return;
         stopTicker();
         const ms = performance.now() - running.start;
         running = null;
-        if (clockBtn) clockBtn.classList.remove("running");
-        state.lastMs = ms;
+        phase = "idle";
+        setClockClass("");
         recordResult(ms);
         showResult(ms);
     };
 
     const startClock = () => {
         if (state.mode === TIMING_NONE || !state.current) return;
+        clearReady();
         running = { start: performance.now() };
-        if (clockBtn) {
-            clockBtn.classList.add("running");
-            clockBtn.textContent = formatClock(0);
-        }
+        phase = "running";
+        setClockClass("running");
+        setClock(formatClock(0));
         if (clockHint) clockHint.textContent = "点击数字或按空格停表";
         stopTicker();
         ticker = setInterval(() => {
             if (!running) return;
             setClock(formatClock(performance.now() - running.start));
         }, 50);
+    };
+
+    // 按下：运行中则停表；否则进入准备态，按住满 HOLD_MS 才允许开始。
+    const pressClock = () => {
+        if (state.mode === TIMING_NONE || !state.current) return;
+        if (phase === "running") {
+            stopClock();
+            return;
+        }
+        if (phase !== "idle") return;
+        phase = "ready";
+        setClockClass("ready");
+        if (clockHint) clockHint.textContent = "别松手，变绿再松开";
+        clearReady();
+        readyTimer = setTimeout(() => {
+            readyTimer = null;
+            if (phase === "ready") {
+                phase = "go";
+                setClockClass("go");
+            }
+        }, HOLD_MS);
+    };
+
+    // 松开：已经变绿才真正开始；提前松开就是取消。
+    const releaseClock = () => {
+        if (phase === "go") {
+            startClock();
+            return;
+        }
+        if (phase === "ready") {
+            clearReady();
+            phase = "idle";
+            setClockClass("");
+            if (clockHint) clockHint.textContent = "按住空格或数字准备，松开开始";
+        }
     };
 
     const recordResult = (ms) => {
@@ -634,7 +696,8 @@ export function initDualZbllTrainingUI() {
 
     const startRound = () => {
         if (!state.db || state.pool.length < 2) return;
-        if (running) stopClock();
+        clearReady();
+        if (phase === "running") stopClock();
         const poolNames = state.pool.map((item) => item.name);
         const weights = buildWeights(state.times);
         const pick = scheduleDualPick(state.queue, poolNames, Math.random, weights);
@@ -658,19 +721,21 @@ export function initDualZbllTrainingUI() {
         if (runView) runView.hidden = false;
         if (notice) notice.textContent = "";
         renderCase();
-        setClock(formatClock(0));
         updateSummaries();
         if (state.mode === TIMING_NONE) {
+            armClock();
             if (clockBtn) clockBtn.hidden = true;
             if (clockHint) clockHint.textContent = "不计时模式：看完点「下一把」";
         } else {
             if (clockBtn) clockBtn.hidden = false;
-            startClock();
+            armClock();
         }
     };
 
     const showStart = () => {
-        if (running) stopClock();
+        clearReady();
+        if (phase === "running") stopClock();
+        phase = "idle";
         if (startView) startView.hidden = false;
         if (runView) runView.hidden = true;
         if (resultView) resultView.hidden = true;
@@ -731,7 +796,9 @@ export function initDualZbllTrainingUI() {
     };
 
     const hideSpecial = () => {
-        if (running) stopClock();
+        clearReady();
+        if (phase === "running") stopClock();
+        phase = "idle";
         panel.hidden = true;
         normalBlocks.forEach((block) => { block.hidden = false; });
     };
@@ -748,7 +815,13 @@ export function initDualZbllTrainingUI() {
     startBtn.addEventListener("click", showSpecial);
     exitBtn.addEventListener("click", hideSpecial);
     if (nextBtn) nextBtn.addEventListener("click", () => { if (state.db) startRound(); });
-    if (clockBtn) clockBtn.addEventListener("click", stopClock);
+    if (clockBtn) {
+        clockBtn.addEventListener("pointerdown", (event) => {
+            if (event.button !== undefined && event.button !== 0) return;
+            event.preventDefault();
+            pressClock();
+        });
+    }
     if (viewStatsBtn) {
         viewStatsBtn.addEventListener("click", () => {
             if (resultView) resultView.hidden = true;
@@ -773,16 +846,28 @@ export function initDualZbllTrainingUI() {
         });
     }
 
-    // 空格停表：只在面板可见时接管，避免和主页计时器的空格冲突。
-    document.addEventListener("keydown", (event) => {
-        if (event.code !== "Space" || panel.hidden || !running) return;
+    // 空格：按住准备、变绿后松开开始；运行中按下即停表。只在面板可见时接管，
+    // 避免和主页计时器的空格冲突。
+    const isSpaceUsable = (event) => {
+        if (event.code !== "Space" || panel.hidden) return false;
         const target = event.target;
         if (target && typeof target.closest === "function" &&
-            target.closest('input,textarea,select,[contenteditable="true"]')) return;
+            target.closest('input,textarea,select,[contenteditable="true"]')) return false;
+        return true;
+    };
+    document.addEventListener("keydown", (event) => {
+        if (!isSpaceUsable(event)) return;
         event.preventDefault();
         if (event.repeat) return;
-        stopClock();
+        pressClock();
     });
+    document.addEventListener("keyup", (event) => {
+        if (!isSpaceUsable(event)) return;
+        event.preventDefault();
+        releaseClock();
+    });
+    // 鼠标 / 触屏按住数字后松手，与空格同一套规则。
+    document.addEventListener("pointerup", () => releaseClock());
 
     if (resultView) resultView.hidden = true;
     if (runView) runView.hidden = true;

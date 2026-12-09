@@ -7,6 +7,7 @@ import {
     isSolved,
     moveInto,
 } from "../../scramble/wca/puzzles/333/cubie.js";
+import { createHtmOptimalLowerBound, htmLowerBound } from "./lowerBound.js";
 
 const MOVE_COUNT = MOVE_NAMES.length;
 
@@ -37,14 +38,21 @@ function result(status, values) {
 
 /**
  * 以全局 HTM 动作集搜索到复原态。
- * lowerBound 必须同步返回可采纳的整数下界；异步表查询暂不属于此原型。
+ * 可显式注入可采纳下界；传入三阶剪枝表时使用基础下界，
+ * 另传 cornerPdb 才启用实验性的组合层。
+ * 异步表查询暂不属于此原型。
  */
 export function searchHtmOptimal(startCube, options = {}) {
     const startedAt = now();
     const maxDepth = options.maxDepth ?? 8;
     const nodeLimit = options.nodeLimit ?? 5_000_000;
     const timeLimitMs = options.timeLimitMs ?? 5_000;
-    const lowerBound = options.lowerBound;
+    const lowerBound = options.lowerBound
+        ?? (options.tables && options.cornerPdb
+            ? createHtmOptimalLowerBound(options.tables, options.cornerPdb)
+            : options.tables
+                ? (cube) => htmLowerBound(cube, options.tables)
+                : null);
     const path = new Array(maxDepth);
     const nodes = { count: 0 };
     let completedDepth = -1;
@@ -55,7 +63,7 @@ export function searchHtmOptimal(startCube, options = {}) {
     if (!(startCube instanceof CubieCube)) throw new TypeError("startCube 必须是 CubieCube");
     if (!Number.isInteger(maxDepth) || maxDepth < 0) throw new RangeError("maxDepth 必须是非负整数");
     if (!Number.isInteger(nodeLimit) || nodeLimit < 1) throw new RangeError("nodeLimit 必须是正整数");
-    if (typeof lowerBound !== "function") throw new TypeError("必须提供可采纳的 lowerBound(cube)");
+    if (typeof lowerBound !== "function") throw new TypeError("必须提供 tables 或可采纳的 lowerBound(cube)");
 
     if (isSolved(startCube)) {
         return result("optimal", {

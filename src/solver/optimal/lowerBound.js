@@ -2,6 +2,10 @@
 // 两张联合表均按完整 18 个 HTM 动作生成；取最大值不会高估真实距离。
 
 import { cubeCoords } from "../../scramble/wca/puzzles/333/cubie.js";
+import {
+    buildCornerPermutationPdb,
+    cornerPermutationLowerBound,
+} from "./cornerPermutationPdb.js";
 
 export function htmLowerBound(cube, tables) {
     const coords = cubeCoords(cube);
@@ -20,4 +24,12 @@ export function existingTablesBoundLayer(tables) {
         admissible: true,
         query: (cube) => htmLowerBound(cube, tables),
     };
+}
+
+// 组合两个全局 HTM 投影距离。两者都是下界，只能取最大值，不能相加。
+export function createHtmOptimalLowerBound(tables, cornerPdb = buildCornerPermutationPdb()) {
+    return (cube) => Math.max(
+        htmLowerBound(cube, tables),
+        cornerPermutationLowerBound(cube, cornerPdb),
+    );
 }

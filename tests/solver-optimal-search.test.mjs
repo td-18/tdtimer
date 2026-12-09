@@ -12,6 +12,7 @@ import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
 import { createSeededRng } from "../src/scramble/wca/rng.js";
 import {
     combineHtmLowerBounds,
+    createHtmOptimalLowerBound,
     existingTablesBoundLayer,
     htmLowerBound,
 } from "../src/solver/optimal/lowerBound.js";
@@ -142,6 +143,25 @@ test("分层下界取最大值，缺层或层错误时安全降级", async () =>
             { name: "duplicate", admissible: true, query: () => 2 },
         ],
     }), /重复/);
+});
+
+test("最优搜索可直接使用三阶剪枝表和角排列下界", async () => {
+    const tables = await getTables();
+    const pdb = buildCornerPermutationPdb();
+    const start = applyMoves(new CubieCube(), stringToMoves("R U F2 L D B2"));
+    const lowerBound = createHtmOptimalLowerBound(tables, pdb);
+    const answer = searchHtmOptimal(start, {
+        tables,
+        cornerPdb: pdb,
+        maxDepth: 8,
+        nodeLimit: 1_000_000,
+        timeLimitMs: 10_000,
+    });
+
+    assert.equal(answer.status, "optimal");
+    assert.equal(answer.provenOptimal, true);
+    assert.ok(answer.length >= lowerBound(start));
+    assert.equal(isSolved(applyMoves(start, answer.moves)), true);
 });
 
 test("HTM 原型区分深度上限与搜索中断", () => {

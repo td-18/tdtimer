@@ -3,6 +3,7 @@
   "modules": [
     { "path": "src/main.js", "reason": "旧入口兼容转发，当前无页面引用，保留给缓存中的旧页面" },
     { "path": "src/hardware/replay.js", "reason": "仅 tests/hardware-replay.test.mjs 回放使用" },
-    { "path": "src/scramble/wca/puzzles/scaffold.js", "reason": "占位 provider 模板，仅测试使用" }
+    { "path": "src/scramble/wca/puzzles/scaffold.js", "reason": "占位 provider 模板，仅测试使用" },
+    { "path": "src/solver/optimal/lowerBound.js", "reason": "HTM 最优求解器实验下界，尚未接入功能入口" }
   ]
 }

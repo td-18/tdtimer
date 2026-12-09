@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-09",
-    "srcCount": 103,
-    "srcLoc": 20831,
+    "srcCount": 104,
+    "srcLoc": 20843,
     "testCount": 63,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 103 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 104 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -932,7 +932,7 @@ export const ARCH_MAP_DATA = {
       },
       {
         "label": "求解器",
-        "note": "候选生成 / 完整解 / DR 三条职责",
+        "note": "候选生成 / 完整解 / DR / 最优搜索基础",
         "kind": "solver",
         "children": [
           {
@@ -969,6 +969,15 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/solver/dr.js"
+            }
+          },
+          {
+            "label": "optimal/lowerBound.js",
+            "note": "全局 HTM 投影下界（独立实验）",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/optimal/lowerBound.js"
             }
           },
           {
@@ -1668,7 +1677,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/333/cubie.js",
       "size": 11993,
       "out": [],
-      "inDegree": 11
+      "inDegree": 12
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -2071,6 +2080,14 @@ export const ARCH_MAP_DATA = {
       "inDegree": 4
     },
     {
+      "file": "src/solver/optimal/lowerBound.js",
+      "size": 494,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 0
+    },
+    {
       "file": "src/solver/selftest.js",
       "size": 10496,
       "out": [
@@ -2202,7 +2219,7 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      11
+      12
     ],
     [
       "src/scramble/wca/rng.js",

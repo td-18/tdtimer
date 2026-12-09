@@ -7,7 +7,11 @@ import {
     isSolved,
     moveInto,
 } from "../../scramble/wca/puzzles/333/cubie.js";
-import { createHtmOptimalLowerBound, htmLowerBound } from "./lowerBound.js";
+import {
+    createHtmOptimalLowerBound,
+    createSixEdgeHtmLowerBound,
+    htmLowerBound,
+} from "./lowerBound.js";
 
 const MOVE_COUNT = MOVE_NAMES.length;
 
@@ -39,7 +43,7 @@ function result(status, values) {
 /**
  * 以全局 HTM 动作集搜索到复原态。
  * 可显式注入可采纳下界；传入三阶剪枝表时使用基础下界，
- * 另传 cornerPdb 才启用实验性的组合层。
+ * 另传 cornerPdb 或 sixEdgePdb 才启用相应实验层。
  * 异步表查询暂不属于此原型。
  */
 export function searchHtmOptimal(startCube, options = {}) {
@@ -48,8 +52,10 @@ export function searchHtmOptimal(startCube, options = {}) {
     const nodeLimit = options.nodeLimit ?? 5_000_000;
     const timeLimitMs = options.timeLimitMs ?? 5_000;
     const lowerBound = options.lowerBound
-        ?? (options.tables && options.cornerPdb
-            ? createHtmOptimalLowerBound(options.tables, options.cornerPdb)
+        ?? (options.tables && options.sixEdgePdb
+            ? createSixEdgeHtmLowerBound(options.tables, options.sixEdgePdb)
+            : options.tables && options.cornerPdb
+                ? createHtmOptimalLowerBound(options.tables, options.cornerPdb)
             : options.tables
                 ? (cube) => htmLowerBound(cube, options.tables)
                 : null);

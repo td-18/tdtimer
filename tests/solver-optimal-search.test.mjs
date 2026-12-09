@@ -13,6 +13,7 @@ import { createSeededRng } from "../src/scramble/wca/rng.js";
 import {
     combineHtmLowerBounds,
     createHtmOptimalLowerBound,
+    createSixEdgeHtmLowerBound,
     existingTablesBoundLayer,
     htmLowerBound,
 } from "../src/solver/optimal/lowerBound.js";
@@ -23,6 +24,10 @@ import {
 } from "../src/solver/optimal/cornerPermutationPdb.js";
 import { createLayeredHtmBound } from "../src/solver/optimal/layeredBound.js";
 import { searchHtmOptimal } from "../src/solver/optimal/search.js";
+import {
+    buildSixEdgePermutationPdb,
+    sixEdgePermutationLowerBound,
+} from "../src/solver/optimal/sixEdgePermutationPdb.js";
 
 function stateKey(cube) {
     return [...cube.cp, ...cube.co, ...cube.ep, ...cube.eo].join("");
@@ -103,6 +108,46 @@ test("角排列 PDB 覆盖完整投影状态并给出安全距离", () => {
             }
         }
     });
+});
+
+test("六棱排列 PDB 覆盖完整投影并安全估计随机状态", async () => {
+    const pdb = buildSixEdgePermutationPdb();
+    const tables = await getTables();
+    assert.equal(pdb.distance.length, 665_280);
+    assert.equal(pdb.moveTable.length, 665_280 * 18);
+    assert.equal(pdb.distance[pdb.solvedIndex], 0);
+    assert.ok(pdb.maxDistance >= 7);
+
+    for (let state = 0; state < pdb.distance.length; state++) {
+        for (let move = 0; move < 18; move++) {
+            const next = pdb.moveTable[state * 18 + move];
+            assert.ok(Math.abs(pdb.distance[state] - pdb.distance[next]) <= 1);
+        }
+    }
+
+    const rng = createSeededRng(20261209);
+    for (let length = 0; length <= 24; length++) {
+        for (let sample = 0; sample < 20; sample++) {
+            const path = Array.from({ length }, () => rng.nextInt(18));
+            const state = applyMoves(new CubieCube(), path);
+            assert.ok(sixEdgePermutationLowerBound(state, pdb) <= length);
+        }
+    }
+
+    assert.ok(pdb.buildMs > 0);
+
+    const start = applyMoves(new CubieCube(), stringToMoves("R U F"));
+    const lowerBound = createSixEdgeHtmLowerBound(tables, pdb);
+    const answer = searchHtmOptimal(start, {
+        tables,
+        sixEdgePdb: pdb,
+        maxDepth: 4,
+        nodeLimit: 100_000,
+        timeLimitMs: 5_000,
+    });
+    assert.equal(answer.status, "optimal");
+    assert.ok(answer.length >= lowerBound(start));
+    assert.equal(isSolved(applyMoves(start, answer.moves)), true);
 });
 
 test("分层下界取最大值，缺层或层错误时安全降级", async () => {

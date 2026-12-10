@@ -24,12 +24,16 @@ function faceOf(move) {
     return Math.floor(move / 3);
 }
 
-function shouldSkipMove(lastMove, move) {
-    if (lastMove < 0) return false;
-    const lastFace = faceOf(lastMove);
-    const face = faceOf(move);
-    // 对面转动可交换，固定 U→D、R→L、F→B 顺序保留等长代表。
-    return lastFace === face || lastFace === face + 3;
+// 每个节点要对 18 个动作各做一次判断，预计算成行表避免重复取面。
+// 行 0 表示还没有上一步动作；行 lastMove + 1 对应 lastMove。
+const SKIP_MOVE = new Uint8Array((MOVE_COUNT + 1) * MOVE_COUNT);
+for (let move = 0; move < MOVE_COUNT; move++) {
+    for (let lastMove = 0; lastMove < MOVE_COUNT; lastMove++) {
+        const lastFace = faceOf(lastMove);
+        const face = faceOf(move);
+        // 对面转动可交换，固定 U→D、R→L、F→B 顺序保留等长代表。
+        SKIP_MOVE[(lastMove + 1) * MOVE_COUNT + move] = lastFace === face || lastFace === face + 3 ? 1 : 0;
+    }
 }
 
 function result(status, values) {
@@ -110,7 +114,7 @@ export function searchHtmOptimal(startCube, options = {}) {
             stopReason = "node-limit";
             return false;
         }
-        if (nodes.count % 1024 === 0 && now() >= deadline) {
+        if ((nodes.count & 1023) === 0 && now() >= deadline) {
             stopReason = "time-limit";
             return false;
         }
@@ -127,8 +131,9 @@ export function searchHtmOptimal(startCube, options = {}) {
         }
         if (depth === bound) return false;
 
+        const skipRow = (lastMove + 1) * MOVE_COUNT;
         for (let move = 0; move < MOVE_COUNT; move++) {
-            if (shouldSkipMove(lastMove, move)) continue;
+            if (SKIP_MOVE[skipRow + move]) continue;
             path[depth] = move;
             const nextCube = states[depth];
             moveInto(cube, move, nextCube);

@@ -6,6 +6,7 @@ import {
     applyMoves,
     isSolved,
     moveInto,
+    randomCube,
     stringToMoves,
 } from "../src/scramble/wca/puzzles/333/cubie.js";
 import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
@@ -324,4 +325,51 @@ test("HTM 原型区分深度上限与搜索中断", () => {
     assert.equal(timedOut.status, "incomplete");
     assert.equal(timedOut.reason, "time-limit");
     assert.equal(timedOut.provenOptimal, false);
+});
+
+// 查询函数在搜索热路径中内联了排名计算，用独立参考实现逐例核对索引。
+function referenceRank(positions, radices) {
+    let rank = 0;
+    let available = (1 << 16) - 1;
+    for (let index = 0; index < positions.length; index++) {
+        let lower = 0;
+        for (let bit = 0; bit < positions[index]; bit++) {
+            if (available & (1 << bit)) lower++;
+        }
+        rank = rank * radices[index] + lower;
+        available &= ~(1 << positions[index]);
+    }
+    return rank;
+}
+
+test("投影下界查询与独立参考排名逐例一致", () => {
+    const cornerPdb = buildCornerThreePositionEoPdb();
+    const edgePdb = buildSixEdgePermutationPdb();
+    const rng = createSeededRng(20261213);
+    const cubes = [];
+    for (let index = 0; index < 200; index++) {
+        cubes.push(randomCube((max) => rng.nextInt(max)));
+        const length = rng.nextInt(26);
+        cubes.push(applyMoves(new CubieCube(), Array.from({ length }, () => rng.nextInt(18))));
+    }
+
+    for (const cube of cubes) {
+        const cornerPositions = [0, 0, 0];
+        const edgePositions = [0, 0, 0, 0, 0, 0];
+        for (let position = 0; position < 8; position++) {
+            const corner = cube.cp[position];
+            if (corner < 3) cornerPositions[corner] = position;
+        }
+        for (let position = 0; position < 12; position++) {
+            const edge = cube.ep[position];
+            if (edge < 6) edgePositions[edge] = position;
+        }
+        let eoRank = 0;
+        for (let index = 0; index < 11; index++) eoRank = eoRank * 2 + cube.eo[index];
+
+        const cornerIndex = referenceRank(cornerPositions, [8, 7, 6]) * 2048 + eoRank;
+        const edgeIndex = referenceRank(edgePositions, [12, 11, 10, 9, 8, 7]);
+        assert.equal(cornerThreePositionEoLowerBound(cube, cornerPdb), cornerPdb.distance[cornerIndex]);
+        assert.equal(sixEdgePermutationLowerBound(cube, edgePdb), edgePdb.distance[edgeIndex]);
+    }
 });

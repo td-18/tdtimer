@@ -141,11 +141,26 @@ export function buildCornerThreePositionEoPdb() {
     };
 }
 
+// 搜索热路径内每个节点都会调用，标量展开避免每次分配小数组。
 export function cornerThreePositionEoLowerBound(cube, pdb) {
-    const positions = new Uint8Array(TRACKED_CORNERS);
-    for (let position = 0; position < cube.cp.length; position++) {
+    let p0 = 0;
+    let p1 = 0;
+    let p2 = 0;
+    for (let position = 0; position < 8; position++) {
         const corner = cube.cp[position];
-        if (corner < TRACKED_CORNERS) positions[corner] = position;
+        if (corner === 0) p0 = position;
+        else if (corner === 1) p1 = position;
+        else if (corner === 2) p2 = position;
     }
-    return pdb.distance[stateIndex(positions, cube.eo)];
+
+    let available = (1 << 8) - 1;
+    let rank = bitCount(available & ((1 << p0) - 1));
+    available &= ~(1 << p0);
+    rank = rank * 7 + bitCount(available & ((1 << p1) - 1));
+    available &= ~(1 << p1);
+    rank = rank * 6 + bitCount(available & ((1 << p2) - 1));
+
+    let orientationRank = 0;
+    for (let index = 0; index < 11; index++) orientationRank = orientationRank * 2 + cube.eo[index];
+    return pdb.distance[rank * EDGE_ORIENTATION_COUNT + orientationRank];
 }

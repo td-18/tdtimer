@@ -114,15 +114,37 @@ export function buildSixEdgePermutationPdb() {
     return { distance, moveTable, maxDistance, buildMs: elapsedMs, solvedIndex: solved };
 }
 
+// 搜索热路径内每个节点都会调用，标量展开避免每次分配小数组。
 export function sixEdgePermutationLowerBound(cube, pdb) {
-    const positions = new Uint8Array(TRACKED_EDGES);
-    let found = 0;
-    for (let position = 0; position < cube.ep.length && found < TRACKED_EDGES; position++) {
+    let p0 = 0;
+    let p1 = 0;
+    let p2 = 0;
+    let p3 = 0;
+    let p4 = 0;
+    let p5 = 0;
+    for (let position = 0; position < 12; position++) {
         const edge = cube.ep[position];
-        if (edge < TRACKED_EDGES) positions[edge] = position;
-        if (edge < TRACKED_EDGES) found++;
+        if (edge === 0) p0 = position;
+        else if (edge === 1) p1 = position;
+        else if (edge === 2) p2 = position;
+        else if (edge === 3) p3 = position;
+        else if (edge === 4) p4 = position;
+        else if (edge === 5) p5 = position;
     }
-    return pdb.distance[rankPositions(positions)];
+
+    let available = (1 << 12) - 1;
+    let rank = bitCount(available & ((1 << p0) - 1));
+    available &= ~(1 << p0);
+    rank = rank * 11 + bitCount(available & ((1 << p1) - 1));
+    available &= ~(1 << p1);
+    rank = rank * 10 + bitCount(available & ((1 << p2) - 1));
+    available &= ~(1 << p2);
+    rank = rank * 9 + bitCount(available & ((1 << p3) - 1));
+    available &= ~(1 << p3);
+    rank = rank * 8 + bitCount(available & ((1 << p4) - 1));
+    available &= ~(1 << p4);
+    rank = rank * 7 + bitCount(available & ((1 << p5) - 1));
+    return pdb.distance[rank];
 }
 
 export function sixEdgePermutationBoundLayer(pdb) {

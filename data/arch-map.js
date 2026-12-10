@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-10",
     "srcCount": 110,
-    "srcLoc": 21539,
+    "srcLoc": 21581,
     "testCount": 64,
     "guardCount": 19,
     "lockDeps": 138
@@ -2150,7 +2150,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/cornerThreePositionEoPdb.js",
-      "size": 5572,
+      "size": 6125,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
@@ -2164,7 +2164,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/lowerBound.js",
-      "size": 1759,
+      "size": 1763,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/solver/optimal/cornerPermutationPdb.js",
@@ -2175,7 +2175,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/search.js",
-      "size": 6457,
+      "size": 6850,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/solver/optimal/lowerBound.js"
@@ -2184,7 +2184,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/sixEdgePermutationPdb.js",
-      "size": 4583,
+      "size": 5337,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],

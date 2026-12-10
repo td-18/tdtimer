@@ -229,6 +229,10 @@ docs/                 项目文档与 AI 文档库
   均匀随机完整状态在 2,000 万节点预算和 10 秒墙钟预算内均未完成最优性证明，当前结果不能作为
   任意完整状态的性能承诺。下界表实验记录见
   [`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。
+- 下界查询在搜索热路径内逐节点执行：`htmLowerBound` 只读 twist / flip / slice 坐标，
+  投影查询（三角位置 + EO、六棱排列）必须无分配；`tests/solver-optimal-search.test.mjs`
+  用独立参考排名核对查询结果。实测合并查询 399 → 276 ns、同节点数搜索墙钟 -30%，
+  记录见 [`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。
 
 ### 蓝牙设备（M1）
 

@@ -6,9 +6,11 @@
 # tests/arch-map-drift.test.mjs 必然失败（62 个模块 size 不符，61 个差值恰好等于
 # 行数）。钉住 eol=lf 后，任何平台检出都是 LF，size 与平台无关。
 #
-# 背景二（顺带说明）：data/cuberoot.js 与 data/scramble-pools/444-first/manifest.json
-# 在 git ls-files --eol 里显示 i/none，那是因为这两个文件整份不含任何 CR / LF
-# 字节（单行），不代表 git 把它们当成了二进制，无需特殊处理。
+# 背景二（顺带说明）：data/cuberoot.js、data/lsll.js 与
+# data/scramble-pools/444-first/manifest.json 都没有末尾换行。其中，
+# cuberoot.js 与 manifest.json 整份不含 CR / LF，所以在 git ls-files --eol
+# 里显示 i/none；lsll.js 有内部 LF 但没有末尾换行，因此显示 i/lf。三者都不是
+# 二进制，无需特殊处理。
 
 # ---- 默认：所有文件按文本处理，LF 存 LF ----
 * text=auto eol=lf

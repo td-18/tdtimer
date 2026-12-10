@@ -887,8 +887,9 @@
     vendor 内二进制扩展名的 `-text`。
   - 新增 `.editorconfig`：只描述仓库既有事实——JS / MJS / CSS / HTML / PS1 为
     4 空格，JSON 与 Markdown 列表为 2 空格，LF、末尾换行、去行尾空白；Markdown
-    的 `trim_trailing_whitespace = false` 保留两空格硬换行；`vendor/**` 与二进制
-    全部 `unset`，不引入 Prettier / Biome，不批量改写已有文件。复核时为
+    的 `trim_trailing_whitespace = false` 保留两空格硬换行；`vendor/**` 不约束
+    缩进与末尾换行并保留行尾空白，二进制类型不约束字符集与行尾，两者都不补
+    末尾换行。不引入 Prettier / Biome，不批量改写已有文件。复核时为
     `data/cuberoot.js`、`data/lsll.js`、`data/scramble-pools/444-first/manifest.json`
     这 3 个既有无末尾换行文件加了 `insert_final_newline = false` 例外。
   - 新增 `.nvmrc` 固定 `24.23.0`（当前本机版本）；`package.json` 补
@@ -907,10 +908,14 @@
   `npm run knip`、`npm ci` 均通过。接入前有 314 个 `i/lf`；本次新增 3 个文本文件
   后为 317 个 `i/lf` + 11 个 `i/-text`，说明既有内容未被 renormalize，
   `.gitattributes` 只是把 LF 事实钉住。`core.autocrlf=true` 模拟下检出仍为
-  `w/lf`，跨平台一致。
+  `w/lf`，跨平台一致。已是 CRLF 的旧克隆不会被属性自动改写，需一次性执行
+  `git add --renormalize .`（或重新克隆）后再跑 `npm run arch:map`，否则其中
+  `tests/arch-map-drift.test.mjs` 仍会因 size 快照不符而失败。
 - 未纳入：CI（项目当前无 `.github/`，且"不引入构建步骤"是硬约束，故不新增
-  workflow）；`data/cuberoot.js` 与 `data/scramble-pools/444-first/manifest.json`
-  在 `--eol` 显示 `i/none`，原因是整份不含任何 CR / LF 字节（单行文件），不是
+  workflow）；`data/cuberoot.js`、`data/lsll.js` 与
+  `data/scramble-pools/444-first/manifest.json` 都没有末尾换行。其中，
+  `cuberoot.js` 与 `manifest.json` 整份不含 CR / LF，所以在 `--eol` 显示
+  `i/none`；`lsll.js` 有内部 LF 但无末尾换行，因此显示 `i/lf`。三者都不是
   被判成二进制，无需特殊处理。
 - 相关文件：`.gitattributes`、`.editorconfig`、`.nvmrc`、`package.json`、
   `package-lock.json`、`eslint.config.mjs`、`data/arch-map.js`、`AGENTS.md`、

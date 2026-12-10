@@ -54,10 +54,12 @@
   powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
   ```
 - 开发环境：Node.js 需满足 `^20.19.0 || ^22.13.0 || >=24`（写在 `package.json` 的
-  `engines`，本机固定版本见 `.nvmrc`），测试用 `node --test`。依赖仅 eslint 与 knip，
-  用 `npm ci` 按 `package-lock.json` 安装；前端本身无构建、无运行时依赖。
+  `engines`，本机固定版本见 `.nvmrc`），测试用 `node --test`。开发依赖为
+  eslint、@eslint/js、globals 与 knip，用 `npm ci` 按 `package-lock.json` 安装；
+  前端本身无构建、无运行时依赖。
 - 行尾由 `.gitattributes` 钉死为 LF，编辑器缩进约定见 `.editorconfig`。改 `src/` 模块
-  后重跑 `npm run arch:map`，否则 `data/arch-map.js` 的 size 快照会漂移。
+  后重跑 `npm run arch:map`，否则 `data/arch-map.js` 的 size 快照会漂移。已是
+  CRLF 的旧克隆需一次性执行 `git add --renormalize .`（或重新克隆）后再跑该命令。
 - `npm test` 会在 `tests/` 下并发起本地服务；定位单个失败时用
   `node --test tests/<文件>.test.mjs` 单独跑，避免端口与缓存目录互相干扰。
 

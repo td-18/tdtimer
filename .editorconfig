@@ -1,7 +1,8 @@
-# 编辑器中性配置（EditorConfig 规范）。只描述仓库既有事实，不新增风格。
+# 编辑器中性配置（EditorConfig 规范）。只描述仓库现有主流风格与已知例外。
 #
-# 仓库实测：JS / MJS / CSS / HTML / PowerShell 全部 4 空格缩进；JSON 与
-# Markdown 列表 2 空格缩进。常规文本使用 LF 并在末尾换行，修改时去除行尾空白。
+# 主流约定：JS / MJS / CSS / HTML / PowerShell 为 4 空格缩进；JSON 与
+# Markdown 列表为 2 空格缩进。生成数据和少量工具文件存在 2 空格等例外，
+# 个别既有文件仍有行尾空白。常规文本使用 LF 并在末尾换行，修改时去除行尾空白。
 # 没有引入格式化工具（无 Prettier / Biome），本文件不强制改写已有文件。
 
 root = true
@@ -44,11 +45,11 @@ insert_final_newline = false
 indent_style = unset
 indent_size = unset
 trim_trailing_whitespace = false
-insert_final_newline = false
+insert_final_newline = unset
 
 # 二进制分片
 [*.{bin,wasm,dat}]
 charset = unset
 end_of_line = unset
-insert_final_newline = false
+insert_final_newline = unset
 trim_trailing_whitespace = false

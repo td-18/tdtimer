@@ -300,18 +300,35 @@ if (outDir) {
     const target = path.resolve(outDir);
     await mkdir(target, { recursive: true });
     const entries = [
-        ["corner-permutation-orientation.bin", cornerPdb.distance],
-        ["six-edge-permutation-orientation-a.bin", edgePdbA.distance],
-        ["six-edge-permutation-orientation-b.bin", edgePdbB.distance],
+        ["corner-permutation-orientation", "corner-permutation-orientation.bin", cornerPdb],
+        ["six-edge-permutation-orientation-a", "six-edge-permutation-orientation-a.bin", edgePdbA],
+        ["six-edge-permutation-orientation-b", "six-edge-permutation-orientation-b.bin", edgePdbB],
     ];
-    const manifest = { metric: "HTM", generatedAt: report.generatedAt, files: [] };
-    for (const [name, distance] of entries) {
-        const buffer = Buffer.from(distance.buffer, distance.byteOffset, distance.byteLength);
-        await writeFile(path.join(target, name), buffer);
-        manifest.files.push({ name, bytes: buffer.length, sha256: createHash("sha256").update(buffer).digest("hex") });
+    const manifest = {
+        version: 1,
+        metric: "HTM",
+        encoding: "distance-bytes",
+        moveCount: 18,
+        generatedAt: report.generatedAt,
+        nodeVersion: process.version,
+        totalBytes: cornerPdb.distance.length + edgePdbA.distance.length + edgePdbB.distance.length,
+        tables: [],
+    };
+    for (const [name, file, pdb] of entries) {
+        const buffer = Buffer.from(pdb.distance.buffer, pdb.distance.byteOffset, pdb.distance.byteLength);
+        await writeFile(path.join(target, file), buffer);
+        manifest.tables.push({
+            name,
+            file,
+            edges: pdb.edges ? [...pdb.edges] : undefined,
+            stateCount: pdb.stateCount,
+            maxDistance: pdb.maxDistance,
+            bytes: buffer.length,
+            sha256: createHash("sha256").update(buffer).digest("hex"),
+        });
     }
     await writeFile(path.join(target, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
-    log(`原始距离字节已写入 ${target}`);
+    log(`表数据已写入 ${target}`);
 }
 
 console.log(JSON.stringify(report, null, 2));

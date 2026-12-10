@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-10",
-    "srcCount": 112,
-    "srcLoc": 21905,
+    "srcCount": 113,
+    "srcLoc": 21957,
     "testCount": 65,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 112 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 113 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1037,6 +1037,15 @@ export const ARCH_MAP_DATA = {
                 "children": null,
                 "meta": {
                   "file": "src/solver/optimal/sixEdgePermutationOrientationPdb.js"
+                }
+              },
+              {
+                "label": "referencePdbData.js",
+                "note": "参考口径三张大表的落盘数据入口",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/referencePdbData.js"
                 }
               },
               {
@@ -2200,6 +2209,12 @@ export const ARCH_MAP_DATA = {
         "src/solver/optimal/sixEdgePermutationOrientationPdb.js"
       ],
       "inDegree": 1
+    },
+    {
+      "file": "src/solver/optimal/referencePdbData.js",
+      "size": 2135,
+      "out": [],
+      "inDegree": 0
     },
     {
       "file": "src/solver/optimal/search.js",

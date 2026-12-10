@@ -177,9 +177,10 @@ seed `20261212`，打乱串长度按 10 / 11 / 12 循环，单次 3 秒、1500 �
 - 工具现在固定检查：三张表起点为复原态、相邻动作距离差 ≤ 1、随机路径下界不超过路径长度，
   并复核搜索结果与跨变体解长一致。
 
-复现：`node tools/build-333-reference-pdbs.mjs --json docs/superpowers/data/2026-12-10-reference-pdb/reference-pdb.json`，
-加 `--out <目录>` 可导出原始距离字节和 SHA-256 清单。原始数据见
-[`../data/2026-12-10-reference-pdb/reference-pdb.json`](../data/2026-12-10-reference-pdb/reference-pdb.json)。
+复现：`node tools/build-333-reference-pdbs.mjs --json docs/superpowers/data/2026-12-10-reference-pdb/reference-pdb.json --out data/333-reference-pdb`。
+距离数据已入库在 `data/333-reference-pdb/`：三个 `.bin` 加 `manifest.json`（状态数、最大距离、
+分组成员、字节数、SHA-256），由 `src/solver/optimal/referencePdbData.js` 加载。
+实验报告见 [`../data/2026-12-10-reference-pdb/reference-pdb.json`](../data/2026-12-10-reference-pdb/reference-pdb.json)。
 
 ## 当前判断
 

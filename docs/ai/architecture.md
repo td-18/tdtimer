@@ -234,9 +234,10 @@ docs/                 项目文档与 AI 文档库
   用独立参考排名核对查询结果。实测合并查询 399 → 276 ns、同节点数搜索墙钟 -30%，
   记录见 [`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。
 - 参考口径的三张大表（角排列 + 朝向 88,179,840 状态、双六棱位置 + 朝向各 42,577,920 状态）
-  在 `cornerPermutationOrientationPdb.js`、`sixEdgePermutationOrientationPdb.js`，
-  由 `tools/build-333-reference-pdbs.mjs` 离线构建与核对，只存 1 字节距离、合计约 165 MiB；
-  当前未接入 Worker 或页面，只输出实验数据。
+  的距离数据落在 `data/333-reference-pdb/`（1 字节/状态，合计 165.3 MiB，含 manifest 与
+  SHA-256），代码侧 `cornerPermutationOrientationPdb.js` / `sixEdgePermutationOrientationPdb.js`
+  只保留坐标与查询，`referencePdbData.js` 负责按需加载；数据由
+  `tools/build-333-reference-pdbs.mjs` 离线构建与核对，当前未接入 Worker 或页面。
 
 ### 蓝牙设备（M1）
 

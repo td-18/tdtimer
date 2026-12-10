@@ -1,10 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
     CubieCube,
     N_MOVE,
     N_TWIST,
+    applyMoves,
     getCPerm,
     getTwist,
     moveInto,
@@ -16,17 +20,23 @@ import {
     buildCornerPermutationOrientationMoveTables,
     cornerPermutationOrientationBoundLayer,
     cornerPermutationOrientationIndex,
+    cornerPermutationOrientationLowerBound,
 } from "../src/solver/optimal/cornerPermutationOrientationPdb.js";
 import {
     SIX_EDGE_PERMUTATION_ORIENTATION_STATE_COUNT,
     buildSixEdgePermutationOrientationMoveTables,
     sixEdgePermutationOrientationBoundLayer,
     sixEdgePermutationOrientationIndex,
+    sixEdgePermutationOrientationLowerBound,
 } from "../src/solver/optimal/sixEdgePermutationOrientationPdb.js";
 import { createReferenceHtmLowerBound } from "../src/solver/optimal/lowerBound.js";
+import {
+    createReferencePdb,
+    loadReferencePdbTables,
+} from "../src/solver/optimal/referencePdbData.js";
 
 // 大表的完整 BFS 由 tools/build-333-reference-pdbs.mjs 构建并核对；
-// 这里只测坐标、转移和 max 组合，避免测试套件每次构建 173MB。
+// 这里测坐标、转移、max 组合，以及 data/333-reference-pdb/ 下落盘数据的加载与安全性。
 
 function samples(count = 120, seed = 20261222) {
     const rng = createSeededRng(seed);
@@ -161,4 +171,38 @@ test("参考口径组合只取 max 不相加", () => {
     assert.ok(sumGreater > 0, "样本中应出现求和大于取 max 的情况");
     assert.deepEqual(cornerPermutationOrientationBoundLayer({}).name, "corner-permutation-orientation");
     assert.deepEqual(sixEdgePermutationOrientationBoundLayer({}, "edge-a").name, "edge-a");
+});
+
+const REFERENCE_PDB_DIR = fileURLToPath(new URL("../data/333-reference-pdb/", import.meta.url));
+
+test("落盘参考表可直接加载，并给出不高于路径长度的下界", async () => {
+    const tables = await loadReferencePdbTables((file) => readFile(path.join(REFERENCE_PDB_DIR, file)));
+    assert.equal(tables.corner.stateCount, CORNER_PERMUTATION_ORIENTATION_STATE_COUNT);
+    assert.equal(tables.edgeA.stateCount, SIX_EDGE_PERMUTATION_ORIENTATION_STATE_COUNT);
+    assert.deepEqual(tables.edgeA.edges, [0, 1, 2, 3, 4, 5]);
+    assert.deepEqual(tables.edgeB.edges, [6, 7, 8, 9, 10, 11]);
+
+    const solved = new CubieCube();
+    assert.equal(cornerPermutationOrientationLowerBound(solved, tables.corner), 0);
+    assert.equal(sixEdgePermutationOrientationLowerBound(solved, tables.edgeA), 0);
+    assert.equal(sixEdgePermutationOrientationLowerBound(solved, tables.edgeB), 0);
+
+    const rng = createSeededRng(20261227);
+    for (let length = 0; length <= 20; length++) {
+        for (let sample = 0; sample < 5; sample++) {
+            const cube = applyMoves(new CubieCube(), Array.from({ length }, () => rng.nextInt(18)));
+            const bound = Math.max(
+                cornerPermutationOrientationLowerBound(cube, tables.corner),
+                sixEdgePermutationOrientationLowerBound(cube, tables.edgeA),
+                sixEdgePermutationOrientationLowerBound(cube, tables.edgeB),
+            );
+            assert.ok(bound <= length, `第 ${length} 步路径下界 ${bound} 超过路径长度`);
+        }
+    }
+});
+
+test("落盘参考表拒绝未知名称与错误长度", () => {
+    assert.throws(() => createReferencePdb("missing", new Uint8Array(0)), /未知参考表/);
+    assert.throws(() => createReferencePdb("corner", new Uint8Array(10)), /不符/);
+    assert.throws(() => createReferencePdb("corner", "not-bytes"), /Uint8Array/);
 });

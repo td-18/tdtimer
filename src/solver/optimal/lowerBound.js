@@ -8,6 +8,8 @@ import {
 } from "./cornerPermutationPdb.js";
 import { sixEdgePermutationLowerBound } from "./sixEdgePermutationPdb.js";
 import { cornerThreePositionEoLowerBound } from "./cornerThreePositionEoPdb.js";
+import { cornerPermutationOrientationLowerBound } from "./cornerPermutationOrientationPdb.js";
+import { sixEdgePermutationOrientationLowerBound } from "./sixEdgePermutationOrientationPdb.js";
 
 export function htmLowerBound(cube, tables) {
     const slice = getSlice(cube);
@@ -48,4 +50,22 @@ export function createCornerThreePositionEoHtmLowerBound(tables, pdb) {
         htmLowerBound(cube, tables),
         cornerThreePositionEoLowerBound(cube, pdb),
     );
+}
+
+/**
+ * 参考 CubeRoot / Korf 口径的三张大表下界：角排列 + 角朝向，两张六棱位置 + 朝向。
+ * 全部是投影距离，只能取最大值；相加会超过真实距离、剪掉最优解。
+ */
+export function createReferenceHtmLowerBound(tables, { cornerPdb, edgePdbs = [] } = {}) {
+    const queries = [];
+    if (cornerPdb) queries.push((cube) => cornerPermutationOrientationLowerBound(cube, cornerPdb));
+    for (const pdb of edgePdbs) queries.push((cube) => sixEdgePermutationOrientationLowerBound(cube, pdb));
+    return (cube) => {
+        let best = htmLowerBound(cube, tables);
+        for (const query of queries) {
+            const value = query(cube);
+            if (value > best) best = value;
+        }
+        return best;
+    };
 }

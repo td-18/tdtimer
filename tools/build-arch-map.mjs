@@ -147,6 +147,8 @@ function buildTree(srcFiles) {
                     node("cornerPermutationPdb.js", "40,320 状态角排列 HTM 小表", "solver", null, { file: "src/solver/optimal/cornerPermutationPdb.js" }),
                     node("sixEdgePermutationPdb.js", "665,280 状态六棱位置 HTM 表", "solver", null, { file: "src/solver/optimal/sixEdgePermutationPdb.js" }),
                     node("cornerThreePositionEoPdb.js", "688,128 状态三角位置与完整棱朝向 HTM 表", "solver", null, { file: "src/solver/optimal/cornerThreePositionEoPdb.js" }),
+                    node("cornerPermutationOrientationPdb.js", "88,179,840 状态角排列与朝向 HTM 表", "solver", null, { file: "src/solver/optimal/cornerPermutationOrientationPdb.js" }),
+                    node("sixEdgePermutationOrientationPdb.js", "42,577,920 状态六棱位置与朝向 HTM 表", "solver", null, { file: "src/solver/optimal/sixEdgePermutationOrientationPdb.js" }),
                     node("search.js", "IDA* 搜索实现", "solver", null, { file: "src/solver/optimal/search.js" }),
                     node("worker.js", "最优搜索 Worker 入口", "solver", null, { file: "src/solver/optimal/worker.js" }),
                 ]),

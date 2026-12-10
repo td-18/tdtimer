@@ -1,0 +1,188 @@
+{
+  "generatedAt": "2026-12-10T06:03:54.621Z",
+  "metric": "HTM",
+  "node": "v26.13.1",
+  "tables": [
+    {
+      "name": "corner-permutation-orientation",
+      "states": 88179840,
+      "maxDistance": 11,
+      "buildMs": 60480,
+      "distanceBytes": 88179840
+    },
+    {
+      "name": "six-edge-permutation-orientation-a",
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "states": 42577920,
+      "maxDistance": 10,
+      "buildMs": 33824,
+      "distanceBytes": 42577920
+    },
+    {
+      "name": "six-edge-permutation-orientation-b",
+      "edges": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "states": 42577920,
+      "maxDistance": 10,
+      "buildMs": 34340,
+      "distanceBytes": 42577920
+    }
+  ],
+  "totalBuildMs": 128645,
+  "memory": {
+    "distanceTotalBytes": 173335680,
+    "rssAfterBuildMb": 436.1
+  },
+  "invariants": {
+    "corner": {
+      "samples": 300,
+      "checked": 5400,
+      "violations": 0
+    },
+    "edgeA": {
+      "samples": 300,
+      "checked": 5400,
+      "violations": 0
+    },
+    "edgeB": {
+      "samples": 300,
+      "checked": 5400,
+      "violations": 0
+    }
+  },
+  "startPoints": {
+    "corner": 0,
+    "edgeA": 0,
+    "edgeB": 0
+  },
+  "pathAdmissibility": {
+    "checks": 1050,
+    "violations": 0
+  },
+  "boundDistribution": {
+    "samples": 2000,
+    "base": {
+      "mean": 7.1785,
+      "p50": 7,
+      "max": 9
+    },
+    "cornerPermutationOrientation": {
+      "mean": 8.7625,
+      "p50": 9,
+      "max": 11
+    },
+    "sixEdgeA": {
+      "mean": 7.608,
+      "p50": 8,
+      "max": 9
+    },
+    "sixEdgeB": {
+      "mean": 7.62,
+      "p50": 8,
+      "max": 9
+    },
+    "max": {
+      "mean": 8.881,
+      "p50": 9,
+      "max": 11
+    },
+    "sumForReferenceOnly": {
+      "mean": 31.169,
+      "p50": 31,
+      "max": 36
+    },
+    "improvedSamples": 1849,
+    "maxSingleImprovement": 4
+  },
+  "search": {
+    "seed": 20261212,
+    "samples": 60,
+    "rounds": 3,
+    "maxDepth": 12,
+    "nodeLimit": 2000000,
+    "summaries": [
+      {
+        "name": "base",
+        "perRound": [
+          {
+            "nodes": 16916435,
+            "elapsedMs": 3497,
+            "complete": 56
+          },
+          {
+            "nodes": 16916435,
+            "elapsedMs": 5235,
+            "complete": 56
+          },
+          {
+            "nodes": 16916435,
+            "elapsedMs": 4123,
+            "complete": 56
+          }
+        ],
+        "medianElapsedMs": 4123,
+        "maxSampleNodes": 2000000,
+        "maxSampleElapsedMs": 1087
+      },
+      {
+        "name": "base+cornerEo",
+        "perRound": [
+          {
+            "nodes": 9579065,
+            "elapsedMs": 2933,
+            "complete": 58
+          },
+          {
+            "nodes": 9579065,
+            "elapsedMs": 3728,
+            "complete": 58
+          },
+          {
+            "nodes": 9579065,
+            "elapsedMs": 3484,
+            "complete": 58
+          }
+        ],
+        "medianElapsedMs": 3484,
+        "maxSampleNodes": 2000000,
+        "maxSampleElapsedMs": 817
+      },
+      {
+        "name": "reference-3tables",
+        "perRound": [
+          {
+            "nodes": 479422,
+            "elapsedMs": 508,
+            "complete": 60
+          },
+          {
+            "nodes": 479422,
+            "elapsedMs": 851,
+            "complete": 60
+          },
+          {
+            "nodes": 479422,
+            "elapsedMs": 580,
+            "complete": 60
+          }
+        ],
+        "medianElapsedMs": 580,
+        "maxSampleNodes": 239898,
+        "maxSampleElapsedMs": 351
+      }
+    ]
+  }
+}

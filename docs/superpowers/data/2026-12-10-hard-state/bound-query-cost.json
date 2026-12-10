@@ -1,0 +1,34 @@
+{
+  "purpose": "查询成本微基准：固定 50,000 个均匀随机状态，重复 10 轮，取总耗时折算每次查询的纳秒数。只比较下界函数本身，不包含搜索的走步与节点管理。",
+  "statePool": {
+    "source": "randomCube() 均匀随机合法状态",
+    "seed": 20261218,
+    "states": 50000,
+    "passes": 10
+  },
+  "repoModules": {
+    "note": "使用当前仓库的 htmLowerBound / cornerThreePositionEoLowerBound。",
+    "results": [
+      { "name": "baseRepo", "description": "htmLowerBound：cubeCoords 计算 6 个坐标，只用 twist/flip/slice", "nsPerCall": 224.2 },
+      { "name": "baseLean", "description": "直接 getTwist/getFlip/getSlice，只算需要的 3 个坐标", "nsPerCall": 157.5 },
+      { "name": "triRepo", "description": "cornerThreePositionEoLowerBound：3 角位置 + 完整 EO 投影", "nsPerCall": 236.7 },
+      { "name": "combinedRepo", "description": "max(baseRepo, triRepo)", "nsPerCall": 430.4 },
+      { "name": "combinedLean", "description": "max(baseLean, triRepo)", "nsPerCall": 379.8 }
+    ]
+  },
+  "tempStacked": {
+    "note": "硬状态实验使用的临时组合 max(baseLean, cornerPerm+UF, triCornerEo)。三表叠加，仅作成本对照。",
+    "statePool": {
+      "source": "randomCube() 均匀随机合法状态",
+      "seed": 20261217,
+      "states": 50000,
+      "passes": 10
+    },
+    "results": [
+      { "name": "base", "nsPerCall": 156.3 },
+      { "name": "triOnly", "nsPerCall": 226.9 },
+      { "name": "ufOnly", "nsPerCall": 89.1 },
+      { "name": "stacked", "nsPerCall": 687.6 }
+    ]
+  }
+}

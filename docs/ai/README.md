@@ -19,6 +19,8 @@
 | `workflow.md` | 已迁移到资料库，仅保留入口 |
 
 公式缩略图和分类细节见 [`../formula-thumbnails.md`](../formula-thumbnails.md)。
+三阶 HTM 最优搜索的实验数据见
+[`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。
 
 ## 权威顺序
 

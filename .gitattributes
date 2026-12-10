@@ -26,3 +26,7 @@ vendor/** text=auto eol=lf
 *.bin   binary
 *.wasm  binary
 *.dat   binary
+
+# ---- 参考口径 PDB 距离表：显式钉住，禁止行尾转换与文本 diff ----
+# 与上面的 *.bin 意图一致，单独列出便于按路径核对。
+data/333-reference-pdb/*.bin -text

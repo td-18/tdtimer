@@ -24,8 +24,9 @@
     .faces.filter label:has(input:checked){background:var(--color-ink);border-color:var(--color-ink)}
     .faces input{accent-color:var(--color-surface)}
     button{width:100%;padding:12px;border:none;border-radius:10px;background:var(--color-accent);color:var(--color-surface);font-size:15px;font-weight:800;cursor:pointer;letter-spacing:1px}
-    button:disabled{background:#9db6d6;cursor:default}
-    button.secondary{background:var(--color-ink)}
+     button:disabled{background:#9db6d6;cursor:default}
+     button.secondary{background:var(--color-ink)}
+     button.cancel{background:var(--color-danger);margin-top:8px}
     summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--color-ink);letter-spacing:.5px}
     .checks{list-style:none;margin-top:6px}
     .checks li{font-size:12px;line-height:1.8;color:var(--color-subtle)}
@@ -120,8 +121,9 @@
                 <option value="candidates">候选（动作族 + 长度内）</option>
                 <option value="complete">完整解（任意起止，二阶段求解）</option>
                 <option value="dr">DR（降到 Domino 子群）</option>
+                <option value="optimal">HTM 最优搜索（实验）</option>
             </select>
-            <p class="mini">完整解不受动作族、长度和下面的筛选限制；DR 模式只使用起点，目标固定为 DR 子群。</p>
+            <p class="mini">完整解不受动作族、长度和下面的筛选限制，并会用最优搜索复核：短解直接证明最优，否则标出与已证明下界的差距；DR 模式只使用起点，目标固定为 DR 子群；最优搜索只使用起点，在预算内完成所有更浅深度后才会证明全局 HTM 最短解，达到预算时会显示未完成，同时给出已证明的下界和一条已知上界解。</p>
         </div>
 
         <div class="field grid">
@@ -135,7 +137,23 @@
             </div>
         </div>
 
+        <div class="field grid" id="optimalOptions" hidden>
+            <div>
+                <label for="optimalDepth">最大深度（步）</label>
+                <input id="optimalDepth" type="number" min="0" max="30" value="12">
+            </div>
+            <div>
+                <label for="optimalNodes">节点上限</label>
+                <input id="optimalNodes" type="number" min="1" max="100000000" value="2000000">
+            </div>
+            <div>
+                <label for="optimalTime">时间上限（毫秒）</label>
+                <input id="optimalTime" type="number" min="0" max="600000" value="30000">
+            </div>
+        </div>
+
         <button id="run">生成候选</button>
+        <button id="cancel" class="cancel" hidden>取消搜索</button>
         <p class="status" id="status"></p>
     </section>
 
@@ -210,6 +228,23 @@ const filterFacesEl = document.getElementById("filterFaces");
 const minLengthEl = document.getElementById("minLength");
 const maxLengthEl = document.getElementById("maxLength");
 const filterStatusEl = document.getElementById("filterStatus");
+const optimalOptionsEl = document.getElementById("optimalOptions");
+const optimalDepthEl = document.getElementById("optimalDepth");
+const optimalNodesEl = document.getElementById("optimalNodes");
+const optimalTimeEl = document.getElementById("optimalTime");
+const cancelEl = document.getElementById("cancel");
+
+let optimalWorker = null;
+let optimalRequestId = 0;
+
+// 搜索中断/越界原因，写成用户能读懂的说法。
+const OPTIMAL_REASON_TEXT = {
+    "node-limit": "节点预算用尽",
+    "time-limit": "时间预算用尽",
+    "cancelled": "已取消",
+    "max-depth": "已搜到最大深度仍无解",
+    "lower-bound-exceeds-max-depth": "下界已超过最大深度",
+};
 
 let lastResult = null;
 
@@ -364,8 +399,12 @@ async function runComplete() {
     try {
         result = await solveBetween(pair.fromCube, pair.toCube, {
             timeLimitMs: 5000,
+            refine: true,
             onProgress: ({ table, percent }) => {
                 statusEl.textContent = `建表：${table} ${percent}%…`;
+            },
+            onRefineProgress: ({ completedDepth, nodes }) => {
+                statusEl.textContent = `复核最优性：已完成深度 ${completedDepth}，节点 ${nodes.toLocaleString()}…`;
             },
         });
     } catch (error) {
@@ -379,11 +418,30 @@ async function runComplete() {
         statusEl.innerHTML = `${head}<br><span class="warn">失败：${result.reason || "未通过复核"}</span>`;
     } else {
         statusEl.innerHTML = `${head}<br>`
-            + `完整解 ${result.total} 步：<b>${result.text || "（起点已是目标状态）"}</b><br>`
-            + `已用块模型复核，耗时 ${Math.round(result.elapsedMs)}ms`
-            + (result.nodes ? `，搜索节点 ${result.nodes.toLocaleString()}` : "");
+            + `完整解 ${result.total} 步：<b>${result.text || "（起点已是目标状态）"}</b>`
+            + describeCompleteProof(result)
+            + `<br>已用块模型复核，耗时 ${Math.round(result.elapsedMs)}ms`
+            + (result.nodes ? `，搜索节点 ${result.nodes.toLocaleString()}` : "")
+            + (result.refine && result.refine.status !== "skipped"
+                ? `<br><span class="dim">最优复核：${result.refine.nodes.toLocaleString()} 节点 / ${Math.round(result.refine.elapsedMs)}ms</span>`
+                : "");
     }
     runEl.disabled = false;
+}
+
+// 完整解只能说两件事：已证明最优，或还差下界多少步。二阶段本身不是最优，必须标出来。
+function describeCompleteProof(result) {
+    const refine = result.refine;
+    if (!refine) return "";
+    if (refine.provenOptimal) {
+        return refine.improved
+            ? `<br><b>已证明最优</b>（二阶段原解 ${result.baselineTotal} 步，已由最优搜索缩短）`
+            : `<br><b>已证明最优</b>（已确认不存在更短解）`;
+    }
+    if (refine.provenLowerBound == null) {
+        return `<br><span class="dim">解 ${result.total} 步超过 ${refine.limit} 步，未复核最优性</span>`;
+    }
+    return `<br><span class="warn">已证明至少 ${refine.provenLowerBound} 步，超出下界 ${result.total - refine.provenLowerBound} 步</span>`;
 }
 
 async function runDR() {
@@ -442,14 +500,109 @@ async function runDR() {
     runEl.disabled = false;
 }
 
+function setOptimalBusy(busy) {
+    runEl.disabled = busy;
+    cancelEl.hidden = !busy;
+}
+
+function runOptimal() {
+    let start;
+    try {
+        start = resolveStartState({
+            from: startClassEl.value ? "" : fromEl.value,
+            fromClass: startClassEl.value || undefined,
+        });
+    } catch (error) {
+        statusEl.textContent = `失败：${error.message}`;
+        return;
+    }
+    setOptimalBusy(true);
+    resultCard.hidden = true;
+    statusEl.textContent = "准备二阶段表…";
+    const id = ++optimalRequestId;
+    optimalWorker?.terminate();
+    optimalWorker = new Worker("./src/solver/optimal/worker.js", { type: "module" });
+    optimalWorker.onmessage = (event) => {
+        const message = event.data || {};
+        if (message.id !== id) return;
+        if (message.type === "progress") {
+            const data = message.data || {};
+            statusEl.textContent = data.phase === "tables"
+                ? "准备二阶段表（首次约 1–2 秒）…"
+                : `搜索中：已完成深度 ${data.completedDepth}，节点 ${data.nodes.toLocaleString()}…`;
+            return;
+        }
+        if (message.type === "error") {
+            statusEl.textContent = `失败：${message.error}`;
+            optimalWorker.terminate();
+            optimalWorker = null;
+            setOptimalBusy(false);
+            return;
+        }
+        if (message.type !== "result") return;
+        const result = message.data;
+        const optimal = result.status === "optimal";
+        const head = `HTM 最优搜索：${optimal
+            ? "已证明最优"
+            : result.status === "incomplete"
+                ? "未完成（预算用尽）"
+                : "未完成（超出搜索范围）"}`;
+        let detail;
+        if (optimal) {
+            detail = `解长 ${result.length} 步：<b>${result.text || "（复原态）"}</b>`;
+        } else {
+            const bound = result.provenLowerBound > 0
+                ? `已证明至少 ${result.provenLowerBound} 步`
+                : "尚未证明任何步数下界";
+            const known = result.upperBound
+                ? `，已知一条 ${result.upperBound.length} 步解：<b>${result.upperBound.text}</b>`
+                : "，未找到可用上界解";
+            const reason = OPTIMAL_REASON_TEXT[result.reason] || result.reason || "达到搜索边界";
+            detail = `${bound}${known}<br><span class="dim">原因：${reason}</span>`;
+        }
+        const timing = `节点 ${result.nodes.toLocaleString()}，搜索 ${Math.round(result.elapsedMs)}ms`
+            + (result.upperBoundMs == null ? "" : `，上界求解 ${Math.round(result.upperBoundMs)}ms`);
+        statusEl.innerHTML = `${head}<br>${detail}<br>${timing}`;
+        optimalWorker.terminate();
+        optimalWorker = null;
+        setOptimalBusy(false);
+    };
+    optimalWorker.onerror = (event) => {
+        statusEl.textContent = `失败：${event.message || "Worker 加载失败"}`;
+        optimalWorker = null;
+        setOptimalBusy(false);
+    };
+    optimalWorker.postMessage({
+        id,
+        type: "search",
+        start: { cp: start.cube.cp, co: start.cube.co, ep: start.cube.ep, eo: start.cube.eo },
+        maxDepth: Math.max(0, Number(optimalDepthEl.value) || 0),
+        nodeLimit: Math.max(1, Number(optimalNodesEl.value) || 1),
+        timeLimitMs: Math.max(0, Number(optimalTimeEl.value) || 0),
+    });
+}
+
+cancelEl.addEventListener("click", () => {
+    if (!optimalWorker) return;
+    optimalWorker.terminate();
+    optimalWorker = null;
+    statusEl.textContent = "搜索已取消。";
+    setOptimalBusy(false);
+});
+
 solveModeEl.addEventListener("change", () => {
     const mode = solveModeEl.value;
-    runEl.textContent = mode === "complete" ? "求完整解" : mode === "dr" ? "求 DR" : "生成候选";
+    runEl.textContent = mode === "complete" ? "求完整解" : mode === "dr" ? "求 DR" : mode === "optimal" ? "求 HTM 最优解" : "生成候选";
+    optimalOptionsEl.hidden = mode !== "optimal";
     resultCard.hidden = true;
     statusEl.textContent = "";
 });
 
 runEl.addEventListener("click", async () => {
+    if (solveModeEl.value === "optimal") {
+        runOptimal();
+        return;
+    }
     if (solveModeEl.value === "complete") {
         await runComplete();
         return;

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "metric": "HTM",
+  "encoding": "distance-bytes",
+  "moveCount": 18,
+  "generatedAt": "2026-12-10T06:15:41.257Z",
+  "nodeVersion": "v26.13.1",
+  "totalBytes": 173335680,
+  "tables": [
+    {
+      "name": "corner-permutation-orientation",
+      "file": "corner-permutation-orientation.bin",
+      "stateCount": 88179840,
+      "maxDistance": 11,
+      "bytes": 88179840,
+      "sha256": "227ba950996876f0e7cb2ce888599f197103be20e4fe2118b7463ad8fe585424"
+    },
+    {
+      "name": "six-edge-permutation-orientation-a",
+      "file": "six-edge-permutation-orientation-a.bin",
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "stateCount": 42577920,
+      "maxDistance": 10,
+      "bytes": 42577920,
+      "sha256": "ccddd101d94b8564294affe3de41dc2aa88870209adbd291e1c6818a608dbe44"
+    },
+    {
+      "name": "six-edge-permutation-orientation-b",
+      "file": "six-edge-permutation-orientation-b.bin",
+      "edges": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "stateCount": 42577920,
+      "maxDistance": 10,
+      "bytes": 42577920,
+      "sha256": "6dce8d1a6ab26379f27bcd45c10bfecc8be855b7b55f62b14cce8d0d41b5a4e2"
+    }
+  ]
+}

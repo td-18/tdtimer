@@ -1,0 +1,613 @@
+{
+  "generatedAt": "2026-12-10T03:59:57.414Z",
+  "protocol": {
+    "timeLimitMs": 10000,
+    "nodeLimit": 2000000000,
+    "maxDepth": 20
+  },
+  "scramble18": {
+    "kind": "scramble18",
+    "samples": 16,
+    "seed": 20261213,
+    "timeLimitMs": 10000,
+    "base": {
+      "optimalCount": 0,
+      "meanCompletedDepth": 11.94,
+      "medianCompletedDepth": 12,
+      "maxCompletedDepth": 12,
+      "reach12": 15,
+      "reach13": 0,
+      "meanNodes": 43011392,
+      "medianNodes": 42699776,
+      "meanMs": 10000.4
+    },
+    "stacked": {
+      "optimalCount": 0,
+      "meanCompletedDepth": 11.63,
+      "medianCompletedDepth": 12,
+      "maxCompletedDepth": 12,
+      "reach12": 10,
+      "reach13": 0,
+      "meanNodes": 17596224,
+      "medianNodes": 17822208,
+      "meanMs": 10000.4
+    },
+    "rows": [
+      {
+        "i": 1,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 43731968,
+          "ms": 10000.4,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 18954240,
+          "ms": 10000.7,
+          "length": null
+        }
+      },
+      {
+        "i": 2,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 47349760,
+          "ms": 10000.1,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 19849216,
+          "ms": 10000.2,
+          "length": null
+        }
+      },
+      {
+        "i": 3,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 47912960,
+          "ms": 10000.2,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 18249728,
+          "ms": 10000.2,
+          "length": null
+        }
+      },
+      {
+        "i": 4,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 47052800,
+          "ms": 10000,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 15148032,
+          "ms": 10000.7,
+          "length": null
+        }
+      },
+      {
+        "i": 5,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 39714816,
+          "ms": 10000.1,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 19809280,
+          "ms": 10000.3,
+          "length": null
+        }
+      },
+      {
+        "i": 6,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 41663488,
+          "ms": 10000.1,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 16460800,
+          "ms": 10000.4,
+          "length": null
+        }
+      },
+      {
+        "i": 7,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 42951680,
+          "ms": 10000,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 17718272,
+          "ms": 10000.2,
+          "length": null
+        }
+      },
+      {
+        "i": 8,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 42390528,
+          "ms": 10000,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 17745920,
+          "ms": 10000.4,
+          "length": null
+        }
+      },
+      {
+        "i": 9,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 44428288,
+          "ms": 10000.1,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 18259968,
+          "ms": 10000,
+          "length": null
+        }
+      },
+      {
+        "i": 10,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 42447872,
+          "ms": 10000.1,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 17898496,
+          "ms": 10000.2,
+          "length": null
+        }
+      },
+      {
+        "i": 11,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 41522176,
+          "ms": 10004.7,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 17495040,
+          "ms": 10000.5,
+          "length": null
+        }
+      },
+      {
+        "i": 12,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 43888640,
+          "ms": 10000.1,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 14115840,
+          "ms": 10000.2,
+          "length": null
+        }
+      },
+      {
+        "i": 13,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 39150592,
+          "ms": 10000,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 16377856,
+          "ms": 10000.9,
+          "length": null
+        }
+      },
+      {
+        "i": 14,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 42962944,
+          "ms": 10000.1,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 19031040,
+          "ms": 10000.2,
+          "length": null
+        }
+      },
+      {
+        "i": 15,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 42228736,
+          "ms": 10000.3,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 18795520,
+          "ms": 10000.8,
+          "length": null
+        }
+      },
+      {
+        "i": 16,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 38785024,
+          "ms": 10000.1,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 15630336,
+          "ms": 10000.3,
+          "length": null
+        }
+      }
+    ]
+  },
+  "uniform": {
+    "kind": "uniform",
+    "samples": 16,
+    "seed": 20261214,
+    "timeLimitMs": 10000,
+    "base": {
+      "optimalCount": 0,
+      "meanCompletedDepth": 11.31,
+      "medianCompletedDepth": 11,
+      "maxCompletedDepth": 12,
+      "reach12": 5,
+      "reach13": 0,
+      "meanNodes": 15912768,
+      "medianNodes": 15891456,
+      "meanMs": 10000.3
+    },
+    "stacked": {
+      "optimalCount": 0,
+      "meanCompletedDepth": 11.19,
+      "medianCompletedDepth": 11,
+      "maxCompletedDepth": 12,
+      "reach12": 3,
+      "reach13": 0,
+      "meanNodes": 10481984,
+      "medianNodes": 10557440,
+      "meanMs": 10000.5
+    },
+    "rows": [
+      {
+        "i": 1,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 15433728,
+          "ms": 10000.9,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 9453568,
+          "ms": 10000.6,
+          "length": null
+        }
+      },
+      {
+        "i": 2,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 14501888,
+          "ms": 10000.3,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 11141120,
+          "ms": 10000.1,
+          "length": null
+        }
+      },
+      {
+        "i": 3,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 17152000,
+          "ms": 10000.4,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 10903552,
+          "ms": 10000.2,
+          "length": null
+        }
+      },
+      {
+        "i": 4,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 15099904,
+          "ms": 10000.7,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 8794112,
+          "ms": 10000.7,
+          "length": null
+        }
+      },
+      {
+        "i": 5,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 15652864,
+          "ms": 10000.1,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 9935872,
+          "ms": 10000.7,
+          "length": null
+        }
+      },
+      {
+        "i": 6,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 15633408,
+          "ms": 10000.3,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 10148864,
+          "ms": 10000.5,
+          "length": null
+        }
+      },
+      {
+        "i": 7,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 15753216,
+          "ms": 10000.3,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 9735168,
+          "ms": 10000.8,
+          "length": null
+        }
+      },
+      {
+        "i": 8,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 13771776,
+          "ms": 10000,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 10747904,
+          "ms": 10001.2,
+          "length": null
+        }
+      },
+      {
+        "i": 9,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 16084992,
+          "ms": 10000.1,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 10371072,
+          "ms": 10000,
+          "length": null
+        }
+      },
+      {
+        "i": 10,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 16115712,
+          "ms": 10000.4,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 10612736,
+          "ms": 10000.8,
+          "length": null
+        }
+      },
+      {
+        "i": 11,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 16238592,
+          "ms": 10000,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 10502144,
+          "ms": 10000.4,
+          "length": null
+        }
+      },
+      {
+        "i": 12,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 15668224,
+          "ms": 10000.5,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 10128384,
+          "ms": 10000.7,
+          "length": null
+        }
+      },
+      {
+        "i": 13,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 17046528,
+          "ms": 10000.4,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 11366400,
+          "ms": 10000.4,
+          "length": null
+        }
+      },
+      {
+        "i": 14,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 16029696,
+          "ms": 10000.2,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 11,
+          "nodes": 11299840,
+          "ms": 10000.1,
+          "length": null
+        }
+      },
+      {
+        "i": 15,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 17411072,
+          "ms": 10000.1,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 11520000,
+          "ms": 10000.8,
+          "length": null
+        }
+      },
+      {
+        "i": 16,
+        "base": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 17010688,
+          "ms": 10000.6,
+          "length": null
+        },
+        "stacked": {
+          "status": "incomplete",
+          "completedDepth": 12,
+          "nodes": 11051008,
+          "ms": 10000.5,
+          "length": null
+        }
+      }
+    ]
+  },
+  "totalElapsedMs": 640039.6
+}

@@ -7,6 +7,12 @@ import {
     isSolved,
     moveInto,
 } from "../../scramble/wca/puzzles/333/cubie.js";
+import {
+    createHtmOptimalLowerBound,
+    createCornerThreePositionEoHtmLowerBound,
+    createSixEdgeHtmLowerBound,
+    htmLowerBound,
+} from "./lowerBound.js";
 
 const MOVE_COUNT = MOVE_NAMES.length;
 
@@ -18,8 +24,16 @@ function faceOf(move) {
     return Math.floor(move / 3);
 }
 
-function shouldSkipMove(lastMove, move) {
-    return lastMove >= 0 && faceOf(lastMove) === faceOf(move);
+// 每个节点要对 18 个动作各做一次判断，预计算成行表避免重复取面。
+// 行 0 表示还没有上一步动作；行 lastMove + 1 对应 lastMove。
+const SKIP_MOVE = new Uint8Array((MOVE_COUNT + 1) * MOVE_COUNT);
+for (let move = 0; move < MOVE_COUNT; move++) {
+    for (let lastMove = 0; lastMove < MOVE_COUNT; lastMove++) {
+        const lastFace = faceOf(lastMove);
+        const face = faceOf(move);
+        // 对面转动可交换，固定 U→D、R→L、F→B 顺序保留等长代表。
+        SKIP_MOVE[(lastMove + 1) * MOVE_COUNT + move] = lastFace === face || lastFace === face + 3 ? 1 : 0;
+    }
 }
 
 function result(status, values) {
@@ -37,15 +51,25 @@ function result(status, values) {
 
 /**
  * 以全局 HTM 动作集搜索到复原态。
- * lowerBound 必须同步返回可采纳的整数下界；异步表查询暂不属于此原型。
+ * 可显式注入可采纳下界；传入三阶剪枝表时使用基础下界，
+ * 可附加一个实验层，依次优先选择 sixEdgePdb、cornerThreePositionEoPdb、cornerPdb。
+ * 异步表查询暂不属于此原型。
  */
 export function searchHtmOptimal(startCube, options = {}) {
     const startedAt = now();
     const maxDepth = options.maxDepth ?? 8;
     const nodeLimit = options.nodeLimit ?? 5_000_000;
     const timeLimitMs = options.timeLimitMs ?? 5_000;
-    const lowerBound = options.lowerBound;
-    const path = new Array(maxDepth);
+    const lowerBound = options.lowerBound
+        ?? (options.tables && options.sixEdgePdb
+            ? createSixEdgeHtmLowerBound(options.tables, options.sixEdgePdb)
+            : options.tables && options.cornerThreePositionEoPdb
+                ? createCornerThreePositionEoHtmLowerBound(options.tables, options.cornerThreePositionEoPdb)
+                : options.tables && options.cornerPdb
+                    ? createHtmOptimalLowerBound(options.tables, options.cornerPdb)
+                    : options.tables
+                        ? (cube) => htmLowerBound(cube, options.tables)
+                        : null);
     const nodes = { count: 0 };
     let completedDepth = -1;
     let foundMoves = null;
@@ -55,7 +79,11 @@ export function searchHtmOptimal(startCube, options = {}) {
     if (!(startCube instanceof CubieCube)) throw new TypeError("startCube 必须是 CubieCube");
     if (!Number.isInteger(maxDepth) || maxDepth < 0) throw new RangeError("maxDepth 必须是非负整数");
     if (!Number.isInteger(nodeLimit) || nodeLimit < 1) throw new RangeError("nodeLimit 必须是正整数");
-    if (typeof lowerBound !== "function") throw new TypeError("必须提供可采纳的 lowerBound(cube)");
+    if (typeof lowerBound !== "function") throw new TypeError("必须提供 tables 或可采纳的 lowerBound(cube)");
+
+    const path = new Array(maxDepth);
+    // DFS 同一深度的兄弟节点依次访问，可复用独立于父节点的输出状态。
+    const states = Array.from({ length: maxDepth }, () => new CubieCube());
 
     if (isSolved(startCube)) {
         return result("optimal", {
@@ -86,7 +114,7 @@ export function searchHtmOptimal(startCube, options = {}) {
             stopReason = "node-limit";
             return false;
         }
-        if (nodes.count % 1024 === 0 && now() >= deadline) {
+        if ((nodes.count & 1023) === 0 && now() >= deadline) {
             stopReason = "time-limit";
             return false;
         }
@@ -103,10 +131,11 @@ export function searchHtmOptimal(startCube, options = {}) {
         }
         if (depth === bound) return false;
 
+        const skipRow = (lastMove + 1) * MOVE_COUNT;
         for (let move = 0; move < MOVE_COUNT; move++) {
-            if (shouldSkipMove(lastMove, move)) continue;
+            if (SKIP_MOVE[skipRow + move]) continue;
             path[depth] = move;
-            const nextCube = new CubieCube();
+            const nextCube = states[depth];
             moveInto(cube, move, nextCube);
             if (visit(nextCube, depth + 1, bound, move)) return true;
             if (stopReason) return false;

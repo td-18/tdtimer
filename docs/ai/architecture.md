@@ -215,12 +215,42 @@ docs/                 项目文档与 AI 文档库
 - 完整解：`solveBetween(A, B)` 面向任意两个合法状态。先求相对状态
   `B⁻¹·A`，交给 `src/scramble/wca/puzzles/333/` 的二阶段求解器，
   再把解作用到 A 上复核。首次调用会建表（约 1–2 秒），之后复用。
+  传 `refine: true` 时再用全局 HTM 最优搜索复核（不传则完全保持原行为）：
+  搜到更短解就采用并证明最优；把更浅的深度搜完仍无解就确认原解最优；
+  预算用尽或只搜到封顶层 `REFINE_MAX_DEPTH = 13` 时，返回已证明下界
+  `provenLowerBound`，页面据此标注“已证明至少 N 步 / 超出下界 X 步”。
+  封顶时禁止把“搜完”误判成“原解最优”，只有真正穷尽 `0..total-1` 才允许报告最优。
 - DR（Domino Reduction）：`solveToDR(A)` 复用二阶段 Phase 1，从启发式
   下界开始逐层加深，返回最短 DR 解和同长候选；判定标准是
   `twist / flip / slice` 全为 0，每条解都写回块模型复核。
 - 三者职责分开：候选生成只回答“族内、限长能算出什么”；完整解不保证短，
   也不受动作族 / 筛选限制；DR 只负责到达 G1，不继续解完。
   `solver.html` 的“产出类型”用来切换。
+- 全局 HTM 最优搜索通过 `src/solver/optimal/worker.js` 接入 `solver.html` 的实验模式。
+  页面把初始公式和搜索预算传给 Worker，Worker 建表后执行带状态复用与对面动作顺序剪枝的
+  `searchHtmOptimal()`，返回最优性证明、解法、完成深度、节点和耗时。只有完整搜索完所有更浅
+  深度并在当前深度找到已复核解时才报告“已证明最优”，达到深度、节点或时间预算时报告“未完成”。
+  未完成时 Worker 再用二阶段 `solveCube()`（2 秒 / 600 万节点）补一条上界解并独立复核，
+  同时返回 `provenLowerBound = completedDepth + 1`；页面据此显示
+  “已证明至少 N 步 / 已知一条 M 步解”的区间。上界只作可见信息，不参与最优性判定，
+  也不能反推“已证明最优”。
+  页面当前使用基础三阶下界，明确的初始公式不从 OLL / PLL 类别随机抽取状态。已有实验显示，
+  均匀随机完整状态在 2,000 万节点预算和 10 秒墙钟预算内均未完成最优性证明，当前结果不能作为
+  任意完整状态的性能承诺。下界表实验记录见
+  [`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。
+- 下界查询在搜索热路径内逐节点执行：`htmLowerBound` 只读 twist / flip / slice 坐标，
+  投影查询（三角位置 + EO、六棱排列）必须无分配；`tests/solver-optimal-search.test.mjs`
+  用独立参考排名核对查询结果。`tests/solver-lower-bound-exact.test.mjs` 用距复原 ≤5 步的
+  全部 621,649 个状态核对四类下界都不超过真实距离（约 7.5 秒），比随机路径检查更能抓住整表偏移。实测合并查询 399 → 276 ns、同节点数搜索墙钟 -30%，
+  记录见 [`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。
+- 参考口径的三张大表（角排列 + 朝向 88,179,840 状态、双六棱位置 + 朝向各 42,577,920 状态）
+  的距离数据落在 `data/333-reference-pdb/`（1 字节/状态，合计 165.3 MiB，含 manifest 与
+  SHA-256），代码侧 `cornerPermutationOrientationPdb.js` / `sixEdgePermutationOrientationPdb.js`
+  只保留坐标与查询，`referencePdbData.js` 负责按需加载；数据由
+  `tools/build-333-reference-pdbs.mjs` 离线构建与核对，当前未接入 Worker 或页面。
+- 定位与生命周期：这套最优求解器是离线实验工具，用来产出最优解和核对下界；
+  所需结果落盘后可以删除求解器与建表工具，产品侧只保留 `data/` 数据文件。
+  参照 CubeRoot 的做法是离线预计算、线上只发数据，未引入其代码。
 
 ### 蓝牙设备（M1）
 

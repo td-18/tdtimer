@@ -2,16 +2,16 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-09",
-    "srcCount": 107,
-    "srcLoc": 21140,
-    "testCount": 64,
+    "generated": "2026-12-10",
+    "srcCount": 113,
+    "srcLoc": 22112,
+    "testCount": 68,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 107 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 113 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -932,7 +932,7 @@ export const ARCH_MAP_DATA = {
       },
       {
         "label": "求解器",
-        "note": "候选生成 / 完整解 / DR / 最优搜索基础",
+        "note": "候选生成 / 完整解 / DR / HTM 最优搜索实验",
         "kind": "solver",
         "children": [
           {
@@ -973,7 +973,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "optimal/",
-            "note": "全局 HTM 最优搜索实验（未接入功能）",
+            "note": "全局 HTM 最优搜索实验；离线产出最优解，未接入页面，产物落盘后可删除",
             "kind": "solver",
             "children": [
               {
@@ -1004,12 +1004,66 @@ export const ARCH_MAP_DATA = {
                 }
               },
               {
+                "label": "sixEdgePermutationPdb.js",
+                "note": "665,280 状态六棱位置 HTM 表",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/sixEdgePermutationPdb.js"
+                }
+              },
+              {
+                "label": "cornerThreePositionEoPdb.js",
+                "note": "688,128 状态三角位置与完整棱朝向 HTM 表",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/cornerThreePositionEoPdb.js"
+                }
+              },
+              {
+                "label": "cornerPermutationOrientationPdb.js",
+                "note": "88,179,840 状态角排列与朝向 HTM 表",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/cornerPermutationOrientationPdb.js"
+                }
+              },
+              {
+                "label": "sixEdgePermutationOrientationPdb.js",
+                "note": "42,577,920 状态六棱位置与朝向 HTM 表",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/sixEdgePermutationOrientationPdb.js"
+                }
+              },
+              {
+                "label": "referencePdbData.js",
+                "note": "参考口径三张大表的落盘数据入口",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/referencePdbData.js"
+                }
+              },
+              {
                 "label": "search.js",
-                "note": "IDA* 搜索契约原型",
+                "note": "IDA* 搜索实现",
                 "kind": "solver",
                 "children": null,
                 "meta": {
                   "file": "src/solver/optimal/search.js"
+                }
+              },
+              {
+                "label": "worker.js",
+                "note": "最优搜索 Worker 入口",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/worker.js"
                 }
               }
             ]
@@ -1711,7 +1765,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/333/cubie.js",
       "size": 11547,
       "out": [],
-      "inDegree": 14
+      "inDegree": 19
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -1731,7 +1785,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/scramble/wca/puzzles/333/tables.js",
@@ -1739,7 +1793,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
-      "inDegree": 4
+      "inDegree": 5
     },
     {
       "file": "src/scramble/wca/puzzles/444/alphabet.js",
@@ -2054,12 +2108,14 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/complete.js",
-      "size": 3884,
+      "size": 7536,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/search.js",
         "src/scramble/wca/puzzles/333/tables.js",
         "src/solver/cases.js",
+        "src/solver/optimal/lowerBound.js",
+        "src/solver/optimal/search.js",
         "src/solver/moveset.js"
       ],
       "inDegree": 1
@@ -2114,12 +2170,28 @@ export const ARCH_MAP_DATA = {
       "inDegree": 4
     },
     {
+      "file": "src/solver/optimal/cornerPermutationOrientationPdb.js",
+      "size": 3567,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 1
+    },
+    {
       "file": "src/solver/optimal/cornerPermutationPdb.js",
       "size": 1838,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
-      "inDegree": 0
+      "inDegree": 1
+    },
+    {
+      "file": "src/solver/optimal/cornerThreePositionEoPdb.js",
+      "size": 6125,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 1
     },
     {
       "file": "src/solver/optimal/layeredBound.js",
@@ -2129,17 +2201,56 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/lowerBound.js",
-      "size": 768,
+      "size": 2727,
       "out": [
-        "src/scramble/wca/puzzles/333/cubie.js"
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/solver/optimal/cornerPermutationPdb.js",
+        "src/solver/optimal/sixEdgePermutationPdb.js",
+        "src/solver/optimal/cornerThreePositionEoPdb.js",
+        "src/solver/optimal/cornerPermutationOrientationPdb.js",
+        "src/solver/optimal/sixEdgePermutationOrientationPdb.js"
       ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/solver/optimal/referencePdbData.js",
+      "size": 2135,
+      "out": [],
       "inDegree": 0
     },
     {
       "file": "src/solver/optimal/search.js",
-      "size": 5215,
+      "size": 6850,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/solver/optimal/lowerBound.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/solver/optimal/sixEdgePermutationOrientationPdb.js",
+      "size": 7757,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/solver/optimal/sixEdgePermutationPdb.js",
+      "size": 5337,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/solver/optimal/worker.js",
+      "size": 3848,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/scramble/wca/puzzles/333/search.js",
+        "src/scramble/wca/puzzles/333/tables.js",
+        "src/solver/optimal/search.js"
       ],
       "inDegree": 0
     },
@@ -2270,11 +2381,11 @@ export const ARCH_MAP_DATA = {
   ],
   "topDepended": [
     [
-      "src/scramble/wca/protocol.js",
-      14
+      "src/scramble/wca/puzzles/333/cubie.js",
+      19
     ],
     [
-      "src/scramble/wca/puzzles/333/cubie.js",
+      "src/scramble/wca/protocol.js",
       14
     ],
     [
@@ -2291,6 +2402,10 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/algInverse.js",
+      5
+    ],
+    [
+      "src/scramble/wca/puzzles/333/tables.js",
       5
     ],
     [
@@ -2311,10 +2426,6 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/scramble/wca/events.js",
-      4
-    ],
-    [
-      "src/scramble/wca/puzzles/333/tables.js",
       4
     ]
   ]

@@ -62,7 +62,11 @@ function bfsDistances(maxDepth) {
 test("HTM 原型对浅层状态返回已复核的最优解", async () => {
     const tables = await getTables();
     const oracle = bfsDistances(4);
-    const states = ["R", "R U", "R U F", "R U F2 L"];
+    const states = [
+        "R", "R U", "R U F", "R U F2 L",
+        "U D", "D U", "R L", "L R", "F B", "B F",
+        "D U2 R F", "L R2 F U", "B F2 U R", "U D U'", "R L R'", "F B F'",
+    ];
 
     for (const scramble of states) {
         const start = applyMoves(new CubieCube(), stringToMoves(scramble));
@@ -78,6 +82,26 @@ test("HTM 原型对浅层状态返回已复核的最优解", async () => {
         assert.equal(answer.length, answer.completedDepth, scramble);
         assert.equal(answer.length, oracle.get(stateKey(start)), `${scramble} 与 BFS 距离不符`);
         assert.equal(isSolved(applyMoves(start, answer.moves)), true, scramble);
+    }
+});
+
+test("状态复用与对面剪枝保持全部两步状态的最短距离且不修改输入", () => {
+    const oracle = bfsDistances(2);
+    for (let first = 0; first < 18; first++) {
+        for (let second = 0; second < 18; second++) {
+            const start = applyMoves(new CubieCube(), [first, second]);
+            const before = start.clone();
+            const answer = searchHtmOptimal(start, {
+                lowerBound: () => 0,
+                maxDepth: 2,
+                nodeLimit: 1_000,
+                timeLimitMs: 0,
+            });
+            assert.equal(answer.status, "optimal");
+            assert.equal(answer.length, oracle.get(stateKey(start)));
+            assert.ok(isSolved(applyMoves(start, answer.moves)));
+            assert.deepEqual(start, before);
+        }
     }
 });
 
@@ -259,6 +283,8 @@ test("HTM 原型区分深度上限与搜索中断", () => {
     assert.equal(outOfNodes.status, "incomplete");
     assert.equal(outOfNodes.provenOptimal, false);
     assert.equal(outOfNodes.reason, "node-limit");
+    assert.equal(outOfNodes.nodes, 1);
+    assert.equal(outOfNodes.moves, null);
 
     const controller = new AbortController();
     controller.abort();
@@ -270,4 +296,32 @@ test("HTM 原型区分深度上限与搜索中断", () => {
     });
     assert.equal(cancelled.status, "incomplete");
     assert.equal(cancelled.reason, "cancelled");
+    assert.equal(cancelled.nodes, 0);
+
+    const before = start.clone();
+    const progress = [];
+    const duringSearch = new AbortController();
+    const interrupted = searchHtmOptimal(start, {
+        lowerBound,
+        maxDepth: 8,
+        timeLimitMs: 0,
+        signal: duringSearch.signal,
+        onProgress: (entry) => {
+            progress.push(entry);
+            if (entry.completedDepth === 1) duringSearch.abort();
+        },
+    });
+    assert.equal(interrupted.status, "incomplete");
+    assert.equal(interrupted.reason, "cancelled");
+    assert.equal(interrupted.completedDepth, 1);
+    assert.deepEqual(progress.map((entry) => entry.completedDepth), [0, 1]);
+    assert.deepEqual(start, before);
+
+    const timedOut = searchHtmOptimal(start, {
+        lowerBound,
+        timeLimitMs: Number.MIN_VALUE,
+    });
+    assert.equal(timedOut.status, "incomplete");
+    assert.equal(timedOut.reason, "time-limit");
+    assert.equal(timedOut.provenOptimal, false);
 });

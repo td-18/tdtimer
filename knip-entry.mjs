@@ -50,6 +50,7 @@ import { getTables } from "./src/scramble/wca/puzzles/333/tables.js";
 import { solveCube, verifyScramble, verifySolution } from "./src/scramble/wca/puzzles/333/search.js";
 import { sq1ThumbSVG, sq1PiecesFromAlg } from "./src/sq1Thumb.js";
 import { normalizeFormulaAlg } from "./src/algNotation.js";
+import "./tools/benchmark-333-search.mjs";
 
 // Worker 入口
 import "./src/scramble/wca/worker.js";

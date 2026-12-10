@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-10",
     "srcCount": 109,
-    "srcLoc": 21472,
+    "srcLoc": 21479,
     "testCount": 64,
     "guardCount": 19,
     "lockDeps": 138
@@ -2166,7 +2166,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/search.js",
-      "size": 6097,
+      "size": 6457,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/solver/optimal/lowerBound.js"

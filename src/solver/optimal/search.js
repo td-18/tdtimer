@@ -25,7 +25,11 @@ function faceOf(move) {
 }
 
 function shouldSkipMove(lastMove, move) {
-    return lastMove >= 0 && faceOf(lastMove) === faceOf(move);
+    if (lastMove < 0) return false;
+    const lastFace = faceOf(lastMove);
+    const face = faceOf(move);
+    // 对面转动可交换，固定 U→D、R→L、F→B 顺序保留等长代表。
+    return lastFace === face || lastFace === face + 3;
 }
 
 function result(status, values) {
@@ -62,7 +66,6 @@ export function searchHtmOptimal(startCube, options = {}) {
                     : options.tables
                         ? (cube) => htmLowerBound(cube, options.tables)
                         : null);
-    const path = new Array(maxDepth);
     const nodes = { count: 0 };
     let completedDepth = -1;
     let foundMoves = null;
@@ -73,6 +76,10 @@ export function searchHtmOptimal(startCube, options = {}) {
     if (!Number.isInteger(maxDepth) || maxDepth < 0) throw new RangeError("maxDepth 必须是非负整数");
     if (!Number.isInteger(nodeLimit) || nodeLimit < 1) throw new RangeError("nodeLimit 必须是正整数");
     if (typeof lowerBound !== "function") throw new TypeError("必须提供 tables 或可采纳的 lowerBound(cube)");
+
+    const path = new Array(maxDepth);
+    // DFS 同一深度的兄弟节点依次访问，可复用独立于父节点的输出状态。
+    const states = Array.from({ length: maxDepth }, () => new CubieCube());
 
     if (isSolved(startCube)) {
         return result("optimal", {
@@ -123,7 +130,7 @@ export function searchHtmOptimal(startCube, options = {}) {
         for (let move = 0; move < MOVE_COUNT; move++) {
             if (shouldSkipMove(lastMove, move)) continue;
             path[depth] = move;
-            const nextCube = new CubieCube();
+            const nextCube = states[depth];
             moveInto(cube, move, nextCube);
             if (visit(nextCube, depth + 1, bound, move)) return true;
             if (stopReason) return false;

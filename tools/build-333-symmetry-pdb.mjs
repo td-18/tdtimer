@@ -14,24 +14,22 @@
 // 用法：
 //   node tools/build-333-symmetry-pdb.mjs
 //   node tools/build-333-symmetry-pdb.mjs --json <path> --samples 10000 --search-samples 8
+//   node tools/build-333-symmetry-pdb.mjs --out data/333-symmetry-pdb   # 默认即此；--out "" 跳过写盘
 
+import { createHash } from "node:crypto";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import {
     CubieCube,
     N_MOVE,
-    N_PERM,
     N_TWIST,
     applyMoves,
     getCPerm,
     getTwist,
-    get8Perm,
     getMoveCubes,
     moveInto,
     randomCube,
-    set8Perm,
-    setTwist,
 } from "../src/scramble/wca/puzzles/333/cubie.js";
 import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
 import { createSeededRng } from "../src/scramble/wca/rng.js";
@@ -45,6 +43,14 @@ import {
     buildSixEdgePermutationOrientationPdb,
     sixEdgePermutationOrientationIndex,
 } from "../src/solver/optimal/sixEdgePermutationOrientationPdb.js";
+import {
+    SYMMETRY_CORNER_BLOCK_BITS,
+    SYMMETRY_CORNER_GROUP_SIZE,
+    SYMMETRY_CORNER_STATE_COUNT,
+    buildSymmetryCornerTransforms,
+    createRankIndex,
+    createSymmetryCornerCanonical,
+} from "../src/solver/optimal/symmetryCornerPdb.js";
 import { buildBenchmarkSamples } from "./lib/benchmark-samples.mjs";
 
 const args = process.argv.slice(2);
@@ -53,20 +59,15 @@ function argValue(name, fallback) {
     return index >= 0 ? args[index + 1] : fallback;
 }
 const jsonPath = argValue("--json", "docs/superpowers/data/2026-12-10-symmetry-pdb/symmetry-pdb.json");
+const outDir = argValue("--out", "data/333-symmetry-pdb");
 const verifySamples = Number(argValue("--samples", 10000));
 const searchSampleCount = Number(argValue("--search-samples", 8));
 const searchNodeLimit = Number(argValue("--search-nodes", 500000));
 const querySamples = Number(argValue("--query-samples", 20000));
 
-const CORNER_STATE_COUNT = N_PERM * N_TWIST; // 88,179,840
+const CORNER_STATE_COUNT = SYMMETRY_CORNER_STATE_COUNT;
 const UNVISITED = 255;
-const BLOCK_BITS = 256;
-const BLOCK_WORDS = BLOCK_BITS / 16;
 
-const CORNER_COORDS = [
-    [1, 1, 1], [-1, 1, 1], [-1, 1, -1], [1, 1, -1],
-    [1, -1, 1], [-1, -1, 1], [-1, -1, -1], [1, -1, -1],
-];
 const EDGE_COORDS = [
     [1, 1, 0], [0, 1, 1], [-1, 1, 0], [0, 1, -1],
     [1, -1, 0], [0, -1, 1], [-1, -1, 0], [0, -1, -1],
@@ -93,7 +94,6 @@ function coordinateKey(value) {
     return value.join(",");
 }
 
-const cornerSlotByCoordinate = new Map(CORNER_COORDS.map((value, index) => [coordinateKey(value), index]));
 const edgeSlotByCoordinate = new Map(EDGE_COORDS.map((value, index) => [coordinateKey(value), index]));
 
 function permutations(values) {
@@ -136,68 +136,18 @@ function applyMatrix(M, value) {
     ];
 }
 
-function cornerSlotMap(M) {
-    return CORNER_COORDS.map((value) => cornerSlotByCoordinate.get(coordinateKey(applyMatrix(M, value))));
-}
-
 function edgeSlotMap(M) {
     return EDGE_COORDS.map((value) => edgeSlotByCoordinate.get(coordinateKey(applyMatrix(M, value))));
 }
 
-// 角表只用保留 U/D 轴的 16 个对称；六棱分组分析用全部 48 个。
 const allMatrices = buildMatrices();
-const cornerSymmetries = allMatrices
-    .filter((M) => M.permutation[1] === 1)
-    .map((M) => ({
-        ...M,
-        slotMap: cornerSlotMap(M),
-        orientationMap: M.det === 1 ? [0, 1, 2] : [0, 2, 1],
-    }));
-
-function buildCornerTransformTables() {
-    const permutationTable = new Uint16Array(cornerSymmetries.length * N_PERM);
-    const twistTable = new Uint16Array(cornerSymmetries.length * N_TWIST);
-    const cube = new CubieCube();
-    const mapped = new CubieCube();
-
-    for (let sym = 0; sym < cornerSymmetries.length; sym++) {
-        const { slotMap, orientationMap } = cornerSymmetries[sym];
-        for (let perm = 0; perm < N_PERM; perm++) {
-            set8Perm(cube.cp, perm);
-            for (let slot = 0; slot < 8; slot++) mapped.cp[slotMap[slot]] = slotMap[cube.cp[slot]];
-            permutationTable[sym * N_PERM + perm] = get8Perm(mapped.cp);
-        }
-        for (let twist = 0; twist < N_TWIST; twist++) {
-            setTwist(cube, twist);
-            for (let slot = 0; slot < 8; slot++) {
-                mapped.co[slotMap[slot]] = orientationMap[cube.co[slot]];
-            }
-            twistTable[sym * N_TWIST + twist] = getTwist(mapped);
-        }
-    }
-
-    return { permutationTable, twistTable };
-}
-
-function buildCanonicalCorner(transformTables) {
-    const { permutationTable, twistTable } = transformTables;
-    const symCount = cornerSymmetries.length;
-    return function canonicalCorner(perm, twist) {
-        let best = Infinity;
-        for (let sym = 0; sym < symCount; sym++) {
-            const key = permutationTable[sym * N_PERM + perm] * N_TWIST + twistTable[sym * N_TWIST + twist];
-            if (key < best) best = key;
-        }
-        return best;
-    };
-}
 
 function buildCompressedCornerPdb({ canonicalCorner, onProgress }) {
     const startedAt = now();
     const distance = new Uint8Array(CORNER_STATE_COUNT);
     distance.fill(UNVISITED);
     const { permutationMove, orientationMove } = buildCornerPermutationOrientationMoveTables();
-    const initialCapacity = Math.ceil(CORNER_STATE_COUNT / cornerSymmetries.length * 1.1);
+    const initialCapacity = Math.ceil(CORNER_STATE_COUNT / SYMMETRY_CORNER_GROUP_SIZE * 1.1);
     let queue = new Uint32Array(initialCapacity);
     let head = 0;
     let tail = 0;
@@ -246,15 +196,10 @@ function buildCompressedCornerPdb({ canonicalCorner, onProgress }) {
     };
 }
 
-function buildPopcount16() {
-    const table = new Uint8Array(1 << 16);
-    for (let value = 1; value < table.length; value++) {
-        table[value] = table[value >> 1] + (value & 1);
-    }
-    return table;
+const POPCOUNT12 = new Uint8Array(1 << 12);
+for (let value = 1; value < POPCOUNT12.length; value++) {
+    POPCOUNT12[value] = POPCOUNT12[value >> 1] + (value & 1);
 }
-
-const POPCOUNT16 = buildPopcount16();
 
 function packCompressed({ distance, stateCount, orbitCount }) {
     const startedAt = now();
@@ -263,18 +208,7 @@ function packCompressed({ distance, stateCount, orbitCount }) {
         if (distance[key] !== UNVISITED) bits[key >> 3] |= 1 << (key & 7);
     }
 
-    const bits16 = new Uint16Array(bits.buffer, bits.byteOffset, bits.length / 2);
-    const blockCount = Math.ceil(stateCount / BLOCK_BITS);
-    const blockRanks = new Uint32Array(blockCount + 1);
-    let total = 0;
-    for (let block = 0; block < blockCount; block++) {
-        blockRanks[block] = total;
-        const startWord = block * BLOCK_WORDS;
-        for (let word = startWord; word < startWord + BLOCK_WORDS && word < bits16.length; word++) {
-            total += POPCOUNT16[bits16[word]];
-        }
-    }
-    blockRanks[blockCount] = total;
+    const { blockRanks, rankOf } = createRankIndex(bits);
 
     const distances = new Uint8Array(Math.ceil(orbitCount / 2));
     let rank = 0;
@@ -284,18 +218,9 @@ function packCompressed({ distance, stateCount, orbitCount }) {
         rank++;
     }
     if (rank !== orbitCount) throw new Error(`压缩表条目不一致：${rank}/${orbitCount}`);
-    if (blockRanks[blockCount] !== orbitCount) throw new Error(`位图秩不一致：${blockRanks[blockCount]}/${orbitCount}`);
-
-    const rankOf = (key) => {
-        const block = key >>> 8;
-        let count = blockRanks[block];
-        const wordStart = block * BLOCK_WORDS;
-        const wordEnd = key >>> 4;
-        for (let word = wordStart; word < wordEnd; word++) count += POPCOUNT16[bits16[word]];
-        const remainder = key & 15;
-        if (remainder) count += POPCOUNT16[bits16[wordEnd] & ((1 << remainder) - 1)];
-        return count;
-    };
+    if (blockRanks[blockRanks.length - 1] !== orbitCount) {
+        throw new Error(`位图秩不一致：${blockRanks[blockRanks.length - 1]}/${orbitCount}`);
+    }
 
     return {
         bits,
@@ -307,7 +232,8 @@ function packCompressed({ distance, stateCount, orbitCount }) {
             bitset: bits.length,
             blockRanks: blockRanks.length * 4,
             distances: distances.length,
-            total: bits.length + blockRanks.length * 4 + distances.length,
+            // 发布只带位图与距离，秩索引在加载时重建（约 10 ms）。
+            total: bits.length + distances.length,
         },
     };
 }
@@ -317,6 +243,35 @@ function makeCompressedQuery(packed, keyOf) {
         const rank = packed.rankOf(keyOf(cube));
         return (packed.distances[rank >> 1] >> ((rank & 1) * 4)) & 0x0f;
     };
+}
+
+function sha256HexOf(bytes) {
+    return createHash("sha256").update(bytes).digest("hex");
+}
+
+// 发布数据只带位图与 4-bit 距离；秩索引由加载端 createRankIndex 重建。
+// 传 --out "" 可跳过写盘（只出报告）。
+function writeSymmetryCornerData({ outDir, bits, distances, orbitCount, maxDistance }) {
+    mkdirSync(outDir, { recursive: true });
+    const manifest = {
+        version: 1,
+        kind: "symmetry-corner-pdb",
+        metric: "HTM",
+        stateCount: SYMMETRY_CORNER_STATE_COUNT,
+        groupSize: SYMMETRY_CORNER_GROUP_SIZE,
+        blockBits: SYMMETRY_CORNER_BLOCK_BITS,
+        orbitCount,
+        maxDistance,
+        generatedAt: new Date().toISOString(),
+        files: {
+            bitset: { file: "corner.bitset.bin", bytes: bits.length, sha256: sha256HexOf(bits) },
+            distances: { file: "corner.distances.bin", bytes: distances.length, sha256: sha256HexOf(distances) },
+        },
+    };
+    writeFileSync(path.join(outDir, "corner.bitset.bin"), bits);
+    writeFileSync(path.join(outDir, "corner.distances.bin"), distances);
+    writeFileSync(path.join(outDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+    return bits.length + distances.length;
 }
 
 function loadReference(fileName) {
@@ -445,7 +400,7 @@ function rankEdgePositions(positions) {
     let rank = 0;
     let available = (1 << 12) - 1;
     for (let index = 0; index < EDGE_GROUP_SIZE; index++) {
-        rank = rank * EDGE_POSITION_RADICES[index] + POPCOUNT16[available & ((1 << positions[index]) - 1)];
+        rank = rank * EDGE_POSITION_RADICES[index] + POPCOUNT12[available & ((1 << positions[index]) - 1)];
         available &= ~(1 << positions[index]);
     }
     return rank;
@@ -675,11 +630,11 @@ function analyzeEdgeGroups() {
 }
 
 async function main() {
-    log(`角表状态数 ${CORNER_STATE_COUNT}，对称群 ${cornerSymmetries.length}`);
+    log(`角表状态数 ${CORNER_STATE_COUNT}，对称群 ${SYMMETRY_CORNER_GROUP_SIZE}`);
 
     const transformStartedAt = now();
-    const transformTables = buildCornerTransformTables();
-    const canonicalCorner = buildCanonicalCorner(transformTables);
+    const transformTables = buildSymmetryCornerTransforms();
+    const canonicalCorner = createSymmetryCornerCanonical(transformTables);
     const transformMs = now() - transformStartedAt;
     log(`对称变换表完成：${Math.round(transformMs)} ms，RSS ${rssMb()} MB`);
 
@@ -700,6 +655,18 @@ async function main() {
 
     const canonicalCornerIndex = (cube) => canonicalCorner(getCPerm(cube), getTwist(cube));
     const compressedDistance = makeCompressedQuery(packed, canonicalCornerIndex);
+
+    let outBytes = null;
+    if (outDir) {
+        outBytes = writeSymmetryCornerData({
+            outDir,
+            bits: packed.bits,
+            distances: packed.distances,
+            orbitCount: pdb.orbitCount,
+            maxDistance: pdb.maxDistance,
+        });
+        log(`对称角表数据已写入 ${outDir}：${(outBytes / 2 ** 20).toFixed(2)} MiB`);
+    }
     const cornerBytes = loadReference("corner-permutation-orientation.bin");
     const fullDistance = (cube) => cornerBytes[cornerPermutationOrientationIndex(cube)];
 
@@ -755,7 +722,8 @@ async function main() {
         metric: "HTM",
         corner: {
             stateCount: CORNER_STATE_COUNT,
-            groupSize: cornerSymmetries.length,
+            groupSize: SYMMETRY_CORNER_GROUP_SIZE,
+            blockBits: SYMMETRY_CORNER_BLOCK_BITS,
             groupRule: "保留 U/D 轴的 16 个符号翻转对称",
             transformMs: +transformMs.toFixed(1),
             orbitCount: pdb.orbitCount,
@@ -767,15 +735,18 @@ async function main() {
                 bitset: packed.bytes.bitset,
                 blockRanks: packed.bytes.blockRanks,
                 distances4bit: packed.bytes.distances,
-                compressedTotal: packed.bytes.total,
-                theoreticalOrbit4bit: Math.ceil(pdb.orbitCount / 2),
+                // 发布字节数 = 位图 + 4-bit 距离；秩索引在加载端重建。
+                distributedTotal: packed.bytes.total,
                 compressionVsFull: +(CORNER_STATE_COUNT / packed.bytes.total).toFixed(2),
+                theoreticalOrbit4bit: Math.ceil(pdb.orbitCount / 2),
                 theoreticalVsFull: +(CORNER_STATE_COUNT / Math.ceil(pdb.orbitCount / 2)).toFixed(2),
             },
             verification,
             adjacency,
             queryCost,
             search,
+            outDir,
+            outBytes,
         },
         edges: {
             ...edges,

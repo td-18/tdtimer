@@ -8,7 +8,9 @@ import {
 import { solveCube } from "../../scramble/wca/puzzles/333/search.js";
 import { getTables } from "../../scramble/wca/puzzles/333/tables.js";
 import { simplifyToFixed } from "../moveset.js";
+import { htmLowerBound } from "./lowerBound.js";
 import { searchHtmOptimal } from "./search.js";
+import { loadSymmetryCornerPdb } from "./symmetryCornerPdb.js";
 
 // 先求一条已复核的上界解 U，再只在 [下界, U-1] 内做 HTM 最优搜索：
 // - U 本身就是一条可用解，搜索预算用尽也不会丢；
@@ -17,6 +19,20 @@ import { searchHtmOptimal } from "./search.js";
 // - 用户深度上限比 U-1 更浅时只报告区间，不冒充最优。
 const UPPER_BOUND_TIME_MS = 2000;
 const UPPER_BOUND_NODE_LIMIT = 6_000_000;
+
+// 对称压缩角表（data/333-symmetry-pdb/）：按需 fetch，manifest 校验长度与 SHA-256。
+const SYMMETRY_PDB_BASE = new URL("../../../data/333-symmetry-pdb/", import.meta.url);
+
+function fetchSymmetryPdbFile(fileName) {
+    return fetch(new URL(fileName, SYMMETRY_PDB_BASE))
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error(`加载对称角表 ${fileName} 失败：HTTP ${response.status}`);
+            }
+            return response.arrayBuffer();
+        })
+        .then((buffer) => new Uint8Array(buffer));
+}
 
 function moveText(moves) {
     return moves.map((move) => MOVE_NAMES[move]).join(" ");
@@ -155,6 +171,24 @@ export async function runOptimalSearch(request, signal, postProgress) {
         upper.moves ? upper.moves.length : null,
         requestedMaxDepth,
     );
+
+    let symmetryQuery = null;
+    let symmetryError = null;
+    if (request.symmetryCornerPdb) {
+        postProgress?.({ phase: "symmetry-pdb" });
+        try {
+            const symmetry = await loadSymmetryCornerPdb(fetchSymmetryPdbFile);
+            symmetryQuery = symmetry.query;
+        } catch (error) {
+            // 加载失败不拦住搜索，退回基础下界并记录原因。
+            symmetryError = error.message;
+            postProgress?.({ phase: "symmetry-pdb-failed", error: symmetryError });
+        }
+    }
+    const lowerBound = symmetryQuery
+        ? (cube) => Math.max(htmLowerBound(cube, tables), symmetryQuery(cube))
+        : undefined;
+
     const searchResult = signal?.aborted
         ? {
             status: "incomplete",
@@ -168,6 +202,7 @@ export async function runOptimalSearch(request, signal, postProgress) {
         }
         : searchHtmOptimal(start, {
             tables,
+            lowerBound,
             maxDepth: window.maxDepth,
             nodeLimit: request.nodeLimit,
             timeLimitMs: request.timeLimitMs,
@@ -182,6 +217,8 @@ export async function runOptimalSearch(request, signal, postProgress) {
         provenOptimal: settled.status === "optimal",
         text: settled.moves ? moveText(settled.moves) : "",
         upperBoundMs: upper.elapsedMs,
+        symmetryPdbError: symmetryError,
+        usedSymmetryCornerPdb: Boolean(symmetryQuery),
     };
 }
 

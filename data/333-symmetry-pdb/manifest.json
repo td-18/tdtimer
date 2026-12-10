@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "kind": "symmetry-corner-pdb",
+  "metric": "HTM",
+  "stateCount": 88179840,
+  "groupSize": 16,
+  "blockBits": 256,
+  "orbitCount": 5522520,
+  "maxDistance": 11,
+  "generatedAt": "2026-12-10T11:18:59.402Z",
+  "files": {
+    "bitset": {
+      "file": "corner.bitset.bin",
+      "bytes": 11022480,
+      "sha256": "eaf1bfac984ebbf2f1a9bd8e293b6ccbd5a20a51e44a7f30e14057efa1bae4e7"
+    },
+    "distances": {
+      "file": "corner.distances.bin",
+      "bytes": 2761260,
+      "sha256": "23855e6d414d273d74e0083cb8fc27d9aa352f879176c54d8b21bd1ad2bf6639"
+    }
+  }
+}

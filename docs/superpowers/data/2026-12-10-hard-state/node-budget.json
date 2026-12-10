@@ -1,0 +1,4673 @@
+{
+  "generatedAt": "2026-12-10T03:48:57.418Z",
+  "tables": {
+    "triCornerEo": {
+      "states": 688128,
+      "maxDistance": 8,
+      "buildMs": 221.4,
+      "distanceBytes": 688128,
+      "transitionMiB": 47.25
+    },
+    "cornerUf": {
+      "states": 483840,
+      "maxDistance": 7,
+      "buildMs": 157.1
+    }
+  },
+  "boundStats": {
+    "scramble18": {
+      "kind": "scramble18",
+      "samples": 2000,
+      "seed": 20261215,
+      "mean": {
+        "base": 7.055,
+        "triCornerEo": 7.074,
+        "cornerUf": 7.067,
+        "stacked": 7.0845
+      },
+      "raised": {
+        "triCornerEo": 38,
+        "cornerUf": 23,
+        "stacked": 58
+      },
+      "raisedPercent": {
+        "triCornerEo": 1.9,
+        "cornerUf": 1.15,
+        "stacked": 2.9
+      },
+      "meanGain": {
+        "triCornerEo": 0.019,
+        "cornerUf": 0.012,
+        "stacked": 0.0295
+      },
+      "maxGain": {
+        "triCornerEo": 1,
+        "cornerUf": 2,
+        "stacked": 2
+      },
+      "baseHistogram": {
+        "4": 1,
+        "5": 11,
+        "6": 291,
+        "7": 1272,
+        "8": 424,
+        "9": 1
+      }
+    },
+    "uniform": {
+      "kind": "uniform",
+      "samples": 2000,
+      "seed": 20261216,
+      "mean": {
+        "base": 7.1995,
+        "triCornerEo": 7.2095,
+        "cornerUf": 7.204,
+        "stacked": 7.214
+      },
+      "raised": {
+        "triCornerEo": 20,
+        "cornerUf": 9,
+        "stacked": 29
+      },
+      "raisedPercent": {
+        "triCornerEo": 1,
+        "cornerUf": 0.45,
+        "stacked": 1.45
+      },
+      "meanGain": {
+        "triCornerEo": 0.01,
+        "cornerUf": 0.0045,
+        "stacked": 0.0145
+      },
+      "maxGain": {
+        "triCornerEo": 1,
+        "cornerUf": 1,
+        "stacked": 1
+      },
+      "baseHistogram": {
+        "5": 2,
+        "6": 176,
+        "7": 1245,
+        "8": 575,
+        "9": 2
+      }
+    }
+  },
+  "search": {
+    "scramble18": {
+      "kind": "scramble18",
+      "samples": 16,
+      "seed": 20261213,
+      "opts": {
+        "maxDepth": 20,
+        "nodeLimit": 20000000,
+        "timeLimitMs": 30000
+      },
+      "summary": {
+        "base": {
+          "optimalCount": 0,
+          "meanCompletedDepth": 11.5,
+          "medianCompletedDepth": 11.5,
+          "minCompletedDepth": 11,
+          "maxCompletedDepth": 12,
+          "meanNodes": 20000000,
+          "meanMs": 13257.5,
+          "meanStartBound": 7.313
+        },
+        "triCornerEo": {
+          "optimalCount": 0,
+          "meanCompletedDepth": 11.63,
+          "medianCompletedDepth": 12,
+          "minCompletedDepth": 11,
+          "maxCompletedDepth": 12,
+          "meanNodes": 20000000,
+          "meanMs": 19010.3,
+          "meanStartBound": 7.313
+        },
+        "cornerUf": {
+          "optimalCount": 0,
+          "meanCompletedDepth": 11.63,
+          "medianCompletedDepth": 12,
+          "minCompletedDepth": 11,
+          "maxCompletedDepth": 12,
+          "meanNodes": 20000000,
+          "meanMs": 14275.5,
+          "meanStartBound": 7.313
+        },
+        "stacked": {
+          "optimalCount": 0,
+          "meanCompletedDepth": 11.63,
+          "medianCompletedDepth": 12,
+          "minCompletedDepth": 11,
+          "maxCompletedDepth": 12,
+          "meanNodes": 20000000,
+          "meanMs": 20679.7,
+          "meanStartBound": 7.313
+        }
+      },
+      "depthSummary": [
+        {
+          "depth": 6,
+          "base": {
+            "reached": 1,
+            "medianNodes": 19
+          },
+          "triCornerEo": {
+            "reached": 1,
+            "medianNodes": 19
+          },
+          "cornerUf": {
+            "reached": 1,
+            "medianNodes": 19
+          },
+          "stacked": {
+            "reached": 1,
+            "medianNodes": 19
+          }
+        },
+        {
+          "depth": 7,
+          "base": {
+            "reached": 10,
+            "medianNodes": 69
+          },
+          "triCornerEo": {
+            "reached": 10,
+            "medianNodes": 58
+          },
+          "cornerUf": {
+            "reached": 10,
+            "medianNodes": 63
+          },
+          "stacked": {
+            "reached": 10,
+            "medianNodes": 54
+          }
+        },
+        {
+          "depth": 8,
+          "base": {
+            "reached": 16,
+            "medianNodes": 544
+          },
+          "triCornerEo": {
+            "reached": 16,
+            "medianNodes": 478
+          },
+          "cornerUf": {
+            "reached": 16,
+            "medianNodes": 523
+          },
+          "stacked": {
+            "reached": 16,
+            "medianNodes": 434
+          }
+        },
+        {
+          "depth": 9,
+          "base": {
+            "reached": 16,
+            "medianNodes": 7340
+          },
+          "triCornerEo": {
+            "reached": 16,
+            "medianNodes": 6521
+          },
+          "cornerUf": {
+            "reached": 16,
+            "medianNodes": 6884
+          },
+          "stacked": {
+            "reached": 16,
+            "medianNodes": 6213
+          }
+        },
+        {
+          "depth": 10,
+          "base": {
+            "reached": 16,
+            "medianNodes": 101035
+          },
+          "triCornerEo": {
+            "reached": 16,
+            "medianNodes": 85813
+          },
+          "cornerUf": {
+            "reached": 16,
+            "medianNodes": 91086
+          },
+          "stacked": {
+            "reached": 16,
+            "medianNodes": 79981
+          }
+        },
+        {
+          "depth": 11,
+          "base": {
+            "reached": 16,
+            "medianNodes": 1410228
+          },
+          "triCornerEo": {
+            "reached": 16,
+            "medianNodes": 1179690
+          },
+          "cornerUf": {
+            "reached": 16,
+            "medianNodes": 1252614
+          },
+          "stacked": {
+            "reached": 16,
+            "medianNodes": 1088118
+          }
+        },
+        {
+          "depth": 12,
+          "base": {
+            "reached": 8,
+            "medianNodes": 14967288
+          },
+          "triCornerEo": {
+            "reached": 10,
+            "medianNodes": 14079251
+          },
+          "cornerUf": {
+            "reached": 10,
+            "medianNodes": 14122925
+          },
+          "stacked": {
+            "reached": 10,
+            "medianNodes": 12838171
+          }
+        }
+      ],
+      "rows": [
+        {
+          "i": 1,
+          "startBound": {
+            "base": 8,
+            "triCornerEo": 8,
+            "cornerUf": 8,
+            "stacked": 8
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 12537.7,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 289
+              },
+              {
+                "depth": 9,
+                "nodes": 5240
+              },
+              {
+                "depth": 10,
+                "nodes": 79602
+              },
+              {
+                "depth": 11,
+                "nodes": 1202731
+              },
+              {
+                "depth": 12,
+                "nodes": 17396324
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 17338.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 289
+              },
+              {
+                "depth": 9,
+                "nodes": 4790
+              },
+              {
+                "depth": 10,
+                "nodes": 71412
+              },
+              {
+                "depth": 11,
+                "nodes": 1057210
+              },
+              {
+                "depth": 12,
+                "nodes": 15137915
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 13762.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 289
+              },
+              {
+                "depth": 9,
+                "nodes": 4886
+              },
+              {
+                "depth": 10,
+                "nodes": 71670
+              },
+              {
+                "depth": 11,
+                "nodes": 1055488
+              },
+              {
+                "depth": 12,
+                "nodes": 15028112
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 27501.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 289
+              },
+              {
+                "depth": 9,
+                "nodes": 4622
+              },
+              {
+                "depth": 10,
+                "nodes": 67053
+              },
+              {
+                "depth": 11,
+                "nodes": 974260
+              },
+              {
+                "depth": 12,
+                "nodes": 13802438
+              }
+            ]
+          }
+        },
+        {
+          "i": 2,
+          "startBound": {
+            "base": 8,
+            "triCornerEo": 8,
+            "cornerUf": 8,
+            "stacked": 8
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 12619.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 175
+              },
+              {
+                "depth": 9,
+                "nodes": 3110
+              },
+              {
+                "depth": 10,
+                "nodes": 52062
+              },
+              {
+                "depth": 11,
+                "nodes": 790318
+              },
+              {
+                "depth": 12,
+                "nodes": 11798819
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 21050,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 175
+              },
+              {
+                "depth": 9,
+                "nodes": 2747
+              },
+              {
+                "depth": 10,
+                "nodes": 44250
+              },
+              {
+                "depth": 11,
+                "nodes": 661174
+              },
+              {
+                "depth": 12,
+                "nodes": 9855239
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 15300,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 175
+              },
+              {
+                "depth": 9,
+                "nodes": 2984
+              },
+              {
+                "depth": 10,
+                "nodes": 48348
+              },
+              {
+                "depth": 11,
+                "nodes": 724741
+              },
+              {
+                "depth": 12,
+                "nodes": 10660061
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 19011.7,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 175
+              },
+              {
+                "depth": 9,
+                "nodes": 2708
+              },
+              {
+                "depth": 10,
+                "nodes": 42783
+              },
+              {
+                "depth": 11,
+                "nodes": 632452
+              },
+              {
+                "depth": 12,
+                "nodes": 9332816
+              }
+            ]
+          }
+        },
+        {
+          "i": 3,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 12699.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 58
+              },
+              {
+                "depth": 8,
+                "nodes": 1100
+              },
+              {
+                "depth": 9,
+                "nodes": 14688
+              },
+              {
+                "depth": 10,
+                "nodes": 188746
+              },
+              {
+                "depth": 11,
+                "nodes": 2407382
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 20922.7,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 58
+              },
+              {
+                "depth": 8,
+                "nodes": 1031
+              },
+              {
+                "depth": 9,
+                "nodes": 13668
+              },
+              {
+                "depth": 10,
+                "nodes": 172405
+              },
+              {
+                "depth": 11,
+                "nodes": 2157965
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 14078.8,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 46
+              },
+              {
+                "depth": 8,
+                "nodes": 875
+              },
+              {
+                "depth": 9,
+                "nodes": 11109
+              },
+              {
+                "depth": 10,
+                "nodes": 143329
+              },
+              {
+                "depth": 11,
+                "nodes": 1842014
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 19798.5,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 46
+              },
+              {
+                "depth": 8,
+                "nodes": 848
+              },
+              {
+                "depth": 9,
+                "nodes": 10824
+              },
+              {
+                "depth": 10,
+                "nodes": 139267
+              },
+              {
+                "depth": 11,
+                "nodes": 1769306
+              }
+            ]
+          }
+        },
+        {
+          "i": 4,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 13285.1,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 85
+              },
+              {
+                "depth": 8,
+                "nodes": 1280
+              },
+              {
+                "depth": 9,
+                "nodes": 15786
+              },
+              {
+                "depth": 10,
+                "nodes": 199084
+              },
+              {
+                "depth": 11,
+                "nodes": 2505782
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 21721.1,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 58
+              },
+              {
+                "depth": 8,
+                "nodes": 917
+              },
+              {
+                "depth": 9,
+                "nodes": 12195
+              },
+              {
+                "depth": 10,
+                "nodes": 153421
+              },
+              {
+                "depth": 11,
+                "nodes": 1942685
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 13595.6,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 70
+              },
+              {
+                "depth": 8,
+                "nodes": 1058
+              },
+              {
+                "depth": 9,
+                "nodes": 13158
+              },
+              {
+                "depth": 10,
+                "nodes": 162763
+              },
+              {
+                "depth": 11,
+                "nodes": 2028446
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 24261.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 58
+              },
+              {
+                "depth": 8,
+                "nodes": 806
+              },
+              {
+                "depth": 9,
+                "nodes": 11067
+              },
+              {
+                "depth": 10,
+                "nodes": 137959
+              },
+              {
+                "depth": 11,
+                "nodes": 1730162
+              }
+            ]
+          }
+        },
+        {
+          "i": 5,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 13638.2,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 64
+              },
+              {
+                "depth": 8,
+                "nodes": 1079
+              },
+              {
+                "depth": 9,
+                "nodes": 12870
+              },
+              {
+                "depth": 10,
+                "nodes": 164734
+              },
+              {
+                "depth": 11,
+                "nodes": 2080304
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 18118.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 49
+              },
+              {
+                "depth": 8,
+                "nodes": 905
+              },
+              {
+                "depth": 9,
+                "nodes": 11514
+              },
+              {
+                "depth": 10,
+                "nodes": 144325
+              },
+              {
+                "depth": 11,
+                "nodes": 1811024
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 13650.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 64
+              },
+              {
+                "depth": 8,
+                "nodes": 944
+              },
+              {
+                "depth": 9,
+                "nodes": 11031
+              },
+              {
+                "depth": 10,
+                "nodes": 137281
+              },
+              {
+                "depth": 11,
+                "nodes": 1721969
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 17935,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 49
+              },
+              {
+                "depth": 8,
+                "nodes": 854
+              },
+              {
+                "depth": 9,
+                "nodes": 10389
+              },
+              {
+                "depth": 10,
+                "nodes": 128398
+              },
+              {
+                "depth": 11,
+                "nodes": 1604282
+              }
+            ]
+          }
+        },
+        {
+          "i": 6,
+          "startBound": {
+            "base": 6,
+            "triCornerEo": 6,
+            "cornerUf": 6,
+            "stacked": 6
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 13880,
+            "length": null,
+            "progress": [
+              {
+                "depth": 6,
+                "nodes": 19
+              },
+              {
+                "depth": 7,
+                "nodes": 161
+              },
+              {
+                "depth": 8,
+                "nodes": 1560
+              },
+              {
+                "depth": 9,
+                "nodes": 19000
+              },
+              {
+                "depth": 10,
+                "nodes": 208184
+              },
+              {
+                "depth": 11,
+                "nodes": 2396070
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 17509.5,
+            "length": null,
+            "progress": [
+              {
+                "depth": 6,
+                "nodes": 19
+              },
+              {
+                "depth": 7,
+                "nodes": 122
+              },
+              {
+                "depth": 8,
+                "nodes": 1272
+              },
+              {
+                "depth": 9,
+                "nodes": 15721
+              },
+              {
+                "depth": 10,
+                "nodes": 171860
+              },
+              {
+                "depth": 11,
+                "nodes": 1964826
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 13103.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 6,
+                "nodes": 19
+              },
+              {
+                "depth": 7,
+                "nodes": 146
+              },
+              {
+                "depth": 8,
+                "nodes": 1422
+              },
+              {
+                "depth": 9,
+                "nodes": 16687
+              },
+              {
+                "depth": 10,
+                "nodes": 179468
+              },
+              {
+                "depth": 11,
+                "nodes": 2035299
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 18062.2,
+            "length": null,
+            "progress": [
+              {
+                "depth": 6,
+                "nodes": 19
+              },
+              {
+                "depth": 7,
+                "nodes": 122
+              },
+              {
+                "depth": 8,
+                "nodes": 1215
+              },
+              {
+                "depth": 9,
+                "nodes": 14434
+              },
+              {
+                "depth": 10,
+                "nodes": 157211
+              },
+              {
+                "depth": 11,
+                "nodes": 1786881
+              }
+            ]
+          }
+        },
+        {
+          "i": 7,
+          "startBound": {
+            "base": 8,
+            "triCornerEo": 8,
+            "cornerUf": 8,
+            "stacked": 8
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 13371.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 361
+              },
+              {
+                "depth": 9,
+                "nodes": 6479
+              },
+              {
+                "depth": 10,
+                "nodes": 96678
+              },
+              {
+                "depth": 11,
+                "nodes": 1380256
+              },
+              {
+                "depth": 12,
+                "nodes": 19188989
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 19255.6,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 349
+              },
+              {
+                "depth": 9,
+                "nodes": 5540
+              },
+              {
+                "depth": 10,
+                "nodes": 82284
+              },
+              {
+                "depth": 11,
+                "nodes": 1168855
+              },
+              {
+                "depth": 12,
+                "nodes": 16239830
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 14952.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 361
+              },
+              {
+                "depth": 9,
+                "nodes": 6074
+              },
+              {
+                "depth": 10,
+                "nodes": 87522
+              },
+              {
+                "depth": 11,
+                "nodes": 1217434
+              },
+              {
+                "depth": 12,
+                "nodes": 16629653
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 21728.7,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 349
+              },
+              {
+                "depth": 9,
+                "nodes": 5348
+              },
+              {
+                "depth": 10,
+                "nodes": 77610
+              },
+              {
+                "depth": 11,
+                "nodes": 1086991
+              },
+              {
+                "depth": 12,
+                "nodes": 14922584
+              }
+            ]
+          }
+        },
+        {
+          "i": 8,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 12528.7,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 73
+              },
+              {
+                "depth": 8,
+                "nodes": 857
+              },
+              {
+                "depth": 9,
+                "nodes": 10281
+              },
+              {
+                "depth": 10,
+                "nodes": 125491
+              },
+              {
+                "depth": 11,
+                "nodes": 1608689
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 17457.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 46
+              },
+              {
+                "depth": 8,
+                "nodes": 545
+              },
+              {
+                "depth": 9,
+                "nodes": 7104
+              },
+              {
+                "depth": 10,
+                "nodes": 89311
+              },
+              {
+                "depth": 11,
+                "nodes": 1190525
+              },
+              {
+                "depth": 12,
+                "nodes": 15952392
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 13546.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 61
+              },
+              {
+                "depth": 8,
+                "nodes": 653
+              },
+              {
+                "depth": 9,
+                "nodes": 8334
+              },
+              {
+                "depth": 10,
+                "nodes": 103600
+              },
+              {
+                "depth": 11,
+                "nodes": 1333988
+              },
+              {
+                "depth": 12,
+                "nodes": 17379144
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 21803.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 46
+              },
+              {
+                "depth": 8,
+                "nodes": 473
+              },
+              {
+                "depth": 9,
+                "nodes": 6639
+              },
+              {
+                "depth": 10,
+                "nodes": 82351
+              },
+              {
+                "depth": 11,
+                "nodes": 1089245
+              },
+              {
+                "depth": 12,
+                "nodes": 14525475
+              }
+            ]
+          }
+        },
+        {
+          "i": 9,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 13499.5,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 182
+              },
+              {
+                "depth": 9,
+                "nodes": 3927
+              },
+              {
+                "depth": 10,
+                "nodes": 63598
+              },
+              {
+                "depth": 11,
+                "nodes": 986825
+              },
+              {
+                "depth": 12,
+                "nodes": 14685423
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 19568.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 182
+              },
+              {
+                "depth": 9,
+                "nodes": 3741
+              },
+              {
+                "depth": 10,
+                "nodes": 58486
+              },
+              {
+                "depth": 11,
+                "nodes": 893165
+              },
+              {
+                "depth": 12,
+                "nodes": 13137114
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 14491.5,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 167
+              },
+              {
+                "depth": 9,
+                "nodes": 3357
+              },
+              {
+                "depth": 10,
+                "nodes": 54727
+              },
+              {
+                "depth": 11,
+                "nodes": 843653
+              },
+              {
+                "depth": 12,
+                "nodes": 12498114
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 19064.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 167
+              },
+              {
+                "depth": 9,
+                "nodes": 3315
+              },
+              {
+                "depth": 10,
+                "nodes": 53008
+              },
+              {
+                "depth": 11,
+                "nodes": 807176
+              },
+              {
+                "depth": 12,
+                "nodes": 11856705
+              }
+            ]
+          }
+        },
+        {
+          "i": 10,
+          "startBound": {
+            "base": 8,
+            "triCornerEo": 8,
+            "cornerUf": 8,
+            "stacked": 8
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 12887.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 97
+              },
+              {
+                "depth": 9,
+                "nodes": 2900
+              },
+              {
+                "depth": 10,
+                "nodes": 51300
+              },
+              {
+                "depth": 11,
+                "nodes": 820597
+              },
+              {
+                "depth": 12,
+                "nodes": 12637496
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 20384.7,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 97
+              },
+              {
+                "depth": 9,
+                "nodes": 2588
+              },
+              {
+                "depth": 10,
+                "nodes": 45156
+              },
+              {
+                "depth": 11,
+                "nodes": 711874
+              },
+              {
+                "depth": 12,
+                "nodes": 10896128
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 15390.1,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 97
+              },
+              {
+                "depth": 9,
+                "nodes": 2843
+              },
+              {
+                "depth": 10,
+                "nodes": 48855
+              },
+              {
+                "depth": 11,
+                "nodes": 760072
+              },
+              {
+                "depth": 12,
+                "nodes": 11509700
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 20732.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 97
+              },
+              {
+                "depth": 9,
+                "nodes": 2573
+              },
+              {
+                "depth": 10,
+                "nodes": 44046
+              },
+              {
+                "depth": 11,
+                "nodes": 683779
+              },
+              {
+                "depth": 12,
+                "nodes": 10348847
+              }
+            ]
+          }
+        },
+        {
+          "i": 11,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 12448.8,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 469
+              },
+              {
+                "depth": 8,
+                "nodes": 5249
+              },
+              {
+                "depth": 9,
+                "nodes": 58371
+              },
+              {
+                "depth": 10,
+                "nodes": 653095
+              },
+              {
+                "depth": 11,
+                "nodes": 7073801
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 17924.8,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 268
+              },
+              {
+                "depth": 8,
+                "nodes": 3143
+              },
+              {
+                "depth": 9,
+                "nodes": 35706
+              },
+              {
+                "depth": 10,
+                "nodes": 404983
+              },
+              {
+                "depth": 11,
+                "nodes": 4508168
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 13739.8,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 184
+              },
+              {
+                "depth": 8,
+                "nodes": 2414
+              },
+              {
+                "depth": 9,
+                "nodes": 29898
+              },
+              {
+                "depth": 10,
+                "nodes": 355201
+              },
+              {
+                "depth": 11,
+                "nodes": 4040318
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 20723.8,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 157
+              },
+              {
+                "depth": 8,
+                "nodes": 2060
+              },
+              {
+                "depth": 9,
+                "nodes": 25278
+              },
+              {
+                "depth": 10,
+                "nodes": 300643
+              },
+              {
+                "depth": 11,
+                "nodes": 3439742
+              }
+            ]
+          }
+        },
+        {
+          "i": 12,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 14513.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 49
+              },
+              {
+                "depth": 8,
+                "nodes": 488
+              },
+              {
+                "depth": 9,
+                "nodes": 7362
+              },
+              {
+                "depth": 10,
+                "nodes": 100006
+              },
+              {
+                "depth": 11,
+                "nodes": 1357940
+              },
+              {
+                "depth": 12,
+                "nodes": 18232311
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 20765.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 34
+              },
+              {
+                "depth": 8,
+                "nodes": 410
+              },
+              {
+                "depth": 9,
+                "nodes": 6066
+              },
+              {
+                "depth": 10,
+                "nodes": 82315
+              },
+              {
+                "depth": 11,
+                "nodes": 1115525
+              },
+              {
+                "depth": 12,
+                "nodes": 15021387
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 14494.8,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 49
+              },
+              {
+                "depth": 8,
+                "nodes": 458
+              },
+              {
+                "depth": 9,
+                "nodes": 6873
+              },
+              {
+                "depth": 10,
+                "nodes": 88717
+              },
+              {
+                "depth": 11,
+                "nodes": 1180652
+              },
+              {
+                "depth": 12,
+                "nodes": 15708948
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 17951.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 34
+              },
+              {
+                "depth": 8,
+                "nodes": 395
+              },
+              {
+                "depth": 9,
+                "nodes": 5808
+              },
+              {
+                "depth": 10,
+                "nodes": 76933
+              },
+              {
+                "depth": 11,
+                "nodes": 1032215
+              },
+              {
+                "depth": 12,
+                "nodes": 13801368
+              }
+            ]
+          }
+        },
+        {
+          "i": 13,
+          "startBound": {
+            "base": 8,
+            "triCornerEo": 8,
+            "cornerUf": 8,
+            "stacked": 8
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 12877.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 151
+              },
+              {
+                "depth": 9,
+                "nodes": 3386
+              },
+              {
+                "depth": 10,
+                "nodes": 63774
+              },
+              {
+                "depth": 11,
+                "nodes": 1013887
+              },
+              {
+                "depth": 12,
+                "nodes": 15249152
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 17143.6,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 124
+              },
+              {
+                "depth": 9,
+                "nodes": 3062
+              },
+              {
+                "depth": 10,
+                "nodes": 55041
+              },
+              {
+                "depth": 11,
+                "nodes": 866185
+              },
+              {
+                "depth": 12,
+                "nodes": 12916907
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 15941.8,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 139
+              },
+              {
+                "depth": 9,
+                "nodes": 3164
+              },
+              {
+                "depth": 10,
+                "nodes": 56796
+              },
+              {
+                "depth": 11,
+                "nodes": 889162
+              },
+              {
+                "depth": 12,
+                "nodes": 13217738
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 21858,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 124
+              },
+              {
+                "depth": 9,
+                "nodes": 2933
+              },
+              {
+                "depth": 10,
+                "nodes": 52014
+              },
+              {
+                "depth": 11,
+                "nodes": 803257
+              },
+              {
+                "depth": 12,
+                "nodes": 11874974
+              }
+            ]
+          }
+        },
+        {
+          "i": 14,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 13157,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 94
+              },
+              {
+                "depth": 8,
+                "nodes": 1382
+              },
+              {
+                "depth": 9,
+                "nodes": 15906
+              },
+              {
+                "depth": 10,
+                "nodes": 184771
+              },
+              {
+                "depth": 11,
+                "nodes": 2264546
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 18209.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 70
+              },
+              {
+                "depth": 8,
+                "nodes": 1088
+              },
+              {
+                "depth": 9,
+                "nodes": 13311
+              },
+              {
+                "depth": 10,
+                "nodes": 156625
+              },
+              {
+                "depth": 11,
+                "nodes": 1914386
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 13957.6,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 82
+              },
+              {
+                "depth": 8,
+                "nodes": 1133
+              },
+              {
+                "depth": 9,
+                "nodes": 12462
+              },
+              {
+                "depth": 10,
+                "nodes": 143890
+              },
+              {
+                "depth": 11,
+                "nodes": 1775360
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 19541.1,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 70
+              },
+              {
+                "depth": 8,
+                "nodes": 959
+              },
+              {
+                "depth": 9,
+                "nodes": 11322
+              },
+              {
+                "depth": 10,
+                "nodes": 132424
+              },
+              {
+                "depth": 11,
+                "nodes": 1628591
+              }
+            ]
+          }
+        },
+        {
+          "i": 15,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 13606.5,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 58
+              },
+              {
+                "depth": 8,
+                "nodes": 599
+              },
+              {
+                "depth": 9,
+                "nodes": 7317
+              },
+              {
+                "depth": 10,
+                "nodes": 102064
+              },
+              {
+                "depth": 11,
+                "nodes": 1440200
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 17015.6,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 58
+              },
+              {
+                "depth": 8,
+                "nodes": 575
+              },
+              {
+                "depth": 9,
+                "nodes": 6975
+              },
+              {
+                "depth": 10,
+                "nodes": 94711
+              },
+              {
+                "depth": 11,
+                "nodes": 1307747
+              },
+              {
+                "depth": 12,
+                "nodes": 17893398
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 13016.8,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 58
+              },
+              {
+                "depth": 8,
+                "nodes": 587
+              },
+              {
+                "depth": 9,
+                "nodes": 6894
+              },
+              {
+                "depth": 10,
+                "nodes": 93454
+              },
+              {
+                "depth": 11,
+                "nodes": 1287794
+              },
+              {
+                "depth": 12,
+                "nodes": 17531190
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 19055.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 58
+              },
+              {
+                "depth": 8,
+                "nodes": 575
+              },
+              {
+                "depth": 9,
+                "nodes": 6618
+              },
+              {
+                "depth": 10,
+                "nodes": 89242
+              },
+              {
+                "depth": 11,
+                "nodes": 1215920
+              },
+              {
+                "depth": 12,
+                "nodes": 16425630
+              }
+            ]
+          }
+        },
+        {
+          "i": 16,
+          "startBound": {
+            "base": 8,
+            "triCornerEo": 8,
+            "cornerUf": 8,
+            "stacked": 8
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 14568.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 178
+              },
+              {
+                "depth": 9,
+                "nodes": 3392
+              },
+              {
+                "depth": 10,
+                "nodes": 55581
+              },
+              {
+                "depth": 11,
+                "nodes": 867871
+              },
+              {
+                "depth": 12,
+                "nodes": 13195874
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 19779.7,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 163
+              },
+              {
+                "depth": 9,
+                "nodes": 3083
+              },
+              {
+                "depth": 10,
+                "nodes": 48708
+              },
+              {
+                "depth": 11,
+                "nodes": 753781
+              },
+              {
+                "depth": 12,
+                "nodes": 11372774
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 15384.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 163
+              },
+              {
+                "depth": 9,
+                "nodes": 3152
+              },
+              {
+                "depth": 10,
+                "nodes": 50790
+              },
+              {
+                "depth": 11,
+                "nodes": 775315
+              },
+              {
+                "depth": 12,
+                "nodes": 11619686
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 21846.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 163
+              },
+              {
+                "depth": 9,
+                "nodes": 2951
+              },
+              {
+                "depth": 10,
+                "nodes": 46620
+              },
+              {
+                "depth": 11,
+                "nodes": 709579
+              },
+              {
+                "depth": 12,
+                "nodes": 10597907
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "uniform": {
+      "kind": "uniform",
+      "samples": 16,
+      "seed": 20261214,
+      "opts": {
+        "maxDepth": 20,
+        "nodeLimit": 20000000,
+        "timeLimitMs": 30000
+      },
+      "summary": {
+        "base": {
+          "optimalCount": 0,
+          "meanCompletedDepth": 11.44,
+          "medianCompletedDepth": 11,
+          "minCompletedDepth": 11,
+          "maxCompletedDepth": 12,
+          "meanNodes": 20000000,
+          "meanMs": 13652.6,
+          "meanStartBound": 7.188
+        },
+        "triCornerEo": {
+          "optimalCount": 0,
+          "meanCompletedDepth": 11.75,
+          "medianCompletedDepth": 12,
+          "minCompletedDepth": 11,
+          "maxCompletedDepth": 12,
+          "meanNodes": 20000000,
+          "meanMs": 18997.7,
+          "meanStartBound": 7.188
+        },
+        "cornerUf": {
+          "optimalCount": 0,
+          "meanCompletedDepth": 11.75,
+          "medianCompletedDepth": 12,
+          "minCompletedDepth": 11,
+          "maxCompletedDepth": 12,
+          "meanNodes": 19975472,
+          "meanMs": 15668.3,
+          "meanStartBound": 7.188
+        },
+        "stacked": {
+          "optimalCount": 0,
+          "meanCompletedDepth": 11.75,
+          "medianCompletedDepth": 12,
+          "minCompletedDepth": 11,
+          "maxCompletedDepth": 12,
+          "meanNodes": 19515232,
+          "meanMs": 22116.6,
+          "meanStartBound": 7.188
+        }
+      },
+      "depthSummary": [
+        {
+          "depth": 6,
+          "base": {
+            "reached": 2,
+            "medianNodes": 31
+          },
+          "triCornerEo": {
+            "reached": 2,
+            "medianNodes": 31
+          },
+          "cornerUf": {
+            "reached": 2,
+            "medianNodes": 19
+          },
+          "stacked": {
+            "reached": 2,
+            "medianNodes": 19
+          }
+        },
+        {
+          "depth": 7,
+          "base": {
+            "reached": 11,
+            "medianNodes": 46
+          },
+          "triCornerEo": {
+            "reached": 11,
+            "medianNodes": 34
+          },
+          "cornerUf": {
+            "reached": 11,
+            "medianNodes": 46
+          },
+          "stacked": {
+            "reached": 11,
+            "medianNodes": 34
+          }
+        },
+        {
+          "depth": 8,
+          "base": {
+            "reached": 16,
+            "medianNodes": 538
+          },
+          "triCornerEo": {
+            "reached": 16,
+            "medianNodes": 491
+          },
+          "cornerUf": {
+            "reached": 16,
+            "medianNodes": 374
+          },
+          "stacked": {
+            "reached": 16,
+            "medianNodes": 355
+          }
+        },
+        {
+          "depth": 9,
+          "base": {
+            "reached": 16,
+            "medianNodes": 7500
+          },
+          "triCornerEo": {
+            "reached": 16,
+            "medianNodes": 6218
+          },
+          "cornerUf": {
+            "reached": 16,
+            "medianNodes": 6512
+          },
+          "stacked": {
+            "reached": 16,
+            "medianNodes": 5564
+          }
+        },
+        {
+          "depth": 10,
+          "base": {
+            "reached": 16,
+            "medianNodes": 108814
+          },
+          "triCornerEo": {
+            "reached": 16,
+            "medianNodes": 88780
+          },
+          "cornerUf": {
+            "reached": 16,
+            "medianNodes": 95647
+          },
+          "stacked": {
+            "reached": 16,
+            "medianNodes": 82602
+          }
+        },
+        {
+          "depth": 11,
+          "base": {
+            "reached": 16,
+            "medianNodes": 1521896
+          },
+          "triCornerEo": {
+            "reached": 16,
+            "medianNodes": 1245453
+          },
+          "cornerUf": {
+            "reached": 16,
+            "medianNodes": 1313123
+          },
+          "stacked": {
+            "reached": 16,
+            "medianNodes": 1148030
+          }
+        },
+        {
+          "depth": 12,
+          "base": {
+            "reached": 7,
+            "medianNodes": 14665929
+          },
+          "triCornerEo": {
+            "reached": 12,
+            "medianNodes": 15680777
+          },
+          "cornerUf": {
+            "reached": 12,
+            "medianNodes": 15507089
+          },
+          "stacked": {
+            "reached": 12,
+            "medianNodes": 14144178
+          }
+        }
+      ],
+      "rows": [
+        {
+          "i": 1,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 12804.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 73
+              },
+              {
+                "depth": 8,
+                "nodes": 932
+              },
+              {
+                "depth": 9,
+                "nodes": 12831
+              },
+              {
+                "depth": 10,
+                "nodes": 171373
+              },
+              {
+                "depth": 11,
+                "nodes": 2222678
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 17104.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 31
+              },
+              {
+                "depth": 8,
+                "nodes": 659
+              },
+              {
+                "depth": 9,
+                "nodes": 9288
+              },
+              {
+                "depth": 10,
+                "nodes": 129592
+              },
+              {
+                "depth": 11,
+                "nodes": 1716407
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 14094.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 61
+              },
+              {
+                "depth": 8,
+                "nodes": 728
+              },
+              {
+                "depth": 9,
+                "nodes": 10767
+              },
+              {
+                "depth": 10,
+                "nodes": 142075
+              },
+              {
+                "depth": 11,
+                "nodes": 1835399
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 21175.7,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 31
+              },
+              {
+                "depth": 8,
+                "nodes": 605
+              },
+              {
+                "depth": 9,
+                "nodes": 8676
+              },
+              {
+                "depth": 10,
+                "nodes": 117799
+              },
+              {
+                "depth": 11,
+                "nodes": 1549691
+              }
+            ]
+          }
+        },
+        {
+          "i": 2,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 13444.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 58
+              },
+              {
+                "depth": 8,
+                "nodes": 1091
+              },
+              {
+                "depth": 9,
+                "nodes": 14835
+              },
+              {
+                "depth": 10,
+                "nodes": 201955
+              },
+              {
+                "depth": 11,
+                "nodes": 2574992
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 18523,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 58
+              },
+              {
+                "depth": 8,
+                "nodes": 1013
+              },
+              {
+                "depth": 9,
+                "nodes": 12930
+              },
+              {
+                "depth": 10,
+                "nodes": 172084
+              },
+              {
+                "depth": 11,
+                "nodes": 2155466
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 19607552,
+            "ms": 30020.1,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 46
+              },
+              {
+                "depth": 8,
+                "nodes": 986
+              },
+              {
+                "depth": 9,
+                "nodes": 13089
+              },
+              {
+                "depth": 10,
+                "nodes": 171253
+              },
+              {
+                "depth": 11,
+                "nodes": 2135807
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 14451712,
+            "ms": 30000.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 46
+              },
+              {
+                "depth": 8,
+                "nodes": 920
+              },
+              {
+                "depth": 9,
+                "nodes": 11940
+              },
+              {
+                "depth": 10,
+                "nodes": 155527
+              },
+              {
+                "depth": 11,
+                "nodes": 1920803
+              }
+            ]
+          }
+        },
+        {
+          "i": 3,
+          "startBound": {
+            "base": 8,
+            "triCornerEo": 8,
+            "cornerUf": 8,
+            "stacked": 8
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 14640.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 166
+              },
+              {
+                "depth": 9,
+                "nodes": 3689
+              },
+              {
+                "depth": 10,
+                "nodes": 51678
+              },
+              {
+                "depth": 11,
+                "nodes": 774514
+              },
+              {
+                "depth": 12,
+                "nodes": 11408597
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 18934.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 151
+              },
+              {
+                "depth": 9,
+                "nodes": 3257
+              },
+              {
+                "depth": 10,
+                "nodes": 44433
+              },
+              {
+                "depth": 11,
+                "nodes": 663193
+              },
+              {
+                "depth": 12,
+                "nodes": 9747761
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 13608.5,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 166
+              },
+              {
+                "depth": 9,
+                "nodes": 3362
+              },
+              {
+                "depth": 10,
+                "nodes": 47622
+              },
+              {
+                "depth": 11,
+                "nodes": 702982
+              },
+              {
+                "depth": 12,
+                "nodes": 10231490
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 20868.5,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 151
+              },
+              {
+                "depth": 9,
+                "nodes": 3092
+              },
+              {
+                "depth": 10,
+                "nodes": 42384
+              },
+              {
+                "depth": 11,
+                "nodes": 628888
+              },
+              {
+                "depth": 12,
+                "nodes": 9168131
+              }
+            ]
+          }
+        },
+        {
+          "i": 4,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 13018.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 290
+              },
+              {
+                "depth": 9,
+                "nodes": 4467
+              },
+              {
+                "depth": 10,
+                "nodes": 67804
+              },
+              {
+                "depth": 11,
+                "nodes": 1005257
+              },
+              {
+                "depth": 12,
+                "nodes": 14665929
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 17611,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 218
+              },
+              {
+                "depth": 9,
+                "nodes": 3915
+              },
+              {
+                "depth": 10,
+                "nodes": 59782
+              },
+              {
+                "depth": 11,
+                "nodes": 872720
+              },
+              {
+                "depth": 12,
+                "nodes": 12643347
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 16335.2,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 245
+              },
+              {
+                "depth": 9,
+                "nodes": 3996
+              },
+              {
+                "depth": 10,
+                "nodes": 60817
+              },
+              {
+                "depth": 11,
+                "nodes": 884348
+              },
+              {
+                "depth": 12,
+                "nodes": 12763716
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 21950.5,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 218
+              },
+              {
+                "depth": 9,
+                "nodes": 3687
+              },
+              {
+                "depth": 10,
+                "nodes": 56221
+              },
+              {
+                "depth": 11,
+                "nodes": 810002
+              },
+              {
+                "depth": 12,
+                "nodes": 11646309
+              }
+            ]
+          }
+        },
+        {
+          "i": 5,
+          "startBound": {
+            "base": 8,
+            "triCornerEo": 8,
+            "cornerUf": 8,
+            "stacked": 8
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 11629.5,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 178
+              },
+              {
+                "depth": 9,
+                "nodes": 4457
+              },
+              {
+                "depth": 10,
+                "nodes": 66504
+              },
+              {
+                "depth": 11,
+                "nodes": 1005739
+              },
+              {
+                "depth": 12,
+                "nodes": 14751620
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 16420,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 178
+              },
+              {
+                "depth": 9,
+                "nodes": 4031
+              },
+              {
+                "depth": 10,
+                "nodes": 58989
+              },
+              {
+                "depth": 11,
+                "nodes": 873835
+              },
+              {
+                "depth": 12,
+                "nodes": 12655451
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 11793.7,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 178
+              },
+              {
+                "depth": 9,
+                "nodes": 4181
+              },
+              {
+                "depth": 10,
+                "nodes": 60462
+              },
+              {
+                "depth": 11,
+                "nodes": 895345
+              },
+              {
+                "depth": 12,
+                "nodes": 12989000
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 17792000,
+            "ms": 30000.1,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 178
+              },
+              {
+                "depth": 9,
+                "nodes": 3809
+              },
+              {
+                "depth": 10,
+                "nodes": 55578
+              },
+              {
+                "depth": 11,
+                "nodes": 814420
+              },
+              {
+                "depth": 12,
+                "nodes": 11730743
+              }
+            ]
+          }
+        },
+        {
+          "i": 6,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 12746.8,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 70
+              },
+              {
+                "depth": 8,
+                "nodes": 689
+              },
+              {
+                "depth": 9,
+                "nodes": 7707
+              },
+              {
+                "depth": 10,
+                "nodes": 108157
+              },
+              {
+                "depth": 11,
+                "nodes": 1489049
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 17778.2,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 70
+              },
+              {
+                "depth": 8,
+                "nodes": 602
+              },
+              {
+                "depth": 9,
+                "nodes": 6561
+              },
+              {
+                "depth": 10,
+                "nodes": 91429
+              },
+              {
+                "depth": 11,
+                "nodes": 1257575
+              },
+              {
+                "depth": 12,
+                "nodes": 17261049
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 15557.5,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 70
+              },
+              {
+                "depth": 8,
+                "nodes": 665
+              },
+              {
+                "depth": 9,
+                "nodes": 7212
+              },
+              {
+                "depth": 10,
+                "nodes": 98233
+              },
+              {
+                "depth": 11,
+                "nodes": 1327853
+              },
+              {
+                "depth": 12,
+                "nodes": 17943795
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 18256.5,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 70
+              },
+              {
+                "depth": 8,
+                "nodes": 590
+              },
+              {
+                "depth": 9,
+                "nodes": 6303
+              },
+              {
+                "depth": 10,
+                "nodes": 86890
+              },
+              {
+                "depth": 11,
+                "nodes": 1178807
+              },
+              {
+                "depth": 12,
+                "nodes": 15986760
+              }
+            ]
+          }
+        },
+        {
+          "i": 7,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 13163.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 46
+              },
+              {
+                "depth": 8,
+                "nodes": 608
+              },
+              {
+                "depth": 9,
+                "nodes": 8661
+              },
+              {
+                "depth": 10,
+                "nodes": 118387
+              },
+              {
+                "depth": 11,
+                "nodes": 1601858
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 21102.2,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 46
+              },
+              {
+                "depth": 8,
+                "nodes": 554
+              },
+              {
+                "depth": 9,
+                "nodes": 7506
+              },
+              {
+                "depth": 10,
+                "nodes": 100756
+              },
+              {
+                "depth": 11,
+                "nodes": 1358468
+              },
+              {
+                "depth": 12,
+                "nodes": 18257184
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 15280,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 46
+              },
+              {
+                "depth": 8,
+                "nodes": 512
+              },
+              {
+                "depth": 9,
+                "nodes": 7251
+              },
+              {
+                "depth": 10,
+                "nodes": 98728
+              },
+              {
+                "depth": 11,
+                "nodes": 1338158
+              },
+              {
+                "depth": 12,
+                "nodes": 17976309
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 19445.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 46
+              },
+              {
+                "depth": 8,
+                "nodes": 485
+              },
+              {
+                "depth": 9,
+                "nodes": 6666
+              },
+              {
+                "depth": 10,
+                "nodes": 89620
+              },
+              {
+                "depth": 11,
+                "nodes": 1215998
+              },
+              {
+                "depth": 12,
+                "nodes": 16304883
+              }
+            ]
+          }
+        },
+        {
+          "i": 8,
+          "startBound": {
+            "base": 8,
+            "triCornerEo": 8,
+            "cornerUf": 8,
+            "stacked": 8
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 13326.8,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 385
+              },
+              {
+                "depth": 9,
+                "nodes": 8477
+              },
+              {
+                "depth": 10,
+                "nodes": 121392
+              },
+              {
+                "depth": 11,
+                "nodes": 1686268
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 18119.7,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 313
+              },
+              {
+                "depth": 9,
+                "nodes": 6584
+              },
+              {
+                "depth": 10,
+                "nodes": 97443
+              },
+              {
+                "depth": 11,
+                "nodes": 1369348
+              },
+              {
+                "depth": 12,
+                "nodes": 18672020
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 13706,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 343
+              },
+              {
+                "depth": 9,
+                "nodes": 6764
+              },
+              {
+                "depth": 10,
+                "nodes": 99003
+              },
+              {
+                "depth": 11,
+                "nodes": 1377601
+              },
+              {
+                "depth": 12,
+                "nodes": 18661577
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 17699,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 301
+              },
+              {
+                "depth": 9,
+                "nodes": 5780
+              },
+              {
+                "depth": 10,
+                "nodes": 86340
+              },
+              {
+                "depth": 11,
+                "nodes": 1212736
+              },
+              {
+                "depth": 12,
+                "nodes": 16541768
+              }
+            ]
+          }
+        },
+        {
+          "i": 9,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 13207.2,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 34
+              },
+              {
+                "depth": 8,
+                "nodes": 587
+              },
+              {
+                "depth": 9,
+                "nodes": 6468
+              },
+              {
+                "depth": 10,
+                "nodes": 86554
+              },
+              {
+                "depth": 11,
+                "nodes": 1204562
+              },
+              {
+                "depth": 12,
+                "nodes": 16986693
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 20920.7,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 34
+              },
+              {
+                "depth": 8,
+                "nodes": 548
+              },
+              {
+                "depth": 9,
+                "nodes": 5874
+              },
+              {
+                "depth": 10,
+                "nodes": 77803
+              },
+              {
+                "depth": 11,
+                "nodes": 1070765
+              },
+              {
+                "depth": 12,
+                "nodes": 14967588
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 14129.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 34
+              },
+              {
+                "depth": 8,
+                "nodes": 368
+              },
+              {
+                "depth": 9,
+                "nodes": 5130
+              },
+              {
+                "depth": 10,
+                "nodes": 73612
+              },
+              {
+                "depth": 11,
+                "nodes": 1030055
+              },
+              {
+                "depth": 12,
+                "nodes": 14508051
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 21730,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 34
+              },
+              {
+                "depth": 8,
+                "nodes": 356
+              },
+              {
+                "depth": 9,
+                "nodes": 4902
+              },
+              {
+                "depth": 10,
+                "nodes": 69529
+              },
+              {
+                "depth": 11,
+                "nodes": 966347
+              },
+              {
+                "depth": 12,
+                "nodes": 13523295
+              }
+            ]
+          }
+        },
+        {
+          "i": 10,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 14562.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 34
+              },
+              {
+                "depth": 8,
+                "nodes": 812
+              },
+              {
+                "depth": 9,
+                "nodes": 13500
+              },
+              {
+                "depth": 10,
+                "nodes": 179041
+              },
+              {
+                "depth": 11,
+                "nodes": 2354024
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 22409,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 34
+              },
+              {
+                "depth": 8,
+                "nodes": 761
+              },
+              {
+                "depth": 9,
+                "nodes": 11733
+              },
+              {
+                "depth": 10,
+                "nodes": 152470
+              },
+              {
+                "depth": 11,
+                "nodes": 1992626
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 20503,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 34
+              },
+              {
+                "depth": 8,
+                "nodes": 755
+              },
+              {
+                "depth": 9,
+                "nodes": 10995
+              },
+              {
+                "depth": 10,
+                "nodes": 143236
+              },
+              {
+                "depth": 11,
+                "nodes": 1887662
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 26598.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 34
+              },
+              {
+                "depth": 8,
+                "nodes": 719
+              },
+              {
+                "depth": 9,
+                "nodes": 10287
+              },
+              {
+                "depth": 10,
+                "nodes": 133348
+              },
+              {
+                "depth": 11,
+                "nodes": 1742954
+              }
+            ]
+          }
+        },
+        {
+          "i": 11,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 12572.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 488
+              },
+              {
+                "depth": 9,
+                "nodes": 5934
+              },
+              {
+                "depth": 10,
+                "nodes": 92920
+              },
+              {
+                "depth": 11,
+                "nodes": 1379783
+              },
+              {
+                "depth": 12,
+                "nodes": 19595532
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 20847.8,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 434
+              },
+              {
+                "depth": 9,
+                "nodes": 4923
+              },
+              {
+                "depth": 10,
+                "nodes": 77968
+              },
+              {
+                "depth": 11,
+                "nodes": 1153289
+              },
+              {
+                "depth": 12,
+                "nodes": 16393965
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 15060.8,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 380
+              },
+              {
+                "depth": 9,
+                "nodes": 5193
+              },
+              {
+                "depth": 10,
+                "nodes": 80614
+              },
+              {
+                "depth": 11,
+                "nodes": 1174643
+              },
+              {
+                "depth": 12,
+                "nodes": 16506126
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 21050.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 353
+              },
+              {
+                "depth": 9,
+                "nodes": 4512
+              },
+              {
+                "depth": 10,
+                "nodes": 71260
+              },
+              {
+                "depth": 11,
+                "nodes": 1045082
+              },
+              {
+                "depth": 12,
+                "nodes": 14765061
+              }
+            ]
+          }
+        },
+        {
+          "i": 12,
+          "startBound": {
+            "base": 6,
+            "triCornerEo": 6,
+            "cornerUf": 6,
+            "stacked": 6
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 11760.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 6,
+                "nodes": 43
+              },
+              {
+                "depth": 7,
+                "nodes": 284
+              },
+              {
+                "depth": 8,
+                "nodes": 2160
+              },
+              {
+                "depth": 9,
+                "nodes": 22045
+              },
+              {
+                "depth": 10,
+                "nodes": 240158
+              },
+              {
+                "depth": 11,
+                "nodes": 2715762
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 16466,
+            "length": null,
+            "progress": [
+              {
+                "depth": 6,
+                "nodes": 43
+              },
+              {
+                "depth": 7,
+                "nodes": 218
+              },
+              {
+                "depth": 8,
+                "nodes": 1650
+              },
+              {
+                "depth": 9,
+                "nodes": 15469
+              },
+              {
+                "depth": 10,
+                "nodes": 174254
+              },
+              {
+                "depth": 11,
+                "nodes": 2026974
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 12956.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 6,
+                "nodes": 19
+              },
+              {
+                "depth": 7,
+                "nodes": 185
+              },
+              {
+                "depth": 8,
+                "nodes": 1434
+              },
+              {
+                "depth": 9,
+                "nodes": 14947
+              },
+              {
+                "depth": 10,
+                "nodes": 169349
+              },
+              {
+                "depth": 11,
+                "nodes": 1995348
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 18481.6,
+            "length": null,
+            "progress": [
+              {
+                "depth": 6,
+                "nodes": 19
+              },
+              {
+                "depth": 7,
+                "nodes": 155
+              },
+              {
+                "depth": 8,
+                "nodes": 1218
+              },
+              {
+                "depth": 9,
+                "nodes": 12574
+              },
+              {
+                "depth": 10,
+                "nodes": 144437
+              },
+              {
+                "depth": 11,
+                "nodes": 1711755
+              }
+            ]
+          }
+        },
+        {
+          "i": 13,
+          "startBound": {
+            "base": 8,
+            "triCornerEo": 8,
+            "cornerUf": 8,
+            "stacked": 8
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 12032.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 250
+              },
+              {
+                "depth": 9,
+                "nodes": 7292
+              },
+              {
+                "depth": 10,
+                "nodes": 109470
+              },
+              {
+                "depth": 11,
+                "nodes": 1554742
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 21116.1,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 250
+              },
+              {
+                "depth": 9,
+                "nodes": 5756
+              },
+              {
+                "depth": 10,
+                "nodes": 86130
+              },
+              {
+                "depth": 11,
+                "nodes": 1233331
+              },
+              {
+                "depth": 12,
+                "nodes": 17195132
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 15415.1,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 235
+              },
+              {
+                "depth": 9,
+                "nodes": 6260
+              },
+              {
+                "depth": 10,
+                "nodes": 93060
+              },
+              {
+                "depth": 11,
+                "nodes": 1298392
+              },
+              {
+                "depth": 12,
+                "nodes": 17784365
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 23079.1,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 235
+              },
+              {
+                "depth": 9,
+                "nodes": 5348
+              },
+              {
+                "depth": 10,
+                "nodes": 78864
+              },
+              {
+                "depth": 11,
+                "nodes": 1117252
+              },
+              {
+                "depth": 12,
+                "nodes": 15486731
+              }
+            ]
+          }
+        },
+        {
+          "i": 14,
+          "startBound": {
+            "base": 6,
+            "triCornerEo": 6,
+            "cornerUf": 6,
+            "stacked": 6
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 11,
+            "nodes": 20000000,
+            "ms": 15105.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 6,
+                "nodes": 19
+              },
+              {
+                "depth": 7,
+                "nodes": 89
+              },
+              {
+                "depth": 8,
+                "nodes": 945
+              },
+              {
+                "depth": 9,
+                "nodes": 10867
+              },
+              {
+                "depth": 10,
+                "nodes": 133946
+              },
+              {
+                "depth": 11,
+                "nodes": 1685802
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 19710.6,
+            "length": null,
+            "progress": [
+              {
+                "depth": 6,
+                "nodes": 19
+              },
+              {
+                "depth": 7,
+                "nodes": 89
+              },
+              {
+                "depth": 8,
+                "nodes": 801
+              },
+              {
+                "depth": 9,
+                "nodes": 9694
+              },
+              {
+                "depth": 10,
+                "nodes": 118727
+              },
+              {
+                "depth": 11,
+                "nodes": 1481859
+              },
+              {
+                "depth": 12,
+                "nodes": 18840028
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 16224.5,
+            "length": null,
+            "progress": [
+              {
+                "depth": 6,
+                "nodes": 19
+              },
+              {
+                "depth": 7,
+                "nodes": 89
+              },
+              {
+                "depth": 8,
+                "nodes": 795
+              },
+              {
+                "depth": 9,
+                "nodes": 8713
+              },
+              {
+                "depth": 10,
+                "nodes": 109442
+              },
+              {
+                "depth": 11,
+                "nodes": 1392039
+              },
+              {
+                "depth": 12,
+                "nodes": 17935444
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 21948.2,
+            "length": null,
+            "progress": [
+              {
+                "depth": 6,
+                "nodes": 19
+              },
+              {
+                "depth": 7,
+                "nodes": 89
+              },
+              {
+                "depth": 8,
+                "nodes": 750
+              },
+              {
+                "depth": 9,
+                "nodes": 8398
+              },
+              {
+                "depth": 10,
+                "nodes": 103373
+              },
+              {
+                "depth": 11,
+                "nodes": 1301346
+              },
+              {
+                "depth": 12,
+                "nodes": 16637902
+              }
+            ]
+          }
+        },
+        {
+          "i": 15,
+          "startBound": {
+            "base": 7,
+            "triCornerEo": 7,
+            "cornerUf": 7,
+            "stacked": 7
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 13382.3,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 31
+              },
+              {
+                "depth": 8,
+                "nodes": 185
+              },
+              {
+                "depth": 9,
+                "nodes": 3771
+              },
+              {
+                "depth": 10,
+                "nodes": 57979
+              },
+              {
+                "depth": 11,
+                "nodes": 884903
+              },
+              {
+                "depth": 12,
+                "nodes": 13176213
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 18768.2,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 143
+              },
+              {
+                "depth": 9,
+                "nodes": 3048
+              },
+              {
+                "depth": 10,
+                "nodes": 47743
+              },
+              {
+                "depth": 11,
+                "nodes": 742742
+              },
+              {
+                "depth": 12,
+                "nodes": 11105247
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 13028.5,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 31
+              },
+              {
+                "depth": 8,
+                "nodes": 170
+              },
+              {
+                "depth": 9,
+                "nodes": 3468
+              },
+              {
+                "depth": 10,
+                "nodes": 53368
+              },
+              {
+                "depth": 11,
+                "nodes": 802841
+              },
+              {
+                "depth": 12,
+                "nodes": 11810649
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 23910,
+            "length": null,
+            "progress": [
+              {
+                "depth": 7,
+                "nodes": 19
+              },
+              {
+                "depth": 8,
+                "nodes": 143
+              },
+              {
+                "depth": 9,
+                "nodes": 2997
+              },
+              {
+                "depth": 10,
+                "nodes": 45961
+              },
+              {
+                "depth": 11,
+                "nodes": 704975
+              },
+              {
+                "depth": 12,
+                "nodes": 10447221
+              }
+            ]
+          }
+        },
+        {
+          "i": 16,
+          "startBound": {
+            "base": 8,
+            "triCornerEo": 8,
+            "cornerUf": 8,
+            "stacked": 8
+          },
+          "base": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 21044.4,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 100
+              },
+              {
+                "depth": 9,
+                "nodes": 2045
+              },
+              {
+                "depth": 10,
+                "nodes": 43002
+              },
+              {
+                "depth": 11,
+                "nodes": 756619
+              },
+              {
+                "depth": 12,
+                "nodes": 12291494
+              }
+            ]
+          },
+          "triCornerEo": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 18131.6,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 100
+              },
+              {
+                "depth": 9,
+                "nodes": 2033
+              },
+              {
+                "depth": 10,
+                "nodes": 41139
+              },
+              {
+                "depth": 11,
+                "nodes": 706828
+              },
+              {
+                "depth": 12,
+                "nodes": 11252804
+              }
+            ]
+          },
+          "cornerUf": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 12978.9,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 100
+              },
+              {
+                "depth": 9,
+                "nodes": 1997
+              },
+              {
+                "depth": 10,
+                "nodes": 39699
+              },
+              {
+                "depth": 11,
+                "nodes": 681370
+              },
+              {
+                "depth": 12,
+                "nodes": 10852211
+              }
+            ]
+          },
+          "stacked": {
+            "status": "incomplete",
+            "completedDepth": 12,
+            "nodes": 20000000,
+            "ms": 17671.8,
+            "length": null,
+            "progress": [
+              {
+                "depth": 8,
+                "nodes": 100
+              },
+              {
+                "depth": 9,
+                "nodes": 1985
+              },
+              {
+                "depth": 10,
+                "nodes": 38667
+              },
+              {
+                "depth": 11,
+                "nodes": 656722
+              },
+              {
+                "depth": 12,
+                "nodes": 10337804
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "totalElapsedMs": 2202605.6
+}

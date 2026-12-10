@@ -1,7 +1,7 @@
 # 编辑器中性配置（EditorConfig 规范）。只描述仓库既有事实，不新增风格。
 #
 # 仓库实测：JS / MJS / CSS / HTML / PowerShell 全部 4 空格缩进；JSON 与
-# Markdown 列表 2 空格缩进；全仓无行尾空白；文本文件末尾都有换行。
+# Markdown 列表 2 空格缩进。常规文本使用 LF 并在末尾换行，修改时去除行尾空白。
 # 没有引入格式化工具（无 Prettier / Biome），本文件不强制改写已有文件。
 
 root = true
@@ -28,6 +28,16 @@ indent_size = 2
 indent_style = space
 indent_size = 2
 trim_trailing_whitespace = false
+
+# 既有生成数据保持原字节，不强制补末尾换行。
+[data/cuberoot.js]
+insert_final_newline = false
+
+[data/lsll.js]
+insert_final_newline = false
+
+[data/scramble-pools/444-first/manifest.json]
+insert_final_newline = false
 
 # vendored 第三方代码原样保留，编辑器不要动
 [vendor/**]

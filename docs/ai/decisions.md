@@ -883,10 +883,14 @@
   - 新增 `.gitattributes`：`* text=auto eol=lf` 把文本钉死为 LF，检出不再依赖
     嗅探；`*.bin / *.wasm / *.dat` 标 `binary`；`vendor/**` 只钉 `eol=lf` 而
     **不写 `-text`**，避免 vendored `.js` 变二进制后无法在 `git diff` 里审阅。
+    复核时把 vendor 规则放到 binary 规则之前，避免 `text=auto` 反过来覆盖
+    vendor 内二进制扩展名的 `-text`。
   - 新增 `.editorconfig`：只描述仓库既有事实——JS / MJS / CSS / HTML / PS1 为
     4 空格，JSON 与 Markdown 列表为 2 空格，LF、末尾换行、去行尾空白；Markdown
     的 `trim_trailing_whitespace = false` 保留两空格硬换行；`vendor/**` 与二进制
-    全部 `unset`，不引入 Prettier / Biome，不批量改写已有文件。
+    全部 `unset`，不引入 Prettier / Biome，不批量改写已有文件。复核时为
+    `data/cuberoot.js`、`data/lsll.js`、`data/scramble-pools/444-first/manifest.json`
+    这 3 个既有无末尾换行文件加了 `insert_final_newline = false` 例外。
   - 新增 `.nvmrc` 固定 `24.23.0`（当前本机版本）；`package.json` 补
     `engines.node = "^20.19.0 || ^22.13.0 || >=24"`，与 eslint 的实际要求对齐，
     同步更新 `package-lock.json` 根条目，`npm ci` 已验证通过。
@@ -900,9 +904,10 @@
   - `AGENTS.md` 的开发环境条目改为写明 `engines` 区间、`npm ci`、行尾与快照维护
     约定，以及"全量 `npm test` 会并发起本地服务，定位单点失败要单独跑该文件"。
 - 影响：`npm test` 由 349 通过 / 2 失败变为 351 通过 / 0 失败；`npm run lint`、
-  `npm run knip`、`npm ci` 均通过。仓库索引未被 renormalize（仍为 314 个
-  `i/lf` + 11 个 `i/-text`），说明既有内容已是 LF，`.gitattributes` 只是把这一
-  事实钉住。`core.autocrlf=true` 模拟下检出仍为 `w/lf`，跨平台一致。
+  `npm run knip`、`npm ci` 均通过。接入前有 314 个 `i/lf`；本次新增 3 个文本文件
+  后为 317 个 `i/lf` + 11 个 `i/-text`，说明既有内容未被 renormalize，
+  `.gitattributes` 只是把 LF 事实钉住。`core.autocrlf=true` 模拟下检出仍为
+  `w/lf`，跨平台一致。
 - 未纳入：CI（项目当前无 `.github/`，且"不引入构建步骤"是硬约束，故不新增
   workflow）；`data/cuberoot.js` 与 `data/scramble-pools/444-first/manifest.json`
   在 `--eol` 显示 `i/none`，原因是整份不含任何 CR / LF 字节（单行文件），不是

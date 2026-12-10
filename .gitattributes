@@ -1,6 +1,6 @@
 # 行尾与文本/二进制判定。
 #
-# 背景一（真正要解决的问题）：仓库索引里 314 个文本全是 LF、0 个 CRLF，但
+# 背景一（真正要解决的问题）：接入前仓库索引里 314 个文本全是 LF、0 个 CRLF，但
 # 没有 .gitattributes 时行尾完全取决于各机器的 core.autocrlf。
 # data/arch-map.js 的模块 size 字段就是在 CRLF 工作区里生成的，导致在 LF 机器上
 # tests/arch-map-drift.test.mjs 必然失败（62 个模块 size 不符，61 个差值恰好等于
@@ -13,13 +13,14 @@
 # ---- 默认：所有文件按文本处理，LF 存 LF ----
 * text=auto eol=lf
 
-# ---- 二进制：不参与行尾转换，也不做 diff ----
-*.bin   binary
-*.wasm  binary
-*.dat   binary
-
 # ---- vendored 第三方代码：只钉行尾，不改变它当前是文本的事实 ----
 # 注意不能写 `-text`：那会把这些 .js 标成二进制，git 不再为它们做 diff，
 # 后续 vendored 改动将无法在 git diff 里审阅。缩进与格式不做约束，
 # 由 .editorconfig 的 [vendor/**] 段交给编辑器保留原样。
 vendor/** text=auto eol=lf
+
+# ---- 二进制：不参与行尾转换，也不做 diff ----
+# 必须放在 vendor 规则之后，否则 text=auto 会覆盖 vendor 内二进制扩展名的 -text。
+*.bin   binary
+*.wasm  binary
+*.dat   binary

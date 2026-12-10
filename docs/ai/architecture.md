@@ -238,6 +238,9 @@ docs/                 项目文档与 AI 文档库
   SHA-256），代码侧 `cornerPermutationOrientationPdb.js` / `sixEdgePermutationOrientationPdb.js`
   只保留坐标与查询，`referencePdbData.js` 负责按需加载；数据由
   `tools/build-333-reference-pdbs.mjs` 离线构建与核对，当前未接入 Worker 或页面。
+- 定位与生命周期：这套最优求解器是离线实验工具，用来产出最优解和核对下界；
+  所需结果落盘后可以删除求解器与建表工具，产品侧只保留 `data/` 数据文件。
+  参照 CubeRoot 的做法是离线预计算、线上只发数据，未引入其代码。
 
 ### 蓝牙设备（M1）
 

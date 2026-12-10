@@ -141,7 +141,7 @@ function buildTree(srcFiles) {
                 node("bidirectional.js", "动作族内双向 BFS", "solver", null, { file: "src/solver/bidirectional.js" }),
                 node("complete.js", "任意 A→B 完整解", "solver", null, { file: "src/solver/complete.js" }),
                 node("dr.js", "任意状态 → DR (G1)", "solver", null, { file: "src/solver/dr.js" }),
-                node("optimal/", "全局 HTM 最优搜索实验", "solver", [
+                node("optimal/", "全局 HTM 最优搜索实验；离线产出最优解，未接入页面，产物落盘后可删除", "solver", [
                     node("lowerBound.js", "全局 HTM 投影下界", "solver", null, { file: "src/solver/optimal/lowerBound.js" }),
                     node("layeredBound.js", "可插拔下界层组合与安全回退", "solver", null, { file: "src/solver/optimal/layeredBound.js" }),
                     node("cornerPermutationPdb.js", "40,320 状态角排列 HTM 小表", "solver", null, { file: "src/solver/optimal/cornerPermutationPdb.js" }),

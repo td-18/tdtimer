@@ -182,6 +182,9 @@ seed `20261212`，打乱串长度按 10 / 11 / 12 循环，单次 3 秒、1500 �
 分组成员、字节数、SHA-256），由 `src/solver/optimal/referencePdbData.js` 加载。
 实验报告见 [`../data/2026-12-10-reference-pdb/reference-pdb.json`](../data/2026-12-10-reference-pdb/reference-pdb.json)。
 
+定位：这些表只用于离线实验与外部核对，参照 CubeRoot「离线预计算、线上只发数据」的处理方式，
+未引入其代码；所需最优解落盘后，求解器与建表工具可以删除，产品只保留数据文件。
+
 ## 当前判断
 
 - 单独 EO、砖块组和小棱子集表大多与基础 F2B 下界重叠，单独收益低。

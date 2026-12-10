@@ -973,7 +973,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "optimal/",
-            "note": "全局 HTM 最优搜索实验",
+            "note": "全局 HTM 最优搜索实验；离线产出最优解，未接入页面，产物落盘后可删除",
             "kind": "solver",
             "children": [
               {

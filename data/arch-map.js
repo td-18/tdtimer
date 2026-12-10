@@ -4,8 +4,8 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-10",
     "srcCount": 113,
-    "srcLoc": 21957,
-    "testCount": 65,
+    "srcLoc": 22008,
+    "testCount": 66,
     "guardCount": 19,
     "lockDeps": 138
   },
@@ -1785,7 +1785,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/scramble/wca/puzzles/333/tables.js",
@@ -2243,9 +2243,10 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/worker.js",
-      "size": 2023,
+      "size": 3848,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
+        "src/scramble/wca/puzzles/333/search.js",
         "src/scramble/wca/puzzles/333/tables.js",
         "src/solver/optimal/search.js"
       ],

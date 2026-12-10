@@ -123,7 +123,7 @@
                 <option value="dr">DR（降到 Domino 子群）</option>
                 <option value="optimal">HTM 最优搜索（实验）</option>
             </select>
-            <p class="mini">完整解不受动作族、长度和下面的筛选限制；DR 模式只使用起点，目标固定为 DR 子群；最优搜索只使用起点，在预算内完成所有更浅深度后才会证明全局 HTM 最短解，达到预算时会显示未完成。</p>
+            <p class="mini">完整解不受动作族、长度和下面的筛选限制；DR 模式只使用起点，目标固定为 DR 子群；最优搜索只使用起点，在预算内完成所有更浅深度后才会证明全局 HTM 最短解，达到预算时会显示未完成，同时给出已证明的下界和一条已知上界解。</p>
         </div>
 
         <div class="field grid">
@@ -236,6 +236,15 @@ const cancelEl = document.getElementById("cancel");
 
 let optimalWorker = null;
 let optimalRequestId = 0;
+
+// 搜索中断/越界原因，写成用户能读懂的说法。
+const OPTIMAL_REASON_TEXT = {
+    "node-limit": "节点预算用尽",
+    "time-limit": "时间预算用尽",
+    "cancelled": "已取消",
+    "max-depth": "已搜到最大深度仍无解",
+    "lower-bound-exceeds-max-depth": "下界已超过最大深度",
+};
 
 let lastResult = null;
 
@@ -509,12 +518,28 @@ function runOptimal() {
         }
         if (message.type !== "result") return;
         const result = message.data;
-        const head = `HTM 最优搜索：${result.status === "optimal" ? "已证明最优" : "未完成"}`;
-        const detail = result.status === "optimal"
-            ? `解长 ${result.length} 步：<b>${result.text || "（复原态）"}</b>`
-            : `原因：${result.reason || "达到搜索边界"}`;
-        statusEl.innerHTML = `${head}<br>${detail}<br>`
-            + `完成深度 ${result.completedDepth}，节点 ${result.nodes.toLocaleString()}，耗时 ${Math.round(result.elapsedMs)}ms`;
+        const optimal = result.status === "optimal";
+        const head = `HTM 最优搜索：${optimal
+            ? "已证明最优"
+            : result.status === "incomplete"
+                ? "未完成（预算用尽）"
+                : "未完成（超出搜索范围）"}`;
+        let detail;
+        if (optimal) {
+            detail = `解长 ${result.length} 步：<b>${result.text || "（复原态）"}</b>`;
+        } else {
+            const bound = result.provenLowerBound > 0
+                ? `已证明至少 ${result.provenLowerBound} 步`
+                : "尚未证明任何步数下界";
+            const known = result.upperBound
+                ? `，已知一条 ${result.upperBound.length} 步解：<b>${result.upperBound.text}</b>`
+                : "，未找到可用上界解";
+            const reason = OPTIMAL_REASON_TEXT[result.reason] || result.reason || "达到搜索边界";
+            detail = `${bound}${known}<br><span class="dim">原因：${reason}</span>`;
+        }
+        const timing = `节点 ${result.nodes.toLocaleString()}，搜索 ${Math.round(result.elapsedMs)}ms`
+            + (result.upperBoundMs == null ? "" : `，上界求解 ${Math.round(result.upperBoundMs)}ms`);
+        statusEl.innerHTML = `${head}<br>${detail}<br>${timing}`;
         optimalWorker.terminate();
         optimalWorker = null;
         setOptimalBusy(false);

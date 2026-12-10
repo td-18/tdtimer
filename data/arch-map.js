@@ -5,7 +5,7 @@ export const ARCH_MAP_DATA = {
     "generated": "2026-12-10",
     "srcCount": 113,
     "srcLoc": 22112,
-    "testCount": 67,
+    "testCount": 68,
     "guardCount": 19,
     "lockDeps": 138
   },

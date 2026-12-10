@@ -52,6 +52,7 @@ import { sq1ThumbSVG, sq1PiecesFromAlg } from "./src/sq1Thumb.js";
 import { normalizeFormulaAlg } from "./src/algNotation.js";
 import "./tools/benchmark-333-search.mjs";
 import "./tools/benchmark-333-reference-pdb.mjs";
+import "./tools/benchmark-333-lower-bound-scan.mjs";
 import "./src/solver/optimal/worker.js";
 
 // Worker 入口

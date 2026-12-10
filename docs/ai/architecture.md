@@ -240,7 +240,8 @@ docs/                 项目文档与 AI 文档库
   [`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。
 - 下界查询在搜索热路径内逐节点执行：`htmLowerBound` 只读 twist / flip / slice 坐标，
   投影查询（三角位置 + EO、六棱排列）必须无分配；`tests/solver-optimal-search.test.mjs`
-  用独立参考排名核对查询结果。实测合并查询 399 → 276 ns、同节点数搜索墙钟 -30%，
+  用独立参考排名核对查询结果。`tests/solver-lower-bound-exact.test.mjs` 用距复原 ≤5 步的
+  全部 621,649 个状态核对四类下界都不超过真实距离（约 7.5 秒），比随机路径检查更能抓住整表偏移。实测合并查询 399 → 276 ns、同节点数搜索墙钟 -30%，
   记录见 [`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。
 - 参考口径的三张大表（角排列 + 朝向 88,179,840 状态、双六棱位置 + 朝向各 42,577,920 状态）
   的距离数据落在 `data/333-reference-pdb/`（1 字节/状态，合计 165.3 MiB，含 manifest 与

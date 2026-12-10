@@ -1,0 +1,2 @@
+# 参考口径 PDB 距离表：二进制数据，禁止行尾转换与文本 diff。
+data/333-reference-pdb/*.bin -text

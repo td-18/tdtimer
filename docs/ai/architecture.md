@@ -221,7 +221,10 @@ docs/                 项目文档与 AI 文档库
 - 三者职责分开：候选生成只回答“族内、限长能算出什么”；完整解不保证短，
   也不受动作族 / 筛选限制；DR 只负责到达 G1，不继续解完。
   `solver.html` 的“产出类型”用来切换。
-- 未接入页面的全局 HTM 最优搜索原型及下界表实验记录见
+- 全局 HTM 最优搜索通过 `src/solver/optimal/worker.js` 接入 `solver.html` 的实验模式。
+  页面把初始公式和搜索预算传给 Worker，Worker 建表后执行带状态复用与对面动作顺序剪枝的
+  `searchHtmOptimal()`，返回最优性证明、解法、完成深度、节点和耗时。实验模式当前使用明确的
+  初始公式，不从 OLL / PLL 类别随机抽取状态。下界表实验记录见
   [`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。
 
 ### 蓝牙设备（M1）

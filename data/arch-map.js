@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-10",
-    "srcCount": 109,
-    "srcLoc": 21479,
+    "srcCount": 110,
+    "srcLoc": 21539,
     "testCount": 64,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 109 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 110 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -932,7 +932,7 @@ export const ARCH_MAP_DATA = {
       },
       {
         "label": "求解器",
-        "note": "候选生成 / 完整解 / DR / 最优搜索基础",
+        "note": "候选生成 / 完整解 / DR / HTM 最优搜索实验",
         "kind": "solver",
         "children": [
           {
@@ -973,7 +973,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "optimal/",
-            "note": "全局 HTM 最优搜索实验（未接入功能）",
+            "note": "全局 HTM 最优搜索实验",
             "kind": "solver",
             "children": [
               {
@@ -1023,11 +1023,20 @@ export const ARCH_MAP_DATA = {
               },
               {
                 "label": "search.js",
-                "note": "IDA* 搜索契约原型",
+                "note": "IDA* 搜索实现",
                 "kind": "solver",
                 "children": null,
                 "meta": {
                   "file": "src/solver/optimal/search.js"
+                }
+              },
+              {
+                "label": "worker.js",
+                "note": "最优搜索 Worker 入口",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/worker.js"
                 }
               }
             ]
@@ -1729,7 +1738,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/333/cubie.js",
       "size": 11993,
       "out": [],
-      "inDegree": 16
+      "inDegree": 17
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -1757,7 +1766,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
-      "inDegree": 4
+      "inDegree": 5
     },
     {
       "file": "src/scramble/wca/puzzles/444/alphabet.js",
@@ -2171,7 +2180,7 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/solver/optimal/lowerBound.js"
       ],
-      "inDegree": 0
+      "inDegree": 1
     },
     {
       "file": "src/solver/optimal/sixEdgePermutationPdb.js",
@@ -2180,6 +2189,16 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
       "inDegree": 1
+    },
+    {
+      "file": "src/solver/optimal/worker.js",
+      "size": 2023,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/scramble/wca/puzzles/333/tables.js",
+        "src/solver/optimal/search.js"
+      ],
+      "inDegree": 0
     },
     {
       "file": "src/solver/selftest.js",
@@ -2309,7 +2328,7 @@ export const ARCH_MAP_DATA = {
   "topDepended": [
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      16
+      17
     ],
     [
       "src/scramble/wca/protocol.js",
@@ -2332,6 +2351,10 @@ export const ARCH_MAP_DATA = {
       5
     ],
     [
+      "src/scramble/wca/puzzles/333/tables.js",
+      5
+    ],
+    [
       "src/scramble/wca/puzzles/lib/perm.js",
       5
     ],
@@ -2349,10 +2372,6 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/scramble/wca/events.js",
-      4
-    ],
-    [
-      "src/scramble/wca/puzzles/333/tables.js",
       4
     ]
   ]

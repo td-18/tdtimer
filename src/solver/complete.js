@@ -21,7 +21,12 @@ import {
 import { solveCube } from "../scramble/wca/puzzles/333/search.js";
 import { getTables } from "../scramble/wca/puzzles/333/tables.js";
 import { cubeFromValue } from "./cases.js";
+import { htmLowerBound } from "./optimal/lowerBound.js";
+import { searchHtmOptimal } from "./optimal/search.js";
 import { simplifyToFixed } from "./moveset.js";
+
+// 完整解的复核最多搜到这一层：再深就只剩很弱的下界，不值得为它多等。
+const REFINE_MAX_DEPTH = 13;
 
 // 状态求逆：排列反向，角朝向取补，棱朝向自身就是逆。
 export function invertCube(cube) {
@@ -63,6 +68,84 @@ function searchOptions(options) {
     };
 }
 
+function emptyRefine(reason) {
+    return {
+        status: "skipped",
+        reason,
+        nodes: 0,
+        elapsedMs: 0,
+        provenLowerBound: null,
+        provenOptimal: false,
+        improved: false,
+        moves: null,
+    };
+}
+
+/**
+ * 用全局 HTM 最优搜索复核二阶段解：
+ * - 搜到更短解 -> 采用它，并证明最优；
+ * - 把「比原解更浅的深度」全部搜完仍无解 -> 原解就是最优；
+ * - 预算用尽 / 只搜到封顶深度 -> 返回已证明下界，让页面标注「超出下界多少步」。
+ * 搜索深度封顶在 REFINE_MAX_DEPTH，避免为 20 步解跑一次注定失败的深层搜索。
+ */
+function refineSolution(relative, baselineTotal, tables, options) {
+    if (baselineTotal <= 0) return emptyRefine("already-solved");
+
+    const maxDepth = Math.min(baselineTotal - 1, REFINE_MAX_DEPTH);
+    // 封顶后即使搜完，也只能证明「不存在 ≤maxDepth 的解」，不能证明原解最优。
+    const capped = maxDepth < baselineTotal - 1;
+    const startedAt = now();
+    const answer = searchHtmOptimal(relative, {
+        tables,
+        lowerBound: (cube) => htmLowerBound(cube, tables),
+        maxDepth,
+        nodeLimit: options.refineNodeLimit ?? 4000000,
+        timeLimitMs: options.refineTimeLimitMs ?? 1500,
+        signal: options.signal,
+        onProgress: options.onRefineProgress,
+    });
+    const elapsedMs = now() - startedAt;
+
+    if (answer.status === "optimal") {
+        const moves = simplifyToFixed(answer.moves);
+        return {
+            status: answer.status,
+            reason: null,
+            nodes: answer.nodes,
+            elapsedMs,
+            provenLowerBound: moves.length,
+            provenOptimal: true,
+            improved: moves.length < baselineTotal,
+            moves,
+        };
+    }
+
+    if (answer.status === "no-solution-within-limit") {
+        // 0..maxDepth 全部搜完且没有解，所以真最优至少是 maxDepth + 1。
+        return {
+            status: answer.status,
+            reason: answer.reason,
+            nodes: answer.nodes,
+            elapsedMs,
+            provenLowerBound: maxDepth + 1,
+            provenOptimal: !capped,
+            improved: false,
+            moves: null,
+        };
+    }
+
+    return {
+        status: answer.status,
+        reason: answer.reason,
+        nodes: answer.nodes,
+        elapsedMs,
+        provenLowerBound: Math.min(baselineTotal, Math.max(0, answer.completedDepth + 1)),
+        provenOptimal: false,
+        improved: false,
+        moves: null,
+    };
+}
+
 // 返回结构固定：失败时 moves 为 null、verified 为 false，调用方只判断 verified。
 export async function solveBetween(from, to, options = {}) {
     const startedAt = now();
@@ -76,9 +159,11 @@ export async function solveBetween(from, to, options = {}) {
             moves: [],
             text: "",
             total: 0,
+            baselineTotal: 0,
             verified: true,
             reason: null,
             elapsedMs: now() - startedAt,
+            refine: null,
         };
     }
 
@@ -94,14 +179,21 @@ export async function solveBetween(from, to, options = {}) {
             moves: null,
             text: "",
             total: null,
+            baselineTotal: null,
             verified: false,
             reason: "二阶段求解在时间预算内没有返回结果",
             nodes: null,
             elapsedMs,
+            refine: null,
         };
     }
 
-    const moves = simplifyToFixed(solved.moves);
+    let moves = simplifyToFixed(solved.moves);
+    const baselineTotal = moves.length;
+    // 复核是可选项：默认不改变 solveBetween 的既有行为与耗时。
+    const refine = options.refine ? refineSolution(relative, baselineTotal, tables, options) : null;
+    if (refine?.moves) moves = refine.moves;
+
     const endCube = applyMoves(fromCube, moves);
     const verified = cubesEqual(endCube, toCube);
 
@@ -111,11 +203,23 @@ export async function solveBetween(from, to, options = {}) {
         moves,
         text: movesToString(moves),
         total: moves.length,
+        baselineTotal,
         verified,
         reason: verified ? null : "复核失败：解作用到起点后没有到达目标",
         phase1Length: solved.phase1Length,
         phase2Length: solved.phase2Length,
         nodes: solved.nodes,
         elapsedMs,
+        refine: refine && {
+            status: refine.status,
+            reason: refine.reason,
+            nodes: refine.nodes,
+            elapsedMs: refine.elapsedMs,
+            provenLowerBound: refine.provenLowerBound,
+            provenOptimal: refine.provenOptimal,
+            improved: refine.improved,
+            improvedTo: refine.moves ? refine.moves.length : null,
+            limit: REFINE_MAX_DEPTH,
+        },
     };
 }

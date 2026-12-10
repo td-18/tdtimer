@@ -123,7 +123,7 @@
                 <option value="dr">DR（降到 Domino 子群）</option>
                 <option value="optimal">HTM 最优搜索（实验）</option>
             </select>
-            <p class="mini">完整解不受动作族、长度和下面的筛选限制；DR 模式只使用起点，目标固定为 DR 子群；最优搜索只使用起点，在预算内完成所有更浅深度后才会证明全局 HTM 最短解，达到预算时会显示未完成，同时给出已证明的下界和一条已知上界解。</p>
+            <p class="mini">完整解不受动作族、长度和下面的筛选限制，并会用最优搜索复核：短解直接证明最优，否则标出与已证明下界的差距；DR 模式只使用起点，目标固定为 DR 子群；最优搜索只使用起点，在预算内完成所有更浅深度后才会证明全局 HTM 最短解，达到预算时会显示未完成，同时给出已证明的下界和一条已知上界解。</p>
         </div>
 
         <div class="field grid">
@@ -399,8 +399,12 @@ async function runComplete() {
     try {
         result = await solveBetween(pair.fromCube, pair.toCube, {
             timeLimitMs: 5000,
+            refine: true,
             onProgress: ({ table, percent }) => {
                 statusEl.textContent = `建表：${table} ${percent}%…`;
+            },
+            onRefineProgress: ({ completedDepth, nodes }) => {
+                statusEl.textContent = `复核最优性：已完成深度 ${completedDepth}，节点 ${nodes.toLocaleString()}…`;
             },
         });
     } catch (error) {
@@ -414,11 +418,30 @@ async function runComplete() {
         statusEl.innerHTML = `${head}<br><span class="warn">失败：${result.reason || "未通过复核"}</span>`;
     } else {
         statusEl.innerHTML = `${head}<br>`
-            + `完整解 ${result.total} 步：<b>${result.text || "（起点已是目标状态）"}</b><br>`
-            + `已用块模型复核，耗时 ${Math.round(result.elapsedMs)}ms`
-            + (result.nodes ? `，搜索节点 ${result.nodes.toLocaleString()}` : "");
+            + `完整解 ${result.total} 步：<b>${result.text || "（起点已是目标状态）"}</b>`
+            + describeCompleteProof(result)
+            + `<br>已用块模型复核，耗时 ${Math.round(result.elapsedMs)}ms`
+            + (result.nodes ? `，搜索节点 ${result.nodes.toLocaleString()}` : "")
+            + (result.refine && result.refine.status !== "skipped"
+                ? `<br><span class="dim">最优复核：${result.refine.nodes.toLocaleString()} 节点 / ${Math.round(result.refine.elapsedMs)}ms</span>`
+                : "");
     }
     runEl.disabled = false;
+}
+
+// 完整解只能说两件事：已证明最优，或还差下界多少步。二阶段本身不是最优，必须标出来。
+function describeCompleteProof(result) {
+    const refine = result.refine;
+    if (!refine) return "";
+    if (refine.provenOptimal) {
+        return refine.improved
+            ? `<br><b>已证明最优</b>（二阶段原解 ${result.baselineTotal} 步，已由最优搜索缩短）`
+            : `<br><b>已证明最优</b>（已确认不存在更短解）`;
+    }
+    if (refine.provenLowerBound == null) {
+        return `<br><span class="dim">解 ${result.total} 步超过 ${refine.limit} 步，未复核最优性</span>`;
+    }
+    return `<br><span class="warn">已证明至少 ${refine.provenLowerBound} 步，超出下界 ${result.total - refine.provenLowerBound} 步</span>`;
 }
 
 async function runDR() {

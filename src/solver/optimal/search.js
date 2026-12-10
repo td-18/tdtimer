@@ -9,6 +9,7 @@ import {
 } from "../../scramble/wca/puzzles/333/cubie.js";
 import {
     createHtmOptimalLowerBound,
+    createCornerThreePositionEoHtmLowerBound,
     createSixEdgeHtmLowerBound,
     htmLowerBound,
 } from "./lowerBound.js";
@@ -43,7 +44,7 @@ function result(status, values) {
 /**
  * 以全局 HTM 动作集搜索到复原态。
  * 可显式注入可采纳下界；传入三阶剪枝表时使用基础下界，
- * 另传 cornerPdb 或 sixEdgePdb 才启用相应实验层。
+ * 可附加一个实验层，依次优先选择 sixEdgePdb、cornerThreePositionEoPdb、cornerPdb。
  * 异步表查询暂不属于此原型。
  */
 export function searchHtmOptimal(startCube, options = {}) {
@@ -54,11 +55,13 @@ export function searchHtmOptimal(startCube, options = {}) {
     const lowerBound = options.lowerBound
         ?? (options.tables && options.sixEdgePdb
             ? createSixEdgeHtmLowerBound(options.tables, options.sixEdgePdb)
-            : options.tables && options.cornerPdb
-                ? createHtmOptimalLowerBound(options.tables, options.cornerPdb)
-            : options.tables
-                ? (cube) => htmLowerBound(cube, options.tables)
-                : null);
+            : options.tables && options.cornerThreePositionEoPdb
+                ? createCornerThreePositionEoHtmLowerBound(options.tables, options.cornerThreePositionEoPdb)
+                : options.tables && options.cornerPdb
+                    ? createHtmOptimalLowerBound(options.tables, options.cornerPdb)
+                    : options.tables
+                        ? (cube) => htmLowerBound(cube, options.tables)
+                        : null);
     const path = new Array(maxDepth);
     const nodes = { count: 0 };
     let completedDepth = -1;

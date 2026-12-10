@@ -145,6 +145,8 @@ function buildTree(srcFiles) {
                     node("lowerBound.js", "全局 HTM 投影下界", "solver", null, { file: "src/solver/optimal/lowerBound.js" }),
                     node("layeredBound.js", "可插拔下界层组合与安全回退", "solver", null, { file: "src/solver/optimal/layeredBound.js" }),
                     node("cornerPermutationPdb.js", "40,320 状态角排列 HTM 小表", "solver", null, { file: "src/solver/optimal/cornerPermutationPdb.js" }),
+                    node("sixEdgePermutationPdb.js", "665,280 状态六棱位置 HTM 表", "solver", null, { file: "src/solver/optimal/sixEdgePermutationPdb.js" }),
+                    node("cornerThreePositionEoPdb.js", "688,128 状态三角位置与完整棱朝向 HTM 表", "solver", null, { file: "src/solver/optimal/cornerThreePositionEoPdb.js" }),
                     node("search.js", "IDA* 搜索契约原型", "solver", null, { file: "src/solver/optimal/search.js" }),
                 ]),
                 node("capacity.js", "搜索规模估算与长度上限", "solver", null, { file: "src/solver/capacity.js" }),

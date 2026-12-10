@@ -7,6 +7,7 @@ import {
     cornerPermutationLowerBound,
 } from "./cornerPermutationPdb.js";
 import { sixEdgePermutationLowerBound } from "./sixEdgePermutationPdb.js";
+import { cornerThreePositionEoLowerBound } from "./cornerThreePositionEoPdb.js";
 
 export function htmLowerBound(cube, tables) {
     const coords = cubeCoords(cube);
@@ -39,5 +40,12 @@ export function createSixEdgeHtmLowerBound(tables, sixEdgePdb) {
     return (cube) => Math.max(
         htmLowerBound(cube, tables),
         sixEdgePermutationLowerBound(cube, sixEdgePdb),
+    );
+}
+
+export function createCornerThreePositionEoHtmLowerBound(tables, pdb) {
+    return (cube) => Math.max(
+        htmLowerBound(cube, tables),
+        cornerThreePositionEoLowerBound(cube, pdb),
     );
 }

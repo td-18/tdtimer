@@ -28,6 +28,10 @@ import {
     buildSixEdgePermutationPdb,
     sixEdgePermutationLowerBound,
 } from "../src/solver/optimal/sixEdgePermutationPdb.js";
+import {
+    buildCornerThreePositionEoPdb,
+    cornerThreePositionEoLowerBound,
+} from "../src/solver/optimal/cornerThreePositionEoPdb.js";
 
 function stateKey(cube) {
     return [...cube.cp, ...cube.co, ...cube.ep, ...cube.eo].join("");
@@ -148,6 +152,30 @@ test("六棱排列 PDB 覆盖完整投影并安全估计随机状态", async () 
     assert.equal(answer.status, "optimal");
     assert.ok(answer.length >= lowerBound(start));
     assert.equal(isSolved(applyMoves(start, answer.moves)), true);
+});
+
+test("三角位置 + EO PDB 覆盖完整投影并给出安全距离", () => {
+    const pdb = buildCornerThreePositionEoPdb();
+    assert.equal(pdb.distance.length, 688_128);
+    assert.equal(pdb.moveTable.length, 688_128 * 18);
+    assert.equal(pdb.distance[pdb.solvedIndex], 0);
+    assert.equal(pdb.maxDistance, 8);
+
+    for (let state = 0; state < pdb.distance.length; state++) {
+        for (let move = 0; move < 18; move++) {
+            const next = pdb.moveTable[state * 18 + move];
+            assert.ok(Math.abs(pdb.distance[state] - pdb.distance[next]) <= 1);
+        }
+    }
+
+    const rng = createSeededRng(20261212);
+    for (let length = 0; length <= 25; length++) {
+        for (let sample = 0; sample < 20; sample++) {
+            const path = Array.from({ length }, () => rng.nextInt(18));
+            const state = applyMoves(new CubieCube(), path);
+            assert.ok(cornerThreePositionEoLowerBound(state, pdb) <= length);
+        }
+    }
 });
 
 test("分层下界取最大值，缺层或层错误时安全降级", async () => {

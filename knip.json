@@ -2,7 +2,8 @@
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": [
     "knip-entry.mjs",
-    "tests/*.test.mjs"
+    "tests/*.test.mjs",
+    "tools/benchmark-333-corner-eo.mjs"
   ],
   "project": ["src/**/*.js", "tools/**/*.mjs", "tests/**/*.mjs", "*.js"],
   "ignore": [

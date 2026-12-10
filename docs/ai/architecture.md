@@ -251,6 +251,12 @@ docs/                 项目文档与 AI 文档库
   SHA-256），代码侧 `cornerPermutationOrientationPdb.js` / `sixEdgePermutationOrientationPdb.js`
   只保留坐标与查询，`referencePdbData.js` 负责按需加载；数据由
   `tools/build-333-reference-pdbs.mjs` 离线构建与核对，当前未接入 Worker 或页面。
+- 对称压缩实验：`tools/build-333-symmetry-pdb.mjs` 量化参考表的对称压缩收益。
+  角表用 16 个保留 U/D 轴的符号翻转对称压到 14.46 MiB（5.8×；轨道 4-bit 理论 32×），
+  与完整表逐例一致，查询约 +30%、搜索墙钟约 +26%；现有六棱 A/B 分组只被 2 个对称固定，
+  且非平凡反射的翻棱不是固定掩码，须改成轴对称分组（对照组 E 为 4 个对称、3.8×）才能压缩；
+  48× 全量压缩需要对称坐标搜索或面片级规范化。数据见
+  [`../superpowers/data/2026-12-10-symmetry-pdb/`](../superpowers/data/2026-12-10-symmetry-pdb/)。
 - 定位与生命周期：这套最优求解器是离线实验工具，用来产出最优解和核对下界；
   所需结果落盘后可以删除求解器与建表工具，产品侧只保留 `data/` 数据文件。
   参照 CubeRoot 的做法是离线预计算、线上只发数据，未引入其代码。

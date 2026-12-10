@@ -10,6 +10,7 @@ import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
 import { createSeededRng } from "../src/scramble/wca/rng.js";
 import { buildCornerThreePositionEoPdb } from "../src/solver/optimal/cornerThreePositionEoPdb.js";
 import { searchHtmOptimal } from "../src/solver/optimal/search.js";
+import { buildBenchmarkSamples, describeSamples } from "./lib/benchmark-samples.mjs";
 
 const variants = [];
 for (const filename of process.argv.slice(2)) {
@@ -34,10 +35,8 @@ const seed = 20261212;
 const sampleCount = 60;
 const rounds = 3;
 const rng = createSeededRng(seed);
-const samples = Array.from({ length: sampleCount }, (_, index) => {
-    const moves = Array.from({ length: 10 + index % 3 }, () => rng.nextInt(18));
-    return applyMoves(new CubieCube(), moves);
-});
+const samples = buildBenchmarkSamples(rng, sampleCount);
+const cubes = samples.map((sample) => applyMoves(new CubieCube(), sample.moves));
 const tables = await getTables();
 const cornerThreePositionEoPdb = buildCornerThreePositionEoPdb();
 const options = {
@@ -51,10 +50,10 @@ const rows = [];
 const knownLengths = new Map();
 
 // 每个实现先做相同的预热，再轮换执行顺序。
-for (const variant of variants) variant.search(samples[0], options);
+for (const variant of variants) variant.search(cubes[0], options);
 for (let round = 0; round < rounds; round++) {
     for (let index = 0; index < sampleCount; index++) {
-        const cube = samples[index];
+        const cube = cubes[index];
         const before = JSON.stringify(cube);
         for (let offset = 0; offset < variants.length; offset++) {
             const variant = variants[(offset + round + index) % variants.length];
@@ -84,4 +83,13 @@ const summaries = variants.map(({ name }) => {
     const times = perRound.map((row) => row.elapsedMs).sort((a, b) => a - b);
     return { name, perRound, medianElapsedMs: times[1] };
 });
-console.log(JSON.stringify({ seed, sampleCount, rounds, nodeLimit: options.nodeLimit, timeLimitMs: 0, summaries, rows }, null, 2));
+console.log(JSON.stringify({
+    seed,
+    sampleCount,
+    rounds,
+    nodeLimit: options.nodeLimit,
+    timeLimitMs: 0,
+    samples: describeSamples(samples),
+    summaries,
+    rows,
+}, null, 2));

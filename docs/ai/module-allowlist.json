@@ -5,7 +5,6 @@
     { "path": "src/hardware/replay.js", "reason": "仅 tests/hardware-replay.test.mjs 回放使用" },
     { "path": "src/scramble/wca/puzzles/scaffold.js", "reason": "占位 provider 模板，仅测试使用" },
     { "path": "src/solver/optimal/layeredBound.js", "reason": "HTM 最优求解器分层下界架构，尚未接入功能入口" },
-    { "path": "src/solver/optimal/referencePdbData.js", "reason": "参考口径大表的落盘数据加载器，目前只供测试与外部核对使用，未接入页面或 Worker" },
     { "path": "src/solver/optimal/worker.js", "reason": "由 solver.html 的 Worker URL 按需创建，静态入口扫描无法追踪动态 Worker 路径" }
   ]
 }

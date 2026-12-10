@@ -6,19 +6,14 @@ import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
 import { createSeededRng } from "../src/scramble/wca/rng.js";
 import { buildCornerThreePositionEoPdb } from "../src/solver/optimal/cornerThreePositionEoPdb.js";
 import { searchHtmOptimal } from "../src/solver/optimal/search.js";
+import { buildBenchmarkSamples, describeSamples } from "./lib/benchmark-samples.mjs";
 
 const SAMPLE_COUNT = 60;
 const MAX_DEPTH = 12;
 const NODE_LIMIT = 15_000_000;
 const TIME_LIMIT_MS = 3_000;
 
-function makeSamples() {
-    const rng = createSeededRng(20261212);
-    return Array.from({ length: SAMPLE_COUNT }, (_, index) => {
-        const length = 10 + (index % 3);
-        return Array.from({ length }, () => rng.nextInt(18));
-    });
-}
+const samples = buildBenchmarkSamples(createSeededRng(20261212), SAMPLE_COUNT);
 
 function runSearch(cube, options) {
     const result = searchHtmOptimal(cube, {
@@ -38,21 +33,21 @@ const baseOptions = { tables };
 const enhancedOptions = { tables, cornerThreePositionEoPdb: pdb };
 const rows = [];
 
-for (const [index, moves] of makeSamples().entries()) {
-    const cube = applyMoves(new CubieCube(), moves);
+for (const sample of samples) {
+    const cube = applyMoves(new CubieCube(), sample.moves);
     const base = runSearch(cube, baseOptions);
     const enhanced = runSearch(cube, enhancedOptions);
     if (base.status === "optimal" && enhanced.status === "optimal") {
-        assert.equal(base.length, enhanced.length, `样例 ${index + 1} 的最优解长度不一致`);
+        assert.equal(base.length, enhanced.length, `样例 ${sample.index} 的最优解长度不一致`);
     }
     rows.push({
-        index: index + 1,
-        scrambleLength: moves.length,
+        index: sample.index,
+        scrambleLength: sample.nominal,
         base,
         enhanced,
         nodeReduction: base.nodes - enhanced.nodes,
     });
-    process.stderr.write(`\r${index + 1}/${SAMPLE_COUNT}`);
+    process.stderr.write(`\r${sample.index}/${SAMPLE_COUNT}`);
 }
 process.stderr.write("\n");
 
@@ -67,6 +62,7 @@ console.log(JSON.stringify({
     seed: 20261212,
     sampleCount: SAMPLE_COUNT,
     lengthPattern: "10 / 11 / 12",
+    samples: describeSamples(samples),
     maxDepth: MAX_DEPTH,
     nodeLimit: NODE_LIMIT,
     timeLimitMs: TIME_LIMIT_MS,

@@ -885,11 +885,11 @@
     **不写 `-text`**，避免 vendored `.js` 变二进制后无法在 `git diff` 里审阅。
     复核时把 vendor 规则放到 binary 规则之前，避免 `text=auto` 反过来覆盖
     vendor 内二进制扩展名的 `-text`。
-  - 新增 `.editorconfig`：只描述仓库既有事实——JS / MJS / CSS / HTML / PS1 为
-    4 空格，JSON 与 Markdown 列表为 2 空格，LF、末尾换行、去行尾空白；Markdown
+  - 新增 `.editorconfig`：只描述仓库现有主流风格与已知例外——JS / MJS / CSS / HTML /
+    PS1 为 4 空格，JSON 与 Markdown 列表为 2 空格，LF、末尾换行、去行尾空白；Markdown
     的 `trim_trailing_whitespace = false` 保留两空格硬换行；`vendor/**` 不约束
-    缩进与末尾换行并保留行尾空白，二进制类型不约束字符集与行尾，两者都不补
-    末尾换行。不引入 Prettier / Biome，不批量改写已有文件。复核时为
+    缩进与末尾换行并保留行尾空白，二进制类型不约束字符集与行尾，两者对末尾
+    换行不做规定。不引入 Prettier / Biome，不批量改写已有文件。复核时为
     `data/cuberoot.js`、`data/lsll.js`、`data/scramble-pools/444-first/manifest.json`
     这 3 个既有无末尾换行文件加了 `insert_final_newline = false` 例外。
   - 新增 `.nvmrc` 固定 `24.23.0`（当前本机版本）；`package.json` 补
@@ -908,9 +908,11 @@
   `npm run knip`、`npm ci` 均通过。接入前有 314 个 `i/lf`；本次新增 3 个文本文件
   后为 317 个 `i/lf` + 11 个 `i/-text`，说明既有内容未被 renormalize，
   `.gitattributes` 只是把 LF 事实钉住。`core.autocrlf=true` 模拟下检出仍为
-  `w/lf`，跨平台一致。已是 CRLF 的旧克隆不会被属性自动改写，需一次性执行
-  `git add --renormalize .`（或重新克隆）后再跑 `npm run arch:map`，否则其中
-  `tests/arch-map-drift.test.mjs` 仍会因 size 快照不符而失败。
+  `w/lf`，跨平台一致。已是 CRLF 的旧克隆不会被属性自动改写，首选重新克隆；
+  若原地修复，先提交或备份未提交改动，再执行
+  `git rm -r --cached . && git reset --hard`（会丢弃未提交改动）。修复前不要运行
+  `npm run arch:map`，否则会按 CRLF 字节生成错误快照；修复后再跑该命令，其中
+  `tests/arch-map-drift.test.mjs` 才能按 LF 快照校验。
 - 未纳入：CI（项目当前无 `.github/`，且"不引入构建步骤"是硬约束，故不新增
   workflow）；`data/cuberoot.js`、`data/lsll.js` 与
   `data/scramble-pools/444-first/manifest.json` 都没有末尾换行。其中，

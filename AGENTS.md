@@ -59,7 +59,9 @@
   前端本身无构建、无运行时依赖。
 - 行尾由 `.gitattributes` 钉死为 LF，编辑器缩进约定见 `.editorconfig`。改 `src/` 模块
   后重跑 `npm run arch:map`，否则 `data/arch-map.js` 的 size 快照会漂移。已是
-  CRLF 的旧克隆需一次性执行 `git add --renormalize .`（或重新克隆）后再跑该命令。
+  CRLF 的旧克隆首选重新克隆；若原地修复，先提交或备份未提交改动，再执行
+  `git rm -r --cached . && git reset --hard`（会丢弃未提交改动）。修复前不要运行
+  `npm run arch:map`，否则会按 CRLF 字节生成错误快照。
 - `npm test` 会在 `tests/` 下并发起本地服务；定位单个失败时用
   `node --test tests/<文件>.test.mjs` 单独跑，避免端口与缓存目录互相干扰。
 

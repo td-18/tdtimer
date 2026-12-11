@@ -104,15 +104,27 @@
             <div id="bldFormulaFilters" class="bld-chips" role="group" aria-label="公式分类筛选"></div>
         </div>
         <p class="bld-hint">
-            字母为彳亍编码：角块缓冲 D(ULB)、棱块缓冲 A(UF)，letters 按“缓冲 → 目标 → 目标”读三循环。
-            角彳亍多带两处扭角，配对使用互相抵消；棱彳亍为纯三循环零翻棱。
-            表内未覆盖的字母对，先用 y2 / x 等 setup 转到已收录方向再插入彳亍。
+            字母为彳亍编码，按“缓冲 → 目标 → 目标”读三循环。基础彳亍条目用角块缓冲 D(ULB)、棱块缓冲 A(UF)；
+            三循环公式库条目角块缓冲 J(URF)、棱块缓冲 A(UF)，角块多带扭角、棱块部分带翻棱，均已逐条验证。
+            点公式卡片可在下方预览 3D 演示；表内未覆盖的字母对，先用 y2 / x 等 setup 转到已收录方向再插入。
         </p>
         <div id="bldFormulaGrid" class="bld-formula-grid"></div>
         <p id="bldFormulaEmpty" class="bld-hint" hidden>没有匹配的公式，换个关键词或分类试试。</p>
+        <div id="bldPreview" class="bld-preview" hidden>
+            <div class="bld-preview-head">
+                <div>
+                    <strong id="bldPreviewName"></strong>
+                    <code id="bldPreviewAlg"></code>
+                </div>
+                <button type="button" id="bldPreviewClose" class="bld-copy">关闭预览</button>
+            </div>
+            <div id="bldPreviewStage" class="bld-preview-stage"></div>
+            <p class="bld-hint" id="bldPreviewNote"></p>
+        </div>
     </section>
 </main>
 
+<script src="data/cuberoot-bld.js"></script>
 <script type="module" src="src/bld-entry.js"></script>
 </body>
 </html>

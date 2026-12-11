@@ -1,4 +1,4 @@
-// 盲拧页装配：编码表、排列循环编码练习与基础公式列表。
+// 盲拧页装配：编码表、排列循环编码练习与公式查询（含三循环公式库 / 3D 预览）。
 
 import {
     CORNER_BUFFER_FACELET,
@@ -17,6 +17,11 @@ import {
     randomPermutationState,
 } from "./bld/letterScheme.js";
 import { BLD_FORMULAS, BLD_BASIC_FORMULAS } from "./bld/formulas.js";
+import { BLD_COMM_FORMULAS } from "./bld/commFormulas.js";
+import { decorateTwistyElement, loadTwisty } from "./twistyView.js";
+
+// 公式查询完整列表 = 基础/彳亍条目 + CubeRoot 三循环公式库（角 378 / 棱 440）。
+const ALL_FORMULAS = [...BLD_FORMULAS, ...BLD_COMM_FORMULAS];
 
 const NET_POSITIONS = {
     U: [1, 0],
@@ -265,8 +270,8 @@ function renderFormulas() {
 
 const FORMULA_FILTERS = [
     { key: "all", label: "全部" },
-    { key: "comm-corner", label: "彳亍·角" },
-    { key: "comm-edge", label: "彳亍·棱" },
+    { key: "comm-corner", label: "角" },
+    { key: "comm-edge", label: "棱" },
     { key: "basic", label: "基础" },
 ];
 
@@ -299,16 +304,81 @@ function renderFormulaFilters() {
     `).join("");
 }
 
+// ── 3D 预览：点击公式卡片后用单个 twisty-player 播放该公式 ─────────────────
+let previewItemId = null;
+
+function hidePreview() {
+    previewItemId = null;
+    const box = document.getElementById("bldPreview");
+    const stage = document.getElementById("bldPreviewStage");
+    if (stage) stage.replaceChildren();
+    if (box) box.hidden = true;
+}
+
+function showPreview(item) {
+    previewItemId = item.id;
+    const box = document.getElementById("bldPreview");
+    const stage = document.getElementById("bldPreviewStage");
+    const name = document.getElementById("bldPreviewName");
+    const alg = document.getElementById("bldPreviewAlg");
+    const note = document.getElementById("bldPreviewNote");
+    if (!box || !stage) return;
+    if (name) name.textContent = item.name;
+    if (alg) alg.textContent = item.alg;
+    if (note) note.textContent = item.note || "";
+    stage.replaceChildren();
+
+    const player = document.createElement("twisty-player");
+    player.setAttribute("puzzle", "3x3x3");
+    player.setAttribute("alg", item.alg);
+    player.setAttribute("control-panel", "none");
+    player.setAttribute("background", "none");
+    player.setAttribute("hint-facelets", "none");
+    player.className = "bld-preview-player";
+    const tryPlay = () => {
+        if (previewItemId !== item.id) return;
+        try {
+            const maybePromise = player.play();
+            if (maybePromise && typeof maybePromise.catch === "function") {
+                maybePromise.catch(() => {});
+            }
+        } catch {
+            // 播放失败保持静态终态
+        }
+    };
+    // CDN 就绪前 / 失败时由 twistyView 显示平面图降级
+    decorateTwistyElement(player, {
+        puzzle: "3x3x3",
+        alg: item.alg,
+        label: "盲拧公式平面图",
+        onReady: tryPlay,
+    });
+    stage.appendChild(player);
+    box.hidden = false;
+    loadTwisty().then((ok) => {
+        // decorateTwistyElement 在 CDN 已就绪时会直接跳过，这里补触发播放
+        if (ok) tryPlay();
+    });
+}
+
+function togglePreview(item) {
+    if (previewItemId === item.id) {
+        hidePreview();
+        return;
+    }
+    showPreview(item);
+}
+
 function renderFormulaQuery() {
     const grid = document.getElementById("bldFormulaGrid");
     const count = document.getElementById("bldFormulaCount");
     const empty = document.getElementById("bldFormulaEmpty");
     if (!grid) return;
-    const items = BLD_FORMULAS.filter((item) =>
+    const items = ALL_FORMULAS.filter((item) =>
         (STATE.filter === "all" || item.kind === STATE.filter)
         && formulaMatches(item, STATE.query));
     grid.innerHTML = items.map(formulaCardHTML).join("");
-    if (count) count.textContent = `${items.length} / ${BLD_FORMULAS.length} 条`;
+    if (count) count.textContent = `${items.length} / ${ALL_FORMULAS.length} 条`;
     if (empty) empty.hidden = items.length > 0;
 }
 
@@ -404,7 +474,7 @@ function init() {
     const copyHandler = async (event) => {
         const button = event.target.closest("[data-copy]");
         if (!button) return;
-        const item = BLD_FORMULAS.find((entry) => entry.id === button.dataset.copy);
+        const item = ALL_FORMULAS.find((entry) => entry.id === button.dataset.copy);
         if (!item) return;
         const ok = await copyText(item.alg);
         button.textContent = ok ? "已复制" : "复制失败";
@@ -415,7 +485,20 @@ function init() {
     const formulaList = document.getElementById("bldFormulaList");
     if (formulaList) formulaList.addEventListener("click", copyHandler);
     const formulaGrid = document.getElementById("bldFormulaGrid");
-    if (formulaGrid) formulaGrid.addEventListener("click", copyHandler);
+    if (formulaGrid) {
+        formulaGrid.addEventListener("click", copyHandler);
+        formulaGrid.addEventListener("click", (event) => {
+            if (event.target.closest("[data-copy]")) return;
+            const card = event.target.closest("[data-formula]");
+            if (!card) return;
+            const item = ALL_FORMULAS.find((entry) => entry.id === card.dataset.formula);
+            if (!item) return;
+            togglePreview(item);
+        });
+    }
+
+    const previewClose = document.getElementById("bldPreviewClose");
+    if (previewClose) previewClose.addEventListener("click", () => hidePreview());
 
     renderScheme();
     renderFormulas();

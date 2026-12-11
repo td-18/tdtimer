@@ -49,6 +49,7 @@
 | `--color-blue-07` | `#eef5ff` | 蓝色系 07，编号越小越浅 |
 | `--color-blue-14` | `#e2ecf6` | 蓝色系 14，编号越小越浅 |
 | `--color-blue-15` | `#dce9f7` | 蓝色系 15，编号越小越浅 |
+| `--color-surface-alt` | `#fbfdff` | 公式卡片等浅蓝白底 |
 | `--color-blue-17` | `#b9d3ee` | 蓝色系 17，编号越小越浅 |
 | `--color-blue-18` | `#9fc1e6` | 蓝色系 18，编号越小越浅 |
 | `--color-blue-19` | `#8db6dd` | 蓝色系 19，编号越小越浅 |

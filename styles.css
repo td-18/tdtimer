@@ -813,7 +813,7 @@ twisty-player[data-td-fallback] {
 .bld-badge { padding: 4px 9px; border-radius: 999px; background: var(--color-blue-07); color: var(--color-muted); font-size: 12px; font-weight: 800; }
 .bld-badge.is-parity { border: 1px solid #f3cf9a; background: #fff4e5; color: #9a5b00; }
 .bld-formula-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
-.bld-formula { padding: 12px; border: 1px solid var(--color-blue-14); border-radius: 12px; background: #fbfdff; }
+.bld-formula { padding: 12px; border: 1px solid var(--color-blue-14); border-radius: 12px; background: var(--color-surface-alt); }
 .bld-formula-head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
 .bld-formula-head strong { color: var(--color-ink); font-size: 14px; }
 .bld-tag { margin-left: auto; padding: 3px 8px; border-radius: 999px; background: var(--color-blue-14); color: var(--color-accent); font-size: 11px; font-weight: 800; }
@@ -854,6 +854,24 @@ twisty-player[data-td-fallback] {
     color: var(--color-accent); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
 }
 .bld-formula-foot .bld-copy { margin-top: 0; }
+.bld-formula[data-formula] { cursor: pointer; }
+.bld-preview {
+    margin-top: 12px; padding: 12px; border: 1px solid var(--color-blue-14);
+    border-radius: 12px; background: var(--color-surface-alt);
+}
+.bld-preview-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.bld-preview-head strong { font-size: 14px; }
+.bld-preview-head code {
+    display: block; margin-top: 4px; padding: 3px 8px; border-radius: 7px;
+    background: var(--color-blue-14); color: var(--color-accent);
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+}
+.bld-preview-stage {
+    display: flex; justify-content: center; align-items: center;
+    min-height: 240px; margin-top: 8px;
+}
+.bld-preview-player { width: 240px; height: 240px; }
+.bld-preview .bld-hint { margin: 8px 0 0; }
 @media (max-width: 860px) {
     .bld-grid { grid-template-columns: 1fr; }
 }

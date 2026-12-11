@@ -35,6 +35,7 @@ arch-map.css          架构与依赖页专用样式，只被 arch.html 引用
 formulas.js           公式数据，挂到 window.FormulaDB
 data/
   cuberoot.js         CubeRoot 公式数据
+  cuberoot-bld.js     CubeRoot 三盲三循环公式库（角 378 / 棱 440，tools/build-cuberoot-bld.mjs 生成）
   lsll.js             LSLL 两步数据与分类元数据
   zbll-codes.js       ZBLL 编码表数据
   arch-map.js         「架构与依赖」数据快照，由 tools/build-arch-map.mjs 生成
@@ -114,7 +115,9 @@ docs/                 项目文档与 AI 文档库
 - 公式页加载 `data/cuberoot.js`、`data/lsll.js`、`formulas.js` 和公式浏览模块，
   不加载计时、成绩或蓝牙。
 - 训练页加载公式数据、训练、计时和成绩，不加载 WCA worker；训练题由公式求逆生成。
-- 盲拧页只加载编码、公式数据与本地块模型，不加载计时、成绩、WCA worker 或 cubing.js。
+- 盲拧页加载编码、公式数据（含 `data/cuberoot-bld.js`）与本地块模型，不加载
+  计时、成绩或 WCA worker；公式查询的 3D 预览按需加载 cubing.js twisty（CDN
+  5 秒超时降级平面图），未点击预览时不发起。
 - 架构与依赖页只加载 `data/arch-map.js` 快照和 `src/archMap.js`，不加载公式、计时、
   成绩、WCA worker 或 cubing.js；首页固定把它排在所有板块之后。
 - 五个功能页通过普通链接互相跳转，不保留旧的单页 Tab 状态。
@@ -205,8 +208,13 @@ docs/                 项目文档与 AI 文档库
 - 编码练习只生成不含翻角 / 翻棱的合法排列状态，随机后按缓冲区优先、
   按位置顺序破循环；用户分别提交角块和棱块字母串，页面按循环给参考答案。
 - 公式块使用 `src/bld/formulas.js` 的静态数据，只放已验证作用范围的基础公式；
+  另接入 `data/cuberoot-bld.js` 的三循环公式库（CubeRoot `comm-corner` 378 组 +
+  `comm-edge` 440 组），由 `tools/build-cuberoot-bld.mjs` 抓取并在面片模型上
+  逐条验证、换算彳亍编码（角块缓冲 J(URF)、棱块缓冲 A(UF)），经
+  `src/bld/commFormulas.js` 转成同构条目并入公式查询列表，筛选分类为 角 / 棱。
+  点公式卡片可用单个 twisty-player 做 3D 预览（cubing.js CDN，超时降级平面图）。
   “按编码生成公式”需要 3-style 字母对公式表，暂未接入。
-- 不写入成绩或 localStorage；不加载计时、成绩、WCA worker 与 cubing.js。
+- 不写入成绩或 localStorage；不加载计时、成绩或 WCA worker。
 
 ### 求解器
 

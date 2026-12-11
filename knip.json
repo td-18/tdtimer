@@ -11,6 +11,7 @@
   "ignore": [
     "src/main.js",
     "tools/analyze-333.mjs",
+    "tools/build-cuberoot-bld.mjs",
     "tools/build-zbll-codes.mjs",
     "tools/fetch-lsll-full.mjs",
     "tools/native-333.mjs",

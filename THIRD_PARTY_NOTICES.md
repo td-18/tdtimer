@@ -79,8 +79,12 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
 ## CubeRoot 公式数据
 
 - 来源：https://cuberoot.me / `https://api.cuberoot.me`
-- 数据位置：`data/cuberoot.js`、`data/lsll.js`、`data/lsll-one-step/*.js`
-- 生成脚本：`tools/fetch-cuberoot.ps1`、`tools/fetch-lsll.ps1`
+- 数据位置：`data/cuberoot.js`、`data/cuberoot-bld.js`、`data/lsll.js`、`data/lsll-one-step/*.js`
+- 生成脚本：`tools/fetch-cuberoot.ps1`、`tools/build-cuberoot-bld.mjs`、`tools/fetch-lsll.ps1`
+- 三盲三循环公式库（`data/cuberoot-bld.js`）：取自 CubeRoot `/v1/alg/sets/3x3/comm-corner`
+  与 `/v1/alg/sets/3x3/comm-edge`；每条公式在本项目面片模型上逐条验证并换算为
+  彳亍编码（角块缓冲 J(URF)、棱块缓冲 A(UF)），验证与推导由生成脚本和
+  `tests/bld-cuberoot-data.test.mjs` 双重回归。
 - LSLL 说明：
   - 两步列表由 ZBLS 第一眼公式和 ZBLL/PLL 第二眼公式组成；
   - 一步列表为全量 579,368 条最优解，按 41 个大类拆分存放；

@@ -127,10 +127,11 @@ function buildTree(srcFiles) {
                     node("puzzleIcons.js", "WCA 项目图标", "formula", null, { file: "src/puzzleIcons.js" }),
                 ]),
             ]),
-            node("盲拧", "彳亍编码与基础公式，不写存储", "bld", [
+            node("盲拧", "彳亍编码、公式查询与三循环公式库，不写存储", "bld", [
                 node("bld-entry.js", "盲拧页装配", "bld", null, { file: "src/bld-entry.js" }),
                 node("letterScheme.js", "位置字母表、循环编码与出题", "bld", null, { file: "src/bld/letterScheme.js" }),
                 node("formulas.js", "基础公式静态数据", "bld", null, { file: "src/bld/formulas.js" }),
+                node("commFormulas.js", "CubeRoot 三循环公式库条目转换", "bld", null, { file: "src/bld/commFormulas.js" }),
             ]),
             node("ZBLL 编码", "状态出码与全量编码表", "zbll", [
                 node("main.js", "页面装配：出码工具与编码表", "zbll", null, { file: "src/zbll/main.js" }),

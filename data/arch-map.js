@@ -2,16 +2,16 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-10",
-    "srcCount": 114,
-    "srcLoc": 22506,
-    "testCount": 69,
+    "generated": "2026-12-11",
+    "srcCount": 115,
+    "srcLoc": 22632,
+    "testCount": 70,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 114 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 115 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -873,7 +873,7 @@ export const ARCH_MAP_DATA = {
       },
       {
         "label": "盲拧",
-        "note": "彳亍编码与基础公式，不写存储",
+        "note": "彳亍编码、公式查询与三循环公式库，不写存储",
         "kind": "bld",
         "children": [
           {
@@ -901,6 +901,15 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/bld/formulas.js"
+            }
+          },
+          {
+            "label": "commFormulas.js",
+            "note": "CubeRoot 三循环公式库条目转换",
+            "kind": "bld",
+            "children": null,
+            "meta": {
+              "file": "src/bld/commFormulas.js"
             }
           }
         ]
@@ -1445,16 +1454,24 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/bld-entry.js",
-      "size": 16172,
+      "size": 19268,
       "out": [
         "src/bld/letterScheme.js",
-        "src/bld/formulas.js"
+        "src/bld/formulas.js",
+        "src/bld/commFormulas.js",
+        "src/twistyView.js"
       ],
       "inDegree": 0
     },
     {
+      "file": "src/bld/commFormulas.js",
+      "size": 1779,
+      "out": [],
+      "inDegree": 1
+    },
+    {
       "file": "src/bld/formulas.js",
-      "size": 14114,
+      "size": 13502,
       "out": [],
       "inDegree": 1
     },
@@ -2370,7 +2387,7 @@ export const ARCH_MAP_DATA = {
         "src/loadGuard.js",
         "src/cubeThumb.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/ui.js",

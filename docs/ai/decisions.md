@@ -964,3 +964,27 @@
 - 影响：不改变 TD44 v1 格式和运行时；旧决策保留为历史记录，不再作为默认参数依据。
 - 相关文件：`tools/generate-444-pool.mjs`、
   `src/scramble/wca/puzzles/444/README.md`、`docs/ai/architecture.md`。
+
+## 2026-12-11 重复实现归一
+
+- 状态：已采纳
+- 背景：审计发现计时阈值、+2/DNF、WCA 平均、`bytesToHex`、`randomOf`、
+  `safeRandom` / `shuffle`、`isFormControl`、`permutationParity` 与
+  `DEFAULT_CACHE_LIMIT` 多处重复，容易因只改一边产生规则漂移。
+- 决定：
+  - WCA 时间规则、去最好最差平均和长按 / 观察阈值统一放在 `src/stats.js`；
+  - `randomOf`、`safeRandom`、`shuffle`、`isFormControl` 统一放在 `src/state.js`；
+  - `bytesToHex` 保留 `src/hardware/transport.js` 单一实现，`replay.js` 复用；
+  - `permutationParity` 统一使用 `src/scramble/wca/puzzles/lib/perm.js`；
+  - 删除重复导出 `DEFAULT_CACHE_LIMIT`，默认缓存上限直接使用 `CHUNK_COUNT`。
+- 保留：各魔方项目的 `applyMove` / `randomCube` / `simplifyMoves` 等按不同块模型
+  保留；`algInverse.js` 与 `scramble/wca/notation.js` 的 `invertAlg` 面向不同
+  记号域，暂不合并。
+- 影响：行为不变；`node --test` 396 项通过，`knip:all` 未使用导出 7 个、
+  重复导出 0；浏览器烟测 9 个页面控制台 0 error。
+- 相关文件：`src/stats.js`、`src/state.js`、`src/timer.js`、`src/competition.js`、
+  `src/competitionModel.js`、`src/records.js`、`src/dualZbllTraining.js`、
+  `src/sixStickerTraining.js`、`src/cornerRecognitionTraining.js`、
+  `src/hardware/transport.js`、`src/hardware/replay.js`、
+  `src/scramble/wca/puzzles/333/cubie.js`、`src/bld/letterScheme.js`、
+  `src/scramble/wca/puzzles/444/pool.js`、`src/scramble.js`、`src/training.js`。

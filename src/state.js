@@ -64,3 +64,7 @@ export function getRandomAUF() {
     const aufs = ["", "U ", "U' ", "U2 "];
     return aufs[Math.floor(Math.random() * aufs.length)];
 }
+
+export function randomOf(list) {
+    return list[Math.floor(Math.random() * list.length)];
+}

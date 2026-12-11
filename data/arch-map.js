@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-11",
     "srcCount": 119,
-    "srcLoc": 23289,
+    "srcLoc": 23287,
     "testCount": 70,
     "guardCount": 19,
     "lockDeps": 138
@@ -1777,7 +1777,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble.js",
-      "size": 9990,
+      "size": 9915,
       "out": [
         "src/state.js",
         "src/scramble/wca/index.js",
@@ -2405,7 +2405,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/state.js",
-      "size": 3475,
+      "size": 3569,
       "out": [],
       "inDegree": 8
     },
@@ -2462,7 +2462,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training.js",
-      "size": 10026,
+      "size": 9949,
       "out": [
         "src/state.js",
         "src/formulaSets.js",

@@ -1,5 +1,5 @@
 // 打乱：cubing.js 动态加载 + 本地降级
-import { state, fData } from "./state.js";
+import { state, fData, randomOf } from "./state.js";
 import { getScrambleService } from "./scramble/wca/index.js";
 import { settleWithin } from "./loadGuard.js";
 import { renderFlatCube } from "./flatCubeView.js";
@@ -287,6 +287,4 @@ export async function genScr() {
     }
 }
 
-function randomOf(list) {
-    return list[Math.floor(Math.random() * list.length)];
-}
+

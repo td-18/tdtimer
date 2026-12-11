@@ -1,4 +1,4 @@
-import { getRandomAUF, state } from "./state.js";
+import { getRandomAUF, randomOf, state } from "./state.js";
 import {
     HIDDEN_PUZZLES,
     getGroupCategories,
@@ -121,10 +121,6 @@ function fillTrainGroups() {
             });
             select.appendChild(optgroup);
         });
-}
-
-function randomOf(list) {
-    return list[Math.floor(Math.random() * list.length)];
 }
 
 let trainingPickToken = 0;

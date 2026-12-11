@@ -3,20 +3,20 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-11",
-    "srcCount": 115,
-    "srcLoc": 22430,
-    "testCount": 69,
+    "srcCount": 119,
+    "srcLoc": 23315,
+    "testCount": 70,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 115 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 119 个 src 模块",
     "kind": "root",
     "children": [
       {
         "label": "页面入口",
-        "note": "10 个 HTML 页面、首页 6 个板块，功能页用普通链接跳转",
+        "note": "11 个 HTML 页面、首页 7 个板块，功能页用普通链接跳转",
         "kind": "pages",
         "children": [
           {
@@ -40,6 +40,12 @@ export const ARCH_MAP_DATA = {
           {
             "label": "training.html",
             "note": "训练页 → src/training-entry.js",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "competition.html",
+            "note": "模拟比赛 → src/competition-entry.js",
             "kind": "pages",
             "children": null
           },
@@ -159,6 +165,49 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/ui.js"
+            }
+          }
+        ]
+      },
+      {
+        "label": "模拟比赛",
+        "note": "三阶 5 次平均、观察罚时与独立历史",
+        "kind": "timer",
+        "children": [
+          {
+            "label": "competition-entry.js",
+            "note": "模拟比赛页装配",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/competition-entry.js"
+            }
+          },
+          {
+            "label": "competition.js",
+            "note": "比赛状态机、记录与成绩卡",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/competition.js"
+            }
+          },
+          {
+            "label": "competitionModel.js",
+            "note": "时间解析 / ao5 / 历史归一化",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/competitionModel.js"
+            }
+          },
+          {
+            "label": "competitionScramble.js",
+            "note": "5 条三阶 WCA 打乱生成",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/competitionScramble.js"
             }
           }
         ]
@@ -1482,6 +1531,41 @@ export const ARCH_MAP_DATA = {
       "inDegree": 1
     },
     {
+      "file": "src/competition-entry.js",
+      "size": 72,
+      "out": [
+        "src/competition.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/competition.js",
+      "size": 26153,
+      "out": [
+        "src/state.js",
+        "src/storage.js",
+        "src/flatCubeView.js",
+        "src/competitionScramble.js",
+        "src/competitionModel.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/competitionModel.js",
+      "size": 4854,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/competitionScramble.js",
+      "size": 2750,
+      "out": [
+        "src/loadGuard.js",
+        "src/scramble/wca/index.js"
+      ],
+      "inDegree": 1
+    },
+    {
       "file": "src/cornerRecognitionTraining.js",
       "size": 19065,
       "out": [
@@ -1512,7 +1596,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/cubeThumb.js"
       ],
-      "inDegree": 4
+      "inDegree": 5
     },
     {
       "file": "src/formula-entry.js",
@@ -1654,7 +1738,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/loadGuard.js",
       "size": 1003,
       "out": [],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/lsllLoader.js",
@@ -1723,7 +1807,7 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/legacy.js",
         "src/scramble/wca/client.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/scramble/wca/legacy.js",
@@ -2314,7 +2398,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/state.js",
       "size": 3475,
       "out": [],
-      "inDegree": 7
+      "inDegree": 8
     },
     {
       "file": "src/stats.js",
@@ -2326,7 +2410,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/storage.js",
       "size": 525,
       "out": [],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/timer-entry.js",
@@ -2430,15 +2514,19 @@ export const ARCH_MAP_DATA = {
       11
     ],
     [
+      "src/state.js",
+      8
+    ],
+    [
       "src/cubeThumb.js",
       7
     ],
     [
-      "src/state.js",
-      7
+      "src/algInverse.js",
+      5
     ],
     [
-      "src/algInverse.js",
+      "src/flatCubeView.js",
       5
     ],
     [
@@ -2454,15 +2542,11 @@ export const ARCH_MAP_DATA = {
       5
     ],
     [
-      "src/flatCubeView.js",
-      4
-    ],
-    [
       "src/hardware/mac.js",
       4
     ],
     [
-      "src/records.js",
+      "src/loadGuard.js",
       4
     ]
   ]

@@ -55,11 +55,12 @@ function buildTree(srcFiles) {
         note: "纯静态 · 无构建 · 原生 ES Module · " + srcFiles.length + " 个 src 模块",
         kind: "root",
         children: [
-            node("页面入口", "10 个 HTML 页面、首页 6 个板块，功能页用普通链接跳转", "pages", [
+            node("页面入口", "11 个 HTML 页面、首页 7 个板块，功能页用普通链接跳转", "pages", [
                 node("index.html", "首页：功能板块入口", "pages", null),
                 node("timer.html", "计时页 → src/timer-entry.js", "pages", null),
                 node("formula.html", "公式页 → src/formula-entry.js", "pages", null),
                 node("training.html", "训练页 → src/training-entry.js", "pages", null),
+                node("competition.html", "模拟比赛 → src/competition-entry.js", "pages", null),
                 node("zbll.html", "ZBLL 编码 → src/zbll/main.js", "pages", null),
                 node("bld.html", "盲拧页 → src/bld-entry.js", "pages", null),
                 node("arch.html", "架构与依赖 → src/archMap.js", "pages", null),
@@ -76,6 +77,12 @@ function buildTree(srcFiles) {
                 node("storage.js", "localStorage 安全读写，失败静默降级", "timer", null, { file: "src/storage.js" }),
                 node("state.js", "全局状态、17 个项目、常量与兜底公式", "timer", null, { file: "src/state.js" }),
                 node("ui.js", "页签与项目下拉", "timer", null, { file: "src/ui.js" }),
+            ]),
+            node("模拟比赛", "三阶 5 次平均、观察罚时与独立历史", "timer", [
+                node("competition-entry.js", "模拟比赛页装配", "timer", null, { file: "src/competition-entry.js" }),
+                node("competition.js", "比赛状态机、记录与成绩卡", "timer", null, { file: "src/competition.js" }),
+                node("competitionModel.js", "时间解析 / ao5 / 历史归一化", "timer", null, { file: "src/competitionModel.js" }),
+                node("competitionScramble.js", "5 条三阶 WCA 打乱生成", "timer", null, { file: "src/competitionScramble.js" }),
             ]),
             node("打乱引擎", "本地 WCA 引擎 + cubing.js 兜底", "scramble", [
                 node("index.js", "统一 API：generateScramble / capabilities", "scramble", null, { file: "src/scramble/wca/index.js" }),

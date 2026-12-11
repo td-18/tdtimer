@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>TDtimer · 模拟比赛</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+<!-- 首屏预下载打乱 worker 启动包，页面预热时直接复用缓存 -->
+<link rel="modulepreload" href="src/scramble/wca/worker.js" fetchpriority="low">
+</head>
+<body>
+<header class="app-header">
+    <a class="module-exit" href="index.html" aria-label="退出模拟比赛并返回首页">← 退出</a>
+    <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · 模拟比赛</span></span>
+</header>
+
+<main class="page competition-page">
+    <section id="competitionSetup" class="competition-setup" aria-labelledby="competitionSetupTitle">
+        <div class="competition-hero">
+            <p class="competition-eyebrow">模拟比赛</p>
+            <h1 id="competitionSetupTitle">三阶 · 5 次平均</h1>
+            <p>按 WCA 赛制出 5 条打乱，去掉最快和最慢计算 ao5。请先选择计时方式。</p>
+        </div>
+
+        <div class="competition-mode-grid" role="radiogroup" aria-label="选择计时方式">
+            <button type="button" class="competition-mode-card" data-competition-mode="offline"
+                role="radio" aria-checked="false">
+                <strong>线下计时器</strong>
+                <span>自己计时。观察结束后用线下计时器计时，再填写成绩和判罚。</span>
+            </button>
+            <button type="button" class="competition-mode-card" data-competition-mode="online"
+                role="radio" aria-checked="false">
+                <strong>网站在线计时</strong>
+                <span>网站负责观察与计时。停表自动记录，+2 / DNF 由观察时间自动判定。</span>
+            </button>
+        </div>
+
+        <div class="competition-setup-actions">
+            <button type="button" id="competitionStartBtn" class="competition-primary" disabled>开始本轮</button>
+            <span id="competitionEngineHint" class="competition-hint">三阶打乱引擎预热中…</span>
+        </div>
+
+        <section class="competition-history" aria-labelledby="competitionHistoryTitle">
+            <div class="competition-history-head">
+                <h2 id="competitionHistoryTitle">历史比赛</h2>
+                <span>仅保存在本机</span>
+            </div>
+            <div id="competitionHistoryList"></div>
+        </section>
+    </section>
+
+    <section id="competitionRun" class="competition-run" hidden aria-labelledby="competitionRunTitle">
+        <h1 id="competitionRunTitle" class="competition-sr-only">模拟比赛进行中</h1>
+        <div class="competition-round-bar">
+            <div class="competition-round-meta">
+                <span id="competitionAttemptTag" class="competition-round-tag">第 1 / 5 次</span>
+                <span id="competitionModeTag" class="competition-mode-tag">线下计时器</span>
+            </div>
+            <button type="button" id="competitionExitBtn" class="competition-ghost">结束本轮</button>
+        </div>
+
+        <div id="competitionPlay" class="competition-play">
+            <div class="competition-scramble-wrap">
+                <div id="competitionScrambleText" class="scramble competition-scramble">正在生成…</div>
+                <button type="button" id="btnCheckScramble" class="competition-text-link"
+                    aria-expanded="false">核对打乱</button>
+                <div id="competitionScrambleView" class="competition-scramble-view" hidden></div>
+            </div>
+
+            <div id="competitionTimerWrap" class="competition-timer">
+                <div id="competitionClock" class="competition-clock">0.00</div>
+                <p id="competitionTimerHint" class="competition-timer-hint" role="status"></p>
+            </div>
+
+            <div class="competition-actions">
+                <button type="button" id="btnScrambleDone" class="competition-primary">打乱完成</button>
+                <button type="button" id="btnEndInspection" class="competition-secondary" hidden>结束观察</button>
+                <button type="button" id="btnManualEntry" class="competition-primary" hidden>填写成绩</button>
+                <button type="button" id="btnCompetitionRetry" class="competition-secondary" hidden>重试生成</button>
+            </div>
+
+            <form id="competitionEntryForm" class="competition-entry" hidden>
+                <label class="competition-field" for="competitionTimeInput">
+                    <span>本次成绩</span>
+                    <input id="competitionTimeInput" type="text" inputmode="decimal" autocomplete="off"
+                        spellcheck="false" placeholder="12.34 或 1:23.45">
+                </label>
+                <label class="competition-field" for="competitionPenaltySelect">
+                    <span>判罚</span>
+                    <select id="competitionPenaltySelect">
+                        <option value="">无判罚</option>
+                        <option value="+2">+2</option>
+                        <option value="DNF">DNF</option>
+                    </select>
+                </label>
+                <p id="competitionInspectionNote" class="competition-hint" hidden></p>
+                <p id="competitionEntryError" class="competition-error" role="alert" hidden></p>
+                <button type="submit" class="competition-primary">记录成绩</button>
+            </form>
+        </div>
+
+        <div id="competitionFinished" class="competition-finished" hidden>
+            <p class="competition-eyebrow">本轮完成</p>
+            <div id="competitionFinalAverage" class="competition-final-average">—</div>
+            <p id="competitionFinalMeta" class="competition-final-meta"></p>
+            <ol id="competitionFinalList" class="competition-result-list"></ol>
+            <div class="competition-actions">
+                <button type="button" id="btnCompetitionAgain" class="competition-primary">再来一轮</button>
+                <button type="button" id="btnCompetitionBackSetup" class="competition-secondary">返回设置</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div id="competitionResultModal" class="modal-card-overlay" role="dialog" aria-modal="true"
+    aria-labelledby="competitionResultTitle">
+    <div class="modal-card competition-result-card">
+        <p class="competition-eyebrow">模拟比赛</p>
+        <h3 id="competitionResultTitle">第 1 次成绩</h3>
+        <ol id="competitionResultList" class="competition-result-list"></ol>
+        <div class="competition-average-row">
+            <span>ao5</span>
+            <strong id="competitionAverageValue">还需 5 次</strong>
+        </div>
+        <p id="competitionResultNote" class="competition-hint"></p>
+        <button type="button" id="btnCompetitionNext" class="competition-primary competition-result-next">下一打乱</button>
+    </div>
+</div>
+
+<script type="module" src="src/competition-entry.js"></script>
+</body>
+</html>

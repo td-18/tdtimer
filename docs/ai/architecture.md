@@ -18,10 +18,11 @@
 ## 目录与模块
 
 ```text
-index.html            首页：计时 / 公式 / 训练三个入口板块
+index.html            首页：功能入口板块
 timer.html            计时入口：计时、蓝牙、设置
 formula.html          公式入口：公式库浏览
 training.html         训练入口：现有分组 / 套训练 + 计时记录
+competition.html      模拟比赛：三阶 5 次平均，线下 / 线上计时
 zbll.html             ZBLL 编码页：状态出码 + 全量编码表
 zbll-guide.html       ZBLL 编码逻辑说明页（静态）
 arch.html             架构与依赖：交互式架构导图与依赖清单
@@ -42,6 +43,10 @@ data/
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
 src/
   timer-entry.js      计时页装配
+  competition-entry.js 模拟比赛页装配
+  competition.js      模拟比赛状态机、观察、计时与成绩卡
+  competitionModel.js 比赛时间解析 / WCA ao5 / 历史归一化
+  competitionScramble.js 模拟比赛 5 条三阶打乱生成
   formula-entry.js    公式页装配
   training-entry.js   训练页装配
   main.js             旧入口兼容，转发到 timer-entry
@@ -109,6 +114,8 @@ docs/                 项目文档与 AI 文档库
 - 首页不加载 `data/`、应用模块或 cubing.js；六面展开图是内联 SVG。
 - 计时页只加载计时、成绩、打乱与平面状态图，不加载公式数据；蓝牙模块
   在首次点击蓝牙按钮、卡片打开时按需加载，不进入首屏主链路。
+- 模拟比赛页只加载三阶打乱、比赛状态机与平面展开图，不加载公式、训练、
+  普通成绩或蓝牙；线上计时使用独立状态机，不复用计时页的全局计时器。
 - 计时页在 HTML 中低优先级 `modulepreload` 打乱 worker 启动包，首把打乱
   直接复用缓存；各项目 provider 仍在选中项目时按需加载。首屏后 600 ms
   额外预加载四阶 provider 模块和 200 条首把池，不加载 vendor 或建表。
@@ -120,7 +127,7 @@ docs/                 项目文档与 AI 文档库
   5 秒超时降级平面图），未点击预览时不发起。
 - 架构与依赖页只加载 `data/arch-map.js` 快照和 `src/archMap.js`，不加载公式、计时、
   成绩、WCA worker 或 cubing.js；首页固定把它排在所有板块之后。
-- 五个功能页通过普通链接互相跳转，不保留旧的单页 Tab 状态。
+- 六个功能页通过普通链接互相跳转，不保留旧的单页 Tab 状态。
 
 ## 关键数据流
 
@@ -133,6 +140,29 @@ docs/                 项目文档与 AI 文档库
   - 训练模式：`td_records_<puzzle>_<group>[_<cat>]`
 - 记录字段：`time`（毫秒）、`scramble`、`penalty`（`"+2"` / `"DNF"` / 空）、`date`。
 - 修改存储结构必须兼容读取旧数据，不能直接丢历史成绩。
+
+### 模拟比赛
+
+- 页面：`competition.html`，首页第 5 个入口；固定三阶、每轮 5 次，先选择
+  「线下计时器」或「网站在线计时」再开始。
+- 打乱：`competitionScramble.js` 一次向本地三阶 WCA provider 请求 5 条随机状态
+  打乱；本地失败才回退 cubing.js，不使用 `fData` 短打乱兜底。生成完成后才显示
+  第一把，页面不提供跳过或重新出乱。
+- 流程：`scramble → inspect → manual`（线下）或 `running`（线上）→ 成绩卡。
+  点击「打乱完成」进入 15 秒观察；15 秒后 +2，17 秒判 DNF。
+  - 线下：观察结束按空格或点「结束观察」，自己用线下计时器计时，再填写
+    成绩和判罚；观察罚时自动计入且不可改。
+  - 线上：观察中长按计时区或空格 0.48 秒，变绿后松开开始；停表自动记录，
+    +2 / DNF 由观察时间自动判定，成绩卡不允许修改。
+- 成绩显示：每次录入后弹出成绩卡，按 1–5 次列出，最快和最慢用括号标出，
+  下方按 WCA ao5 去掉一个最快和一个最慢；1 个 DNF 当最慢剔除，2 个及以上
+  DNF 时平均记为 DNF。第 5 次后按钮改为「完成本轮」。
+- 历史：完整 5 次轮次写入独立 key `td_competition_3x3x3`，最多保留 30 轮，
+  只含日期、计时方式、5 次 `{time, penalty}` 和重算后的平均；不写入
+  `td_records_*`，不影响计时页统计。设置页显示最近 10 轮。
+- 平面图：「核对打乱」是带下划线的文字按钮，默认隐藏六面展开图；点击后才
+  用 `flatCubeView` 渲染当前打乱。界面与纯逻辑分别在 `competition.js`、
+  `competitionModel.js`，后者由 `tests/competition-model.test.mjs` 覆盖。
 
 ### 打乱
 
@@ -200,7 +230,7 @@ docs/                 项目文档与 AI 文档库
 
 ### 盲拧
 
-- 页面：`bld.html`，首页第 5 个入口；页内分「编码块」和「公式块」。
+- 页面：`bld.html`，首页第 6 个入口；页内分「编码块」和「公式块」。
 - 编码方案：彳亍编码（黄顶红前），角块缓冲 URF、棱块缓冲 UF（与 CubeRoot
   三盲公式库一致）；角块与棱块各自独立使用 A–Z（去掉 U、V）的 24 个字母。
 - `src/bld/letterScheme.js` 保存位置 → 字母表与缓冲贴纸，负责把排列状态转成

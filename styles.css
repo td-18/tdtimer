@@ -253,6 +253,124 @@ body:has(.modal-card-overlay.show) { overflow: hidden; }
 .flatStateUnavailable small { font-size: 11px; }
 .warn-text { display:none; color:var(--color-red-05); font-size:12px; margin-top:5px; }
 
+/* ===== 模拟比赛 ===== */
+.competition-sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.competition-eyebrow { color: var(--color-accent); font-size: 12px; font-weight: 900; letter-spacing: 1px; }
+.competition-hero h1 { margin-top: 4px; color: var(--color-ink); font-size: 28px; letter-spacing: 0.5px; }
+.competition-hero p { margin-top: 8px; color: var(--color-muted); font-size: 14px; line-height: 1.7; }
+.competition-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.competition-mode-card {
+    display: flex; flex-direction: column; gap: 6px; padding: 16px; text-align: left;
+    border: 1px solid var(--color-blue-15); border-radius: 14px; background: rgba(255,255,255,0.9);
+    color: var(--color-muted); font: inherit; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.competition-mode-card:hover { border-color: var(--color-blue-19); }
+.competition-mode-card.active { border-color: var(--color-accent); background: var(--color-blue-01); box-shadow: 0 0 0 3px rgba(27,94,181,0.12); }
+.competition-mode-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.competition-mode-card strong { color: var(--color-ink); font-size: 17px; }
+.competition-mode-card span { font-size: 13px; line-height: 1.6; }
+.competition-setup-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.competition-hint { color: var(--color-muted); font-size: 12px; line-height: 1.6; }
+.competition-primary, .competition-secondary, .competition-ghost {
+    padding: 9px 18px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 800;
+    cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.competition-primary { border: 1px solid var(--color-accent); background: var(--color-accent); color: var(--color-surface); }
+.competition-primary:hover { background: var(--color-blue-24); border-color: var(--color-blue-24); }
+.competition-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.competition-secondary { border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-ink); }
+.competition-secondary:hover { border-color: var(--color-blue-19); background: var(--color-blue-01); }
+.competition-ghost { padding: 7px 12px; border: 1px solid transparent; background: transparent; color: var(--color-muted); }
+.competition-ghost:hover { color: var(--color-ink); background: rgba(0,0,0,0.05); }
+
+.competition-history { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--color-blue-15); }
+.competition-history-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.competition-history-head h2 { color: var(--color-ink); font-size: 16px; }
+.competition-history-head span { color: var(--color-muted); font-size: 12px; }
+.competition-history-empty { padding: 14px 0; color: var(--color-muted); font-size: 13px; }
+.competition-history-item { padding: 12px 0; border-bottom: 1px solid var(--color-blue-07); }
+.competition-history-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--color-muted); font-size: 12px; }
+.competition-history-head-row strong { color: var(--color-ink); font-size: 13px; }
+.competition-history-times { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 7px; color: var(--color-ink); font-size: 13px; font-variant-numeric: tabular-nums; }
+.competition-history-times .dnf { color: var(--color-red-05); }
+.competition-history-average { margin-left: auto; color: var(--color-accent); font-weight: 900; }
+
+.competition-round-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.competition-round-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.competition-round-tag { padding: 5px 11px; border-radius: 999px; background: var(--color-ink); color: var(--color-surface); font-size: 12px; font-weight: 800; }
+.competition-mode-tag { padding: 5px 11px; border-radius: 999px; background: var(--color-blue-14); color: var(--color-accent); font-size: 12px; font-weight: 800; }
+.competition-scramble-wrap { margin-bottom: 18px; text-align: center; }
+.competition-scramble { max-width: 760px; margin: 0 auto; font-size: 20px; line-height: 1.55; }
+.competition-text-link {
+    margin-top: 10px; padding: 0; border: 0; background: none;
+    color: var(--color-accent); font: inherit; font-size: 13px; font-weight: 800;
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.competition-text-link:hover { color: var(--color-ink); }
+.competition-text-link:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.competition-scramble-view { width: min(300px, 80vw); margin: 16px auto 0; }
+.competition-scramble-view svg { display: block; width: 100%; height: auto; }
+.competition-timer { padding: 10px 12px 4px; text-align: center; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none; }
+.competition-clock {
+    color: var(--color-ink); font-size: clamp(66px, 13vw, 104px); font-weight: 900;
+    font-variant-numeric: tabular-nums; letter-spacing: -2px; line-height: 1.05;
+}
+.competition-clock.observe { color: var(--color-red-05); }
+.competition-clock.ready { color: var(--color-amber-04); }
+.competition-clock.go { color: var(--color-green-02); }
+.competition-timer-hint { min-height: 20px; margin-top: 8px; color: var(--color-muted); font-size: 13px; line-height: 1.6; }
+.competition-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.competition-entry {
+    display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 12px; align-items: end;
+    width: min(520px, 100%); margin: 16px auto 0; padding: 16px;
+    border: 1px solid var(--color-blue-15); border-radius: 14px;
+    background: var(--color-blue-01); text-align: left;
+}
+.competition-field { display: flex; flex-direction: column; gap: 6px; color: var(--color-muted); font-size: 12px; font-weight: 800; }
+.competition-field input, .competition-field select {
+    width: 100%; padding: 10px 11px; border: 1px solid var(--color-border); border-radius: 9px;
+    background: var(--color-surface); color: var(--color-ink); font: inherit; font-size: 14px;
+}
+.competition-field input:focus, .competition-field select:focus { outline: none; border-color: var(--color-blue-19); }
+.competition-entry .competition-hint, .competition-entry .competition-error, .competition-entry .competition-primary { grid-column: 1 / -1; }
+.competition-error { color: var(--color-danger); font-size: 12px; line-height: 1.6; }
+.competition-result-card { max-width: 420px; text-align: center; }
+.competition-result-card .competition-eyebrow { margin-bottom: 4px; }
+.competition-result-list { display: grid; gap: 6px; margin: 16px 0 8px; list-style: none; }
+.competition-result-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 13px; border: 1px solid var(--color-blue-07); border-radius: 10px;
+    background: var(--color-blue-01); font-variant-numeric: tabular-nums;
+}
+.competition-result-item.pending { opacity: 0.55; }
+.competition-result-item.dropped { background: var(--color-surface); }
+.competition-result-index { color: var(--color-muted); font-size: 12px; font-weight: 800; }
+.competition-result-time { color: var(--color-ink); font-size: 20px; font-weight: 900; }
+.competition-result-time.dnf { color: var(--color-red-05); }
+.competition-average-row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding: 12px 2px 0; border-top: 1px solid var(--color-blue-15);
+    color: var(--color-muted); font-size: 13px; font-weight: 800;
+}
+.competition-average-row strong { color: var(--color-ink); font-size: 24px; font-variant-numeric: tabular-nums; }
+.competition-result-next { width: 100%; margin-top: 12px; }
+.competition-finished { padding: 28px 12px 12px; text-align: center; }
+.competition-final-average {
+    margin-top: 6px; color: var(--color-ink); font-size: clamp(52px, 10vw, 88px);
+    font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -2px; line-height: 1.05;
+}
+.competition-final-meta { color: var(--color-muted); font-size: 13px; }
+.competition-finished .competition-result-list { max-width: 420px; margin: 18px auto 0; text-align: left; }
+@media (max-width: 640px) {
+    .competition-mode-grid { grid-template-columns: 1fr; }
+    .competition-entry { grid-template-columns: 1fr; }
+    .competition-scramble { font-size: 17px; }
+}
+
 /* 公式库 3D：异步加载失败时用平面图占位。 */
 twisty-player[data-td-fallback] {
     display: flex; align-items: center; justify-content: center;

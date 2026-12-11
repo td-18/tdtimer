@@ -922,3 +922,32 @@
 - 相关文件：`.gitattributes`、`.editorconfig`、`.nvmrc`、`package.json`、
   `package-lock.json`、`eslint.config.mjs`、`data/arch-map.js`、`AGENTS.md`、
   `docs/ai/decisions.md`。
+
+## 2026-12-11 新增模拟比赛页：三阶 5 次平均与双计时模式
+
+- 状态：已采纳
+- 背景：现有计时页是无限练习，没有固定轮次、赛制成绩卡和线下比赛流程；
+  用户要求首页新增「模拟比赛」板块，放在第 5 个位置。
+- 决定：
+  - 新建 `competition.html`，固定三阶、每轮 5 次；开始前先选「线下计时器」
+    或「网站在线计时」。
+  - 打乱由 `competitionScramble.js` 一次请求 5 条本地三阶随机状态；本地失败
+    才回退 cubing.js，不使用 `fData` 短打乱。
+  - 打乱图默认隐藏，用无边框、带下划线的文字按钮「核对打乱」展开。
+  - 点击「打乱完成」进入 15 秒观察；15 秒后 +2、17 秒 DNF。
+    线下模式按空格或点「结束观察」后用自备计时器计时，再填写成绩与判罚；
+    线上模式长按计时区或空格 0.48 秒，变绿后松开开始，停表自动记录。
+    观察罚时自动计入且不可修改。
+  - 成绩卡只在每次录入后弹出：按 1–5 次列出，最快和最慢加括号，下方计算
+    WCA ao5；第 5 次按钮改为「完成本轮」，随后显示本轮总结。
+  - 完整轮次写入独立 key `td_competition_3x3x3`，最多 30 轮，只保存日期、
+    计时方式、5 次 `{time, penalty}` 和重算平均；不写入 `td_records_*`。
+  - `competitionModel.js` 保存时间解析、ao5、括号标记和历史归一化等纯逻辑，
+    由 `tests/competition-model.test.mjs` 覆盖。
+- 影响：首页由 6 个板块变为 7 个，「模拟比赛」为第 5 个，盲拧顺延到 6，
+  架构与依赖仍为 7 且固定最后。普通计时、训练、成绩和旧 localStorage key
+  不变；模拟比赛页不加载公式、训练、普通成绩或蓝牙。
+- 相关文件：`competition.html`、`src/competition-entry.js`、`src/competition.js`、
+  `src/competitionModel.js`、`src/competitionScramble.js`、`index.html`、
+  `styles.css`、`knip-entry.mjs`、`tests/competition-model.test.mjs`、
+  `docs/ai/pages.md`、`docs/ai/architecture.md`、`README.md`、`data/arch-map.js`。

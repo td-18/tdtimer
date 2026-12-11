@@ -2,6 +2,7 @@
 // 与各 .html 的 <script src> / 内联模块 import 对齐，改动页面入口时同步更新。
 import "./src/archMap.js";
 import "./src/bld-entry.js";
+import "./src/competition-entry.js";
 import "./src/formula-entry.js";
 import "./src/timer-entry.js";
 import "./src/training-entry.js";

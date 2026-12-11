@@ -40,11 +40,6 @@ body{
 }
 #navBluetooth:hover, #navSettings:hover{background: rgba(0,0,0,0.05);}
 .puzzleDropdownWrap{position:relative; width:fit-content;}
-.puzzle-notice {
-    margin: 0 0 10px; padding: 9px 12px; border: 1px solid #f0c36b;
-    border-radius: 9px; background: var(--color-amber-01); color: var(--color-amber-05);
-    font-size: 12px; line-height: 1.45; font-weight: 700;
-}
 #puzzleMainBtn{padding:6px 24px; border:2px solid var(--color-border); background:var(--color-surface); border-radius:20px; font-size:14px; font-weight:bold; cursor:pointer; color:var(--color-ink); outline:none; transition: all 0.2s;}
 #puzzleMainBtn:hover{border-color:#a3c2e0;}
 #puzzleDropdownList{position:absolute; top:110%; left:50%; transform:translateX(-50%); width:max-content; min-width:140px; max-width:calc(100vw - 24px); max-height:min(70vh, 560px); overflow-y:auto; overscroll-behavior:contain; border:1px solid #ddd; background:var(--color-surface); border-radius:8px; box-shadow:0 4px 15px rgba(0,0,0,0.1); display:none; z-index:99; padding:6px 0;}

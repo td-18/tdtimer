@@ -4,8 +4,8 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-11",
     "srcCount": 115,
-    "srcLoc": 22632,
-    "testCount": 70,
+    "srcLoc": 22430,
+    "testCount": 69,
     "guardCount": 19,
     "lockDeps": 138
   },
@@ -1454,7 +1454,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/bld-entry.js",
-      "size": 19268,
+      "size": 19219,
       "out": [
         "src/bld/letterScheme.js",
         "src/bld/formulas.js",
@@ -1471,13 +1471,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/bld/formulas.js",
-      "size": 13502,
+      "size": 6390,
       "out": [],
       "inDegree": 1
     },
     {
       "file": "src/bld/letterScheme.js",
-      "size": 8592,
+      "size": 8690,
       "out": [],
       "inDegree": 1
     },
@@ -2391,7 +2391,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/ui.js",
-      "size": 5167,
+      "size": 4626,
       "out": [
         "src/state.js"
       ],

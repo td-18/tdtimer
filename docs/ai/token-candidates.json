@@ -2,10 +2,6 @@
   "description": "UI 颜色的候选缓存。单次出现的颜色先记在这里，不改令牌；同一值第二次出现（命中缓存）时必须升级为令牌并从这里移除。扫描范围：styles.css 与入口页面（sq1-preview.html 除外）。由 tests/tokens-drift.test.mjs 校验。",
   "candidates": [
     {
-      "value": "#f0c36b",
-      "note": "undefined 单次使用"
-    },
-    {
       "value": "#a3c2e0",
       "note": "undefined 单次使用"
     },

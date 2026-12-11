@@ -80,6 +80,18 @@ src/scramble/wca/
     minx/         Megaminx Pochmann 随机转动（M4）
 ```
 
+## 对外 API
+
+`index.js` 除 re-export 事件、记号、规则、随机源与协议模块外，还提供默认服务实例的便捷入口：
+
+| API | 用途 |
+| --- | --- |
+| `getScrambleService(options)` | 获取默认 `ScrambleService`；首次调用创建，之后复用同一实例。 |
+| `generateScramble(eventId, options)` | 生成打乱，等价于 `getScrambleService().generate(...)`。 |
+| `generateScrambleGroup(eventId, count, options)` | 一次生成一组打乱；多盲事件按 `dedupe` 去重。 |
+| `getScrambleCapabilities(options)` | 查询各项目能力（本地是否可用、算法标识）。 |
+| `disposeScrambleService()` | 终止默认服务及其 worker、拒绝未完成请求；下次调用会自动重建。页面卸载或测试清理时使用。 |
+
 ## 用法
 
 ```js

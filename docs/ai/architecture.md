@@ -15,7 +15,8 @@
 - 未引用检查：Knip（仅 devDependency，`npm run knip` 只拦未引用文件 / 依赖 /
   漏声明 / 命令行工具；`npm run knip:all` 额外列出导出技术债）。页面入口
   由根目录 `knip-entry.mjs` 镜像各 `.html` 的 script 与内联 import，
-  改页面入口时同步更新。
+  改页面入口时同步更新；有意保留但暂无生产调用方的公共 API 在
+  `knip-public-api.mjs` 登记，避免全局 ignore。
 
 ## 目录与模块
 

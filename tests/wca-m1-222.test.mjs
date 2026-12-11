@@ -10,10 +10,11 @@ import {
     getCanonicalMove,
     isSolvedCube,
     movesToString,
+    simplifyMoves,
     solvedCube,
     stringToMoves,
 } from "../src/scramble/wca/puzzles/222/cubie.js";
-import { getTables } from "../src/scramble/wca/puzzles/222/tables.js";
+import { applyCanonicalMoves, getTables } from "../src/scramble/wca/puzzles/222/tables.js";
 import { createTwoByTwoProvider } from "../src/scramble/wca/puzzles/222/provider.js";
 import { validateScramble } from "../src/scramble/wca/rules.js";
 import { createSeededRng } from "../src/scramble/wca/rng.js";
@@ -50,6 +51,26 @@ test("2x2 规范坐标：编解码往返与动作表一致", () => {
             }
         }
     }
+});
+
+test("2x2 规范动作批量应用与化简", () => {
+    const seq = stringToMoves("R U2 F' L D B2 R'");
+    const expected = seq.reduce((index, move) => applyCanonicalMove(index, move), 0);
+
+    assert.equal(applyCanonicalMoves(0, seq), expected);
+    assert.equal(applyCanonicalMoves(0, []), 0);
+
+    const inverse = seq.slice().reverse().map((move) => getCanonicalMove(move.face, 4 - move.power));
+    assert.equal(applyCanonicalMoves(expected, inverse), 0);
+
+    assert.deepEqual(
+        simplifyMoves(stringToMoves("R R' U U2 F F F' D2 D2")).map((move) => move.token),
+        ["U'", "F"]
+    );
+    assert.deepEqual(
+        simplifyMoves(seq).map((move) => move.token),
+        seq.map((move) => move.token)
+    );
 });
 
 test("2x2 BFS：全状态覆盖、最大 11 步、最短解与打乱", async () => {

@@ -43,7 +43,8 @@
 - 纯逻辑 / 数据：`node --test tests/*.test.mjs`
 - 未引用检查：`npm run knip`（只拦未引用文件 / 依赖 / 漏声明 / 命令行工具）；
   清理死代码时用 `npm run knip:all` 看导出清单。页面入口变动要同步
-  `knip-entry.mjs`，否则页面模块会被误报。
+  `knip-entry.mjs`，否则页面模块会被误报；有意保留但暂无生产调用方的公共 API
+  登记在 `knip-public-api.mjs`，不要用全局 ignore 掩盖。
 - 界面 / 交互 / 3D / 打乱：本地起服务并用浏览器实测，控制台无报错
   ```bash
   # Linux / macOS（Node 版，行为与 Windows 的 serve.ps1 对齐）

@@ -1,0 +1,432 @@
+{
+  "generatedAt": "2026-12-10T11:20:50.869Z",
+  "metric": "HTM",
+  "corner": {
+    "stateCount": 88179840,
+    "groupSize": 16,
+    "blockBits": 256,
+    "groupRule": "保留 U/D 轴的 16 个符号翻转对称",
+    "transformMs": 61.7,
+    "orbitCount": 5522520,
+    "maxDistance": 11,
+    "buildMs": 19154.3,
+    "packMs": 347.7,
+    "bytes": {
+      "fullTable": 88179840,
+      "bitset": 11022480,
+      "blockRanks": 1377816,
+      "distances4bit": 2761260,
+      "distributedTotal": 13783740,
+      "compressionVsFull": 6.4,
+      "theoreticalOrbit4bit": 2761260,
+      "theoreticalVsFull": 31.93
+    },
+    "verification": {
+      "samples": 10000,
+      "mismatches": 0,
+      "missing": 0
+    },
+    "adjacency": {
+      "samples": 2000,
+      "checked": 36000,
+      "violations": 0
+    },
+    "queryCost": {
+      "samples": 20000,
+      "rounds": 5,
+      "fullNs": 351.7,
+      "compressedNs": 387.8,
+      "canonicalOnlyNs": 303.9,
+      "rankOnlyNs": 477.5
+    },
+    "search": {
+      "nodeLimit": 500000,
+      "maxDepth": 12,
+      "samples": [
+        {
+          "index": 1,
+          "nominal": 10,
+          "base": {
+            "status": "optimal",
+            "length": 10,
+            "completedDepth": 10,
+            "nodes": 161271,
+            "elapsedMs": 115.9
+          },
+          "full-corner": {
+            "status": "optimal",
+            "length": 10,
+            "completedDepth": 10,
+            "nodes": 9216,
+            "elapsedMs": 8.4
+          },
+          "compressed-corner": {
+            "status": "optimal",
+            "length": 10,
+            "completedDepth": 10,
+            "nodes": 9216,
+            "elapsedMs": 11.6
+          }
+        },
+        {
+          "index": 2,
+          "nominal": 11,
+          "base": {
+            "status": "optimal",
+            "length": 10,
+            "completedDepth": 10,
+            "nodes": 70279,
+            "elapsedMs": 54.8
+          },
+          "full-corner": {
+            "status": "optimal",
+            "length": 10,
+            "completedDepth": 10,
+            "nodes": 3126,
+            "elapsedMs": 3.1
+          },
+          "compressed-corner": {
+            "status": "optimal",
+            "length": 10,
+            "completedDepth": 10,
+            "nodes": 3126,
+            "elapsedMs": 7.9
+          }
+        },
+        {
+          "index": 3,
+          "nominal": 12,
+          "base": {
+            "status": "incomplete",
+            "length": null,
+            "completedDepth": 10,
+            "nodes": 500000,
+            "elapsedMs": 446
+          },
+          "full-corner": {
+            "status": "optimal",
+            "length": 11,
+            "completedDepth": 11,
+            "nodes": 84593,
+            "elapsedMs": 114.9
+          },
+          "compressed-corner": {
+            "status": "optimal",
+            "length": 11,
+            "completedDepth": 11,
+            "nodes": 84593,
+            "elapsedMs": 88.7
+          }
+        },
+        {
+          "index": 4,
+          "nominal": 10,
+          "base": {
+            "status": "optimal",
+            "length": 10,
+            "completedDepth": 10,
+            "nodes": 49446,
+            "elapsedMs": 30.3
+          },
+          "full-corner": {
+            "status": "optimal",
+            "length": 10,
+            "completedDepth": 10,
+            "nodes": 2023,
+            "elapsedMs": 1.5
+          },
+          "compressed-corner": {
+            "status": "optimal",
+            "length": 10,
+            "completedDepth": 10,
+            "nodes": 2023,
+            "elapsedMs": 1.9
+          }
+        },
+        {
+          "index": 5,
+          "nominal": 11,
+          "base": {
+            "status": "incomplete",
+            "length": null,
+            "completedDepth": 9,
+            "nodes": 500000,
+            "elapsedMs": 310.8
+          },
+          "full-corner": {
+            "status": "optimal",
+            "length": 11,
+            "completedDepth": 11,
+            "nodes": 17905,
+            "elapsedMs": 14.1
+          },
+          "compressed-corner": {
+            "status": "optimal",
+            "length": 11,
+            "completedDepth": 11,
+            "nodes": 17905,
+            "elapsedMs": 20.5
+          }
+        },
+        {
+          "index": 6,
+          "nominal": 12,
+          "base": {
+            "status": "incomplete",
+            "length": null,
+            "completedDepth": 10,
+            "nodes": 500000,
+            "elapsedMs": 310.3
+          },
+          "full-corner": {
+            "status": "optimal",
+            "length": 12,
+            "completedDepth": 12,
+            "nodes": 255609,
+            "elapsedMs": 207.7
+          },
+          "compressed-corner": {
+            "status": "optimal",
+            "length": 12,
+            "completedDepth": 12,
+            "nodes": 255609,
+            "elapsedMs": 275.7
+          }
+        },
+        {
+          "index": 7,
+          "nominal": 10,
+          "base": {
+            "status": "optimal",
+            "length": 10,
+            "completedDepth": 10,
+            "nodes": 52488,
+            "elapsedMs": 36.1
+          },
+          "full-corner": {
+            "status": "optimal",
+            "length": 10,
+            "completedDepth": 10,
+            "nodes": 3794,
+            "elapsedMs": 5
+          },
+          "compressed-corner": {
+            "status": "optimal",
+            "length": 10,
+            "completedDepth": 10,
+            "nodes": 3794,
+            "elapsedMs": 4.7
+          }
+        },
+        {
+          "index": 8,
+          "nominal": 11,
+          "base": {
+            "status": "incomplete",
+            "length": null,
+            "completedDepth": 10,
+            "nodes": 500000,
+            "elapsedMs": 380.1
+          },
+          "full-corner": {
+            "status": "optimal",
+            "length": 11,
+            "completedDepth": 11,
+            "nodes": 302048,
+            "elapsedMs": 247.7
+          },
+          "compressed-corner": {
+            "status": "optimal",
+            "length": 11,
+            "completedDepth": 11,
+            "nodes": 302048,
+            "elapsedMs": 290.5
+          }
+        }
+      ],
+      "summary": {
+        "base": {
+          "nodes": 2333484,
+          "proven": 4,
+          "completedDepth": 9.88,
+          "elapsedMs": 1684.3
+        },
+        "full-corner": {
+          "nodes": 678314,
+          "proven": 8,
+          "completedDepth": 10.63,
+          "elapsedMs": 602.4
+        },
+        "compressed-corner": {
+          "nodes": 678314,
+          "proven": 8,
+          "completedDepth": 10.63,
+          "elapsedMs": 701.5
+        }
+      }
+    },
+    "outDir": "data/333-symmetry-pdb",
+    "outBytes": 13783740
+  },
+  "edges": {
+    "A": {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "stabilizerSize": 2,
+      "details": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "slotMaskConsistent": true,
+          "slotMask": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "det": -1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "slotMaskConsistent": false,
+          "slotMask": null
+        }
+      ],
+      "note": "非平凡对称的翻棱变换不是固定槽位 XOR 掩码，简单坐标压缩不可用"
+    },
+    "B": {
+      "edges": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "stabilizerSize": 2,
+      "details": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "slotMaskConsistent": true,
+          "slotMask": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "det": -1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "slotMaskConsistent": false,
+          "slotMask": null
+        }
+      ],
+      "note": "非平凡对称的翻棱变换不是固定槽位 XOR 掩码，简单坐标压缩不可用"
+    },
+    "symmetricGroup": {
+      "edges": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "groupSize": 4,
+      "stateCount": 42577920,
+      "fullMaxDistance": 10,
+      "fullBuildMs": 34978.1,
+      "orbitCount": 10650624,
+      "maxDistance": 10,
+      "buildMs": 71574.3,
+      "packMs": 207.7,
+      "bytes": {
+        "fullTable": 42577920,
+        "bitset": 5322240,
+        "blockRanks": 665284,
+        "distances4bit": 5325312,
+        "compressedTotal": 10647552,
+        "theoreticalOrbit4bit": 5325312,
+        "compressionVsFull": 4,
+        "theoreticalVsFull": 8
+      },
+      "verification": {
+        "samples": 3000,
+        "mismatches": 0,
+        "missing": 0
+      },
+      "queryCost": {
+        "samples": 5000,
+        "rounds": 5,
+        "fullNs": 744.4,
+        "compressedNs": 690.6
+      }
+    }
+  },
+  "notes": [
+    "角表压缩只覆盖角排列 + 朝向；角块全集对 16 个保留 U/D 轴的对称封闭。",
+    "完整 48 对称压缩需要对称坐标搜索或面片级规范化，本实验未实现。",
+    "六棱 A/B 分组只被 2 个对称固定，且非平凡反射的翻棱不是固定掩码；要压六棱表需先改成对称友好的分组。",
+    "作为对照，E={0,2,4,6,8,10} 可被 4 个符号翻转对称固定，压缩表与完整表逐例一致，说明瓶颈是分组选择而不是压缩方法本身。"
+  ]
+}

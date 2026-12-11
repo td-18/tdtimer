@@ -4,7 +4,8 @@
     "knip-entry.mjs",
     "tests/*.test.mjs",
     "tools/benchmark-333-corner-eo.mjs",
-    "tools/build-333-reference-pdbs.mjs"
+    "tools/build-333-reference-pdbs.mjs",
+    "tools/build-333-symmetry-pdb.mjs"
   ],
   "project": ["src/**/*.js", "tools/**/*.mjs", "tests/**/*.mjs", "*.js"],
   "ignore": [

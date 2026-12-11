@@ -123,7 +123,7 @@
                 <option value="dr">DR（降到 Domino 子群）</option>
                 <option value="optimal">HTM 最优搜索（实验）</option>
             </select>
-            <p class="mini">完整解不受动作族、长度和下面的筛选限制，并会用最优搜索复核：短解直接证明最优，否则标出与已证明下界的差距；DR 模式只使用起点，目标固定为 DR 子群；最优搜索只使用起点，在预算内完成所有更浅深度后才会证明全局 HTM 最短解，达到预算时会显示未完成，同时给出已证明的下界和一条已知上界解。</p>
+            <p class="mini">完整解不受动作族、长度和下面的筛选限制，并会用最优搜索复核：短解直接证明最优，否则标出与已证明下界的差距；DR 模式只使用起点，目标固定为 DR 子群；最优搜索只使用起点，在预算内完成所有更浅深度后才会证明全局 HTM 最短解，达到预算时会显示未完成，同时给出已证明的下界和一条已知上界解。勾选“对称压缩角表”会按需下载约 13 MiB 的压缩距离表来增强下界，加载或校验失败时自动退回基础下界。</p>
         </div>
 
         <div class="field grid">
@@ -149,6 +149,9 @@
             <div>
                 <label for="optimalTime">时间上限（毫秒）</label>
                 <input id="optimalTime" type="number" min="0" max="600000" value="30000">
+            </div>
+            <div>
+                <label><input type="checkbox" id="optimalSymmetry"> 对称压缩角表（按需下载约 13 MiB）</label>
             </div>
         </div>
 
@@ -232,6 +235,7 @@ const optimalOptionsEl = document.getElementById("optimalOptions");
 const optimalDepthEl = document.getElementById("optimalDepth");
 const optimalNodesEl = document.getElementById("optimalNodes");
 const optimalTimeEl = document.getElementById("optimalTime");
+const optimalSymmetryEl = document.getElementById("optimalSymmetry");
 const cancelEl = document.getElementById("cancel");
 
 let optimalWorker = null;
@@ -529,7 +533,11 @@ function runOptimal() {
             const data = message.data || {};
             statusEl.textContent = data.phase === "tables"
                 ? "准备二阶段表（首次约 1–2 秒）…"
-                : `搜索中：已完成深度 ${data.completedDepth}，节点 ${data.nodes.toLocaleString()}…`;
+                : data.phase === "symmetry-pdb"
+                    ? "加载对称压缩角表（首次约 13 MiB，之后走缓存）…"
+                    : data.phase === "symmetry-pdb-failed"
+                        ? `对称角表加载失败（${data.error}），退回基础下界继续…`
+                        : `搜索中：已完成深度 ${data.completedDepth}，节点 ${data.nodes.toLocaleString()}…`;
             return;
         }
         if (message.type === "error") {
@@ -561,8 +569,12 @@ function runOptimal() {
             detail = `${bound}${known}<br><span class="dim">原因：${reason}</span>`;
         }
         const timing = `节点 ${result.nodes.toLocaleString()}，搜索 ${Math.round(result.elapsedMs)}ms`
-            + (result.upperBoundMs == null ? "" : `，上界求解 ${Math.round(result.upperBoundMs)}ms`);
-        statusEl.innerHTML = `${head}<br>${detail}<br>${timing}`;
+            + (result.upperBoundMs == null ? "" : `，上界求解 ${Math.round(result.upperBoundMs)}ms`)
+            + (result.usedSymmetryCornerPdb ? "，含对称压缩角表" : "");
+        const warning = result.symmetryPdbError
+            ? `<br><span class="warn">对称角表加载失败：${result.symmetryPdbError}</span>`
+            : "";
+        statusEl.innerHTML = `${head}<br>${detail}<br>${timing}${warning}`;
         optimalWorker.terminate();
         optimalWorker = null;
         setOptimalBusy(false);
@@ -579,6 +591,7 @@ function runOptimal() {
         maxDepth: Math.max(0, Number(optimalDepthEl.value) || 0),
         nodeLimit: Math.max(1, Number(optimalNodesEl.value) || 1),
         timeLimitMs: Math.max(0, Number(optimalTimeEl.value) || 0),
+        symmetryCornerPdb: optimalSymmetryEl.checked,
     });
 }
 

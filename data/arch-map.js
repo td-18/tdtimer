@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-10",
-    "srcCount": 113,
-    "srcLoc": 22112,
-    "testCount": 68,
+    "srcCount": 114,
+    "srcLoc": 22506,
+    "testCount": 69,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 113 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 114 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1049,6 +1049,15 @@ export const ARCH_MAP_DATA = {
                 }
               },
               {
+                "label": "symmetryCornerPdb.js",
+                "note": "对称压缩角表：16 对称转移、位图 rank 查询与按需加载校验",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/symmetryCornerPdb.js"
+                }
+              },
+              {
                 "label": "search.js",
                 "note": "IDA* 搜索实现",
                 "kind": "solver",
@@ -1765,7 +1774,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/333/cubie.js",
       "size": 11547,
       "out": [],
-      "inDegree": 19
+      "inDegree": 20
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -2167,7 +2176,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
-      "inDegree": 4
+      "inDegree": 5
     },
     {
       "file": "src/solver/optimal/cornerPermutationOrientationPdb.js",
@@ -2210,7 +2219,7 @@ export const ARCH_MAP_DATA = {
         "src/solver/optimal/cornerPermutationOrientationPdb.js",
         "src/solver/optimal/sixEdgePermutationOrientationPdb.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/solver/optimal/referencePdbData.js",
@@ -2244,13 +2253,24 @@ export const ARCH_MAP_DATA = {
       "inDegree": 1
     },
     {
+      "file": "src/solver/optimal/symmetryCornerPdb.js",
+      "size": 10321,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 1
+    },
+    {
       "file": "src/solver/optimal/worker.js",
-      "size": 3848,
+      "size": 8630,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/search.js",
         "src/scramble/wca/puzzles/333/tables.js",
-        "src/solver/optimal/search.js"
+        "src/solver/moveset.js",
+        "src/solver/optimal/lowerBound.js",
+        "src/solver/optimal/search.js",
+        "src/solver/optimal/symmetryCornerPdb.js"
       ],
       "inDegree": 0
     },
@@ -2382,7 +2402,7 @@ export const ARCH_MAP_DATA = {
   "topDepended": [
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      19
+      20
     ],
     [
       "src/scramble/wca/protocol.js",
@@ -2413,6 +2433,10 @@ export const ARCH_MAP_DATA = {
       5
     ],
     [
+      "src/solver/moveset.js",
+      5
+    ],
+    [
       "src/flatCubeView.js",
       4
     ],
@@ -2422,10 +2446,6 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/records.js",
-      4
-    ],
-    [
-      "src/scramble/wca/events.js",
       4
     ]
   ]

@@ -7,48 +7,109 @@ import {
 } from "../../scramble/wca/puzzles/333/cubie.js";
 import { solveCube } from "../../scramble/wca/puzzles/333/search.js";
 import { getTables } from "../../scramble/wca/puzzles/333/tables.js";
+import { simplifyToFixed } from "../moveset.js";
+import { htmLowerBound } from "./lowerBound.js";
 import { searchHtmOptimal } from "./search.js";
+import { loadSymmetryCornerPdb } from "./symmetryCornerPdb.js";
 
-// 最优搜索未完成时补一条上界解，让页面能显示「已证明至少 N 步，已知 M 步解」的区间。
-// 上界只是可见信息，不参与最优性判定；二阶段本身不保证短，所以必须单独复核。
+// 先求一条已复核的上界解 U，再只在 [下界, U-1] 内做 HTM 最优搜索：
+// - U 本身就是一条可用解，搜索预算用尽也不会丢；
+// - 搜到 d < U 时 d 即最优（更浅深度已全部穷尽）；
+// - 穷尽 0..U-1 仍无解时 U 即最优，不必再搜到用户给的深层上限；
+// - 用户深度上限比 U-1 更浅时只报告区间，不冒充最优。
 const UPPER_BOUND_TIME_MS = 2000;
 const UPPER_BOUND_NODE_LIMIT = 6_000_000;
 
-function withUpperBound(result, startCube, tables, signal) {
-    if (result.status === "optimal") {
-        // 已证明最优时长度就是真值，下界与上界重合。
-        return { ...result, provenLowerBound: result.length, upperBound: null, upperBoundMs: null };
-    }
+// 对称压缩角表（data/333-symmetry-pdb/）：按需 fetch，manifest 校验长度与 SHA-256。
+const SYMMETRY_PDB_BASE = new URL("../../../data/333-symmetry-pdb/", import.meta.url);
 
-    // completedDepth 是「已完整搜完、且没有更浅解」的最大深度，因此真最优至少是它加一。
-    const provenLowerBound = Math.max(0, result.completedDepth + 1);
-    if (signal?.aborted) {
-        return { ...result, provenLowerBound, upperBound: null, upperBoundMs: null };
-    }
+function fetchSymmetryPdbFile(fileName) {
+    return fetch(new URL(fileName, SYMMETRY_PDB_BASE))
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error(`加载对称角表 ${fileName} 失败：HTTP ${response.status}`);
+            }
+            return response.arrayBuffer();
+        })
+        .then((buffer) => new Uint8Array(buffer));
+}
 
+function moveText(moves) {
+    return moves.map((move) => MOVE_NAMES[move]).join(" ");
+}
+
+// 二阶段解只当上界候选：先化简，化简不通过就退回原解，最后都必须复核。
+function verifiedUpperBound(startCube, tables) {
     const startedAt = Date.now();
     const solved = solveCube(startCube, tables, {
         timeLimitMs: UPPER_BOUND_TIME_MS,
         nodeLimit: UPPER_BOUND_NODE_LIMIT,
     });
-    const upperBoundMs = Date.now() - startedAt;
-    if (!solved) {
-        return { ...result, provenLowerBound, upperBound: null, upperBoundMs };
+    const elapsedMs = Date.now() - startedAt;
+    if (!solved) return { moves: null, elapsedMs };
+
+    const candidates = [simplifyToFixed(solved.moves), solved.moves];
+    for (const moves of candidates) {
+        if (isSolved(applyMoves(startCube, moves))) return { moves, elapsedMs };
+    }
+    return { moves: null, elapsedMs };
+}
+
+// 有上界时最多搜到 U-1；capped 表示用户的深度上限不足以覆盖到 U-1。
+export function optimalSearchWindow(upperBoundLength, requestedMaxDepth) {
+    if (!Number.isInteger(upperBoundLength)) {
+        return { maxDepth: requestedMaxDepth, capped: false };
+    }
+    const deepest = Math.max(0, upperBoundLength - 1);
+    const maxDepth = Math.min(requestedMaxDepth, deepest);
+    return { maxDepth, capped: maxDepth < deepest };
+}
+
+// 把最优搜索结果与上界解合并成最终结论。只有真正穷尽 0..U-1 才用上界证明最优。
+export function settleWithUpperBound(searchResult, upperBoundMoves, capped) {
+    const upper = upperBoundMoves
+        ? { length: upperBoundMoves.length, text: moveText(upperBoundMoves) }
+        : null;
+
+    if (searchResult.status === "optimal") {
+        return {
+            status: "optimal",
+            moves: searchResult.moves,
+            completedDepth: searchResult.completedDepth,
+            nodes: searchResult.nodes,
+            elapsedMs: searchResult.elapsedMs,
+            reason: null,
+            proof: "search",
+            provenLowerBound: searchResult.length,
+            upperBound: null,
+        };
     }
 
-    const endCube = applyMoves(startCube, solved.moves);
-    if (!isSolved(endCube)) {
-        return { ...result, provenLowerBound, upperBound: null, upperBoundMs };
+    if (upper && searchResult.status === "no-solution-within-limit" && !capped) {
+        return {
+            status: "optimal",
+            moves: upperBoundMoves,
+            completedDepth: searchResult.completedDepth,
+            nodes: searchResult.nodes,
+            elapsedMs: searchResult.elapsedMs,
+            reason: null,
+            proof: "upper-bound",
+            provenLowerBound: upper.length,
+            upperBound: null,
+        };
     }
 
+    const provenLowerBound = Math.max(0, searchResult.completedDepth + 1);
     return {
-        ...result,
-        provenLowerBound,
-        upperBound: {
-            length: solved.moves.length,
-            text: solved.moves.map((move) => MOVE_NAMES[move]).join(" "),
-        },
-        upperBoundMs,
+        status: searchResult.status,
+        moves: null,
+        completedDepth: searchResult.completedDepth,
+        nodes: searchResult.nodes,
+        elapsedMs: searchResult.elapsedMs,
+        reason: searchResult.reason,
+        proof: null,
+        provenLowerBound: upper ? Math.min(upper.length, provenLowerBound) : provenLowerBound,
+        upperBound: upper,
     };
 }
 
@@ -67,18 +128,97 @@ function cubeFromData(data) {
 export async function runOptimalSearch(request, signal, postProgress) {
     const tables = await getTables();
     const start = cubeFromData(request.start);
-    const result = searchHtmOptimal(start, {
-        tables,
-        maxDepth: request.maxDepth,
-        nodeLimit: request.nodeLimit,
-        timeLimitMs: request.timeLimitMs,
-        signal,
-        onProgress: postProgress,
-    });
-    const settled = withUpperBound(result, start, tables, signal);
+    const requestedMaxDepth = request.maxDepth ?? 8;
+
+    if (isSolved(start)) {
+        return {
+            status: "optimal",
+            moves: [],
+            length: 0,
+            provenOptimal: true,
+            completedDepth: 0,
+            nodes: 0,
+            elapsedMs: 0,
+            reason: null,
+            proof: "trivial",
+            provenLowerBound: 0,
+            upperBound: null,
+            upperBoundMs: 0,
+            text: "",
+        };
+    }
+
+    if (signal?.aborted) {
+        return {
+            status: "incomplete",
+            moves: null,
+            length: null,
+            provenOptimal: false,
+            completedDepth: -1,
+            nodes: 0,
+            elapsedMs: 0,
+            reason: "cancelled",
+            proof: null,
+            provenLowerBound: 0,
+            upperBound: null,
+            upperBoundMs: null,
+            text: "",
+        };
+    }
+
+    const upper = verifiedUpperBound(start, tables);
+    const window = optimalSearchWindow(
+        upper.moves ? upper.moves.length : null,
+        requestedMaxDepth,
+    );
+
+    let symmetryQuery = null;
+    let symmetryError = null;
+    if (request.symmetryCornerPdb) {
+        postProgress?.({ phase: "symmetry-pdb" });
+        try {
+            const symmetry = await loadSymmetryCornerPdb(fetchSymmetryPdbFile);
+            symmetryQuery = symmetry.query;
+        } catch (error) {
+            // 加载失败不拦住搜索，退回基础下界并记录原因。
+            symmetryError = error.message;
+            postProgress?.({ phase: "symmetry-pdb-failed", error: symmetryError });
+        }
+    }
+    const lowerBound = symmetryQuery
+        ? (cube) => Math.max(htmLowerBound(cube, tables), symmetryQuery(cube))
+        : undefined;
+
+    const searchResult = signal?.aborted
+        ? {
+            status: "incomplete",
+            moves: null,
+            length: null,
+            provenOptimal: false,
+            completedDepth: -1,
+            nodes: 0,
+            elapsedMs: 0,
+            reason: "cancelled",
+        }
+        : searchHtmOptimal(start, {
+            tables,
+            lowerBound,
+            maxDepth: window.maxDepth,
+            nodeLimit: request.nodeLimit,
+            timeLimitMs: request.timeLimitMs,
+            signal,
+            onProgress: postProgress,
+        });
+
+    const settled = settleWithUpperBound(searchResult, upper.moves, window.capped);
     return {
         ...settled,
-        text: settled.moves ? settled.moves.map((move) => MOVE_NAMES[move]).join(" ") : "",
+        length: settled.moves ? settled.moves.length : null,
+        provenOptimal: settled.status === "optimal",
+        text: settled.moves ? moveText(settled.moves) : "",
+        upperBoundMs: upper.elapsedMs,
+        symmetryPdbError: symmetryError,
+        usedSymmetryCornerPdb: Boolean(symmetryQuery),
     };
 }
 

@@ -146,11 +146,3 @@ export function sixEdgePermutationLowerBound(cube, pdb) {
     rank = rank * 7 + bitCount(available & ((1 << p5) - 1));
     return pdb.distance[rank];
 }
-
-export function sixEdgePermutationBoundLayer(pdb) {
-    return {
-        name: "six-edge-permutation",
-        admissible: true,
-        query: (cube) => sixEdgePermutationLowerBound(cube, pdb),
-    };
-}

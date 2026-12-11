@@ -7,7 +7,6 @@ const ICON_CLASS = {
     "4x4": "event-444",
     "5x5": "event-555",
     "6x6": "event-666",
-    "fto": "unofficial-fto",
     "megaminx": "event-minx",
     "pyraminx": "event-pyram",
     "skewb": "event-skewb",

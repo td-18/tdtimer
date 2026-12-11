@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-11",
     "srcCount": 119,
-    "srcLoc": 23315,
+    "srcLoc": 23283,
     "testCount": 70,
     "guardCount": 19,
     "lockDeps": 138
@@ -1581,7 +1581,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 38589,
+      "size": 38042,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
@@ -1754,7 +1754,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/puzzleIcons.js",
-      "size": 747,
+      "size": 718,
       "out": [],
       "inDegree": 1
     },
@@ -2347,7 +2347,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/sixEdgePermutationPdb.js",
-      "size": 5337,
+      "size": 5132,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
@@ -2466,7 +2466,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/twistyView.js",
-      "size": 5199,
+      "size": 4932,
       "out": [
         "src/loadGuard.js",
         "src/cubeThumb.js"

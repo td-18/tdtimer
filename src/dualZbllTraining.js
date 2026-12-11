@@ -50,11 +50,6 @@ export const TIMING_FORMULA = "formula";
 export const TIMING_SCRAMBLE = "scramble";
 export const TIMING_NONE = "none";
 export const TIMING_MODES = [TIMING_FORMULA, TIMING_SCRAMBLE, TIMING_NONE];
-export const TIMING_LABELS = {
-    [TIMING_FORMULA]: "按单个状态计时",
-    [TIMING_SCRAMBLE]: "按整条打乱计时",
-    [TIMING_NONE]: "只看公式不计时",
-};
 
 // 单条成绩的惩罚标记。
 export const PENALTIES = ["", "p2", "dnf"];
@@ -106,11 +101,6 @@ function installWithOrientation(facelets) {
     const suffix = orientationSuffix(facelets);
     const finalFacelets = suffix ? applyAlgToFacelets(suffix, facelets) : facelets;
     return { facelets: finalFacelets, suffix };
-}
-
-// 顶层安装净效果：标准朝向 + 该 case（某 AUF 方向）+ 其余层还原。
-export function topInstallFacelets(alg) {
-    return installWithOrientation(applyAlgToFacelets(invertAlg(alg), SOLVED_FACELETS)).facelets;
 }
 
 // 底层安装净效果：标准朝向 + U/E 层还原 + 底层 8 块摆成该 case 的倒置像。
@@ -300,11 +290,6 @@ export function effectiveMs(record) {
     if (record.penalty === "dnf") return Infinity;
     if (record.penalty === "p2") return ms + 2000;
     return ms;
-}
-
-export function penaltyLabel(record) {
-    if (!record || !record.penalty) return "";
-    return record.penalty === "dnf" ? "DNF" : "+2";
 }
 
 // 成绩展示文案：DNF 直接写 DNF，+2 展示加罚后的时间。

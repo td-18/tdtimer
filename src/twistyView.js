@@ -17,14 +17,7 @@ const CUBE_KEY_BY_TWISTY = {
 let status = "idle";
 let loading = null;
 
-function dispatchStatus(error) {
-    if (typeof document === "undefined") return;
-    document.dispatchEvent(new CustomEvent("td:twisty-status", {
-        detail: { status, error: error || null },
-    }));
-}
-
-function setStatus(next, error) {
+function setStatus(next) {
     status = next;
     if (typeof document === "undefined") return;
     document.querySelectorAll("twisty-player[data-td-fallback]").forEach((el) => {
@@ -47,7 +40,6 @@ function setStatus(next, error) {
             }
         }
     });
-    dispatchStatus(error);
 }
 
 export function loadTwisty(options = {}) {
@@ -68,12 +60,12 @@ export function loadTwisty(options = {}) {
     const request = import(TWISTY_URL);
     request.then(
         () => setStatus("ready"),
-        (error) => setStatus("failed", error)
+        () => setStatus("failed")
     );
     loading = settleWithin(request, timeoutMs, "cubing.js 3D").then(
         () => true,
-        (error) => {
-            if (status === "loading") setStatus("failed", error);
+        () => {
+            if (status === "loading") setStatus("failed");
             return false;
         }
     );

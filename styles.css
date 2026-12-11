@@ -132,7 +132,6 @@ body:has(.modal-card-overlay.show) { overflow: hidden; }
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .modal-card h3 { font-size: 17px; color: var(--color-ink); margin-bottom: 10px; }
-.modal-card-body { color: var(--color-neutral-10); font-size: 15px; padding: 22px 0 14px; text-align: center; }
 .modal-card-close {
     position: absolute; right: 10px; top: 8px;
     width: 30px; height: 30px; border: none; background: none;
@@ -237,11 +236,11 @@ body:has(.modal-card-overlay.show) { overflow: hidden; }
 
 #scrambleViewer { width: 240px; min-height: 240px; margin-top: 10px; display:flex; align-items:center; justify-content:center;}
 #scrambleViewer .flatCubeStage { width:100%; height:100%; }
-.flatCubeStage, .flatCubePlayer {
+.flatCubeStage {
     display: flex; align-items: center; justify-content: center;
     width: 100%; height: 100%; overflow: hidden;
 }
-.flatCubeStage svg, .flatCubePlayer svg {
+.flatCubeStage svg {
     display: block; width: 100%; height: auto; max-height: 100%;
 }
 .flatStateUnavailable {
@@ -489,7 +488,6 @@ twisty-player[data-td-fallback] {
 .cornerOptionBtn:hover:not(:disabled) { border-color:var(--color-blue-20); background:var(--color-blue-07); }
 .cornerOptionBtn svg { width:54px; height:54px; }
 .cornerOptionLabel { font-size:14px; font-weight:800; letter-spacing:1px; }
-.cornerOptionKey { color:var(--color-neutral-04); font-size:11px; font-weight:700; }
 .cornerOptionBtn.correct { border-color:var(--color-green-02); background:var(--color-green-01); }
 .cornerOptionBtn.correct .cornerOptionLabel { color:var(--color-green-03); }
 .cornerOptionBtn.wrong { border-color:var(--color-red-04); background:var(--color-red-01); }
@@ -556,7 +554,7 @@ twisty-player[data-td-fallback] {
 .formulaFamilyThumb { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;}
 .lsllFamilyThumb svg { display: block; width: 100%; height: 100%;}
 .formulaFamilyThumb svg { display: block; width: 54px; height: 54px;}
-.formulaFamilyThumb .flatCubePlayer, .formulaFamilyThumb twisty-player, .formulaFamilyPlayer { width: 64px; height: 64px; pointer-events: none;}
+.formulaFamilyThumb twisty-player, .formulaFamilyPlayer { width: 64px; height: 64px; pointer-events: none;}
 .lsllFamilyName, .formulaFamilyName { color: var(--color-ink); font-size: 16px; font-weight: bold; line-height: 1.2;}
 .lsllFamilyCount { display: none; color: var(--color-neutral-02); font-size: 12px;}
 .formulaFamilyCount { color: var(--color-neutral-02); font-size: 12px; font-variant-numeric: tabular-nums;}
@@ -573,7 +571,7 @@ twisty-player[data-td-fallback] {
 .lsllCaseCard:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(15,35,65,0.10); border-color: var(--color-blue-17);}
 .lsllCaseThumb { width: 54px; height: 54px; display: flex; align-items: center; justify-content: center;}
 .lsllCaseThumb svg { display: block; width: 100%; height: 100%;}
-.lsllCaseThumb .flatCubePlayer, .lsllCaseThumb twisty-player, .lsllCasePlayer { width: 100%; height: 100%; pointer-events: none;}
+.lsllCaseThumb twisty-player { width: 100%; height: 100%; pointer-events: none;}
 .lsllCaseMain { color: var(--color-ink); font-size: 16px; font-weight: bold; line-height: 1.2; text-align: center;}
 .lsllCaseSub { display: none; color: var(--color-neutral-02); font-size: 12px; line-height: 1.25; text-align: center; word-break: break-word;}
 .lsllFamilyCard, .formulaFamilyCard, .lsllStateCard, .lsllCaseCard, .zbllNameBtn { min-height: 100px; justify-content: center;}
@@ -589,7 +587,7 @@ twisty-player[data-td-fallback] {
 .caseStateCard:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(15,35,65,0.10); border-color: var(--color-blue-17);}
 .caseStateThumb { width: 100%; height: 132px; display: flex; align-items: center; justify-content: center; overflow: hidden;}
 .caseStateThumb.lsllStateThumb { width: 54px; height: 54px; margin: 0 auto; overflow: visible;}
-.caseStateThumb .flatCubePlayer, .caseStateThumb twisty-player, .caseStatePlayer { width: 100%; height: 100%; pointer-events: none;}
+.caseStateThumb twisty-player, .caseStatePlayer { width: 100%; height: 100%; pointer-events: none;}
 .caseStateThumbEmpty { color: var(--color-neutral-02); font-size: 13px;}
 .sq1TopBar { display: flex; justify-content: center; margin: 0 0 8px; }
 .sq1TopBtn { padding: 6px 14px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-ink); border-radius: 8px; font-weight: bold; cursor: pointer; }
@@ -608,7 +606,7 @@ twisty-player[data-td-fallback] {
 .formulaDetailLabel { color: var(--color-neutral-04); font-size: 12px; font-weight: bold; letter-spacing: 1px; margin-bottom: 6px;}
 .formulaDetailAlg { padding: 14px 16px; background: var(--color-blue-01); border: 1px solid var(--color-blue-15); border-radius: 10px; color: var(--color-ink); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 18px; font-weight: 700; line-height: 1.45; user-select: text; word-break: break-word;}
 .formulaDetailViewer { height: 300px; display: flex; align-items: flex-start; justify-content: center; margin-top: 14px; overflow: hidden;}
-.formulaDetailViewer .flatCubePlayer, .formulaDetailViewer twisty-player, .formulaDetailPlayer { width: 320px; max-width: 100%; height: 300px; flex: none;}
+.formulaDetailViewer twisty-player, .formulaDetailPlayer { width: 320px; max-width: 100%; height: 300px; flex: none;}
 
 /* LSLL 两步：ZBLL 名称网格（点击名称跳到 ZB 分类） */
 .zbllNameGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;}
@@ -639,11 +637,9 @@ twisty-player[data-td-fallback] {
 .formulaItem { background: var(--color-surface); padding: 15px; margin-bottom: 10px; border-radius: 10px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
 .formulaItem:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 .formulaItem b { color: var(--color-ink); display: inline-block; min-width: 80px; margin-right: 4px;}
-.formulaMoreBtn { display: block; width: 100%; margin: 4px 0 18px; padding: 12px; border: 1px dashed var(--color-blue-17); border-radius: 10px; background: var(--color-blue-01); color: var(--color-accent); font-size: 14px; font-weight: bold; cursor: pointer;}
-.formulaMoreBtn:hover { background: var(--color-blue-07);}
 .twistContainer { margin-top: 10px; height: 200px; display: flex; justify-content: center; align-items: flex-start; overflow: hidden;}
 .twistContainer:empty { display: none;}
-.twistContainer .flatCubePlayer, .twistContainer twisty-player { width: 240px; max-width: 100%; height: 200px; flex: none;}
+.twistContainer twisty-player { width: 240px; max-width: 100%; height: 200px; flex: none;}
 .twistUnsupported { align-self: center; color: #8a6d3b; background: var(--color-amber-01); border: 1px solid #f0d9a8; border-radius: 8px; padding: 12px 16px; font-size: 14px;}
 
 @media (max-width: 768px) {

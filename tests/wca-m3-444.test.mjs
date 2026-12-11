@@ -54,7 +54,7 @@ test("4x4 provider：优先使用三子阶段求解器", async () => {
     assert.equal(provider.meta.maxLength, 12);
 });
 
-test("4x4 provider：求解器和 20k 池都失败时交给 cubing.js 降级", async () => {
+test("4x4 provider：求解器和 10k 池都失败时交给 cubing.js 降级", async () => {
     const provider = createFourByFourProvider({
         pool: createPool([]),
         firstPool: createPool([]),

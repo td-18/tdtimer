@@ -3,8 +3,10 @@
 ## 技术栈
 
 - 纯静态站点：入口 HTML + `tokens.css` + `styles.css` + 原生 ES Module，无打包、无构建。
-- 部署：Cloudflare Pages，推送即上线。
-- 外部能力：cubing.js 通过 CDN 提供部分打乱兜底、公式 3D 和 SQ1 状态计算；
+- 部署：GitHub Pages（推送到 GitHub `main` 后自动构建）；另有 Cloudflare Worker
+  `tdtimer-gitee` 作为备用入口。
+- 外部能力：cubing.js 通过 CDN 提供盲拧随机朝向打乱、部分项目兜底、公式 3D
+  和 SQ1 状态计算；
   打乱和 3D 加载均有 5 秒超时，公式 3D 失败时降级为平面图。
 - 目标环境：手机 Chrome / Safari，触控优先；桌面可用。
 - 测试：Node 内置 `node --test`，不安装额外测试框架。
@@ -41,6 +43,9 @@ data/
   zbll-codes.js       ZBLL 编码表数据
   arch-map.js         「架构与依赖」数据快照，由 tools/build-arch-map.mjs 生成
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
+  333-reference-pdb/  参考口径三张投影表（角排列+朝向 88,179,840；双六棱+朝向各 42,577,920）
+  333-symmetry-pdb/   对称压缩角表（位图 + 4-bit 距离 + manifest / SHA-256）
+  scramble-pools/     四阶 200 条首把池与 10,000 条故障兜底池
 src/
   timer-entry.js      计时页装配
   competition-entry.js 模拟比赛页装配
@@ -74,6 +79,7 @@ src/
   zbll/main.js        ZBLL 页面装配：出码工具、编码原因与编码表
   bld/letterScheme.js 盲拧彳亍编码：位置字母表、循环编码与练习出题
   bld/formulas.js     盲拧基础公式数据
+  bld/commFormulas.js 三循环公式库：CubeRoot 角 378 / 棱 440 条目转换
   bld-entry.js        盲拧页装配：编码表、编码练习与公式块
   archMap.js          架构与依赖页装配：导图、模块依赖与统计
   cubeThumb.js        平面缩略图、六面展开图与贴纸模拟
@@ -91,6 +97,7 @@ src/
     cases.js          公式与状态互转
     llcases.js        顶层状态类别（OLL / PLL / COLL / ELL）
     selftest.js       solver.html 自检
+    optimal/          HTM 最优搜索、分层下界与参考 / 对称 PDB（实验工具）
   hardware/           蓝牙设备（M1：GAN 计时器 + GAN 魔方）
     transport.js      Web Bluetooth 封装：请求 / 连接 / 订阅 / 写队列
     profiles.js       设备画像：服务、特征、编解码器工厂、初始命令
@@ -105,7 +112,6 @@ src/
 tests/                node:test 纯逻辑测试
 tools/                本地静态服务器、数据抓取、浏览器冒烟页
   build-arch-map.mjs    生成 data/arch-map.js 架构导图快照
-  worker/               云端 API（暂缓，不参与前端构建）
 docs/                 项目文档与 AI 文档库
 ```
 
@@ -159,7 +165,7 @@ docs/                 项目文档与 AI 文档库
   DNF 时平均记为 DNF。第 5 次后按钮改为「完成本轮」。
 - 历史：完整 5 次轮次写入独立 key `td_competition_3x3x3`，最多保留 30 轮，
   只含日期、计时方式、5 次 `{time, penalty}` 和重算后的平均；不写入
-  `td_records_*`，不影响计时页统计。设置页显示最近 10 轮。
+  `td_records_*`，不影响计时页统计。比赛页历史区显示最近 10 轮。
 - 平面图：「核对打乱」是带下划线的文字按钮，默认隐藏六面展开图；点击后才
   用 `flatCubeView` 渲染当前打乱。界面与纯逻辑分别在 `competition.js`、
   `competitionModel.js`，后者由 `tests/competition-model.test.mjs` 覆盖。
@@ -227,6 +233,10 @@ docs/                 项目文档与 AI 文档库
   cubing.js 加载中或失败时显示平面角块图标作为降级。
 - 角块识别逻辑与渲染在 `src/cornerRecognitionTraining.js`，纯函数部分由
   `tests/corner-recognition.test.mjs` 覆盖。
+- “双面 ZBLL 训练”在 `src/dualZbllTraining.js`：一把打乱同时安装顶层与底层
+  各一个 ZBLL case，进入即待命，支持按单个状态 / 整条打乱计时或只看公式；
+  成绩写入独立的 `td_dualzbll_*` 键，不写 `td_records_*`；DNF 和偏慢 case
+  会提高出题权重。
 
 ### 盲拧
 

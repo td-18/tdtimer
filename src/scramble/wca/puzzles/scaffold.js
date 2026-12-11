@@ -1,9 +1,8 @@
-// 架构占位 provider（M1）
+// 预留 provider 模板
 //
-// Clock / Square-1 / Megaminx 在 M1 只接通 provider 契约：
+// 当前没有注册的占位项目；本文件保留给测试和未来预留项目：
 // - capabilities / init 能报告 scaffold 状态
 // - generate 明确返回 DELEGATE_LEGACY，由主线程 client 回退到 legacy
-// 真正的随机状态求解器分别在 M2 / M2 / M4 替换本文件。
 
 import { createCodedError, ERROR_CODES } from "../protocol.js";
 

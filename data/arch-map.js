@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-11",
     "srcCount": 119,
-    "srcLoc": 23283,
+    "srcLoc": 23282,
     "testCount": 70,
     "guardCount": 19,
     "lockDeps": 138
@@ -1654,7 +1654,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/mac.js",
-      "size": 4052,
+      "size": 4032,
       "out": [
         "src/storage.js"
       ],
@@ -1770,7 +1770,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble.js",
-      "size": 9977,
+      "size": 9990,
       "out": [
         "src/state.js",
         "src/scramble/wca/index.js",
@@ -1831,7 +1831,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/providers.js",
-      "size": 1131,
+      "size": 1147,
       "out": [],
       "inDegree": 2
     },
@@ -2037,7 +2037,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/index.js",
-      "size": 5562,
+      "size": 5528,
       "out": [
         "src/scramble/wca/providers.js",
         "src/scramble/wca/puzzles/333/provider.js",
@@ -2105,7 +2105,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/scaffold.js",
-      "size": 890,
+      "size": 829,
       "out": [
         "src/scramble/wca/protocol.js"
       ],
@@ -2173,7 +2173,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/worker.js",
-      "size": 10282,
+      "size": 10288,
       "out": [
         "src/scramble/wca/protocol.js",
         "src/scramble/wca/events.js",

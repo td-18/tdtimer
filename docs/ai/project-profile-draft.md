@@ -1,6 +1,7 @@
 # TDtimer — 项目档案（Linux 侧）
 
-> 本文件是 AI 资料库「项目/tdtimer.md」的 Linux 迁移草稿。硬盘回来后与
+> 历史草稿：本文件是 AI 资料库「项目/tdtimer.md」的 Linux 迁移草稿，尚未合并；
+> 当前权威信息见仓库 `AGENTS.md` 和资料库的项目档案。硬盘回来后与
 > Windows 版 `ai-docs/项目/tdtimer.md` 合并，冲突以双方最新时间戳为准。
 > 通用规则见资料库 `preferences.md` / `workflow.md`；项目硬性约束以仓库
 > `AGENTS.md` 为唯一入口，此处只记事实与位置。

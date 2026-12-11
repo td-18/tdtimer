@@ -1,5 +1,8 @@
 # 打乱 provider 按需加载 + 预取重排
 
+> 历史记录：该分支设计已合并到 `main`，以下数字与状态为当时口径；当前实现见
+> `architecture.md` 与 `src/scramble/wca/`。
+
 分支：`feat/lazy-providers-prefetch`（基于 `main`，不改动 `main`）
 目的：首条打乱不再为「没在玩的项目」付下载成本；下一把打乱的预取挪到计时期间。
 

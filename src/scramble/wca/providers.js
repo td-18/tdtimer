@@ -6,7 +6,7 @@
 //     generate({ event, count, options, onProgress }) => Promise<string[]> | string[],
 //     meta?: object,
 //   }
-// 目前这里为空，worker 会按 events.js 的 local 状态回退到 legacy。
+// provider 由 puzzles/index.js 按项目注册；未注册的项目由 worker 回退到 legacy。
 
 const providers = new Map();
 

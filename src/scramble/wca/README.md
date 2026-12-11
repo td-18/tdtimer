@@ -44,7 +44,7 @@ cubing.js 的事件 id 和 WCA 记法不完全一致，适配层已经处理：
 
 > 计时器 UI 的 `state.js` 现在覆盖 WCA 全部 17 个官方项目，下拉菜单由 `ui.js`
 > 动态生成，分组为：N阶、三阶变体、盲拧、异形。每个项目通过 `local` 字段指定本地 worker id：
-> 333、222、555、666、777、clock、sq1、minx、pyra、skewb；
+> 333、222、444、555、666、777、clock、sq1、minx、pyra、skewb；
 > 333OH / FMC 复用 333 本地生成器，盲拧项目保留 legacy 随机朝向。
 > Pyraminx 的本地 provider 是 `pyra`，cubing.js 的 legacy id 是 `pyram`。
 
@@ -285,9 +285,9 @@ median 0.03 ms、p95 0.06 ms、cachedChunks 10、heap 15 MB、RSS 59.2 MB；
 条件：`next()` 会重新拉取 no-store manifest 和命中分片，独立页面无法完全复用
 同一池实例的状态。最新 10,000 条全模型发布校验用时 30.68 s。
 
-运行时替换层本轮 28.5 KB 包含 `provider.js`、`pool.js`、`pool-format.js`、
-`alphabet.js` 与共享 `rng.js`；其中 `pool.js` 18.1 KB。旧“四文件 19.0 KB”
-漏计了约 2.8 KB 的 `rng.js`，本轮失败队列、缓存补验和可注入洗牌源又增加了体积。
+运行时替换层约 31.9 KB，包含 `provider.js`、`pool.js`、`pool-format.js`、
+`alphabet.js` 与共享 `rng.js`；其中 `pool.js` 约 20.6 KB。旧“四文件 19.0 KB”
+漏计了约 2.8 KB 的 `rng.js`，失败队列、缓存补验和可注入洗牌源又增加了体积。
 每步 6-bit 位打包已否决，因为 gzip 后体积反而增加 10.5%。
 
 ### 5x5 / 6x6 / 7x7

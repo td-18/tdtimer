@@ -53,7 +53,8 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
 - 来源：https://github.com/cubing/cubing.js
 - 许可：MPL-2.0 OR GPL-3.0-or-later
 - 使用方式：
-  - `index.html` 和 `src/scramble.js` 从 `https://cdn.cubing.net/v0/` 动态加载；
+  - `src/scramble.js`、`src/competitionScramble.js`、`src/twistyView.js`、
+    `src/sq1Thumb.js` 从 `https://cdn.cubing.net/v0/` 按需动态加载；
   - M5 离线打包如果内置 cubing.js，需要保留其许可证和版权声明，
     并按所选许可履行源码提供义务。
 - 说明：本项目整体选择 GPLv3，与 cubing.js 的 GPL-3.0-or-later 选项兼容。
@@ -70,8 +71,9 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
 - 来源：https://github.com/cubing/icons / https://icons.cubing.net
 - 版权：Copyright (c) 2015 Devin Corr-Robinett
 - 许可：MIT
-- 使用方式：`index.html` 从 `https://cdn.cubing.net/v0/css/@cubing/icons/css`
-  加载图标字体；公式库顶部切换按钮和项目选择卡片使用其中的
+- 使用方式：`src/twistyView.js` 在首次加载 3D 时从
+  `https://cdn.cubing.net/v0/css/@cubing/icons/css` 加载图标字体；公式库顶部
+  切换按钮和项目选择卡片使用其中的
   WCA 官方比赛项目平面图标（`event-333`、`event-222` 等）。
 - 说明：该图标集与 WCA 官网使用的项目图标一致。MIT 许可允许随项目分发；
   如果后续改为离线内置，需要保留上述版权与许可声明。

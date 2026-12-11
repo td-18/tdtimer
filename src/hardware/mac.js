@@ -1,8 +1,8 @@
 // 设备 MAC 处理
 //
 // Web Bluetooth 不暴露适配器 MAC，而 GAN Gen2-4 的密钥需要 MAC 参与派生。
-// M1 只做手输（照魔方卡片 / 官方 App 里的地址），并缓存到 localStorage，
-// 下次连接同一设备名时自动带出；广播包反推留到 M2。
+// 解析顺序：手输 > 广播包 > 设备名 > localStorage 缓存；首次解码成功后写缓存，
+// 下次连接同一设备时自动带出。
 
 import { safeLS } from "../storage.js";
 

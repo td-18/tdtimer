@@ -18,6 +18,18 @@
 | `preferences.md` | 已迁移到资料库，仅保留入口 |
 | `workflow.md` | 已迁移到资料库，仅保留入口 |
 
+### 历史 / 归档
+
+以下文件保留为历史记录，不代表当前实现；当前事实以 `AGENTS.md`、
+`architecture.md` 和代码为准。
+
+| 文件 | 说明 |
+| --- | --- |
+| `lazy-providers.md` | 打乱 provider 按需加载的分支设计记录，已合并到 `main` |
+| `linux-migration-log.md` | 2026-12-06 Linux 迁移日志，测试数量为当时口径 |
+| `windows-backfill.md` | 2026-12-06 硬盘盘点与补全记录 |
+| `project-profile-draft.md` | Linux 迁移草稿，未合并；权威信息见 `AGENTS.md` |
+
 公式缩略图和分类细节见 [`../formula-thumbnails.md`](../formula-thumbnails.md)。
 三阶 HTM 最优搜索的实验数据见
 [`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。

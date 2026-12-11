@@ -9,8 +9,8 @@
 ## 一句话
 
 现状是纯静态、无构建的 WCA 魔方计时器（HTML + CSS + 原生 ES Module），
-部署在 Cloudflare Pages。用户是唯一决策者，AI 每次改完自动本地提交、
-不自动推送，推送与回退需用户确认。
+部署在 GitHub Pages；另有 Cloudflare Worker `tdtimer-gitee` 作为备用入口。
+用户是唯一决策者，AI 每次改完自动本地提交、不自动推送，推送与回退需用户确认。
 ## 仓库与线上入口
 
 - Gitee 仓库：https://gitee.com/td-18/tdtimer.git

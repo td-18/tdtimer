@@ -13,7 +13,7 @@ let loading = null;
 // 打乱请求序号：切换魔方/连点 next 时丢弃过期结果
 let genToken = 0;
 
-// 333 / 222 / Pyraminx / Skewb 由本地 worker 生成，其余项目走 cubing.js。
+// state.pList 带 local 字段的项目由本地 worker 生成，其余（盲拧类）走 cubing.js。
 const localPrefetch = new Map();
 const localPrefetchPromises = new Map();
 
@@ -223,7 +223,7 @@ export async function genScr() {
     const puzzleKey = puzzle.puzzle || puzzle.key;
     const legacyEventId = puzzle.legacyEventId || puzzle.eventId;
 
-    // 333 / 222 / Pyraminx / Skewb 优先用本地 worker；失败再落到 cubing.js / 本地兜底。
+    // 带 local 字段的项目优先用本地 worker；失败再落到 cubing.js / 本地兜底。
     if (getLocalEventId(puzzle)) {
         $("scrambleText").textContent = "生成中...";
         $("warnMsg").style.display = "none";

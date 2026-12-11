@@ -68,7 +68,7 @@ export function createFourByFourProvider(options = {}) {
                 .then(() => firstPool.next())
                 .then((text) => String(text || "").trim())
                 .catch((error) => {
-                    log.warn("[4x4 首把池] 读取失败，改走求解器或 20k 池", error);
+                    log.warn("[4x4 首把池] 读取失败，改走求解器或 10k 池", error);
                     return "";
                 })
                 .then((text) => {

@@ -951,3 +951,16 @@
   `src/competitionModel.js`、`src/competitionScramble.js`、`index.html`、
   `styles.css`、`knip-entry.mjs`、`tests/competition-model.test.mjs`、
   `docs/ai/pages.md`、`docs/ai/architecture.md`、`README.md`、`data/arch-map.js`。
+
+## 2026-12-11 四阶池生成默认参数对齐当前实现
+
+- 状态：已采纳（替代 2026-12-01「四阶池细粒度静态任务与最终性能口径」中的默认参数）
+- 背景：该决策记录的默认 `--task-size 250`、`workers = min(12, ...)` 已与当前代码不一致；
+  代码实际默认是 `--task-size 100`、`workers = min(8, availableParallelism())`，
+  标准池为 10,000 条。
+- 决定：以当前代码为准，生成默认 `pool-size 10000`、`chunk-size 1000`、
+  `task-size 100`、`workers = min(8, availableParallelism(), taskCount)`；
+  历史实验需要其他参数时显式传入。
+- 影响：不改变 TD44 v1 格式和运行时；旧决策保留为历史记录，不再作为默认参数依据。
+- 相关文件：`tools/generate-444-pool.mjs`、
+  `src/scramble/wca/puzzles/444/README.md`、`docs/ai/architecture.md`。

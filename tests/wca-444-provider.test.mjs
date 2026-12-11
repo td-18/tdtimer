@@ -1,4 +1,4 @@
-// 4x4 provider 混合路径测试：首把池只在求解器未就绪时使用，失败回退 20k 池。
+// 4x4 provider 混合路径测试：首把池只在求解器未就绪时使用，失败回退 10k 池。
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -103,7 +103,7 @@ test("一批多条时只让第一条读首把池", async () => {
     assert.equal(solver.generateCalls, 1);
 });
 
-test("求解器失败时回退 20k 池", async () => {
+test("求解器失败时回退 10k 池", async () => {
     const solver = createFakeSolver({ ready: true, fail: true });
     const { provider, pool } = createProvider({ solver });
     const scrambles = await provider.generate({ count: 1 });
@@ -122,7 +122,7 @@ test("首把池失败时继续走求解器", async () => {
     assert.equal(solver.generateCalls, 1);
 });
 
-test("首把池与求解器都失败时回退 20k 池", async () => {
+test("首把池与求解器都失败时回退 10k 池", async () => {
     const firstPool = createFakePool([]);
     const solver = createFakeSolver({ fail: true });
     const { provider, pool } = createProvider({ firstPool, solver });

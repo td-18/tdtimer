@@ -15,7 +15,7 @@
 // 第三个元素：twist = 角块带扭角，flip = 棱块带翻棱，空串 = 纯块三循环。
 
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyAlgToFacelets, SOLVED_FACELETS } from "../src/cubeThumb.js";
 import {
@@ -253,7 +253,7 @@ async function main() {
                 continue;
             }
             let letters;
-            let extra = "";
+            let extra;
             try {
                 const derived = deriveLetters(alg, set);
                 letters = derived.letters;

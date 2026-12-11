@@ -10,7 +10,6 @@ import { SOLVED_FACELETS, applyAlgToFacelets } from "../src/cubeThumb.js";
 const CORNERS = CORNER_DEFS.map((d) => d.name);
 const EDGES = EDGE_DEFS.map((d) => d.name);
 // 彳亍字母（与 formulas.js 头注释一致）
-const CORNER_LETTER = { URF: "J", UFL: "A", ULB: "D", UBR: "G", DFR: "X", DLF: "W", DBL: "O", DRB: "R" };
 const EDGE_LETTER = { UR: "G", UF: "A", UL: "C", UB: "E", DR: "O", DF: "I", DL: "K", DB: "M", FR: "Q", FL: "S", BL: "W", BR: "Y" };
 
 const TOKEN_RE = /^(R|L|U|D|F|B|M|E|S)(2|')?$/;

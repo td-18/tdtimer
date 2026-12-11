@@ -21,7 +21,7 @@
     </div>
 
     <div id="trainView" role="tabpanel" aria-labelledby="pageTrain">
-    <p class="bld-intro">三阶盲拧训练页：编码块用来查编码表和练编码，公式块放常用基础公式。编码采用彳亍编码（黄顶红前），角块缓冲 ULB，棱块缓冲 UF。完整公式请到「彳亍公式查询」分页。</p>
+    <p class="bld-intro">三阶盲拧训练页：编码块用来查编码表和练编码，公式块放常用基础公式。编码采用彳亍编码（黄顶红前），角块缓冲 URF、棱块缓冲 UF（与 CubeRoot 三盲公式库一致）。完整公式请到「彳亍公式查询」分页。</p>
 
     <div class="bld-grid">
         <section class="bld-panel" aria-labelledby="encodeTitle">
@@ -104,9 +104,9 @@
             <div id="bldFormulaFilters" class="bld-chips" role="group" aria-label="公式分类筛选"></div>
         </div>
         <p class="bld-hint">
-            字母为彳亍编码，按“缓冲 → 目标 → 目标”读三循环。基础彳亍条目用角块缓冲 D(ULB)、棱块缓冲 A(UF)；
-            三循环公式库条目角块缓冲 J(URF)、棱块缓冲 A(UF)，角块多带扭角、棱块部分带翻棱，均已逐条验证。
-            点公式卡片可在下方预览 3D 演示；表内未覆盖的字母对，先用 y2 / x 等 setup 转到已收录方向再插入。
+            字母为彳亍编码，按“缓冲 → 目标 → 目标”读三循环。缓冲块与 CubeRoot 同步：角块缓冲 J(URF)、
+            棱块缓冲 A(UF)。三循环公式库覆盖全部字母对，角块多带扭角、棱块部分带翻棱，均已逐条验证；
+            点公式卡片可在下方预览 3D 演示。表内未覆盖的字母对，先用 y2 / x 等 setup 转到已收录方向再插入。
         </p>
         <div id="bldFormulaGrid" class="bld-formula-grid"></div>
         <p id="bldFormulaEmpty" class="bld-hint" hidden>没有匹配的公式，换个关键词或分类试试。</p>

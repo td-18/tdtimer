@@ -1,8 +1,8 @@
 // 三阶盲拧彳亍编码（黄顶红前）：位置 → 字母、循环编码与练习出题。
 //
-// 字母表来自常见彳亍编码约定：角块缓冲 ULB、棱块缓冲 UF，U 面用黄色、
-// F 面用红色；角块与棱块各自独立使用同一套 A–Z（去掉 U、V）。
-// 这里只处理排列循环，翻角 / 翻棱由单独公式处理。
+// 字母表来自常见彳亍编码约定：棱块缓冲 UF、角块缓冲 URF（与 CubeRoot 三盲
+// 公式库一致），U 面用黄色、F 面用红色；角块与棱块各自独立使用同一套
+// A–Z（去掉 U、V）。这里只处理排列循环，翻角 / 翻棱由单独公式处理。
 
 export const FACE_ORDER = Object.freeze(["U", "R", "F", "D", "L", "B"]);
 
@@ -68,7 +68,7 @@ export const EDGE_DEFS = Object.freeze([
     { name: "BR", faces: ["B", "R"], letters: { B: "Y", R: "Z" } },
 ]);
 
-export const CORNER_BUFFER_FACELET = CORNER_FACELET_MAP[2][0];
+export const CORNER_BUFFER_FACELET = CORNER_FACELET_MAP[0][0]; // URF 的 U 面贴纸，字母 J（与 CubeRoot 一致）
 export const EDGE_BUFFER_FACELET = EDGE_FACELET_MAP[1][0];
 
 function faceOfFacelet(index) {

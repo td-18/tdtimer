@@ -23,8 +23,8 @@ function lettersOf(faceletLetters) {
     return faceletLetters.filter(Boolean).sort();
 }
 
-test("彳亍缓冲贴纸：角块 D、棱块 A", () => {
-    assert.equal(CORNER_LETTER_BY_FACELET[CORNER_BUFFER_FACELET], "D");
+test("彳亍缓冲贴纸：角块 J、棱块 A（与 CubeRoot 同步）", () => {
+    assert.equal(CORNER_LETTER_BY_FACELET[CORNER_BUFFER_FACELET], "J");
     assert.equal(EDGE_LETTER_BY_FACELET[EDGE_BUFFER_FACELET], "A");
 });
 
@@ -45,13 +45,13 @@ test("复原状态的编码为空且无奇偶", () => {
     assert.equal(memo.parity, false);
 });
 
-test("三循环编码：角块 AJ、棱块 GC", () => {
+test("三循环编码：角块 DA、棱块 GC", () => {
     const state = createSolvedState();
     state.cp = [2, 0, 1, 3, 4, 5, 6, 7];
     state.ep = [2, 0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11];
     const memo = computeMemo(state);
-    assert.equal(memo.corner.letters, "AJ");
-    assert.deepEqual(memo.corner.cycles, [["A", "J"]]);
+    assert.equal(memo.corner.letters, "DA");
+    assert.deepEqual(memo.corner.cycles, [["D", "A"]]);
     assert.equal(memo.edge.letters, "GC");
     assert.deepEqual(memo.edge.cycles, [["G", "C"]]);
     assert.equal(memo.parity, false);
@@ -69,13 +69,13 @@ test("随机练习状态合法：角棱奇偶一致且不是复原态", () => {
 
 test("缓冲区已复原时，破循环从新循环首字母开始", () => {
     const state = createSolvedState();
-    // 角块 0 → 3 → 1 → 0，缓冲位 2 保持复原。
+    // 角块 0 → 3 → 1 → 0，缓冲位 0（URF）保持复原。
     state.cp = [3, 0, 2, 1, 4, 5, 6, 7];
     // 棱块做同样奇偶的 3 循环 0 → 3 → 1 → 0，缓冲位 1 改到 2 保持合法。
     state.ep = [3, 2, 1, 0, 4, 5, 6, 7, 8, 9, 10, 11];
     const memo = computeMemo(state);
-    assert.equal(memo.corner.letters, "JGA");
-    assert.deepEqual(memo.corner.cycles, [["J", "G", "A"]]);
+    assert.equal(memo.corner.letters, "GA");
+    assert.deepEqual(memo.corner.cycles, [["G", "A"]]);
 });
 
 test("随机状态的编码只包含字母，且循环可复原", () => {

@@ -106,8 +106,8 @@ function renderScheme() {
         label: isCorner ? "角块彳亍编码表" : "棱块彳亍编码表",
     });
     legend.textContent = isCorner
-        ? "角块缓冲 ULB，U 面缓冲贴纸字母 D；棱块缓冲 UF，U 面缓冲贴纸字母 A。"
-        : "棱块缓冲 UF，U 面缓冲贴纸字母 A；角块缓冲 ULB，U 面缓冲贴纸字母 D。";
+        ? "角块缓冲 URF，U 面缓冲贴纸字母 J；棱块缓冲 UF，U 面缓冲贴纸字母 A。"
+        : "棱块缓冲 UF，U 面缓冲贴纸字母 A；角块缓冲 URF，U 面缓冲贴纸字母 J。";
 }
 
 function setSchemeMode(mode) {
@@ -252,7 +252,6 @@ function formulaCardHTML(item) {
                 <span class="bld-tag">${item.tag}</span>
             </div>
             <code class="bld-alg">${item.alg}</code>
-            <p class="bld-hint">${item.note}</p>
             <div class="bld-formula-foot">
                 ${item.comm ? `<code class="bld-comm">${item.comm}</code>` : ""}
                 <button type="button" class="bld-copy" data-copy="${item.id}">复制</button>

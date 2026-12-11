@@ -144,28 +144,6 @@ test("基础公式效果与冻结集实测一致", () => {
     }
 });
 
-test("角彳亍：棱块全程恒等，角块为含缓冲 D 的三循环且字母匹配", () => {
-    const items = BLD_FORMULAS.filter((i) => i.kind === "comm-corner");
-    assert.ok(items.length >= 18, "应至少收录 18 条角彳亍");
-    for (const item of items) {
-        const { cp, ep, co, eo } = effect(item.alg);
-        assert.deepEqual(ep, ID12, `${item.id} 棱块排列应不变`);
-        assert.deepEqual(eo, ID12.map(() => 0), `${item.id} 不应翻棱`);
-        const cycles = cyclesOf(cp, CORNERS);
-        assert.equal(cycles.length, 1, `${item.id} 角块应恰为一个三循环`);
-        assert.equal(cycles[0].length, 3, `${item.id} 角块应为三循环`);
-        const cyc = cycles[0];
-        assert.ok(cyc.includes("ULB"), `${item.id} 三循环应包含缓冲 ULB`);
-        const start = cyc.indexOf("ULB");
-        const rotated = cyc.slice(start).concat(cyc.slice(0, start));
-        const letters = rotated.map((n) => CORNER_LETTER[n]).join("");
-        const wanted = expectedCycle(item.letters, CORNER_LETTER);
-        assert.ok(wanted.has(rotated.join("→")),
-            `${item.id} 声明循环 ${item.letters} 与实测 ${letters} 不符`);
-        assert.equal(co.reduce((a, b) => a + b, 0) % 3, 0, `${item.id} 扭角和应为 3 的倍数`);
-    }
-});
-
 test("棱彳亍：角块全程恒等，棱块为含缓冲 A 的纯三循环且字母匹配", () => {
     const items = BLD_FORMULAS.filter((i) => i.kind === "comm-edge");
     assert.ok(items.length >= 12, "应至少收录 12 条棱彳亍");

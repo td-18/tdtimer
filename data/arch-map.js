@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-11",
     "srcCount": 119,
-    "srcLoc": 23290,
+    "srcLoc": 23289,
     "testCount": 70,
     "guardCount": 19,
     "lockDeps": 138
@@ -1586,7 +1586,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 38211,
+      "size": 38195,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",

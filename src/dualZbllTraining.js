@@ -13,7 +13,7 @@ import { applyAlgToFacelets, cubeNetSVG, cubeThumbSVG, SOLVED_FACELETS } from ".
 import { invertAlg } from "./algInverse.js";
 import { settleWithin } from "./loadGuard.js";
 import { safeLS } from "./storage.js";
-import { effectiveTimeMs, PENALTY_DNF, PENALTY_PLUS2 } from "./stats.js";
+import { HOLD_MS, effectiveTimeMs, PENALTY_DNF, PENALTY_PLUS2 } from "./stats.js";
 
 // 54 贴纸（u r f d l b）中属于 U / D / E 层的位置。
 // 侧面上排属于 U 层，下排属于 D 层，中排是 E 层。
@@ -462,7 +462,6 @@ export function initDualZbllTrainingUI() {
     // 整次训练的累计，结算只在整个训练结束时给。
     const session = { scrambles: 0, questions: 0 };
     // 与主计时器一致的启动规则：按住 0.48s 进入可开始状态，松开才开始。
-    const HOLD_MS = 480;
     // idle（待命）→ ready（按住）→ go（可松开开始）→ running
     let phase = "idle";
 

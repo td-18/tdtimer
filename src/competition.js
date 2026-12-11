@@ -13,6 +13,7 @@ import {
     normalizeCompetitionHistory,
     parseCompetitionTime,
 } from "./competitionModel.js";
+import { HOLD_MS, OBSERVE_MS, OBSERVE_DNF_MS } from "./stats.js";
 
 const HISTORY_KEY = "td_competition_3x3x3";
 const MODE_OFFLINE = "offline";
@@ -21,9 +22,7 @@ const MODE_LABELS = {
     [MODE_OFFLINE]: "线下计时器",
     [MODE_ONLINE]: "网站在线计时",
 };
-const HOLD_MS = 480;
-const OBSERVE_MS = 15000;
-const OBSERVE_DNF_MS = 17000;
+
 const PUZZLE = pList.find((item) => item.key === "3x3x3") || pList[0];
 const PUZZLE_KEY = PUZZLE.puzzle || PUZZLE.key;
 

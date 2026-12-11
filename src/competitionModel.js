@@ -1,15 +1,14 @@
 // 模拟比赛纯逻辑：时间解析 / 格式化、WCA ao5、最好最差标记、历史归一化。
+import { effectiveTimeMs, calcWcaAverage, PENALTY_DNF, PENALTY_PLUS2 } from "./stats.js";
+
 export const COMPETITION_ATTEMPTS = 5;
 export const COMPETITION_HISTORY_LIMIT = 30;
 
-const PENALTIES = new Set(["", "+2", "DNF"]);
+const PENALTIES = new Set(["", PENALTY_PLUS2, PENALTY_DNF]);
 
 export function effectiveAttemptMs(attempt) {
     if (!attempt) return null;
-    if (attempt.penalty === "DNF") return Infinity;
-    const time = Number(attempt.time);
-    if (!Number.isFinite(time) || time < 0) return null;
-    return time + (attempt.penalty === "+2" ? 2000 : 0);
+    return effectiveTimeMs(attempt.time, attempt.penalty);
 }
 
 // 显示到厘秒；超过一分钟显示 m:ss.xx，避免成绩卡出现 83.45 这种长秒数。
@@ -57,11 +56,7 @@ export function parseCompetitionTime(text) {
 export function calcCompetitionAverage(attempts) {
     if (!Array.isArray(attempts) || attempts.length < COMPETITION_ATTEMPTS) return null;
     const values = attempts.slice(0, COMPETITION_ATTEMPTS).map(effectiveAttemptMs);
-    if (values.some((value) => value === null)) return null;
-    const dnfCount = values.filter((value) => value === Infinity).length;
-    if (dnfCount >= 2) return null;
-    values.sort((a, b) => a - b);
-    return values.slice(1, -1).reduce((sum, value) => sum + value, 0) / (COMPETITION_ATTEMPTS - 2);
+    return calcWcaAverage(values, COMPETITION_ATTEMPTS);
 }
 
 // 最快取第一个最小值，最慢取最后一个最大值；只有一个成绩时不重复标记。
@@ -87,7 +82,7 @@ export function competitionHighlights(attempts) {
 function normalizeAttempt(raw) {
     if (!raw || typeof raw !== "object") return null;
     const penalty = PENALTIES.has(raw.penalty) ? raw.penalty : "";
-    if (penalty === "DNF") return { time: 0, penalty: "DNF" };
+    if (penalty === PENALTY_DNF) return { time: 0, penalty: PENALTY_DNF };
     const time = Number(raw.time);
     if (!Number.isFinite(time) || time <= 0) return null;
     return { time: Math.round(time), penalty };

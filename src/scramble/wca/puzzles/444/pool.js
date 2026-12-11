@@ -11,7 +11,6 @@ export const CHUNK_SIZE = 1000;
 export const CHUNK_COUNT = POOL_SIZE / CHUNK_SIZE;
 // 默认上限等于分片总数；裁剪在 await 完成后同步执行，因此缓存不会瞬时超过上限。
 // 整池 10 片原始字节约 459 KB，全部保留仍远低于反复解码产生的垃圾。
-export const DEFAULT_CACHE_LIMIT = CHUNK_COUNT;
 const DEFAULT_BASE_URL = new URL("../../../../../data/scramble-pools/444/", import.meta.url);
 const MANIFEST_RETRY_CALLS = 20;
 const MANIFEST_RETRY_MS = 60000;
@@ -111,7 +110,7 @@ export function createFourByFourPool(options = {}) {
     const fetchImpl = options.fetchImpl || globalThis.fetch;
     const maxCachedChunks = Number.isFinite(options.maxCachedChunks)
         ? Math.max(1, Math.floor(options.maxCachedChunks))
-        : DEFAULT_CACHE_LIMIT;
+        : CHUNK_COUNT;
     const loadShard = typeof options.loadShard === "function"
         ? options.loadShard
         : async (chunkIndex) => {

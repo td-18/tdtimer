@@ -7,6 +7,9 @@
 // 这里只实现块级乘法和坐标编解码；移动表/剪枝表见 tables.js，
 // 搜索见 search.js。
 
+import { permutationParity } from "../lib/perm.js";
+
+export { permutationParity };
 export const N_TWIST = 2187;
 export const N_FLIP = 2048;
 export const N_SLICE = 495;
@@ -396,16 +399,6 @@ export function cubesEqual(a, b) {
         if (a.ep[i] !== b.ep[i] || a.eo[i] !== b.eo[i]) return false;
     }
     return true;
-}
-
-export function permutationParity(arr) {
-    let parity = 0;
-    for (let i = 0; i < arr.length; i++) {
-        for (let j = i + 1; j < arr.length; j++) {
-            if (arr[i] > arr[j]) parity ^= 1;
-        }
-    }
-    return parity;
 }
 
 // 随机合法状态：角/棱排列各随机，朝向和修正，奇偶性不一致时交换两个棱。

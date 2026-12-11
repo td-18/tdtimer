@@ -1,11 +1,7 @@
 // 计时状态机：idle → readyCount(0.48s) → ready → running；支持 15s 观察
 import { state } from "./state.js";
 import { addRecord } from "./records.js";
-
-// 长按准备时间：原 0.8s 的 60%。
-const HOLD_MS = 480;
-const OBSERVE_MS = 15000;
-const OBSERVE_DNF_MS = 17000;
+import { HOLD_MS, OBSERVE_MS, OBSERVE_DNF_MS } from "./stats.js";
 
 export function initTimer(options = {}) {
     const onStart = typeof options.onStart === "function" ? options.onStart : null;

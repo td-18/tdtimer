@@ -4,6 +4,9 @@
 // 公式库一致），U 面用黄色、F 面用红色；角块与棱块各自独立使用同一套
 // A–Z（去掉 U、V）。这里只处理排列循环，翻角 / 翻棱由单独公式处理。
 
+import { permutationParity } from "../scramble/wca/puzzles/lib/perm.js";
+
+export { permutationParity };
 export const FACE_ORDER = Object.freeze(["U", "R", "F", "D", "L", "B"]);
 
 export const FACE_COLORS = Object.freeze({
@@ -111,16 +114,6 @@ export function createSolvedState() {
         ep: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
         eo: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     };
-}
-
-export function permutationParity(arr) {
-    let parity = 0;
-    for (let i = 0; i < arr.length; i++) {
-        for (let j = i + 1; j < arr.length; j++) {
-            if (arr[i] > arr[j]) parity ^= 1;
-        }
-    }
-    return parity;
 }
 
 function shuffled(items, random) {

@@ -1,7 +1,7 @@
 // 成绩记录：存取、列表渲染、详情弹窗
 import { state } from "./state.js";
 import { safeLS } from "./storage.js";
-import { renderStats } from "./stats.js";
+import { effectiveTimeMs, renderStats } from "./stats.js";
 
 let activeHistoryIdx = null;
 
@@ -74,9 +74,10 @@ export function renderHist() {
 
         const time = document.createElement("span");
         time.className = "history-time";
-        time.textContent = x.penalty === "DNF"
-            ? "DNF"
-            : ((x.time + (x.penalty === "+2" ? 2000 : 0)) / 1000).toFixed(2);
+        const effective = effectiveTimeMs(x.time, x.penalty);
+        time.textContent = effective === null
+            ? "—"
+            : (effective === Infinity ? "DNF" : (effective / 1000).toFixed(2));
 
         if (x.penalty) {
             const tag = document.createElement("span");

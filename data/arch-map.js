@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-11",
     "srcCount": 119,
-    "srcLoc": 23282,
+    "srcLoc": 23290,
     "testCount": 70,
     "guardCount": 19,
     "lockDeps": 138
@@ -133,7 +133,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "stats.js",
-            "note": "mo3 / aoN / 最佳成绩",
+            "note": "WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩与阈值",
             "kind": "timer",
             "children": null,
             "meta": {
@@ -1526,8 +1526,10 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/bld/letterScheme.js",
-      "size": 8690,
-      "out": [],
+      "size": 8555,
+      "out": [
+        "src/scramble/wca/puzzles/lib/perm.js"
+      ],
       "inDegree": 1
     },
     {
@@ -1540,20 +1542,23 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition.js",
-      "size": 26153,
+      "size": 26143,
       "out": [
         "src/state.js",
         "src/storage.js",
         "src/flatCubeView.js",
         "src/competitionScramble.js",
-        "src/competitionModel.js"
+        "src/competitionModel.js",
+        "src/stats.js"
       ],
       "inDegree": 1
     },
     {
       "file": "src/competitionModel.js",
-      "size": 4854,
-      "out": [],
+      "size": 4578,
+      "out": [
+        "src/stats.js"
+      ],
       "inDegree": 1
     },
     {
@@ -1581,12 +1586,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 38042,
+      "size": 38211,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
         "src/loadGuard.js",
-        "src/storage.js"
+        "src/storage.js",
+        "src/stats.js"
       ],
       "inDegree": 1
     },
@@ -1700,10 +1706,11 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/replay.js",
-      "size": 4188,
+      "size": 4118,
       "out": [
         "src/hardware/mac.js",
-        "src/hardware/profiles.js"
+        "src/hardware/profiles.js",
+        "src/hardware/transport.js"
       ],
       "inDegree": 0
     },
@@ -1721,7 +1728,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/hardware/transport.js",
       "size": 8583,
       "out": [],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/hardware/ui.js",
@@ -1760,7 +1767,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/records.js",
-      "size": 5684,
+      "size": 5764,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -1873,8 +1880,10 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/333/cubie.js",
-      "size": 11547,
-      "out": [],
+      "size": 11391,
+      "out": [
+        "src/scramble/wca/puzzles/lib/perm.js"
+      ],
       "inDegree": 20
     },
     {
@@ -1936,7 +1945,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/444/pool.js",
-      "size": 21060,
+      "size": 21004,
       "out": [
         "src/scramble/wca/rng.js",
         "src/scramble/wca/puzzles/444/alphabet.js",
@@ -2058,7 +2067,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/lib/perm.js",
       "size": 1417,
       "out": [],
-      "inDegree": 5
+      "inDegree": 7
     },
     {
       "file": "src/scramble/wca/puzzles/minx/provider.js",
@@ -2402,9 +2411,9 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/stats.js",
-      "size": 1744,
+      "size": 2949,
       "out": [],
-      "inDegree": 1
+      "inDegree": 5
     },
     {
       "file": "src/storage.js",
@@ -2428,10 +2437,11 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer.js",
-      "size": 7640,
+      "size": 7584,
       "out": [
         "src/state.js",
-        "src/records.js"
+        "src/records.js",
+        "src/stats.js"
       ],
       "inDegree": 2
     },
@@ -2522,6 +2532,10 @@ export const ARCH_MAP_DATA = {
       7
     ],
     [
+      "src/scramble/wca/puzzles/lib/perm.js",
+      7
+    ],
+    [
       "src/algInverse.js",
       5
     ],
@@ -2534,19 +2548,15 @@ export const ARCH_MAP_DATA = {
       5
     ],
     [
-      "src/scramble/wca/puzzles/lib/perm.js",
-      5
-    ],
-    [
       "src/solver/moveset.js",
       5
     ],
     [
-      "src/hardware/mac.js",
-      4
+      "src/stats.js",
+      5
     ],
     [
-      "src/loadGuard.js",
+      "src/hardware/mac.js",
       4
     ]
   ]

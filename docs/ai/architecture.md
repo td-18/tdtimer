@@ -62,7 +62,7 @@ src/
   lsllLoader.js       一步 LSLL 大类文件按需加载
   state.js            全局状态、17 个项目列表、常量、兜底公式
   storage.js          localStorage 安全读写（失败静默降级）
-  stats.js            mo3 / aoN / 最佳成绩计算
+  stats.js            WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩与计时阈值
   records.js          成绩存取、列表、详情、+2 / DNF / 删除
   timer.js            计时状态机、观察、触控 / 键盘输入
   ui.js               页签与项目下拉

@@ -1,27 +1,57 @@
-// 成绩计算：mo3 / ao5 / ao12 及历史最佳
-// 规则：mo3 去掉最好最差取中间；aoN 去掉最好最差取平均
-// DNF：mo3 有 DNF 即无效；aoN 允许 1 个 DNF（按最差剔除），2 个及以上无效
+// WCA 时间与成绩规则：+2 / DNF、mo3 / aoN、历史最佳，以及计时页与比赛页共用的阈值。
+// 规则：mo3 去掉最好最差取中间；aoN 去掉最好最差取平均。
+// DNF：mo3 有 DNF 即无效；aoN 允许 1 个 DNF（按最差剔除），2 个及以上无效。
+
+// 长按准备时间与观察窗口；计时页和模拟比赛共用同一组阈值。
+export const HOLD_MS = 480;
+export const OBSERVE_MS = 15000;
+export const OBSERVE_DNF_MS = 17000;
+
+export const PENALTY_PLUS2 = "+2";
+export const PENALTY_DNF = "DNF";
+
+const PLUS2_MS = 2000;
+
+// 返回罚时后的毫秒数；DNF 为 Infinity，非法时间返回 null。
+export function effectiveTimeMs(time, penalty) {
+    if (penalty === PENALTY_DNF) return Infinity;
+    const value = Number(time);
+    if (!Number.isFinite(value) || value < 0) return null;
+    return value + (penalty === PENALTY_PLUS2 ? PLUS2_MS : 0);
+}
+
 export function recTime(r) {
-    return r.penalty === "DNF" ? Infinity : r.time + (r.penalty === "+2" ? 2000 : 0);
+    const value = effectiveTimeMs(r.time, r.penalty);
+    return value === null ? NaN : value;
+}
+
+// 对一组有效时间（Infinity 表示 DNF）计算去最好最差的平均。
+export function calcWcaAverage(values, n) {
+    if (!Array.isArray(values) || values.length < n) return null;
+    const sample = values.slice(0, n);
+    if (sample.some((value) => value === null || Number.isNaN(value))) return null;
+    const dnf = sample.filter((value) => value === Infinity).length;
+    if (n === 3 ? dnf > 0 : dnf >= 2) return null;
+    const sorted = sample.slice().sort((a, b) => a - b);
+    return sorted.slice(1, -1).reduce((sum, value) => sum + value, 0) / (n - 2);
+}
+
+// 所有长度为 n 的连续窗口中最好的平均成绩。
+export function bestWcaAverage(values, n) {
+    let best = null;
+    for (let i = 0; i + n <= values.length; i++) {
+        const average = calcWcaAverage(values.slice(i, i + n), n);
+        if (average !== null && (best === null || average < best)) best = average;
+    }
+    return best;
 }
 
 export function calcA(recs, n) {
-    if (recs.length < n) return null;
-    const v = recs.slice(0, n).map(recTime);
-    const dnf = v.filter((x) => x === Infinity).length;
-    if (n === 3 ? dnf > 0 : dnf >= 2) return null;
-    v.sort((a, b) => a - b);
-    return v.slice(1, -1).reduce((a, b) => a + b, 0) / (n - 2);
+    return calcWcaAverage(recs.slice(0, n).map(recTime), n);
 }
 
-// 历史上所有窗口里最好的成绩
 export function bestA(recs, n) {
-    let best = null;
-    for (let i = 0; i + n <= recs.length; i++) {
-        const v = calcA(recs.slice(i, i + n), n);
-        if (v !== null && (best === null || v < best)) best = v;
-    }
-    return best;
+    return bestWcaAverage(recs.map(recTime), n);
 }
 
 export function setStat(id, v) {

@@ -5,7 +5,6 @@ import { createHash } from "node:crypto";
 import {
     CHUNK_COUNT,
     CHUNK_SIZE,
-    DEFAULT_CACHE_LIMIT,
     POOL_SIZE,
     createFourByFourPool,
 } from "../src/scramble/wca/puzzles/444/pool.js";
@@ -159,7 +158,6 @@ test("4x4 打乱池：默认池包含 10 个分片", () => {
     assert.equal(POOL_SIZE, 10000);
     assert.equal(CHUNK_SIZE, 1000);
     assert.equal(CHUNK_COUNT, 10);
-    assert.equal(DEFAULT_CACHE_LIMIT, CHUNK_COUNT);
 });
 
 test("4x4 打乱池：分片缓存有上限，避免长会话累积整池", async () => {

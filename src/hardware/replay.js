@@ -17,6 +17,9 @@
 
 import { normalizeMac } from "./mac.js";
 import { findProfile } from "./profiles.js";
+import { bytesToHex } from "./transport.js";
+
+export { bytesToHex };
 
 export function hexToBytes(text) {
     const hex = String(text || "").replace(/[^0-9a-fA-F]/g, "");
@@ -24,10 +27,6 @@ export function hexToBytes(text) {
     const out = new Uint8Array(hex.length / 2);
     for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
     return out;
-}
-
-export function bytesToHex(bytes) {
-    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0").toUpperCase()).join(" ");
 }
 
 export function replayFixture(fixture) {

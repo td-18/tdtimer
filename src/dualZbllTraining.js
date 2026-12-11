@@ -13,6 +13,7 @@ import { applyAlgToFacelets, cubeNetSVG, cubeThumbSVG, SOLVED_FACELETS } from ".
 import { invertAlg } from "./algInverse.js";
 import { settleWithin } from "./loadGuard.js";
 import { safeLS } from "./storage.js";
+import { effectiveTimeMs, PENALTY_DNF, PENALTY_PLUS2 } from "./stats.js";
 
 // 54 贴纸（u r f d l b）中属于 U / D / E 层的位置。
 // 侧面上排属于 U 层，下排属于 D 层，中排是 E 层。
@@ -287,9 +288,11 @@ export function normalizePenalty(value) {
 export function effectiveMs(record) {
     if (!record) return 0;
     const ms = Math.max(0, Math.round(Number(record.ms) || 0));
-    if (record.penalty === "dnf") return Infinity;
-    if (record.penalty === "p2") return ms + 2000;
-    return ms;
+    const penalty = record.penalty === "dnf"
+        ? PENALTY_DNF
+        : (record.penalty === "p2" ? PENALTY_PLUS2 : "");
+    const value = effectiveTimeMs(ms, penalty);
+    return value === null ? 0 : value;
 }
 
 // 成绩展示文案：DNF 直接写 DNF，+2 展示加罚后的时间。

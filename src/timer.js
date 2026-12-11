@@ -1,5 +1,5 @@
 // 计时状态机：idle → readyCount(0.48s) → ready → running；支持 15s 观察
-import { state } from "./state.js";
+import { isFormControl, state } from "./state.js";
 import { addRecord } from "./records.js";
 import { HOLD_MS, OBSERVE_MS, OBSERVE_DNF_MS } from "./stats.js";
 
@@ -173,11 +173,6 @@ export function initTimer(options = {}) {
             target.closest("#bluetoothModal") ||
             target.closest("#trainBar") ||
             target.closest("#scrambleViewer");
-    }
-
-    function isFormControl(target) {
-        return !!(target && typeof target.closest === "function" &&
-            target.closest('input,textarea,select,[contenteditable="true"]'));
     }
 
     // 双面 ZBLL 面板有自己的空格停表，主页计时器不要抢。

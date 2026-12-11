@@ -68,3 +68,23 @@ export function getRandomAUF() {
 export function randomOf(list) {
     return list[Math.floor(Math.random() * list.length)];
 }
+
+// 把注入的随机源收敛到 [0, 1)，避免异常值影响洗牌下标。
+export function safeRandom(random) {
+    const value = Number(random());
+    return Number.isFinite(value) ? Math.min(0.999999, Math.max(0, value)) : 0;
+}
+
+export function shuffle(items, random = Math.random) {
+    const out = items.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(safeRandom(random) * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+}
+
+export function isFormControl(target) {
+    return !!(target && typeof target.closest === "function" &&
+        target.closest('input,textarea,select,[contenteditable="true"]'));
+}

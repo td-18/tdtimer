@@ -1,6 +1,7 @@
 import { applyAlgToFacelets, applyAlgToFaceletsForPuzzle, normalizeYellowTop } from "./cubeThumb.js";
 import { invertAlg } from "./algInverse.js";
 import { normalizeFormulaAlg } from "./algNotation.js";
+import { safeRandom, shuffle } from "./state.js";
 
 // F/R/B/L，按从顶面俯视的顺时针方向排列。
 const SIDE_FACE_ORDER = [2, 1, 5, 4];
@@ -14,20 +15,6 @@ const COLORS = {
     b: "#3978D4",
     o: "#A3ACB8",
 };
-
-function safeRandom(random) {
-    const value = Number(random());
-    return Number.isFinite(value) ? Math.min(0.999999, Math.max(0, value)) : 0;
-}
-
-function shuffle(items, random) {
-    const out = items.slice();
-    for (let i = out.length - 1; i > 0; i--) {
-        const j = Math.floor(safeRandom(random) * (i + 1));
-        [out[i], out[j]] = [out[j], out[i]];
-    }
-    return out;
-}
 
 export function getPllCases(db = window.FormulaDB) {
     return ((db && db["3x3"] && db["3x3"].PLL) || [])

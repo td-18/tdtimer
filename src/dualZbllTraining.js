@@ -13,6 +13,7 @@ import { applyAlgToFacelets, cubeNetSVG, cubeThumbSVG, SOLVED_FACELETS } from ".
 import { invertAlg } from "./algInverse.js";
 import { settleWithin } from "./loadGuard.js";
 import { safeLS } from "./storage.js";
+import { safeRandom, shuffle } from "./state.js";
 import { HOLD_MS, effectiveTimeMs, PENALTY_DNF, PENALTY_PLUS2 } from "./stats.js";
 
 // 54 贴纸（u r f d l b）中属于 U / D / E 层的位置。
@@ -55,18 +56,8 @@ export const TIMING_MODES = [TIMING_FORMULA, TIMING_SCRAMBLE, TIMING_NONE];
 // 单条成绩的惩罚标记。
 export const PENALTIES = ["", "p2", "dnf"];
 
-function safeRandom(random) {
-    const value = Number(random());
-    return Number.isFinite(value) ? Math.min(0.999999, Math.max(0, value)) : 0;
-}
-
 export function shuffleNames(names, random = Math.random) {
-    const out = names.slice();
-    for (let i = out.length - 1; i > 0; i--) {
-        const j = Math.floor(safeRandom(random) * (i + 1));
-        [out[i], out[j]] = [out[j], out[i]];
-    }
-    return out;
+    return shuffle(names, random);
 }
 
 // 按大类过滤编码表条目。classes 为空时视为全选。

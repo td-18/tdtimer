@@ -1,5 +1,5 @@
 // 模拟比赛：三阶固定 5 次，线下计时器 / 网站在线计时两套流程。
-import { pList } from "./state.js";
+import { isFormControl, pList } from "./state.js";
 import { safeLS } from "./storage.js";
 import { renderFlatCube } from "./flatCubeView.js";
 import { generateCompetitionScrambles, preloadCompetitionScrambler } from "./competitionScramble.js";
@@ -27,11 +27,6 @@ const PUZZLE = pList.find((item) => item.key === "3x3x3") || pList[0];
 const PUZZLE_KEY = PUZZLE.puzzle || PUZZLE.key;
 
 const $ = (id) => document.getElementById(id);
-
-function isFormControl(target) {
-    return !!(target && typeof target.closest === "function" &&
-        target.closest('input,textarea,select,[contenteditable="true"]'));
-}
 
 export function initCompetition() {
     const setup = $("competitionSetup");

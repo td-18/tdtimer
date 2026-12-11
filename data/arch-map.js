@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-11",
     "srcCount": 119,
-    "srcLoc": 23287,
+    "srcLoc": 23262,
     "testCount": 70,
     "guardCount": 19,
     "lockDeps": 138
@@ -1542,7 +1542,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition.js",
-      "size": 26143,
+      "size": 25983,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -1572,9 +1572,10 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/cornerRecognitionTraining.js",
-      "size": 19065,
+      "size": 18724,
       "out": [
-        "src/twistyView.js"
+        "src/twistyView.js",
+        "src/state.js"
       ],
       "inDegree": 1
     },
@@ -1586,12 +1587,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 38195,
+      "size": 37926,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
         "src/loadGuard.js",
         "src/storage.js",
+        "src/state.js",
         "src/stats.js"
       ],
       "inDegree": 1
@@ -2194,11 +2196,12 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/sixStickerTraining.js",
-      "size": 13331,
+      "size": 12990,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
-        "src/algNotation.js"
+        "src/algNotation.js",
+        "src/state.js"
       ],
       "inDegree": 1
     },
@@ -2405,9 +2408,9 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/state.js",
-      "size": 3569,
+      "size": 4250,
       "out": [],
-      "inDegree": 8
+      "inDegree": 11
     },
     {
       "file": "src/stats.js",
@@ -2437,7 +2440,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer.js",
-      "size": 7584,
+      "size": 7408,
       "out": [
         "src/state.js",
         "src/records.js",
@@ -2525,7 +2528,7 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/state.js",
-      8
+      11
     ],
     [
       "src/cubeThumb.js",

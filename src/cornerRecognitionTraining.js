@@ -3,6 +3,7 @@
 // 出题、位置序列、掩码和选项图标保持纯函数，方便测试。
 
 import { loadTwisty } from "./twistyView.js";
+import { safeRandom, shuffle } from "./state.js";
 
 // 与 cubing.js 3D 一致的 WCA 标准配色：U 白、D 黄、F 绿、B 蓝、R 红、L 橙。
 const COLORS = {
@@ -51,20 +52,6 @@ const BLD_TO_UFL = ["x2", "x z", "x' y'"];
 const ALL_POSITIONS = CORNERS.map((corner) => corner.index);
 
 const VIEW_LATITUDE = 35.264;
-
-function safeRandom(random) {
-    const value = Number(random());
-    return Number.isFinite(value) ? Math.min(0.999999, Math.max(0, value)) : 0;
-}
-
-function shuffle(items, random) {
-    const out = items.slice();
-    for (let i = out.length - 1; i > 0; i--) {
-        const j = Math.floor(safeRandom(random) * (i + 1));
-        [out[i], out[j]] = [out[j], out[i]];
-    }
-    return out;
-}
 
 export function cornerColorName(color) {
     return COLOR_NAMES[color] || "?";

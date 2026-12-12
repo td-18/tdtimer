@@ -8,9 +8,13 @@ import {
 import { solveCube } from "../../scramble/wca/puzzles/333/search.js";
 import { getTables } from "../../scramble/wca/puzzles/333/tables.js";
 import { simplifyToFixed } from "../moveset.js";
-import { htmLowerBound } from "./lowerBound.js";
+import { cornerPermutationOrientationBoundLayer } from "./cornerPermutationOrientationPdb.js";
+import { createLayeredHtmBound } from "./layeredBound.js";
+import { existingTablesBoundLayer } from "./lowerBound.js";
+import { loadReferencePdbTables } from "./referencePdbData.js";
 import { searchHtmOptimal } from "./search.js";
-import { loadSymmetryCornerPdb } from "./symmetryCornerPdb.js";
+import { sixEdgePermutationOrientationBoundLayer } from "./sixEdgePermutationOrientationPdb.js";
+import { loadSymmetryCornerPdb, symmetryCornerBoundLayer } from "./symmetryCornerPdb.js";
 
 // 先求一条已复核的上界解 U，再只在 [下界, U-1] 内做 HTM 最优搜索：
 // - U 本身就是一条可用解，搜索预算用尽也不会丢；
@@ -20,18 +24,52 @@ import { loadSymmetryCornerPdb } from "./symmetryCornerPdb.js";
 const UPPER_BOUND_TIME_MS = 2000;
 const UPPER_BOUND_NODE_LIMIT = 6_000_000;
 
-// 对称压缩角表（data/333-symmetry-pdb/）：按需 fetch，manifest 校验长度与 SHA-256。
+// 对称压缩角表 / 参考三表：按需 fetch，manifest 校验长度与 SHA-256。
 const SYMMETRY_PDB_BASE = new URL("../../../data/333-symmetry-pdb/", import.meta.url);
+const REFERENCE_PDB_BASE = new URL("../../../data/333-reference-pdb/", import.meta.url);
 
-function fetchSymmetryPdbFile(fileName) {
-    return fetch(new URL(fileName, SYMMETRY_PDB_BASE))
+function fetchPdbFile(baseUrl, label) {
+    return (fileName) => fetch(new URL(fileName, baseUrl))
         .then((response) => {
             if (!response.ok) {
-                throw new Error(`加载对称角表 ${fileName} 失败：HTTP ${response.status}`);
+                throw new Error(`加载${label} ${fileName} 失败：HTTP ${response.status}`);
             }
             return response.arrayBuffer();
         })
         .then((buffer) => new Uint8Array(buffer));
+}
+
+const fetchSymmetryPdbFile = fetchPdbFile(SYMMETRY_PDB_BASE, "对称角表");
+const fetchReferencePdbFile = fetchPdbFile(REFERENCE_PDB_BASE, "参考三表");
+
+/**
+ * 组装实验下界：基础 + 可选对称角表 + 可选参考三表，只取 max。
+ * 没有任何增强层时返回 undefined，让 search 走默认 htmLowerBound。
+ */
+export function assembleExperimentHtmBound(tables, {
+    symmetryQuery = null,
+    referenceTables = null,
+} = {}) {
+    const layers = [existingTablesBoundLayer(tables)];
+    if (symmetryQuery) layers.push(symmetryCornerBoundLayer(symmetryQuery));
+    if (referenceTables?.corner) {
+        layers.push(cornerPermutationOrientationBoundLayer(referenceTables.corner));
+    }
+    if (referenceTables?.edgeA) {
+        layers.push(sixEdgePermutationOrientationBoundLayer(
+            referenceTables.edgeA,
+            "six-edge-permutation-orientation-a",
+        ));
+    }
+    if (referenceTables?.edgeB) {
+        layers.push(sixEdgePermutationOrientationBoundLayer(
+            referenceTables.edgeB,
+            "six-edge-permutation-orientation-b",
+        ));
+    }
+    if (layers.length === 1) return { lowerBound: undefined, layers: ["twist-flip-slice"] };
+    const assembled = createLayeredHtmBound({ layers });
+    return { lowerBound: assembled.lowerBound, layers: assembled.layers };
 }
 
 function moveText(moves) {
@@ -180,14 +218,30 @@ export async function runOptimalSearch(request, signal, postProgress) {
             const symmetry = await loadSymmetryCornerPdb(fetchSymmetryPdbFile);
             symmetryQuery = symmetry.query;
         } catch (error) {
-            // 加载失败不拦住搜索，退回基础下界并记录原因。
+            // 加载失败不拦住搜索，退回其余可用层并记录原因。
             symmetryError = error.message;
             postProgress?.({ phase: "symmetry-pdb-failed", error: symmetryError });
         }
     }
-    const lowerBound = symmetryQuery
-        ? (cube) => Math.max(htmLowerBound(cube, tables), symmetryQuery(cube))
-        : undefined;
+
+    let referenceTables = null;
+    let referenceError = null;
+    if (request.referencePdb) {
+        postProgress?.({ phase: "reference-pdb" });
+        try {
+            referenceTables = await loadReferencePdbTables(fetchReferencePdbFile, {
+                verifyManifest: true,
+            });
+        } catch (error) {
+            referenceError = error.message;
+            postProgress?.({ phase: "reference-pdb-failed", error: referenceError });
+        }
+    }
+
+    const assembled = assembleExperimentHtmBound(tables, {
+        symmetryQuery,
+        referenceTables,
+    });
 
     const searchResult = signal?.aborted
         ? {
@@ -202,7 +256,7 @@ export async function runOptimalSearch(request, signal, postProgress) {
         }
         : searchHtmOptimal(start, {
             tables,
-            lowerBound,
+            lowerBound: assembled.lowerBound,
             maxDepth: window.maxDepth,
             nodeLimit: request.nodeLimit,
             timeLimitMs: request.timeLimitMs,
@@ -219,6 +273,9 @@ export async function runOptimalSearch(request, signal, postProgress) {
         upperBoundMs: upper.elapsedMs,
         symmetryPdbError: symmetryError,
         usedSymmetryCornerPdb: Boolean(symmetryQuery),
+        referencePdbError: referenceError,
+        usedReferencePdb: Boolean(referenceTables),
+        boundLayers: assembled.layers,
     };
 }
 

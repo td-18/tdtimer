@@ -287,7 +287,10 @@ docs/                 项目文档与 AI 文档库
     `[completedDepth + 1, U]` 区间并保留 U，不冒充最优。
   U 本身始终是一条可用解；只有真正穷尽上界以下的全部深度时，上界才参与最优性判定。
   页面据此显示“已证明最优 / 已证明至少 N 步，已知一条 M 步解”。
-  页面默认使用基础三阶下界，勾选「对称压缩角表」后按需加载压缩角表增强下界；明确的初始公式不从 OLL / PLL 类别随机抽取状态。已有实验显示，
+  页面默认使用基础三阶下界；最优模式可独立勾选「对称压缩角表」（~13 MiB）与「参考三表」
+  （~166 MiB，含体积警示，默认不勾选）。Worker 按需 fetch + manifest/SHA 校验，经
+  `layeredBound` 取 `max(基础, 已加载增强层)`；两增强可叠加，任一层加载失败只降级该层并
+  继续搜索。明确的初始公式不从 OLL / PLL 类别随机抽取状态。已有实验显示，
   均匀随机完整状态在 2,000 万节点预算和 10 秒墙钟预算内均未完成最优性证明，当前结果不能作为
   任意完整状态的性能承诺。下界表实验记录见
   [`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。
@@ -299,13 +302,14 @@ docs/                 项目文档与 AI 文档库
 - 参考口径的三张大表（角排列 + 朝向 88,179,840 状态、双六棱位置 + 朝向各 42,577,920 状态）
   的距离数据落在 `data/333-reference-pdb/`（1 字节/状态，合计 165.3 MiB，含 manifest 与
   SHA-256），代码侧 `cornerPermutationOrientationPdb.js` / `sixEdgePermutationOrientationPdb.js`
-  只保留坐标与查询，`referencePdbData.js` 负责按需加载；数据由
-  `tools/build-333-reference-pdbs.mjs` 离线构建与核对，当前未接入 Worker 或页面。
+  只保留坐标与查询，`referencePdbData.js` 负责按需加载与可选 manifest 校验；数据由
+  `tools/build-333-reference-pdbs.mjs` 离线构建与核对。`solver.html` 实验勾选后 Worker
+  按需接入；新口径 60 例相对基础节点 49.57M→3.57M（−92.8%）、完成 41→60/60（见实验规格）。
 - 对称压缩：`tools/build-333-symmetry-pdb.mjs` 把角表用 16 个保留 U/D 轴的符号翻转对称
   压到 13.14 MiB（6.4×；轨道 4-bit 理论 32×），数据在 `data/333-symmetry-pdb/`
   （位图 + 4-bit 距离 + manifest / SHA-256）。`symmetryCornerPdb.js` 校验加载
   （长度 + SHA-256，重建秩索引），`solver.html` 最优模式勾选后 Worker 按需 fetch，
-  下界增强为 `max(基础, 压缩角表)`，加载失败自动退回基础下界并在结果标注。压缩查询
+  与参考三表一并经 `layeredBound` 取 max，加载失败自动退回其余可用层并在结果标注。压缩查询
   约 +10%、搜索墙钟约 +16%，节点数与完整角表逐例相同；`tests/solver-symmetry-pdb.test.mjs`
   做逐例、邻接与篡改拦截回归。现有六棱 A/B 分组只被 2 个对称固定且翻棱无固定掩码，
   须改成轴对称分组（对照组 E 4 个对称、4×）才能压缩；48× 全量压缩需要对称坐标搜索

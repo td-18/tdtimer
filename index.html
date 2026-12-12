@@ -6,7 +6,7 @@
 <title>TDtimer</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261212">
 </head>
 <body>
 <main class="home-main home-main-simple">
@@ -14,7 +14,10 @@
         <h1 class="home-title">TDtimer</h1>
         <p class="home-subtitle">WCA 魔方计时、公式库与专项训练</p>
     </header>
-    <section class="module-grid" aria-label="选择功能">
+    <div class="home-sections">
+    <section class="home-section" aria-labelledby="homeSectionPrimary">
+        <h2 class="home-section-title" id="homeSectionPrimary">计时与公式</h2>
+        <div class="module-grid module-grid-2">
         <a class="module-card" href="timer.html">
             <div class="module-card-top">
                 <span class="module-card-index">01</span>
@@ -48,6 +51,11 @@
                 <span class="module-card-desc">全项目公式库与 3D 演示</span>
             </div>
         </a>
+        </div>
+    </section>
+    <section class="home-section" aria-labelledby="homeSectionTraining">
+        <h2 class="home-section-title" id="homeSectionTraining">训练与工具</h2>
+        <div class="module-grid">
         <a class="module-card" href="training.html">
             <div class="module-card-top">
                 <span class="module-card-index">03</span>
@@ -79,7 +87,7 @@
                 </span>
             </div>
             <div class="module-card-body">
-                <strong>ZBLL</strong>
+                <strong>ZB编码</strong>
                 <span class="module-card-desc">状态出码与全量编码表</span>
             </div>
         </a>
@@ -115,6 +123,7 @@
                 <span class="module-card-desc">彳亍编码表、练习与公式</span>
             </div>
         </a>
+        <div class="home-rule" role="presentation" aria-hidden="true"></div>
         <a class="module-card" href="arch.html">
             <div class="module-card-top">
                 <span class="module-card-index">07</span>
@@ -132,7 +141,9 @@
                 <span class="module-card-desc">模块导图与依赖清单</span>
             </div>
         </a>
+        </div>
     </section>
+    </div>
 </main>
 </body>
 </html>

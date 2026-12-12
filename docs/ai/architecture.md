@@ -21,13 +21,13 @@
 ## 目录与模块
 
 ```text
-index.html            首页：功能入口板块
+index.html            首页：上下两组功能入口，组间横线分隔
 timer.html            计时入口：计时、蓝牙、设置
 formula.html          公式入口：公式库浏览
 training.html         训练入口：现有分组 / 套训练 + 计时记录
 competition.html      模拟比赛：三阶 5 次平均，线下 / 线上计时
-zbll.html             ZBLL 编码页：状态出码 + 全量编码表
-zbll-guide.html       ZBLL 编码逻辑说明页（静态）
+zbll.html             ZB 编码页：状态出码 + 全量编码表
+zbll-guide.html       ZB 编码逻辑说明页（静态）
 arch.html             架构与依赖：交互式架构导图与依赖清单
 bld.html              盲拧页：编码块（编码表 / 编码练习）+ 公式块
 solver.html           开发工具：公式候选生成与自检

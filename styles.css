@@ -77,6 +77,16 @@ body{
 .module-card-body { display: flex; flex-direction: column; gap: 3px; }
 .module-card strong { color: var(--color-ink); font-size: 20px; line-height: 1.2; }
 .module-card-desc { color: var(--color-muted); font-size: 12px; line-height: 1.35; }
+.home-sections { display: flex; flex-direction: column; gap: 22px; }
+.home-section { display: flex; flex-direction: column; gap: 10px; }
+.home-section-title {
+    margin: 0; padding-bottom: 7px;
+    border-bottom: 1px solid var(--color-blue-17);
+    color: var(--color-muted); font-size: 12px; font-weight: 800; letter-spacing: 1.5px;
+}
+.module-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.module-grid > .module-card[href="arch.html"] { grid-column: 1 / -1; margin-top: 4px; }
+.home-rule { grid-column: 1 / -1; height: 1px; margin: 4px 0 0; background: var(--color-blue-17); }
 
 /* ===== 页面容器 ===== */
 .page { max-width: 900px; margin: 0 auto; }

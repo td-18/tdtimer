@@ -7,14 +7,14 @@
 
 | 页面 | 标题 | 类型 | 说明 |
 | --- | --- | --- | --- |
-| `index.html` | `TDtimer` | 生产 | 首页入口 |
+| `index.html` | `TDtimer` | 生产 | 首页：上下两组功能入口 |
 | `timer.html` | `TDtimer · 计时` | 生产 | 计时、蓝牙、设置 |
 | `training.html` | `TDtimer · 训练` | 生产 | 分组训练与专项训练 |
 | `competition.html` | `TDtimer · 模拟比赛` | 生产 | 三阶 5 次模拟比赛 |
 | `formula.html` | `TDtimer · 公式` | 生产 | 公式库 |
 | `bld.html` | `TDtimer · 盲拧` | 生产 | 盲拧编码与公式 |
-| `zbll.html` | `TDtimer · ZBLL` | 生产 | ZBLL 编码页 |
-| `zbll-guide.html` | `TDtimer · ZBLL 编码逻辑` | 生产 | ZBLL 逻辑说明 |
+| `zbll.html` | `TDtimer · ZB 编码` | 生产 | ZB 编码页 |
+| `zbll-guide.html` | `TDtimer · ZB 编码逻辑` | 生产 | ZB 编码逻辑说明 |
 | `arch.html` | `TDtimer · 架构与依赖` | 生产 | 交互式架构导图与依赖清单，首页固定排最后 |
 | `solver.html` | `公式候选生成 · TDtimer` | 开发 | 公式候选生成器 |
 | `sq1-preview.html` | `SQ1 3D 缩略图预览` | 开发 | SQ1 3D 调试预览 |

@@ -55,13 +55,13 @@ function buildTree(srcFiles) {
         note: "纯静态 · 无构建 · 原生 ES Module · " + srcFiles.length + " 个 src 模块",
         kind: "root",
         children: [
-            node("页面入口", "11 个 HTML 页面、首页 7 个板块，功能页用普通链接跳转", "pages", [
-                node("index.html", "首页：功能板块入口", "pages", null),
+            node("页面入口", "11 个 HTML 页面、首页 7 个板块分上下两组，功能页用普通链接跳转", "pages", [
+                node("index.html", "首页：上下两组功能入口", "pages", null),
                 node("timer.html", "计时页 → src/timer-entry.js", "pages", null),
                 node("formula.html", "公式页 → src/formula-entry.js", "pages", null),
                 node("training.html", "训练页 → src/training-entry.js", "pages", null),
                 node("competition.html", "模拟比赛 → src/competition-entry.js", "pages", null),
-                node("zbll.html", "ZBLL 编码 → src/zbll/main.js", "pages", null),
+                node("zbll.html", "ZB 编码 → src/zbll/main.js", "pages", null),
                 node("bld.html", "盲拧页 → src/bld-entry.js", "pages", null),
                 node("arch.html", "架构与依赖 → src/archMap.js", "pages", null),
                 node("solver.html", "开发工具：求解器候选与自检", "pages", null),
@@ -140,7 +140,7 @@ function buildTree(srcFiles) {
                 node("formulas.js", "基础公式静态数据", "bld", null, { file: "src/bld/formulas.js" }),
                 node("commFormulas.js", "CubeRoot 三循环公式库条目转换", "bld", null, { file: "src/bld/commFormulas.js" }),
             ]),
-            node("ZBLL 编码", "状态出码与全量编码表", "zbll", [
+            node("ZB 编码", "状态出码与全量编码表", "zbll", [
                 node("main.js", "页面装配：出码工具与编码表", "zbll", null, { file: "src/zbll/main.js" }),
                 node("code.js", "状态读取、角码 / 棱码与归一化", "zbll", null, { file: "src/zbll/code.js" }),
             ]),

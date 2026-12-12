@@ -2,7 +2,7 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-11",
+    "generated": "2026-12-12",
     "srcCount": 119,
     "srcLoc": 23262,
     "testCount": 70,
@@ -16,12 +16,12 @@ export const ARCH_MAP_DATA = {
     "children": [
       {
         "label": "页面入口",
-        "note": "11 个 HTML 页面、首页 7 个板块，功能页用普通链接跳转",
+        "note": "11 个 HTML 页面、首页 7 个板块分上下两组，功能页用普通链接跳转",
         "kind": "pages",
         "children": [
           {
             "label": "index.html",
-            "note": "首页：功能板块入口",
+            "note": "首页：上下两组功能入口",
             "kind": "pages",
             "children": null
           },
@@ -51,7 +51,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "zbll.html",
-            "note": "ZBLL 编码 → src/zbll/main.js",
+            "note": "ZB 编码 → src/zbll/main.js",
             "kind": "pages",
             "children": null
           },
@@ -964,7 +964,7 @@ export const ARCH_MAP_DATA = {
         ]
       },
       {
-        "label": "ZBLL 编码",
+        "label": "ZB 编码",
         "note": "状态出码与全量编码表",
         "kind": "zbll",
         "children": [

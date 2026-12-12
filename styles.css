@@ -86,6 +86,7 @@ body{
 }
 .module-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .module-grid > .module-card[href="arch.html"] { grid-column: 1 / -1; margin-top: 4px; }
+.home-rule { grid-column: 1 / -1; height: 1px; margin: 4px 0 0; background: var(--color-blue-17); }
 
 /* ===== 页面容器 ===== */
 .page { max-width: 900px; margin: 0 auto; }

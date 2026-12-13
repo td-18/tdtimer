@@ -6,7 +6,9 @@
 //
 // 与 TDtimer CubieCube 的槽位/块编号映射 ρ（native→td）：
 //   角 [0,2,5,7,4,6,1,3]、棱 [1,3,7,5,0,4,6,2,8,9,10,11]；
-// 在此方向下角朝向与棱翻转与本站模型一致，无需额外规范差。
+// 角朝向恒等；棱翻转需在原生槽/块编号上 XOR 规范差
+//   [0,0,0,0,1,1,1,1,0,0,0,0]（Opt1 不读 EO，Opt2+ 必须）。
+// 坐标打包只保留 11 位 EO（与上游 eo & 2047 一致）。
 
 import { CubieCube } from "../../scramble/wca/puzzles/333/cubie.js";
 
@@ -56,6 +58,9 @@ export const EDGE_TD_TO_NATIVE = Object.freeze((() => {
     EDGE_NATIVE_TO_TD.forEach((td, native) => { inv[td] = native; });
     return inv;
 })());
+// 原生棱翻转规范差：flipNative = eo_td XOR a[nativeSlot] XOR b[nativePiece]。
+// 与 CubeRoot 物理映射一致；复原态下 a[i]^b[i]=0，故恒等排列仍为 0。
+export const NATIVE_EDGE_FLIP_DELTA = Object.freeze([0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0]);
 
 export const NATIVE_H48_CORNER_RAW_COUNT = 70 * 2187; // 153,090
 export const NATIVE_H48_CORNER_CLASSES = 3393;
@@ -121,7 +126,11 @@ export function cubieToNativeBytes(cube, corners = new Uint8Array(8), edges = ne
     }
     for (let nativeSlot = 0; nativeSlot < 12; nativeSlot++) {
         const tdSlot = EDGE_NATIVE_TO_TD[nativeSlot];
-        edges[nativeSlot] = (EDGE_TD_TO_NATIVE[cube.ep[tdSlot]] << 1) | cube.eo[tdSlot];
+        const nativePiece = EDGE_TD_TO_NATIVE[cube.ep[tdSlot]];
+        const flip = cube.eo[tdSlot]
+            ^ NATIVE_EDGE_FLIP_DELTA[nativeSlot]
+            ^ NATIVE_EDGE_FLIP_DELTA[nativePiece];
+        edges[nativeSlot] = (nativePiece << 1) | flip;
     }
     return { corners, edges };
 }
@@ -242,10 +251,13 @@ export function nativeH48Index(coords, corners, edges) {
 
     const bits = coords.orientationBits;
     if (bits === 0) return orbit;
-    // ((orbit & ~511) << bits) | ((eo >> (11-bits)) << 9) | (orbit & 511)
+    // 上游只保留 11 位 EO（parity 使第 12 位冗余）；不掩码时 bit11 会与
+    // (orbit&~511)<<bits 的低位重叠，导致坐标别名与不可采纳下界。
+    const eo11 = eo & 2047;
+    // ((orbit & ~511) << bits) | ((eo11 >> (11-bits)) << 9) | (orbit & 511)
     return Number(
         ((BigInt(orbit) & ~511n) << BigInt(bits))
-        | (BigInt(eo >> (11 - bits)) << 9n)
+        | (BigInt(eo11 >> (11 - bits)) << 9n)
         | BigInt(orbit & 511),
     );
 }

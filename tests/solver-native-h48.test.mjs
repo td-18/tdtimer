@@ -16,11 +16,18 @@ import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
 import { searchHtmOptimal } from "../src/solver/optimal/search.js";
 import {
     NATIVE_H48_VARIANTS,
+    NATIVE_EDGE_FLIP_DELTA,
+    CORNER_NATIVE_TO_TD,
+    CORNER_TD_TO_NATIVE,
+    EDGE_NATIVE_TO_TD,
+    EDGE_TD_TO_NATIVE,
     createNativeH48Pdb,
+    createNativeH48CoordTables,
     cubieToNativeBytes,
     loadNativeH48Pdb,
     nativeH48BoundLayer,
     nativeH48Decode,
+    nativeH48Index,
     nativeH48MemoryGate,
     verifyNativeH48Table,
 } from "../src/solver/optimal/nativeH48Pdb.js";
@@ -167,6 +174,77 @@ test("cubie 映射：复原态原生字节为恒等排列", () => {
     const { corners, edges } = cubieToNativeBytes(new CubieCube());
     assert.deepEqual([...corners], [0, 1, 2, 3, 4, 5, 6, 7]);
     assert.deepEqual([...edges], [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]);
+});
+
+test("Opt2：短路径批量可采纳（掩码 + 翻转规范差）", async () => {
+    const pdb = await loadVariant(2);
+    const faces = ["R", "L", "U", "D", "F", "B"];
+    const axis = { R: 0, L: 0, U: 1, D: 1, F: 2, B: 2 };
+    const suffix = ["", "2", "'"];
+    const rng = createSeededRng(12345);
+    let bad = 0;
+    let checked = 0;
+    for (let len = 1; len <= 8; len++) {
+        for (let sample = 0; sample < 40; sample++) {
+            const moves = [];
+            let lastAxis = -1;
+            while (moves.length < len) {
+                const face = faces[rng.nextInt(6)];
+                if (axis[face] === lastAxis) continue;
+                moves.push(face + suffix[rng.nextInt(3)]);
+                lastAxis = axis[face];
+            }
+            const cube = applyMoves(new CubieCube(), stringToMoves(moves.join(" ")));
+            checked += 1;
+            if (pdb.query(cube) > len) bad += 1;
+        }
+    }
+    assert.equal(bad, 0, `Opt2 短路径不可采纳 ${bad}/${checked}`);
+});
+
+test("Opt2：缺少翻转规范差会抬高不可采纳率", async () => {
+    const meta = NATIVE_H48_VARIANTS[2];
+    const tableBytes = await readData(`${meta.directory}/${meta.tableFile}`);
+    const smallBytes = await readData(`${meta.directory}/${meta.smallFile}`);
+    const coords = createNativeH48CoordTables(smallBytes, 2);
+    const { words } = verifyNativeH48Table(tableBytes, 2);
+    const corners = new Uint8Array(8);
+    const edges = new Uint8Array(12);
+
+    function queryWithoutFlipDelta(cube) {
+        for (let nativeSlot = 0; nativeSlot < 8; nativeSlot++) {
+            const tdSlot = CORNER_NATIVE_TO_TD[nativeSlot];
+            corners[nativeSlot] = (cube.co[tdSlot] << 3) | CORNER_TD_TO_NATIVE[cube.cp[tdSlot]];
+        }
+        for (let nativeSlot = 0; nativeSlot < 12; nativeSlot++) {
+            const tdSlot = EDGE_NATIVE_TO_TD[nativeSlot];
+            edges[nativeSlot] = (EDGE_TD_TO_NATIVE[cube.ep[tdSlot]] << 1) | cube.eo[tdSlot];
+        }
+        return nativeH48Decode(words, nativeH48Index(coords, corners, edges), meta.maxBound);
+    }
+
+    const faces = ["R", "L", "U", "D", "F", "B"];
+    const axis = { R: 0, L: 0, U: 1, D: 1, F: 2, B: 2 };
+    const suffix = ["", "2", "'"];
+    const rng = createSeededRng(12345);
+    let bad = 0;
+    for (let len = 1; len <= 8; len++) {
+        for (let sample = 0; sample < 40; sample++) {
+            const moves = [];
+            let lastAxis = -1;
+            while (moves.length < len) {
+                const face = faces[rng.nextInt(6)];
+                if (axis[face] === lastAxis) continue;
+                moves.push(face + suffix[rng.nextInt(3)]);
+                lastAxis = axis[face];
+            }
+            const cube = applyMoves(new CubieCube(), stringToMoves(moves.join(" ")));
+            if (queryWithoutFlipDelta(cube) > len) bad += 1;
+        }
+    }
+    assert.ok(bad > 50, `缺规范差时应大量不可采纳，实际 ${bad}`);
+    assert.equal(NATIVE_EDGE_FLIP_DELTA[4], 1);
+    assert.equal(NATIVE_EDGE_FLIP_DELTA[0], 0);
 });
 
 test("layeredBound 包装名称", () => {

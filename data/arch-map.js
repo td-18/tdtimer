@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-13",
     "srcCount": 120,
-    "srcLoc": 23803,
+    "srcLoc": 23815,
     "testCount": 71,
     "guardCount": 19,
     "lockDeps": 138
@@ -2336,7 +2336,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/nativeH48Pdb.js",
-      "size": 13678,
+      "size": 14452,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],

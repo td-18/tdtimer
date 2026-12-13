@@ -2,16 +2,16 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-12",
-    "srcCount": 119,
-    "srcLoc": 23392,
-    "testCount": 70,
+    "generated": "2026-12-13",
+    "srcCount": 120,
+    "srcLoc": 23803,
+    "testCount": 71,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 119 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 120 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1886,7 +1886,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 20
+      "inDegree": 21
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -2335,6 +2335,14 @@ export const ARCH_MAP_DATA = {
       "inDegree": 3
     },
     {
+      "file": "src/solver/optimal/nativeH48Pdb.js",
+      "size": 13678,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 1
+    },
+    {
       "file": "src/solver/optimal/referencePdbData.js",
       "size": 4610,
       "out": [],
@@ -2375,7 +2383,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/worker.js",
-      "size": 11005,
+      "size": 12520,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/search.js",
@@ -2384,6 +2392,7 @@ export const ARCH_MAP_DATA = {
         "src/solver/optimal/cornerPermutationOrientationPdb.js",
         "src/solver/optimal/layeredBound.js",
         "src/solver/optimal/lowerBound.js",
+        "src/solver/optimal/nativeH48Pdb.js",
         "src/solver/optimal/referencePdbData.js",
         "src/solver/optimal/search.js",
         "src/solver/optimal/sixEdgePermutationOrientationPdb.js",
@@ -2520,7 +2529,7 @@ export const ARCH_MAP_DATA = {
   "topDepended": [
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      20
+      21
     ],
     [
       "src/scramble/wca/protocol.js",

@@ -176,7 +176,7 @@ test("浅状态先取上界再证明最优", async () => {
     assert.equal(isSolved(applyMoves(startCube, stringToMoves(result.text))), true);
 });
 
-test("实验组装：无增强层时不注入 lowerBound；对称 query 可叠加", async () => {
+test("实验组装：无增强层时不注入 lowerBound；对称 / 原生 query 可叠加", async () => {
     const tables = await getTables();
     const assembled = assembleExperimentHtmBound(tables);
     assert.equal(assembled.lowerBound, undefined);
@@ -187,4 +187,11 @@ test("实验组装：无增强层时不注入 lowerBound；对称 query 可叠�
     });
     assert.deepEqual(withSymmetry.layers, ["twist-flip-slice", "symmetry-corner"]);
     assert.equal(withSymmetry.lowerBound(startFrom("R")), 3);
+
+    const withNative = assembleExperimentHtmBound(tables, {
+        nativeH48Query: () => 4,
+        nativeH48Variant: 1,
+    });
+    assert.deepEqual(withNative.layers, ["twist-flip-slice", "native-h48-opt1"]);
+    assert.equal(withNative.lowerBound(startFrom("R")), 4);
 });

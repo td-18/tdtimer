@@ -1,0 +1,189 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+    CubieCube,
+    applyMoves,
+    isSolved,
+    randomCube,
+    stringToMoves,
+} from "../src/scramble/wca/puzzles/333/cubie.js";
+import { createSeededRng } from "../src/scramble/wca/rng.js";
+import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
+import { searchHtmOptimal } from "../src/solver/optimal/search.js";
+import {
+    NATIVE_H48_VARIANTS,
+    createNativeH48Pdb,
+    cubieToNativeBytes,
+    loadNativeH48Pdb,
+    nativeH48BoundLayer,
+    nativeH48Decode,
+    nativeH48MemoryGate,
+    verifyNativeH48Table,
+} from "../src/solver/optimal/nativeH48Pdb.js";
+import { assembleExperimentHtmBound } from "../src/solver/optimal/worker.js";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DATA = path.join(ROOT, "data", "333-native-opt");
+
+async function readData(rel) {
+    return new Uint8Array(await readFile(path.join(DATA, rel)));
+}
+
+async function loadVariant(variant) {
+    const meta = NATIVE_H48_VARIANTS[variant];
+    const tableBytes = await readData(`${meta.directory}/${meta.tableFile}`);
+    const smallBytes = await readData(`${meta.directory}/${meta.smallFile}`);
+    return createNativeH48Pdb({ tableBytes, smallBytes, variant });
+}
+
+test("原生 Opt 变体元数据与体积一致", () => {
+    assert.equal(NATIVE_H48_VARIANTS[1].tableBytes, 30_401_280);
+    assert.equal(NATIVE_H48_VARIANTS[2].tableBytes, 121_605_120);
+    assert.equal(NATIVE_H48_VARIANTS[1].xorChecksum, 0x780e1cba);
+    assert.equal(NATIVE_H48_VARIANTS[2].xorChecksum, 0xb3cd3a38);
+});
+
+test("内存门禁：不足时拒绝，未知时放行", () => {
+    assert.equal(nativeH48MemoryGate(1, { deviceMemoryGiB: 0.5 }).ok, false);
+    assert.equal(nativeH48MemoryGate(1, { deviceMemoryGiB: 2 }).ok, true);
+    assert.equal(nativeH48MemoryGate(2, { deviceMemoryGiB: 1 }).ok, false);
+    assert.equal(nativeH48MemoryGate(2, { deviceMemoryGiB: null }).ok, true);
+});
+
+test("Opt1 表 XOR / 复原态 / 短打乱可采纳", async () => {
+    const pdb = await loadVariant(1);
+    assert.equal(pdb.checksum, 0x780e1cba);
+    assert.equal(pdb.query(new CubieCube()), 0);
+
+    for (const scramble of ["R", "U", "F", "R U", "R U R'", "F R U R' U' F'"]) {
+        const cube = applyMoves(new CubieCube(), stringToMoves(scramble));
+        const length = scramble.trim() ? scramble.split(/\s+/).length : 0;
+        const bound = pdb.query(cube);
+        assert.ok(Number.isInteger(bound) && bound >= 0);
+        assert.ok(bound <= length, `${scramble}: bound ${bound} > ${length}`);
+    }
+});
+
+test("原生 Opt1 浅层搜索节点远低于基础下界", async () => {
+    const tables = await getTables();
+    const pdb = await loadVariant(1);
+    // 固定 10 步语料（seed 20261209 生成），避免随机与大表驻留干扰 CI。
+    // 规格 13 步浅样本约 9.23M→0.50M；本测用 10 步保证可完成且仍有数量级收益。
+    const scrambles = [
+        "F' U2 F' L F2 R2 B R D R",
+        "U2 L B2 D' L' B2 L U L2 F",
+        "U2 F2 U2 B2 U' B' R2 B2 D R",
+        "U' L' F' R' D F D2 R2 D2 F",
+        "F2 L2 F2 U R2 F' R2 F' L' U'",
+        "F2 U' B2 D' B2 R2 B L B2 D'",
+        "L' D R D' B' L' D B D2 B",
+        "D' R F' L' F2 L U' F2 D2 B",
+    ];
+    let baseNodes = 0;
+    let optNodes = 0;
+    for (const scramble of scrambles) {
+        const start = applyMoves(new CubieCube(), stringToMoves(scramble));
+        assert.equal(isSolved(start), false);
+        const base = searchHtmOptimal(start, {
+            tables,
+            maxDepth: 10,
+            nodeLimit: 8_000_000,
+            timeLimitMs: 60_000,
+        });
+        const opt = searchHtmOptimal(start, {
+            tables,
+            lowerBound: pdb.query,
+            maxDepth: 10,
+            nodeLimit: 8_000_000,
+            timeLimitMs: 60_000,
+        });
+        assert.equal(base.status, "optimal", `base ${scramble} → ${base.status}/${base.reason}`);
+        assert.equal(opt.status, "optimal", `opt ${scramble} → ${opt.status}/${opt.reason}`);
+        assert.equal(base.length, opt.length);
+        baseNodes += base.nodes;
+        optNodes += opt.nodes;
+    }
+
+    assert.ok(baseNodes > 100_000, `基础节点过少：${baseNodes}`);
+    assert.ok(optNodes < baseNodes * 0.25, `Opt1 节点 ${optNodes} 未显著低于基础 ${baseNodes}`);
+    console.log(`native-opt1-gain baseNodes=${baseNodes} opt1Nodes=${optNodes} ratio=${(optNodes / baseNodes).toFixed(4)}`);
+});
+
+test("Opt2 表 XOR / 复原态 / 短打乱可采纳", async () => {
+    const pdb = await loadVariant(2);
+    assert.equal(pdb.checksum, 0xb3cd3a38);
+    assert.equal(pdb.query(new CubieCube()), 0);
+    for (const scramble of ["R", "R U", "F R U R' U' F'"]) {
+        const cube = applyMoves(new CubieCube(), stringToMoves(scramble));
+        const length = scramble.split(/\s+/).length;
+        assert.ok(pdb.query(cube) <= length);
+    }
+});
+
+test("loadNativeH48Pdb 校验长度；篡改 XOR 被拒；内存门禁生效", async () => {
+    const ok = await loadNativeH48Pdb(readData, 1, { deviceMemoryGiB: 4 });
+    assert.equal(ok.query(new CubieCube()), 0);
+
+    await assert.rejects(
+        () => loadNativeH48Pdb(readData, 1, { deviceMemoryGiB: 0.25 }),
+        /deviceMemory|GiB/,
+    );
+
+    const meta = NATIVE_H48_VARIANTS[1];
+    const table = await readData(`${meta.directory}/${meta.tableFile}`);
+    table[0] ^= 0xff;
+    assert.throws(() => verifyNativeH48Table(table, 1), /XOR/);
+});
+
+test("实验组装：原生 Opt1 层可叠加到基础下界", async () => {
+    const tables = await getTables();
+    const pdb = await loadVariant(1);
+    const assembled = assembleExperimentHtmBound(tables, {
+        nativeH48Query: pdb.query,
+        nativeH48Variant: 1,
+    });
+    assert.deepEqual(assembled.layers, ["twist-flip-slice", "native-h48-opt1"]);
+    const cube = applyMoves(new CubieCube(), stringToMoves("R U R'"));
+    assert.ok(assembled.lowerBound(cube) >= pdb.query(cube));
+});
+
+test("解码边界：码 0 回落组首；非 0 用 base+code", () => {
+    const words = new Uint32Array(8);
+    words[0] = 5;
+    words[1] = 1 | (2 << 2) | (3 << 30);
+    words[4] = 7;
+    assert.equal(nativeH48Decode(words, 16, 10), 8);
+    assert.equal(nativeH48Decode(words, 17, 10), 9);
+    assert.equal(nativeH48Decode(words, 31, 10), 10);
+    assert.equal(nativeH48Decode(words, 32, 10), 5);
+    assert.equal(nativeH48Decode(words, 80, 10), 7);
+});
+
+test("cubie 映射：复原态原生字节为恒等排列", () => {
+    const { corners, edges } = cubieToNativeBytes(new CubieCube());
+    assert.deepEqual([...corners], [0, 1, 2, 3, 4, 5, 6, 7]);
+    assert.deepEqual([...edges], [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]);
+});
+
+test("layeredBound 包装名称", () => {
+    const layer = nativeH48BoundLayer(() => 4, "native-h48-opt1");
+    assert.equal(layer.name, "native-h48-opt1");
+    assert.equal(layer.admissible, true);
+    assert.equal(layer.query(new CubieCube()), 4);
+});
+
+test("随机样本 Opt1 平均下界接近规格 ~9.6", async () => {
+    const pdb = await loadVariant(1);
+    const rng = createSeededRng(20261213);
+    let sum = 0;
+    const n = 400;
+    for (let i = 0; i < n; i++) {
+        sum += pdb.query(randomCube((max) => rng.nextInt(max)));
+    }
+    const mean = sum / n;
+    assert.ok(mean > 9.0 && mean < 10.2, `mean=${mean}`);
+});

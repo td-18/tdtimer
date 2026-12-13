@@ -11,22 +11,19 @@
 # cuberoot.js 与 manifest.json 整份不含 CR / LF，所以在 git ls-files --eol
 # 里显示 i/none；lsll.js 有内部 LF 但没有末尾换行，因此显示 i/lf。三者都不是
 # 二进制，无需特殊处理。
-
 # ---- 默认：所有文件按文本处理，LF 存 LF ----
 * text=auto eol=lf
-
 # ---- vendored 第三方代码：只钉行尾，不改变它当前是文本的事实 ----
 # 注意不能写 `-text`：那会把这些 .js 标成二进制，git 不再为它们做 diff，
 # 后续 vendored 改动将无法在 git diff 里审阅。缩进与格式不做约束，
 # 由 .editorconfig 的 [vendor/**] 段交给编辑器保留原样。
 vendor/** text=auto eol=lf
-
 # ---- 二进制：不参与行尾转换，也不做 diff ----
 # 必须放在 vendor 规则之后，否则 text=auto 会覆盖 vendor 内二进制扩展名的 -text。
 *.bin   binary
 *.wasm  binary
 *.dat   binary
-
 # ---- 参考口径 PDB 距离表：显式钉住，禁止行尾转换与文本 diff ----
 # 与上面的 *.bin 意图一致，单独列出便于按路径核对。
 data/333-reference-pdb/*.bin -text
+data/333-native-opt/**/*.dat filter=lfs diff=lfs merge=lfs -text

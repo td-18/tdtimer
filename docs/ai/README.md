@@ -32,7 +32,9 @@
 
 公式缩略图和分类细节见 [`../formula-thumbnails.md`](../formula-thumbnails.md)。
 三阶 HTM 最优搜索的实验数据见
-[`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。
+[`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)，
+下一阶段的分片、联合表与搜索增强方案见
+[`../superpowers/specs/2026-12-13-333-optimal-next-phases.md`](../superpowers/specs/2026-12-13-333-optimal-next-phases.md)。
 
 ## 权威顺序
 

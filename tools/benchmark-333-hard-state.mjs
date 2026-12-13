@@ -199,28 +199,24 @@ async function loadSchemes(tables, wanted) {
     });
 }
 
-function runBoundStats(cubes, schemes) {
+function runBoundStats(cubes, schemes, tables) {
+    // 相对抬升一律对照基础 twist/flip/slice，即使 --schemes 未包含 base。
+    const baseValues = cubes.map((cube) => htmLowerBound(cube, tables));
     const values = Object.fromEntries(schemes.map((scheme) => [scheme.key, []]));
-    for (const cube of cubes) {
-        let base = null;
+    for (let index = 0; index < cubes.length; index++) {
+        const cube = cubes[index];
         for (const scheme of schemes) {
-            const bound = scheme.lowerBound(cube);
-            values[scheme.key].push(bound);
-            if (scheme.key === "base") base = bound;
+            values[scheme.key].push(
+                scheme.key === "base" ? baseValues[index] : scheme.lowerBound(cube),
+            );
         }
-        void base;
     }
 
-    const baseValues = values.base;
     const stats = {};
     for (const scheme of schemes) {
         const list = values[scheme.key];
-        const raised = baseValues
-            ? list.filter((value, index) => value > baseValues[index]).length
-            : 0;
-        const gains = baseValues
-            ? list.map((value, index) => value - baseValues[index])
-            : list.map(() => 0);
+        const gains = list.map((value, index) => value - baseValues[index]);
+        const raised = gains.filter((gain) => gain > 0).length;
         stats[scheme.key] = {
             mean: Number(mean(list).toFixed(4)),
             min: Math.min(...list),
@@ -233,6 +229,15 @@ function runBoundStats(cubes, schemes) {
         };
     }
     return stats;
+}
+
+async function readJsonIfExists(filePath) {
+    try {
+        return JSON.parse(await readFile(filePath, "utf8"));
+    } catch (error) {
+        if (error && error.code === "ENOENT") return null;
+        throw error;
+    }
 }
 
 function runSearch(cube, lowerBound, { tables, maxDepth, nodeLimit, timeLimitMs }) {
@@ -267,11 +272,40 @@ process.stderr.write("下界方案就绪\n");
 
 await mkdir(args.outDir, { recursive: true });
 const generatedAt = new Date().toISOString();
+const boundPath = path.join(args.outDir, "bound-stats.json");
+const searchPath = path.join(args.outDir, "node-budget.json");
+const fullPath = path.join(args.outDir, "hard-state.json");
+
+// 分阶段复跑时保留另一阶段已有结果，避免 hard-state.json / node-budget 被单相覆盖。
+const previousFull = await readJsonIfExists(fullPath);
+const previousBoundFile = await readJsonIfExists(boundPath);
+const previousSearchFile = await readJsonIfExists(searchPath);
+const retainedBoundStats = previousBoundFile
+    ? {
+        samples: previousBoundFile.samples,
+        seed: previousBoundFile.seed,
+        stats: previousBoundFile.stats,
+    }
+    : previousFull?.boundStats || null;
+const retainedSearch = previousSearchFile
+    ? {
+        samples: previousSearchFile.samples,
+        seed: previousSearchFile.seed,
+        maxDepth: previousSearchFile.maxDepth,
+        nodeLimit: previousSearchFile.nodeLimit,
+        timeLimitMs: previousSearchFile.timeLimitMs,
+        summary: previousSearchFile.summary,
+        rows: previousSearchFile.rows,
+    }
+    : previousFull?.search || null;
+
 const report = {
     generatedAt,
     kind: "uniform-randomCube",
     note: "均匀随机合法状态；最优解无打乱长度上界，不能与 10/11/12 步样本直接比。",
     schemes: schemes.map(({ key, label }) => ({ key, label })),
+    boundStats: retainedBoundStats,
+    search: retainedSearch,
 };
 
 if (!args.searchOnly) {
@@ -283,9 +317,8 @@ if (!args.searchOnly) {
     report.boundStats = {
         samples: args.boundSamples,
         seed: args.boundSeed,
-        stats: runBoundStats(boundCubes, schemes),
+        stats: runBoundStats(boundCubes, schemes, tables),
     };
-    const boundPath = path.join(args.outDir, "bound-stats.json");
     await writeFile(boundPath, `${JSON.stringify({
         generatedAt,
         ...report.boundStats,
@@ -345,7 +378,6 @@ if (!args.boundOnly) {
         rows,
     };
 
-    const searchPath = path.join(args.outDir, "node-budget.json");
     await writeFile(searchPath, `${JSON.stringify({
         generatedAt,
         kind: "uniform-randomCube",
@@ -355,8 +387,17 @@ if (!args.boundOnly) {
     }, null, 2)}\n`);
     process.stderr.write(`已写 ${searchPath}\n`);
     console.log(JSON.stringify({ phase: "search", summary: report.search.summary }, null, 2));
+} else if (report.boundStats && report.search) {
+    // 只重跑下界时，同步刷新 node-budget 里嵌套的 boundStats，避免摘要过期。
+    await writeFile(searchPath, `${JSON.stringify({
+        generatedAt: previousSearchFile?.generatedAt || generatedAt,
+        kind: "uniform-randomCube",
+        ...report.search,
+        schemes: previousSearchFile?.schemes || report.schemes,
+        boundStats: report.boundStats,
+    }, null, 2)}\n`);
+    process.stderr.write(`已刷新 ${searchPath} 中的 boundStats\n`);
 }
 
-const fullPath = path.join(args.outDir, "hard-state.json");
 await writeFile(fullPath, `${JSON.stringify(report, null, 2)}\n`);
 process.stderr.write(`已写 ${fullPath}\n`);

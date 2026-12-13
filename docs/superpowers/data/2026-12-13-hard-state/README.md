@@ -6,7 +6,7 @@
 
 ```bash
 node tools/benchmark-333-hard-state.mjs
-# 或
+# 或分阶段（会保留另一阶段已有 JSON，合并进 hard-state.json）
 node tools/benchmark-333-hard-state.mjs --bound-only
 node tools/benchmark-333-hard-state.mjs --search-only --samples 16 --nodes 20000000
 ```

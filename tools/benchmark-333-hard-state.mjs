@@ -240,6 +240,23 @@ async function readJsonIfExists(filePath) {
     }
 }
 
+function schemeMetaList(schemes) {
+    return schemes.map(({ key, label }) => ({ key, label }));
+}
+
+/** 合并多阶段 schemes 列表；同 key 保留先出现的 label。 */
+function mergeSchemeLists(...lists) {
+    const byKey = new Map();
+    for (const list of lists) {
+        if (!Array.isArray(list)) continue;
+        for (const entry of list) {
+            if (!entry || typeof entry.key !== "string") continue;
+            if (!byKey.has(entry.key)) byKey.set(entry.key, { key: entry.key, label: entry.label || entry.key });
+        }
+    }
+    return [...byKey.values()];
+}
+
 function runSearch(cube, lowerBound, { tables, maxDepth, nodeLimit, timeLimitMs }) {
     const result = searchHtmOptimal(cube, {
         tables,
@@ -280,11 +297,13 @@ const fullPath = path.join(args.outDir, "hard-state.json");
 const previousFull = await readJsonIfExists(fullPath);
 const previousBoundFile = await readJsonIfExists(boundPath);
 const previousSearchFile = await readJsonIfExists(searchPath);
+const currentSchemes = schemeMetaList(schemes);
 const retainedBoundStats = previousBoundFile
     ? {
         samples: previousBoundFile.samples,
         seed: previousBoundFile.seed,
         stats: previousBoundFile.stats,
+        schemes: previousBoundFile.schemes || previousFull?.boundStats?.schemes || null,
     }
     : previousFull?.boundStats || null;
 const retainedSearch = previousSearchFile
@@ -296,6 +315,7 @@ const retainedSearch = previousSearchFile
         timeLimitMs: previousSearchFile.timeLimitMs,
         summary: previousSearchFile.summary,
         rows: previousSearchFile.rows,
+        schemes: previousSearchFile.schemes || previousFull?.search?.schemes || null,
     }
     : previousFull?.search || null;
 
@@ -303,7 +323,8 @@ const report = {
     generatedAt,
     kind: "uniform-randomCube",
     note: "均匀随机合法状态；最优解无打乱长度上界，不能与 10/11/12 步样本直接比。",
-    schemes: schemes.map(({ key, label }) => ({ key, label })),
+    // 顶栏 schemes 在写盘前按两阶段结果并集重算，避免子集复跑盖掉保留阶段的方案列表。
+    schemes: currentSchemes,
     boundStats: retainedBoundStats,
     search: retainedSearch,
 };
@@ -318,11 +339,11 @@ if (!args.searchOnly) {
         samples: args.boundSamples,
         seed: args.boundSeed,
         stats: runBoundStats(boundCubes, schemes, tables),
+        schemes: currentSchemes,
     };
     await writeFile(boundPath, `${JSON.stringify({
         generatedAt,
         ...report.boundStats,
-        schemes: report.schemes,
     }, null, 2)}\n`);
     process.stderr.write(`已写 ${boundPath}\n`);
     console.log(JSON.stringify({ phase: "boundStats", stats: report.boundStats.stats }, null, 2));
@@ -376,28 +397,29 @@ if (!args.boundOnly) {
             summarizeSearch(rows, scheme.key),
         ])),
         rows,
+        schemes: currentSchemes,
     };
 
     await writeFile(searchPath, `${JSON.stringify({
         generatedAt,
         kind: "uniform-randomCube",
         ...report.search,
-        schemes: report.schemes,
         boundStats: report.boundStats || null,
     }, null, 2)}\n`);
     process.stderr.write(`已写 ${searchPath}\n`);
     console.log(JSON.stringify({ phase: "search", summary: report.search.summary }, null, 2));
 } else if (report.boundStats && report.search) {
-    // 只重跑下界时，同步刷新 node-budget 里嵌套的 boundStats，避免摘要过期。
+    // 只重跑下界时，同步刷新 node-budget 里嵌套的 boundStats，避免摘要过期；搜索 schemes 保持原样。
     await writeFile(searchPath, `${JSON.stringify({
         generatedAt: previousSearchFile?.generatedAt || generatedAt,
         kind: "uniform-randomCube",
         ...report.search,
-        schemes: previousSearchFile?.schemes || report.schemes,
+        schemes: report.search.schemes || previousSearchFile?.schemes || currentSchemes,
         boundStats: report.boundStats,
     }, null, 2)}\n`);
     process.stderr.write(`已刷新 ${searchPath} 中的 boundStats\n`);
 }
 
+report.schemes = mergeSchemeLists(report.boundStats?.schemes, report.search?.schemes, currentSchemes);
 await writeFile(fullPath, `${JSON.stringify(report, null, 2)}\n`);
 process.stderr.write(`已写 ${fullPath}\n`);

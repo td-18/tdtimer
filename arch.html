@@ -99,7 +99,7 @@
                     <p>定位：<code>src/solver/optimal/</code> 只用于离线产出最优解、核对下界，未接入计时、训练或公式页面。</p>
                     <p>参照：CubeRoot 的做法是离线预计算、线上只发数据；<code>data/333-reference-pdb/</code> 只沿用这一处理方式，没有引入 CubeRoot / cube48opt 的代码。</p>
                     <p>生命周期：所需最优解落盘后，求解器与建表工具可以删除，产品只保留数据文件。</p>
-                    <p class="arch-note">三张参考表 165.3 MiB，不进页面首屏；solver.html 的 Worker 仍只用内置基础表。</p>
+                    <p class="arch-note">三张参考表 165.3 MiB，不进页面首屏；solver.html 最优模式可独立勾选按需加载，失败降级到其余可用下界。</p>
                 </div>
                 <div class="arch-card">
                     <h3>硬性边界</h3>

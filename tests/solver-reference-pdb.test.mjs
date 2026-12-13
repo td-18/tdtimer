@@ -29,11 +29,18 @@ import {
     sixEdgePermutationOrientationIndex,
     sixEdgePermutationOrientationLowerBound,
 } from "../src/solver/optimal/sixEdgePermutationOrientationPdb.js";
-import { createReferenceHtmLowerBound } from "../src/solver/optimal/lowerBound.js";
 import {
+    createReferenceHtmLowerBound,
+    existingTablesBoundLayer,
+} from "../src/solver/optimal/lowerBound.js";
+import {
+    REFERENCE_PDB_TOTAL_BYTES,
     createReferencePdb,
     loadReferencePdbTables,
 } from "../src/solver/optimal/referencePdbData.js";
+import { createLayeredHtmBound } from "../src/solver/optimal/layeredBound.js";
+import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
+import { assembleExperimentHtmBound } from "../src/solver/optimal/worker.js";
 
 // 大表的完整 BFS 由 tools/build-333-reference-pdbs.mjs 构建并核对；
 // 这里测坐标、转移、max 组合，以及 data/333-reference-pdb/ 下落盘数据的加载与安全性。
@@ -205,4 +212,77 @@ test("落盘参考表拒绝未知名称与错误长度", () => {
     assert.throws(() => createReferencePdb("missing", new Uint8Array(0)), /未知参考表/);
     assert.throws(() => createReferencePdb("corner", new Uint8Array(10)), /不符/);
     assert.throws(() => createReferencePdb("corner", "not-bytes"), /Uint8Array/);
+});
+
+test("manifest 校验拦截长度与 SHA 篡改", async () => {
+    const files = new Map();
+    for (const name of [
+        "manifest.json",
+        "corner-permutation-orientation.bin",
+        "six-edge-permutation-orientation-a.bin",
+        "six-edge-permutation-orientation-b.bin",
+    ]) {
+        files.set(name, await readFile(path.join(REFERENCE_PDB_DIR, name)));
+    }
+
+    const ok = await loadReferencePdbTables((file) => files.get(file), { verifyManifest: true });
+    assert.equal(ok.manifest.totalBytes, REFERENCE_PDB_TOTAL_BYTES);
+    assert.equal(ok.corner.stateCount, CORNER_PERMUTATION_ORIENTATION_STATE_COUNT);
+
+    const tamperedCorner = Uint8Array.from(files.get("corner-permutation-orientation.bin"));
+    tamperedCorner[0] ^= 0xff;
+    await assert.rejects(
+        () => loadReferencePdbTables((file) => (
+            file === "corner-permutation-orientation.bin" ? tamperedCorner : files.get(file)
+        ), { verifyManifest: true }),
+        /SHA-256 不符/,
+    );
+
+    await assert.rejects(
+        () => loadReferencePdbTables((file) => (
+            file === "six-edge-permutation-orientation-a.bin"
+                ? files.get(file).subarray(0, 10)
+                : files.get(file)
+        ), { verifyManifest: true }),
+        /长度/,
+    );
+});
+
+test("实验组装：参考三表与对称角可叠加取 max", async () => {
+    const tables = await getTables();
+    const reference = await loadReferencePdbTables((file) => readFile(path.join(REFERENCE_PDB_DIR, file)));
+    const baseOnly = assembleExperimentHtmBound(tables);
+    assert.equal(baseOnly.lowerBound, undefined);
+    assert.deepEqual(baseOnly.layers, ["twist-flip-slice"]);
+
+    const withReference = assembleExperimentHtmBound(tables, { referenceTables: reference });
+    assert.ok(typeof withReference.lowerBound === "function");
+    assert.deepEqual(withReference.layers, [
+        "twist-flip-slice",
+        "corner-permutation-orientation",
+        "six-edge-permutation-orientation-a",
+        "six-edge-permutation-orientation-b",
+    ]);
+
+    const symmetryQuery = (cube) => cornerPermutationOrientationLowerBound(cube, reference.corner);
+    const stacked = assembleExperimentHtmBound(tables, {
+        symmetryQuery,
+        referenceTables: reference,
+    });
+    assert.ok(stacked.layers.includes("symmetry-corner"));
+
+    const cube = applyMoves(new CubieCube(), Array.from({ length: 12 }, (_, index) => index % 18));
+    const layered = createLayeredHtmBound({
+        layers: [
+            existingTablesBoundLayer(tables),
+            cornerPermutationOrientationBoundLayer(reference.corner),
+            sixEdgePermutationOrientationBoundLayer(reference.edgeA, "six-edge-permutation-orientation-a"),
+            sixEdgePermutationOrientationBoundLayer(reference.edgeB, "six-edge-permutation-orientation-b"),
+        ],
+    });
+    assert.equal(withReference.lowerBound(cube), layered.lowerBound(cube));
+    assert.equal(
+        stacked.lowerBound(cube),
+        Math.max(withReference.lowerBound(cube), symmetryQuery(cube)),
+    );
 });

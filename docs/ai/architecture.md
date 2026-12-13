@@ -46,6 +46,7 @@ data/
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
   333-reference-pdb/  参考口径三张投影表（角排列+朝向 88,179,840；双六棱+朝向各 42,577,920）
   333-symmetry-pdb/   对称压缩角表（位图 + 4-bit 距离 + manifest / SHA-256）
+  333-native-opt/     cube48opt H48 Opt1/Opt2 剪枝表（实验勾选；LFS `.dat`）
   scramble-pools/     四阶 200 条首把池与 10,000 条故障兜底池
 src/
   timer-entry.js      计时页装配
@@ -287,9 +288,14 @@ docs/                 项目文档与 AI 文档库
     `[completedDepth + 1, U]` 区间并保留 U，不冒充最优。
   U 本身始终是一条可用解；只有真正穷尽上界以下的全部深度时，上界才参与最优性判定。
   页面据此显示“已证明最优 / 已证明至少 N 步，已知一条 M 步解”。
-  页面默认使用基础三阶下界，勾选「对称压缩角表」后按需加载压缩角表增强下界；明确的初始公式不从 OLL / PLL 类别随机抽取状态。已有实验显示，
-  均匀随机完整状态在 2,000 万节点预算和 10 秒墙钟预算内均未完成最优性证明，当前结果不能作为
-  任意完整状态的性能承诺。下界表实验记录见
+  页面默认使用基础三阶下界；最优模式可独立勾选「对称压缩角表」（~13 MiB）、「参考三表」
+  （~166 MiB）与「原生 Opt1 / Opt2」（~29 / ~116 MiB，互斥，含体积警示，默认不勾选）。
+  Worker 按需 fetch + 校验，经 `layeredBound` 取 `max(基础, 已加载增强层)`；增强可叠加，
+  任一层加载失败只降级该层并继续搜索。原生表解码见 `nativeH48Pdb.js`，数据在
+  `data/333-native-opt/`（MIT 生成器产出，见 `THIRD_PARTY_NOTICES.md`）。明确的初始公式
+  不从 OLL / PLL 类别随机抽取状态。已有实验显示，均匀随机完整状态在 2,000 万节点预算和
+  10 秒墙钟预算内均未完成最优性证明，当前结果不能作为任意完整状态的性能承诺。下界表实验
+  记录见
   [`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。
 - 下界查询在搜索热路径内逐节点执行：`htmLowerBound` 只读 twist / flip / slice 坐标，
   投影查询（三角位置 + EO、六棱排列）必须无分配；`tests/solver-optimal-search.test.mjs`
@@ -299,13 +305,14 @@ docs/                 项目文档与 AI 文档库
 - 参考口径的三张大表（角排列 + 朝向 88,179,840 状态、双六棱位置 + 朝向各 42,577,920 状态）
   的距离数据落在 `data/333-reference-pdb/`（1 字节/状态，合计 165.3 MiB，含 manifest 与
   SHA-256），代码侧 `cornerPermutationOrientationPdb.js` / `sixEdgePermutationOrientationPdb.js`
-  只保留坐标与查询，`referencePdbData.js` 负责按需加载；数据由
-  `tools/build-333-reference-pdbs.mjs` 离线构建与核对，当前未接入 Worker 或页面。
+  只保留坐标与查询，`referencePdbData.js` 负责按需加载与可选 manifest 校验；数据由
+  `tools/build-333-reference-pdbs.mjs` 离线构建与核对。`solver.html` 实验勾选后 Worker
+  按需接入；新口径 60 例相对基础节点 49.57M→3.57M（−92.8%）、完成 41→60/60（见实验规格）。
 - 对称压缩：`tools/build-333-symmetry-pdb.mjs` 把角表用 16 个保留 U/D 轴的符号翻转对称
   压到 13.14 MiB（6.4×；轨道 4-bit 理论 32×），数据在 `data/333-symmetry-pdb/`
   （位图 + 4-bit 距离 + manifest / SHA-256）。`symmetryCornerPdb.js` 校验加载
   （长度 + SHA-256，重建秩索引），`solver.html` 最优模式勾选后 Worker 按需 fetch，
-  下界增强为 `max(基础, 压缩角表)`，加载失败自动退回基础下界并在结果标注。压缩查询
+  与参考三表一并经 `layeredBound` 取 max，加载失败自动退回其余可用层并在结果标注。压缩查询
   约 +10%；60 例搜索（`tools/benchmark-333-corner-symmetry.mjs`）节点与解长和完整角表
   逐例一致，墙钟约为完整表的 1.5 倍（旧 8 例记录的 +16% 已更正）。
   `tests/solver-symmetry-pdb.test.mjs` 做逐例、邻接与篡改拦截回归。现有六棱 A/B 分组
@@ -313,9 +320,13 @@ docs/                 项目文档与 AI 文档库
   压缩；48× 全量压缩需要对称坐标搜索或面片级规范化。数据见
   [`../superpowers/data/2026-12-10-symmetry-pdb/`](../superpowers/data/2026-12-10-symmetry-pdb/)
   与 [`../superpowers/data/2026-12-13-corner-symmetry-60/`](../superpowers/data/2026-12-13-corner-symmetry-60/)。
+- 原生 Opt1/Opt2：`data/333-native-opt/` 由 `tools/generate-333-native-opt.mjs` 调用
+  cs0x7f cubeopt-wasm 离线生成；`nativeH48Pdb.js` 做 2-bit 解码、坐标与 Cubie 映射。
+  浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20 量级；仍不承诺任意硬状态
+  可证最优。Opt3+ 不进站。
 - 定位与生命周期：这套最优求解器是离线实验工具，用来产出最优解和核对下界；
   所需结果落盘后可以删除求解器与建表工具，产品侧只保留 `data/` 数据文件。
-  参照 CubeRoot 的做法是离线预计算、线上只发数据，未引入其代码。
+  参照 CubeRoot：离线预计算、线上按需发数据；原生 Opt 仅实验勾选，不引入其求解器代码。
 
 ### 蓝牙设备（M1）
 

@@ -65,10 +65,12 @@
 
 ## 与 TDtimer 的关系、引用与许可落点
 
-- TDtimer 仓库现状：**未引入** cubeopt / cube48opt 任何代码或数据。
+- TDtimer 仓库现状：实验路径可按需加载 **Opt1 / Opt2** 剪枝表字节
+  （`data/333-native-opt/`，MIT 生成器产出；纯 JS 解码，见 `nativeH48Pdb.js`），
+  **未引入** cubeopt / cube48opt 求解器代码或 WASM 运行时。
   `vendor/cstimer-scramble/lib/min2phase.js` 是 csTimer 两阶段 3x3 求解组件，
   随四阶 Threephase vendor 原样提取，与 cubeopt 无关；csTimer / min2phase 的
-  许可已在 `THIRD_PARTY_NOTICES.md` 登记。
+  许可已在 `THIRD_PARTY_NOTICES.md` 登记；Opt 表许可同文件另条。
 - TDtimer 双面 ZBLL 打乱现为「合成状态 → cstimer 同款 min2phase 解回还原态
   → 取逆」，输出只含 URFDLB 面转；求解器按需注入，失败时回退原代数构造
   （两段逆公式 + 朝向补偿）。min2phase 是两阶段近似解，不是全局最优——若

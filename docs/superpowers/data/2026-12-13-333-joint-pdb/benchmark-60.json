@@ -1,0 +1,1248 @@
+{
+  "seed": 20261213,
+  "sampleCount": 60,
+  "samples": {
+    "rule": "no-adjacent-same-face",
+    "pattern": [
+      10,
+      11,
+      12
+    ],
+    "distribution": {
+      "10": 20,
+      "11": 20,
+      "12": 20
+    },
+    "reducible": 0,
+    "optimalUpperBound": "≤ 打乱长度（逆序即解）"
+  },
+  "maxDepth": 12,
+  "nodeLimit": 2000000,
+  "jointPdb": {
+    "name": "cperm-slice",
+    "stateCount": 19958400,
+    "maxDistance": 9
+  },
+  "opt1": {
+    "available": false,
+    "reason": "Opt1 表仍是 Git LFS 指针，请先 git lfs pull"
+  },
+  "summary": {
+    "base": {
+      "nodes": 46876507,
+      "elapsedMs": 14344,
+      "proven": 46,
+      "completedDepthMean": 10,
+      "worstNodes": 2000000
+    },
+    "base+joint": {
+      "nodes": 29347460,
+      "elapsedMs": 16977,
+      "proven": 52,
+      "completedDepthMean": 10.23,
+      "worstNodes": 2000000
+    }
+  },
+  "rows": [
+    {
+      "index": 1,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 6,
+        "completedDepth": 6,
+        "nodes": 5017,
+        "elapsedMs": 5.938499999999976,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 6,
+        "completedDepth": 6,
+        "nodes": 37,
+        "elapsedMs": 0.4157000000000153,
+        "reason": null
+      }
+    },
+    {
+      "index": 2,
+      "scrambleLength": 11,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 10,
+        "nodes": 2000000,
+        "elapsedMs": 618.6632,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 685333,
+        "elapsedMs": 364.1300000000001,
+        "reason": null
+      }
+    },
+    {
+      "index": 3,
+      "scrambleLength": 12,
+      "base": {
+        "status": "optimal",
+        "length": 8,
+        "completedDepth": 8,
+        "nodes": 7131,
+        "elapsedMs": 1.7834000000002561,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 8,
+        "completedDepth": 8,
+        "nodes": 1074,
+        "elapsedMs": 7.676199999999881,
+        "reason": null
+      }
+    },
+    {
+      "index": 4,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 9,
+        "completedDepth": 9,
+        "nodes": 14270,
+        "elapsedMs": 5.390900000000329,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 9,
+        "completedDepth": 9,
+        "nodes": 2854,
+        "elapsedMs": 1.3591999999998734,
+        "reason": null
+      }
+    },
+    {
+      "index": 5,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 47881,
+        "elapsedMs": 16.167899999999918,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 16918,
+        "elapsedMs": 9.329600000000028,
+        "reason": null
+      }
+    },
+    {
+      "index": 6,
+      "scrambleLength": 12,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 10,
+        "nodes": 2000000,
+        "elapsedMs": 682.0026000000003,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 12,
+        "completedDepth": 12,
+        "nodes": 1931287,
+        "elapsedMs": 1314.6829000000002,
+        "reason": null
+      }
+    },
+    {
+      "index": 7,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 31390,
+        "elapsedMs": 12.71180000000004,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 14476,
+        "elapsedMs": 7.020300000000134,
+        "reason": null
+      }
+    },
+    {
+      "index": 8,
+      "scrambleLength": 11,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 10,
+        "nodes": 2000000,
+        "elapsedMs": 643.1405999999997,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 481607,
+        "elapsedMs": 284.8053999999993,
+        "reason": null
+      }
+    },
+    {
+      "index": 9,
+      "scrambleLength": 12,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 10,
+        "nodes": 2000000,
+        "elapsedMs": 728.1064999999999,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 11,
+        "nodes": 2000000,
+        "elapsedMs": 1126.2695999999996,
+        "reason": "node-limit"
+      }
+    },
+    {
+      "index": 10,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 16799,
+        "elapsedMs": 6.6159999999999854,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 9215,
+        "elapsedMs": 4.180399999999281,
+        "reason": null
+      }
+    },
+    {
+      "index": 11,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 922559,
+        "elapsedMs": 346.9435000000003,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 203495,
+        "elapsedMs": 275.4390000000003,
+        "reason": null
+      }
+    },
+    {
+      "index": 12,
+      "scrambleLength": 12,
+      "base": {
+        "status": "optimal",
+        "length": 12,
+        "completedDepth": 12,
+        "nodes": 1062054,
+        "elapsedMs": 418.6927000000005,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 12,
+        "completedDepth": 12,
+        "nodes": 546030,
+        "elapsedMs": 333.3248999999996,
+        "reason": null
+      }
+    },
+    {
+      "index": 13,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 69296,
+        "elapsedMs": 21.696200000000317,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 16970,
+        "elapsedMs": 7.650200000000041,
+        "reason": null
+      }
+    },
+    {
+      "index": 14,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 1323234,
+        "elapsedMs": 365.14730000000054,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 517061,
+        "elapsedMs": 283.5563000000002,
+        "reason": null
+      }
+    },
+    {
+      "index": 15,
+      "scrambleLength": 12,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 460608,
+        "elapsedMs": 188.4982999999993,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 105922,
+        "elapsedMs": 60.404499999998734,
+        "reason": null
+      }
+    },
+    {
+      "index": 16,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 57674,
+        "elapsedMs": 17.08470000000125,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 22172,
+        "elapsedMs": 15.543299999999363,
+        "reason": null
+      }
+    },
+    {
+      "index": 17,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 7,
+        "completedDepth": 7,
+        "nodes": 352,
+        "elapsedMs": 0.15289999999913562,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 7,
+        "completedDepth": 7,
+        "nodes": 97,
+        "elapsedMs": 0.06649999999899592,
+        "reason": null
+      }
+    },
+    {
+      "index": 18,
+      "scrambleLength": 12,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 1115678,
+        "elapsedMs": 346.1976999999988,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 286991,
+        "elapsedMs": 148.80090000000018,
+        "reason": null
+      }
+    },
+    {
+      "index": 19,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 327968,
+        "elapsedMs": 101.39849999999933,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 74557,
+        "elapsedMs": 35.37590000000091,
+        "reason": null
+      }
+    },
+    {
+      "index": 20,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 809844,
+        "elapsedMs": 231.40909999999894,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 305118,
+        "elapsedMs": 162.3117000000002,
+        "reason": null
+      }
+    },
+    {
+      "index": 21,
+      "scrambleLength": 12,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 10,
+        "nodes": 2000000,
+        "elapsedMs": 660.4361999999983,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 11,
+        "nodes": 2000000,
+        "elapsedMs": 1450.5690999999988,
+        "reason": "node-limit"
+      }
+    },
+    {
+      "index": 22,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 8,
+        "completedDepth": 8,
+        "nodes": 2137,
+        "elapsedMs": 1.779000000000451,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 8,
+        "completedDepth": 8,
+        "nodes": 421,
+        "elapsedMs": 0.2649999999994179,
+        "reason": null
+      }
+    },
+    {
+      "index": 23,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 9,
+        "completedDepth": 9,
+        "nodes": 53578,
+        "elapsedMs": 13.00250000000051,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 9,
+        "completedDepth": 9,
+        "nodes": 7864,
+        "elapsedMs": 3.69590000000062,
+        "reason": null
+      }
+    },
+    {
+      "index": 24,
+      "scrambleLength": 12,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 10,
+        "nodes": 2000000,
+        "elapsedMs": 695.9609999999993,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 11,
+        "nodes": 2000000,
+        "elapsedMs": 1095.9876000000004,
+        "reason": "node-limit"
+      }
+    },
+    {
+      "index": 25,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 7,
+        "completedDepth": 7,
+        "nodes": 493,
+        "elapsedMs": 0.14989999999852444,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 7,
+        "completedDepth": 7,
+        "nodes": 160,
+        "elapsedMs": 0.07749999999941792,
+        "reason": null
+      }
+    },
+    {
+      "index": 26,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 720778,
+        "elapsedMs": 202.46219999999994,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 256687,
+        "elapsedMs": 131.85740000000078,
+        "reason": null
+      }
+    },
+    {
+      "index": 27,
+      "scrambleLength": 12,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 10,
+        "nodes": 2000000,
+        "elapsedMs": 552.1232,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 11,
+        "nodes": 2000000,
+        "elapsedMs": 1177.5558999999994,
+        "reason": "node-limit"
+      }
+    },
+    {
+      "index": 28,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 14853,
+        "elapsedMs": 3.3343999999997322,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 7305,
+        "elapsedMs": 3.3431999999993423,
+        "reason": null
+      }
+    },
+    {
+      "index": 29,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 38098,
+        "elapsedMs": 9.851599999999962,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 10588,
+        "elapsedMs": 4.395400000001246,
+        "reason": null
+      }
+    },
+    {
+      "index": 30,
+      "scrambleLength": 12,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 10,
+        "nodes": 2000000,
+        "elapsedMs": 603.255799999999,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 672142,
+        "elapsedMs": 348.8768999999993,
+        "reason": null
+      }
+    },
+    {
+      "index": 31,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 9,
+        "completedDepth": 9,
+        "nodes": 5306,
+        "elapsedMs": 4.9879000000000815,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 9,
+        "completedDepth": 9,
+        "nodes": 1961,
+        "elapsedMs": 1.8330000000023574,
+        "reason": null
+      }
+    },
+    {
+      "index": 32,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 921043,
+        "elapsedMs": 217.5565999999999,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 291504,
+        "elapsedMs": 148.48240000000078,
+        "reason": null
+      }
+    },
+    {
+      "index": 33,
+      "scrambleLength": 12,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 259129,
+        "elapsedMs": 56.41649999999936,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 58045,
+        "elapsedMs": 25.7515999999996,
+        "reason": null
+      }
+    },
+    {
+      "index": 34,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 36456,
+        "elapsedMs": 10.308199999999488,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 8648,
+        "elapsedMs": 7.403900000001158,
+        "reason": null
+      }
+    },
+    {
+      "index": 35,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 1300045,
+        "elapsedMs": 337.6898000000001,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 552619,
+        "elapsedMs": 271.0541999999987,
+        "reason": null
+      }
+    },
+    {
+      "index": 36,
+      "scrambleLength": 12,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 11,
+        "nodes": 2000000,
+        "elapsedMs": 518.3780999999981,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 12,
+        "completedDepth": 12,
+        "nodes": 1611702,
+        "elapsedMs": 859.3803999999982,
+        "reason": null
+      }
+    },
+    {
+      "index": 37,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 298522,
+        "elapsedMs": 85.88200000000143,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 59361,
+        "elapsedMs": 31.66820000000007,
+        "reason": null
+      }
+    },
+    {
+      "index": 38,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 804735,
+        "elapsedMs": 196.81979999999749,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 234954,
+        "elapsedMs": 106.83339999999953,
+        "reason": null
+      }
+    },
+    {
+      "index": 39,
+      "scrambleLength": 12,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 11,
+        "nodes": 2000000,
+        "elapsedMs": 598.6035000000011,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 11,
+        "nodes": 2000000,
+        "elapsedMs": 910.7642000000014,
+        "reason": "node-limit"
+      }
+    },
+    {
+      "index": 40,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 34738,
+        "elapsedMs": 7.7748999999967054,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 15298,
+        "elapsedMs": 7.788700000000972,
+        "reason": null
+      }
+    },
+    {
+      "index": 41,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 676813,
+        "elapsedMs": 159.46429999999964,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 344521,
+        "elapsedMs": 150.5072,
+        "reason": null
+      }
+    },
+    {
+      "index": 42,
+      "scrambleLength": 12,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 11,
+        "nodes": 2000000,
+        "elapsedMs": 493.7476000000024,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 11,
+        "nodes": 2000000,
+        "elapsedMs": 1056.4657999999981,
+        "reason": "node-limit"
+      }
+    },
+    {
+      "index": 43,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 113518,
+        "elapsedMs": 36.845100000002276,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 30198,
+        "elapsedMs": 24.772000000000844,
+        "reason": null
+      }
+    },
+    {
+      "index": 44,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 785004,
+        "elapsedMs": 302.83770000000004,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 316458,
+        "elapsedMs": 343.41619999999966,
+        "reason": null
+      }
+    },
+    {
+      "index": 45,
+      "scrambleLength": 12,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 190762,
+        "elapsedMs": 71.9877000000015,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 49615,
+        "elapsedMs": 35.019200000002456,
+        "reason": null
+      }
+    },
+    {
+      "index": 46,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 44605,
+        "elapsedMs": 15.597200000000157,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 15321,
+        "elapsedMs": 11.014999999999418,
+        "reason": null
+      }
+    },
+    {
+      "index": 47,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 554192,
+        "elapsedMs": 252.8225999999995,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 265136,
+        "elapsedMs": 215.2469999999994,
+        "reason": null
+      }
+    },
+    {
+      "index": 48,
+      "scrambleLength": 12,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 10,
+        "nodes": 2000000,
+        "elapsedMs": 711.286799999998,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 11,
+        "nodes": 2000000,
+        "elapsedMs": 1163.7852999999996,
+        "reason": "node-limit"
+      }
+    },
+    {
+      "index": 49,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 8,
+        "completedDepth": 8,
+        "nodes": 51572,
+        "elapsedMs": 10.983499999998457,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 8,
+        "completedDepth": 8,
+        "nodes": 5689,
+        "elapsedMs": 2.373599999998987,
+        "reason": null
+      }
+    },
+    {
+      "index": 50,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 1608830,
+        "elapsedMs": 432.2531999999992,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 470024,
+        "elapsedMs": 248.45690000000104,
+        "reason": null
+      }
+    },
+    {
+      "index": 51,
+      "scrambleLength": 12,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 10,
+        "nodes": 2000000,
+        "elapsedMs": 496.3630000000012,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 12,
+        "completedDepth": 12,
+        "nodes": 1488212,
+        "elapsedMs": 866.114800000003,
+        "reason": null
+      }
+    },
+    {
+      "index": 52,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 55281,
+        "elapsedMs": 17.70089999999982,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 26397,
+        "elapsedMs": 19.872999999999593,
+        "reason": null
+      }
+    },
+    {
+      "index": 53,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 683593,
+        "elapsedMs": 245.62049999999726,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 210466,
+        "elapsedMs": 131.79599999999846,
+        "reason": null
+      }
+    },
+    {
+      "index": 54,
+      "scrambleLength": 12,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 81541,
+        "elapsedMs": 21.846299999997427,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 20785,
+        "elapsedMs": 13.822599999999511,
+        "reason": null
+      }
+    },
+    {
+      "index": 55,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 9,
+        "completedDepth": 9,
+        "nodes": 7733,
+        "elapsedMs": 2.3718000000008033,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 9,
+        "completedDepth": 9,
+        "nodes": 3077,
+        "elapsedMs": 2.263200000001234,
+        "reason": null
+      }
+    },
+    {
+      "index": 56,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 1379520,
+        "elapsedMs": 405.3027000000002,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 528522,
+        "elapsedMs": 304.2364000000016,
+        "reason": null
+      }
+    },
+    {
+      "index": 57,
+      "scrambleLength": 12,
+      "base": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 10,
+        "nodes": 2000000,
+        "elapsedMs": 603.3580999999976,
+        "reason": "node-limit"
+      },
+      "base+joint": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 11,
+        "nodes": 2000000,
+        "elapsedMs": 1051.930400000001,
+        "reason": "node-limit"
+      }
+    },
+    {
+      "index": 58,
+      "scrambleLength": 10,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 472217,
+        "elapsedMs": 126.9346000000005,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 56920,
+        "elapsedMs": 27.351599999998143,
+        "reason": null
+      }
+    },
+    {
+      "index": 59,
+      "scrambleLength": 11,
+      "base": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 948529,
+        "elapsedMs": 270.97130000000107,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 11,
+        "completedDepth": 11,
+        "nodes": 410916,
+        "elapsedMs": 221.17589999999836,
+        "reason": null
+      }
+    },
+    {
+      "index": 60,
+      "scrambleLength": 12,
+      "base": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 461131,
+        "elapsedMs": 131.6794000000009,
+        "reason": null
+      },
+      "base+joint": {
+        "status": "optimal",
+        "length": 10,
+        "completedDepth": 10,
+        "nodes": 94730,
+        "elapsedMs": 57.21480000000156,
+        "reason": null
+      }
+    }
+  ]
+}

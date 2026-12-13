@@ -47,6 +47,7 @@ data/
   333-reference-pdb/  参考口径三张投影表（角排列+朝向 88,179,840；双六棱+朝向各 42,577,920）
   333-symmetry-pdb/   对称压缩角表（位图 + 4-bit 距离 + manifest / SHA-256）
   333-native-opt/     cube48opt H48 Opt1/Opt2 剪枝表（实验勾选；LFS `.dat`）
+  333-joint-pdb/      cperm × slice 联合投影表（19,958,400 状态，1 字节/状态 + manifest）
   scramble-pools/     四阶 200 条首把池与 10,000 条故障兜底池
 src/
   timer-entry.js      计时页装配
@@ -300,7 +301,7 @@ docs/                 项目文档与 AI 文档库
 - 下界查询在搜索热路径内逐节点执行：`htmLowerBound` 只读 twist / flip / slice 坐标，
   投影查询（三角位置 + EO、六棱排列）必须无分配；`tests/solver-optimal-search.test.mjs`
   用独立参考排名核对查询结果。`tests/solver-lower-bound-exact.test.mjs` 用距复原 ≤5 步的
-  全部 621,649 个状态核对四类下界都不超过真实距离（约 7.5 秒），比随机路径检查更能抓住整表偏移。实测合并查询 399 → 276 ns、同节点数搜索墙钟 -30%，
+  全部 621,649 个状态核对五类下界（含 cperm × slice 联合表）都不超过真实距离（约 7.5 秒），比随机路径检查更能抓住整表偏移。实测合并查询 399 → 276 ns、同节点数搜索墙钟 -30%，
   记录见 [`../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md`](../superpowers/specs/2026-12-09-333-htm-pdb-experiments.md)。
 - 参考口径的三张大表（角排列 + 朝向 88,179,840 状态、双六棱位置 + 朝向各 42,577,920 状态）
   的距离数据落在 `data/333-reference-pdb/`（1 字节/状态，合计 165.3 MiB，含 manifest 与
@@ -324,6 +325,13 @@ docs/                 项目文档与 AI 文档库
   cs0x7f cubeopt-wasm 离线生成；`nativeH48Pdb.js` 做 2-bit 解码、坐标与 Cubie 映射。
   浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20 量级；仍不承诺任意硬状态
   可证最优。Opt3+ 不进站。
+- 联合表：`data/333-joint-pdb/cperm-slice.bin` 是 cperm × slice 投影的 19,958,400 状态
+  距离表（1 字节/状态，19.0 MiB，最大距离 9），由 `tools/build-333-joint-pdbs.mjs` 全量
+  BFS 生成，默认逐状态 × 18 动作做 3.59 亿次转移的可采纳性检查（0 超界）。`jointPdb.js`
+  只保留坐标（`getCPerm * 495 + getSlice`）、查询与动作指纹；manifest 记录坐标版本、
+  动作指纹、字节数与 SHA-256。数据加载留给阶段 B 的分片读取器，目前不进入页面默认路径。
+  `tests/solver-joint-pdb.test.mjs` 做离线 BFS 逐状态对比、邻接与 manifest 校验，
+  基准见 `tools/benchmark-333-joint-pdb.mjs`。
 - 定位与生命周期：这套最优求解器是离线实验工具，用来产出最优解和核对下界；
   所需结果落盘后可以删除求解器与建表工具，产品侧只保留 `data/` 数据文件。
   参照 CubeRoot：离线预计算、线上按需发数据；原生 Opt 仅实验勾选，不引入其求解器代码。

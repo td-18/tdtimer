@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "kind": "joint-pdb",
+  "metric": "HTM",
+  "encoding": "distance-bytes",
+  "moveCount": 18,
+  "coordinateVersion": "cperm-slice-v1",
+  "coordinates": {
+    "cperm": {
+      "module": "cubie.js:getCPerm",
+      "stateCount": 40320,
+      "encoding": "lehmer-8"
+    },
+    "slice": {
+      "module": "cubie.js:getSlice",
+      "stateCount": 495,
+      "encoding": "combination-4-of-12"
+    }
+  },
+  "actionFingerprint": "d32161625de4bc440063808f32a4990d65597259d048f0d027d29e2fa855979d",
+  "generatedAt": "2026-12-13T06:04:33.110Z",
+  "nodeVersion": "v26.13.1",
+  "totalBytes": 19958400,
+  "tables": [
+    {
+      "name": "cperm-slice",
+      "file": "cperm-slice.bin",
+      "stateCount": 19958400,
+      "maxDistance": 9,
+      "bytes": 19958400,
+      "sha256": "d7de2a9e8aa1817b54f625bd63b8b5c22566606aa7c28a60c24b5208bb64b625"
+    }
+  ]
+}

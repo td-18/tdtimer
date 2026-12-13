@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-13T06:04:33.110Z",
+  "metric": "HTM",
+  "node": "v26.13.1",
+  "table": {
+    "name": "cperm-slice",
+    "file": "cperm-slice.bin",
+    "stateCount": 19958400,
+    "maxDistance": 9,
+    "bytes": 19958400,
+    "sha256": "d7de2a9e8aa1817b54f625bd63b8b5c22566606aa7c28a60c24b5208bb64b625",
+    "coordinateVersion": "cperm-slice-v1",
+    "actionFingerprint": "d32161625de4bc440063808f32a4990d65597259d048f0d027d29e2fa855979d"
+  },
+  "buildMs": 14705,
+  "verification": {
+    "checked": 359251200,
+    "violations": 0,
+    "dropViolations": 0,
+    "verifyMs": 2479.752699999999
+  },
+  "memory": {
+    "rssAfterBuildMb": 143.9
+  },
+  "outDir": "data/333-joint-pdb"
+}

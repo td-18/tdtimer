@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { CubieCube, moveInto } from "../src/scramble/wca/puzzles/333/cubie.js";
 import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
@@ -11,12 +14,14 @@ import {
     buildCornerThreePositionEoPdb,
     cornerThreePositionEoLowerBound,
 } from "../src/solver/optimal/cornerThreePositionEoPdb.js";
+import { createCpermSlicePdb, cpermSliceLowerBound } from "../src/solver/optimal/jointPdb.js";
 import { htmLowerBound } from "../src/solver/optimal/lowerBound.js";
 import {
     buildSixEdgePermutationPdb,
     sixEdgePermutationLowerBound,
 } from "../src/solver/optimal/sixEdgePermutationPdb.js";
 
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MAX_DEPTH = 5;
 const MOVE_COUNT = 18;
 // 距复原 ≤5 步的全部状态数：1 + 18 + 243 + 3,240 + 43,239 + 574,908
@@ -49,6 +54,9 @@ test("距复原 ≤5 步的全部状态下，各投影下界都不超过真实�
     const cornerPdb = buildCornerPermutationPdb();
     const sixEdgePdb = buildSixEdgePermutationPdb();
     const cornerEoPdb = buildCornerThreePositionEoPdb();
+    const jointPdb = createCpermSlicePdb(new Uint8Array(
+        await readFile(path.join(repoRoot, "data/333-joint-pdb/cperm-slice.bin")),
+    ));
 
     const check = (cube, distance) => {
         const bounds = {
@@ -56,6 +64,7 @@ test("距复原 ≤5 步的全部状态下，各投影下界都不超过真实�
             角排列: cornerPermutationLowerBound(cube, cornerPdb),
             六棱排列: sixEdgePermutationLowerBound(cube, sixEdgePdb),
             三角位置加EO: cornerThreePositionEoLowerBound(cube, cornerEoPdb),
+            角排列乘slice: cpermSliceLowerBound(cube, jointPdb),
         };
         for (const [name, bound] of Object.entries(bounds)) {
             assert.ok(

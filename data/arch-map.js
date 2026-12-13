@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-13",
-    "srcCount": 120,
-    "srcLoc": 23815,
-    "testCount": 71,
+    "srcCount": 121,
+    "srcLoc": 23884,
+    "testCount": 72,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 120 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 121 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1107,6 +1107,15 @@ export const ARCH_MAP_DATA = {
                 }
               },
               {
+                "label": "jointPdb.js",
+                "note": "cperm × slice 联合投影：坐标、查询与动作指纹",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/jointPdb.js"
+                }
+              },
+              {
                 "label": "nativeH48Pdb.js",
                 "note": "原生 Opt1/Opt2 2-bit 解码、坐标映射与按需加载校验",
                 "kind": "solver",
@@ -1895,7 +1904,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 21
+      "inDegree": 22
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -2325,6 +2334,14 @@ export const ARCH_MAP_DATA = {
       "inDegree": 1
     },
     {
+      "file": "src/solver/optimal/jointPdb.js",
+      "size": 2615,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 0
+    },
+    {
       "file": "src/solver/optimal/layeredBound.js",
       "size": 2296,
       "out": [],
@@ -2538,7 +2555,7 @@ export const ARCH_MAP_DATA = {
   "topDepended": [
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      21
+      22
     ],
     [
       "src/scramble/wca/protocol.js",

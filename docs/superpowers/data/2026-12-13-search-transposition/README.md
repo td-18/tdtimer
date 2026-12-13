@@ -55,4 +55,26 @@ node tools/benchmark-333-search.mjs git:b737d6d
 ## 边界
 
 - 样本是 10–12 步随机路径，不是均匀随机完整状态，结论不能外推到 17–20 步硬状态。
-- 本实验不涉及上界窗口（`worker.js` 的 U−1 搜索窗），阶段 C 尚未实施。
+- 本实验不涉及上界窗口（`worker.js` 的 U−1 搜索窗），只比较搜索核心本身。
+
+## 改动与回滚记录
+
+供并行 agent 核对：本任务只提交文档，当前 `HEAD` 不含下列代码。
+
+改动过、随后整体回滚的文件：
+
+- 新增 `src/solver/optimal/transpositionTable.js`：固定容量开放寻址表
+  （两个 `Uint32` 键 + `Uint8` 剩余预算）、`hashCubeState()`、
+  `resolveTranspositionEntries()`、`createTranspositionTable()`。
+- 修改 `src/solver/optimal/search.js`：
+  - 引入上述模块，按 `transpositionTableEntries`（数字 / `false`）建表；
+  - `result()` 增加 `transpositionHits`、`transpositionEntries` 两个字段；
+  - `visit()` 在节点入口查表，在下界剪枝、深度用尽、子节点全部穷尽后登记；
+    其余搜索顺序、下界调用与解复核逻辑不变。
+- 回滚方式：`git checkout -- src/solver/optimal/search.js` 并删除新模块。
+  回滚后 `git diff HEAD -- src/solver/optimal` 为空。
+
+没有触碰并行 agent 的文件：`worker.js`、`solver.html`、`searchBudget.js`、
+`upperBound.js`、`data/arch-map.js`、`module-allowlist.json` 等均未暂存或修改。
+阶段 E 的状态说明写在
+`docs/superpowers/specs/2026-12-13-333-optimal-next-phases.md`，只改阶段 E 相关行。

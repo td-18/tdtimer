@@ -5,7 +5,7 @@
 // 口径与其它基准一致（tools/lib/benchmark-samples.mjs）：随机 HTM 动作串，
 // 禁止相邻同面；每例 200 万节点、最大深度 12，解长必须逐例一致。
 // 联合表数据由 `tools/build-333-joint-pdbs.mjs` 生成。
-// Opt1 表走 Git LFS；拉不到实体时降级为「基础 / +联合表」并在报告标注原因。
+// Opt1 表是可选项且不入库；没有放置实体时降级为「基础 / +联合表」并在报告标注原因。
 
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -45,13 +45,13 @@ const tables = await getTables();
 const jointBytes = new Uint8Array(await readFile(path.join(JOINT_DATA_DIR, "cperm-slice.bin")));
 const joint = createCpermSlicePdb(jointBytes);
 
-// Opt1 的 `.dat` 走 Git LFS；没有拉取到实体时降级为「基础 / +联合表」两行并标注原因。
+// Opt1 的 `.dat` 是可选项且不入库；没有放置实体时降级为「基础 / +联合表」两行并标注原因。
 async function loadOpt1() {
     try {
         const tableBytes = new Uint8Array(await readFile(path.join(NATIVE_DATA_DIR, "opt1/h48prun01.dat")));
         const head = new TextDecoder().decode(tableBytes.subarray(0, 40));
         if (tableBytes.length < 1024 || head.startsWith("version https://git-lfs")) {
-            return { pdb: null, reason: "Opt1 表仍是 Git LFS 指针，请先 git lfs pull" };
+            return { pdb: null, reason: "Opt1 表未就绪，请按 data/333-native-opt/README.md 获取后重跑" };
         }
     } catch (error) {
         return { pdb: null, reason: error.message };

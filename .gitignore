@@ -11,6 +11,12 @@ _*.cjs
 # 私有 AI 资料库，仅本机使用，不入库
 ai-docs/
 
+# 可选实验数据：Opt1/Opt2 剪枝表不入库，按 data/333-native-opt/README.md 本地生成
+data/333-native-opt/**/*.dat
+
+# 工具运行缓存与临时输出
+.tmp/
+
 # 本地调试日志
 debug.log
 

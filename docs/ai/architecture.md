@@ -46,7 +46,7 @@ data/
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
   333-reference-pdb/  参考口径三张投影表（角排列+朝向 88,179,840；双六棱+朝向各 42,577,920）
   333-symmetry-pdb/   对称压缩角表（位图 + 4-bit 距离 + manifest / SHA-256）
-  333-native-opt/     cube48opt H48 Opt1/Opt2 剪枝表（实验勾选；LFS `.dat`）
+  333-native-opt/     cube48opt H48 Opt1/Opt2 剪枝表（实验勾选；`.dat` 可选、不入库）
   333-joint-pdb/      cperm × slice 联合投影表（19,958,400 状态，1 字节/状态 + manifest）
   scramble-pools/     四阶 200 条首把池与 10,000 条故障兜底池
 src/
@@ -327,6 +327,8 @@ docs/                 项目文档与 AI 文档库
   与 [`../superpowers/data/2026-12-13-corner-symmetry-60/`](../superpowers/data/2026-12-13-corner-symmetry-60/)。
 - 原生 Opt1/Opt2：`data/333-native-opt/` 由 `tools/generate-333-native-opt.mjs` 调用
   cs0x7f cubeopt-wasm 离线生成；`nativeH48Pdb.js` 做 2-bit 解码、坐标与 Cubie 映射。
+  两个 `.dat` 体积大且不入库，按 `data/333-native-opt/README.md` 本地生成或拷贝；
+  缺表时测试自动跳过、页面加载失败只降级该层。
   浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20 量级；仍不承诺任意硬状态
   可证最优。Opt3+ 不进站。
 - 联合表：`data/333-joint-pdb/cperm-slice.bin` 是 cperm × slice 投影的 19,958,400 状态

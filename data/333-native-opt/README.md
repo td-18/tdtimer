@@ -11,10 +11,18 @@
 
 每档另有 `small-memory.bin`（坐标 LUT）与 `manifest.json`（长度 + SHA-256）。
 
-重新生成：
+两个 `.dat` 体积大（尤其 Opt2 超过 GitHub 100 MiB 普通 blob 上限），不入库，
+也不走 Git LFS。需要实验时二选一：
 
-```bash
-node tools/generate-333-native-opt.mjs --variant all
-```
+1. 本地生成（需能访问 GitHub raw 下载固定提交的 `cube48opt*.mjs/.wasm`）：
 
-`.dat` 由 Git LFS 跟踪（Opt2 超过 GitHub 100 MiB 普通 blob 上限）。
+   ```bash
+   node tools/generate-333-native-opt.mjs --variant all
+   ```
+
+2. 从其他已生成数据的机器拷贝 `opt1/h48prun01.dat` 与 `opt2/h48prun31h2.dat`
+   到对应目录，并按 `manifest.json` 的 `bytes` / `sha256` 核对。
+
+`data/333-native-opt/**/*.dat` 已在 `.gitignore` 中，放置后不会被误提交。
+缺表时 `tests/solver-native-h48.test.mjs` 自动跳过依赖表体的用例；`solver.html`
+勾选原生 Opt 时若加载失败，会提示错误并降级到其余可用下界。

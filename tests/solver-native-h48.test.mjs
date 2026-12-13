@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -47,6 +47,28 @@ async function loadVariant(variant) {
     return createNativeH48Pdb({ tableBytes, smallBytes, variant });
 }
 
+// Opt1 / Opt2 的 `.dat` 体积大，不入库也不走 Git LFS；缺表或只有旧指针时跳过依赖真实
+// 表体的用例，解码 / 坐标 / 门禁等纯逻辑用例照常运行。
+async function tableReady(variant) {
+    const meta = NATIVE_H48_VARIANTS[variant];
+    try {
+        const [table, small] = await Promise.all([
+            stat(path.join(DATA, meta.directory, meta.tableFile)),
+            stat(path.join(DATA, meta.directory, meta.smallFile)),
+        ]);
+        return table.size === meta.tableBytes && small.size === meta.smallBytes;
+    } catch {
+        return false;
+    }
+}
+
+const OPT1_SKIP = (await tableReady(1))
+    ? false
+    : "Opt1 剪枝表未就绪；按 data/333-native-opt/README.md 本地生成后重跑";
+const OPT2_SKIP = (await tableReady(2))
+    ? false
+    : "Opt2 剪枝表未就绪；按 data/333-native-opt/README.md 本地生成后重跑";
+
 test("原生 Opt 变体元数据与体积一致", () => {
     assert.equal(NATIVE_H48_VARIANTS[1].tableBytes, 30_401_280);
     assert.equal(NATIVE_H48_VARIANTS[2].tableBytes, 121_605_120);
@@ -61,7 +83,7 @@ test("内存门禁：不足时拒绝，未知时放行", () => {
     assert.equal(nativeH48MemoryGate(2, { deviceMemoryGiB: null }).ok, true);
 });
 
-test("Opt1 表 XOR / 复原态 / 短打乱可采纳", async () => {
+test("Opt1 表 XOR / 复原态 / 短打乱可采纳", { skip: OPT1_SKIP }, async () => {
     const pdb = await loadVariant(1);
     assert.equal(pdb.checksum, 0x780e1cba);
     assert.equal(pdb.query(new CubieCube()), 0);
@@ -75,7 +97,7 @@ test("Opt1 表 XOR / 复原态 / 短打乱可采纳", async () => {
     }
 });
 
-test("原生 Opt1 浅层搜索节点远低于基础下界", async () => {
+test("原生 Opt1 浅层搜索节点远低于基础下界", { skip: OPT1_SKIP }, async () => {
     const tables = await getTables();
     const pdb = await loadVariant(1);
     // 固定 10 步语料（seed 20261209 生成），避免随机与大表驻留干扰 CI。
@@ -120,7 +142,7 @@ test("原生 Opt1 浅层搜索节点远低于基础下界", async () => {
     console.log(`native-opt1-gain baseNodes=${baseNodes} opt1Nodes=${optNodes} ratio=${(optNodes / baseNodes).toFixed(4)}`);
 });
 
-test("Opt2 表 XOR / 复原态 / 短打乱可采纳", async () => {
+test("Opt2 表 XOR / 复原态 / 短打乱可采纳", { skip: OPT2_SKIP }, async () => {
     const pdb = await loadVariant(2);
     assert.equal(pdb.checksum, 0xb3cd3a38);
     assert.equal(pdb.query(new CubieCube()), 0);
@@ -131,7 +153,7 @@ test("Opt2 表 XOR / 复原态 / 短打乱可采纳", async () => {
     }
 });
 
-test("loadNativeH48Pdb 校验长度；篡改 XOR 被拒；内存门禁生效", async () => {
+test("loadNativeH48Pdb 校验长度；篡改 XOR 被拒；内存门禁生效", { skip: OPT1_SKIP }, async () => {
     const ok = await loadNativeH48Pdb(readData, 1, { deviceMemoryGiB: 4 });
     assert.equal(ok.query(new CubieCube()), 0);
 
@@ -146,7 +168,7 @@ test("loadNativeH48Pdb 校验长度；篡改 XOR 被拒；内存门禁生效", a
     assert.throws(() => verifyNativeH48Table(table, 1), /XOR/);
 });
 
-test("实验组装：原生 Opt1 层可叠加到基础下界", async () => {
+test("实验组装：原生 Opt1 层可叠加到基础下界", { skip: OPT1_SKIP }, async () => {
     const tables = await getTables();
     const pdb = await loadVariant(1);
     const assembled = assembleExperimentHtmBound(tables, {
@@ -176,7 +198,7 @@ test("cubie 映射：复原态原生字节为恒等排列", () => {
     assert.deepEqual([...edges], [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]);
 });
 
-test("Opt2：短路径批量可采纳（掩码 + 翻转规范差）", async () => {
+test("Opt2：短路径批量可采纳（掩码 + 翻转规范差）", { skip: OPT2_SKIP }, async () => {
     const pdb = await loadVariant(2);
     const faces = ["R", "L", "U", "D", "F", "B"];
     const axis = { R: 0, L: 0, U: 1, D: 1, F: 2, B: 2 };
@@ -202,7 +224,7 @@ test("Opt2：短路径批量可采纳（掩码 + 翻转规范差）", async () =
     assert.equal(bad, 0, `Opt2 短路径不可采纳 ${bad}/${checked}`);
 });
 
-test("Opt2：缺少翻转规范差会抬高不可采纳率", async () => {
+test("Opt2：缺少翻转规范差会抬高不可采纳率", { skip: OPT2_SKIP }, async () => {
     const meta = NATIVE_H48_VARIANTS[2];
     const tableBytes = await readData(`${meta.directory}/${meta.tableFile}`);
     const smallBytes = await readData(`${meta.directory}/${meta.smallFile}`);
@@ -254,7 +276,7 @@ test("layeredBound 包装名称", () => {
     assert.equal(layer.query(new CubieCube()), 4);
 });
 
-test("随机样本 Opt1 平均下界接近规格 ~9.6", async () => {
+test("随机样本 Opt1 平均下界接近规格 ~9.6", { skip: OPT1_SKIP }, async () => {
     const pdb = await loadVariant(1);
     const rng = createSeededRng(20261213);
     let sum = 0;

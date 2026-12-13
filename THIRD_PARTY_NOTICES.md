@@ -89,7 +89,8 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
 - 说明：
   - 表体由上述 MIT WASM 生成器离线 `init` 产出，本仓库以纯 JS 解码/坐标查询接入，
     **不**嵌入或运行上游 WASM / cube48opt-rust 求解器。
-  - Opt1 ≈ 29 MiB、Opt2 ≈ 116 MiB；大 `.dat` 经 Git LFS 跟踪。重新生成见
+  - Opt1 ≈ 29 MiB、Opt2 ≈ 116 MiB；大 `.dat` 不入库、不走 Git LFS，按
+    `data/333-native-opt/README.md` 本地生成或拷贝。重新生成见
     `tools/generate-333-native-opt.mjs`。
   - 坐标/格式还原亦参考公开仓库 `2017YANR02/cuberoot.me` 中 GPL 研究移植的文档与
     校验数字（XOR、分布）；本站未 vendoring 其 Rust 源码。

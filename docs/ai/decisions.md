@@ -1018,3 +1018,21 @@
 - 影响：实验搜索可叠加原生可采纳下界；浅层抽样相对基础节点可降一个数量级以上。
 - 相关文件：`nativeH48Pdb.js`、`worker.js`、`solver.html`、`tools/generate-333-native-opt.mjs`、
   `tests/solver-native-h48.test.mjs`、`THIRD_PARTY_NOTICES.md`。
+
+## 2026-12-13 原生 Opt1 / Opt2 表改为不入库、不用 Git LFS
+
+- 状态：已采纳（替代上一条中 `.dat` 走 Git LFS 的做法）
+- 背景：Gitee 免费仓库不支持 LFS，GitHub LFS 在当前网络下不可达，新克隆只能拿到
+  133 字节指针；两个表又是可选实验数据，不应阻塞默认克隆与测试。
+- 决定：
+  - 当前树移除 `data/333-native-opt/opt1/h48prun01.dat` 与 `opt2/h48prun31h2.dat`，
+    去掉 `.gitattributes` 的 LFS 规则，`.gitignore` 忽略 `data/333-native-opt/**/*.dat`；
+  - 需要实验时按 `data/333-native-opt/README.md` 本地生成或从其他机器拷贝，并用
+    manifest 的 `bytes` / `sha256` 核对；
+  - `tests/solver-native-h48.test.mjs` 检测到缺表时跳过依赖表体的 8 个用例，
+    解码、坐标、门禁等纯逻辑用例照常运行；
+  - Runtime 行为不变：页面勾选后加载失败只标记该层不可用并降级。
+- 影响：默认克隆不再需要 LFS，`npm test` 不再因缺表失败；Opt1/Opt2 基准需先自行放置表。
+- 相关文件：`.gitattributes`、`.gitignore`、`data/333-native-opt/README.md`、
+  `tests/solver-native-h48.test.mjs`、`docs/ai/architecture.md`、`THIRD_PARTY_NOTICES.md`、
+  `tools/generate-333-native-opt.mjs`、`tools/benchmark-333-joint-pdb.mjs`。

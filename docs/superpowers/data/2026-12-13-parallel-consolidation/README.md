@@ -11,9 +11,8 @@
 - 共享文件（`data/arch-map.js`、`docs/ai/module-allowlist.json`、`knip.json`、
   `docs/ai/architecture.md`、方案文档）合并后一致；重跑 `npm run arch:map` 无差异。
 - 目标测试 24 例全过；`npm run lint`、`npm run knip` 通过。
-- 全量 `npm test` 425 例中 417 过、8 失败，全部集中在 `tests/solver-native-h48.test.mjs`，
-  原因是 Opt1 / Opt2 的 `.dat` 仍是 Git LFS 指针（`表长 133 与 30401280 不符`），
-  与本轮三线改动无关。拉取 LFS 实体后应恢复。
+- 全量 `npm test` 425 例中 417 过、8 跳过（Opt1 / Opt2 表未入库），0 失败。
+  表数据的获取方式见 `data/333-native-opt/README.md`。
 
 ## 提交清单
 
@@ -50,8 +49,8 @@
 
 节点 −37.4%，多证明 6 例，共同完成的解长逐例一致。
 
-验收缺口：方案要求「基础 / +Opt1 / +Opt1+联合表」三行，因本机 Opt1 是 LFS 指针，
-本轮只落了前两行；脚本已留好第三行，拉取实体后可直接补齐。
+验收缺口：方案要求「基础 / +Opt1 / +Opt1+联合表」三行；本机未放置 Opt1 表，
+本轮只落了前两行。按 `data/333-native-opt/README.md` 放表后，脚本会自动输出第三行。
 
 ## 阶段 C：上界与预算策略
 
@@ -92,14 +91,15 @@
 | `npm run lint` | 通过 |
 | `npm run knip` | 通过，无未引用文件 / 依赖 |
 | `npm run arch:map` | 重跑后 `data/arch-map.js` 无差异 |
-| `npm test` | 425 例，417 过 / 8 失败，均为 Opt1/Opt2 LFS 指针缺失 |
+| `npm test` | 425 例，417 过 / 8 跳过（Opt1 / Opt2 表不入库）/ 0 失败 |
 | 共享文件合并 | `knip.json` 同时登记 A、C 新增的 3 个工具；`module-allowlist.json` 与 `tools/build-arch-map.mjs` 的入口守卫一致 |
 
 ## 未完成与待确认
 
 - 阶段 B（分片加载）未开始，依赖 A 的分片格式定稿；`cperm-slice.bin` 目前整文件入 Git。
 - 阶段 D（六棱表轴对称分组测量）未开始，只影响是否重生成 `data/333-reference-pdb/`。
-- Opt1 / Opt2 的 `.dat` 需 `git lfs pull` 才能补齐 A 的三行基准和全量测试。
+- Opt1 / Opt2 的 `.dat` 不入库，需按 `data/333-native-opt/README.md` 获取后才能补齐
+  A 的三行基准和 8 个原生表用例。
 - `main` 领先 `gitee/main` 6 个提交，尚未推送。
 
 ## 复现

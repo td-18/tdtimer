@@ -6,7 +6,7 @@
 //
 // 需要网络以下载固定提交的 .mjs/.wasm（默认 1733d1f1…）。生成后写入
 // data/333-native-opt/optN/{h48prun*.dat,small-memory.bin,manifest.json}。
-// Opt2 的 .dat 超过 GitHub 100 MiB，入库前需 git lfs track。
+// Opt2 的 .dat 超过 GitHub 100 MiB，且体积大，默认不入库（.gitignore 已忽略）。
 
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";

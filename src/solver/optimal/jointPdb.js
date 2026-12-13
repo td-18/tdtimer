@@ -56,8 +56,10 @@ export function cpermSliceLowerBound(cube, pdb) {
     return pdb.distance[cpermSliceIndex(cube)];
 }
 
+// distance 可以是整表 Uint8Array，也可以是分片读取器的索引代理：
+// 未加载分片返回 null，layeredBound 会跳过本层，不把缺片当剪枝依据。
 export function cpermSliceBoundLayer(pdb) {
-    if (!pdb || !(pdb.distance instanceof Uint8Array)) {
+    if (!pdb || pdb.distance === null || pdb.distance === undefined) {
         throw new TypeError("cperm-slice 下界层需要 distance 数据");
     }
     return {

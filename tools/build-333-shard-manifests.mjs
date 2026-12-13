@@ -9,6 +9,7 @@
 //   node tools/build-333-shard-manifests.mjs
 //   node tools/build-333-shard-manifests.mjs --shard-size 2097152
 //   node tools/build-333-shard-manifests.mjs --check   # 只校验现有清单，不写文件
+//   node tools/build-333-shard-manifests.mjs --data-dir data/333-joint-pdb --kind joint-pdb-ranges
 
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -26,6 +27,7 @@ const dataDir = path.resolve(argValue("--data-dir") || path.join(repoRoot, "data
 const manifestPath = path.join(dataDir, "manifest.json");
 const shardsPath = path.join(dataDir, "shards.json");
 const shardSize = Number(argValue("--shard-size") || 1_048_576);
+const kind = argValue("--kind") || "reference-pdb-ranges";
 const checkOnly = args.includes("--check");
 
 if (!Number.isInteger(shardSize) || shardSize <= 0) {
@@ -77,7 +79,7 @@ for (const row of manifest.tables) {
 
 const next = {
     version: 1,
-    kind: "reference-pdb-ranges",
+    kind,
     encoding: "distance-bytes",
     shardSize,
     totalBytes,

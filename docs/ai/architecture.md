@@ -324,8 +324,18 @@ docs/                 项目文档与 AI 文档库
   都是 58,442；8 MiB / 32 MiB 预算节点升到 3.63M / 2.18M，但证明数与解长逐例一致。
   数据见
   [`../superpowers/data/2026-12-13-sharded-load/`](../superpowers/data/2026-12-13-sharded-load/)。
-  缺口：同步 IDA* 只能搜索前预载；桌面 Chromium 已验证 Range 取片与 8 MiB 预算，
-  移动端内存上限未测。
+- 联合表 / 对称角表分片：`jointPdbShards.js` 与 `symmetryCornerShards.js` 复用同一读取器。
+  联合表清单 `data/333-joint-pdb/shards.json` 把 19.0 MiB 切成 20 片；`solver.html`
+  勾选「联合表 cperm×slice」时 Worker 走 Range 分片，Range 不可用或装片失败自动回退整表。
+  对称角表清单 `data/333-symmetry-pdb/shards.json` 描述位图与距离文件，并新增
+  `corner.ranks.bin`（每 256 bit 块前缀，1.31 MiB）以免分片模式扫描全量位图；
+  查询缺块 / 缺距离字节时返回 `null` 并由 `layeredBound` 跳过。页面默认仍整表加载
+  13.1 MiB，分片开关留给基准与低内存设备。本地 HTTP 基准（300 例，seed `20261270`）：
+  联合表 8 MiB 预算覆盖 120/300、19 MiB 覆盖 299/300，对称角表 8 MiB / 13 MiB 预算
+  覆盖 113/300、300/300，覆盖率外的状态全部返回 `null`，错值 0。数据见
+  [`../superpowers/data/2026-12-13-joint-symmetry-shards/`](../superpowers/data/2026-12-13-joint-symmetry-shards/)。
+  缺口：同步 IDA* 只能搜索前按固定前缀预载，节点内异步等待与按搜索前沿预取未做；
+  桌面 Chromium 已验证 Range 取片与 8 MiB 预算，移动端内存上限未测。
 - 对称压缩：`tools/build-333-symmetry-pdb.mjs` 把角表用 16 个保留 U/D 轴的符号翻转对称
   压到 13.14 MiB（6.4×；轨道 4-bit 理论 32×），数据在 `data/333-symmetry-pdb/`
   （位图 + 4-bit 距离 + manifest / SHA-256）。`symmetryCornerPdb.js` 校验加载
@@ -352,9 +362,12 @@ docs/                 项目文档与 AI 文档库
   距离表（1 字节/状态，19.0 MiB，最大距离 9），由 `tools/build-333-joint-pdbs.mjs` 全量
   BFS 生成，默认逐状态 × 18 动作做 3.59 亿次转移的可采纳性检查（0 超界）。`jointPdb.js`
   只保留坐标（`getCPerm * 495 + getSlice`）、查询与动作指纹；manifest 记录坐标版本、
-  动作指纹、字节数与 SHA-256。联合表尚未接入阶段 B 的分片读取器，目前不进入页面默认路径。
+  动作指纹、字节数与 SHA-256。联合表已接入实验下界与分片读取器：`solver.html` 最优模式
+  独立勾选，Worker 经 `jointPdbShards.js` 按需取片，并与其余增强层取 max。
   `tests/solver-joint-pdb.test.mjs` 做离线 BFS 逐状态对比、邻接与 manifest 校验，
-  基准见 `tools/benchmark-333-joint-pdb.mjs`。
+  `tests/solver-joint-pdb-shards.test.mjs` 覆盖分片装配、预算降级与 `boundLayers`，
+  基准见 `tools/benchmark-333-joint-pdb.mjs` 与
+  `tools/benchmark-333-joint-symmetry-shards.mjs`。
 - 定位与生命周期：这套最优求解器是离线实验工具，用来产出最优解和核对下界；
   所需结果落盘后可以删除求解器与建表工具，产品侧只保留 `data/` 数据文件。
   参照 CubeRoot：离线预计算、线上按需发数据；原生 Opt 仅实验勾选，不引入其求解器代码。

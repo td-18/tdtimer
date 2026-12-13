@@ -5,11 +5,15 @@
 // 读取器本身不关心传输方式，`loadShard(shard, { signal })` 由调用方注入。
 //
 // 关键约束（与分层下界契约一致）：
-// - 未加载、缺失、校验失败、超预算一律让 `get()` 返回 null，表示该层当前不可用；
+// - 未加载、缺失、校验失败、超预算一律让查询返回 null，表示该层当前不可用；
 //   上层 `createLayeredHtmBound` 会跳过 null，只退回较弱下界，绝不把缺片当剪枝依据。
 // - 同一分片的并发请求共用一个 Promise；失败后删除 in-flight，允许下次重试。
 // - 字节预算用 LRU 驱逐；单片本身就超过预算时按不可用处理，避免预算失效。
 // - dispose / abort 会取消尚未开始的请求，并拒绝把后续到达的数据写入缓存。
+//
+// 两种表形态共用同一套缓存内核：
+// - `createShardedTable`：1 字节/状态的距离表，按状态索引查询；
+// - `createShardedBlob`：任意字节块（如对称角表的位图），按字节偏移查询。
 //
 // 搜索目前是同步 IDA*，所以采用「搜索前按预算预载」而不是节点内暂停。
 // 预算不足时该层只覆盖部分状态，属于方案允许的降级路径；异步边界预取留待后续。
@@ -17,6 +21,8 @@
 export const SHARD_MANIFEST_VERSION = 1;
 
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
+const DISTANCE_ENCODING = "distance-bytes";
+const BYTE_RANGE_ENCODING = "byte-range";
 
 function fail(reason) {
     return { ok: false, reason };
@@ -33,16 +39,12 @@ async function sha256Hex(bytes) {
     return Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join("");
 }
 
-function validateTable(table, shardSize) {
+function validateShards(table, shardSize) {
     if (!table || typeof table !== "object") throw new TypeError("分片清单的表条目必须是对象");
     if (typeof table.name !== "string" || !table.name) throw new RangeError("分片清单的表条目缺少 name");
     if (typeof table.file !== "string" || !table.file) throw new RangeError(`${table.name} 缺少 file`);
-    if (!Number.isInteger(table.stateCount) || table.stateCount <= 0) {
-        throw new RangeError(`${table.name} 的 stateCount 必须是正整数`);
-    }
-    // 当前所有 PDB 都是 1 字节/状态；格式升级时在这里显式放开。
-    if (table.bytes !== table.stateCount) {
-        throw new RangeError(`${table.name} 的 bytes ${table.bytes} 与 stateCount ${table.stateCount} 不符`);
+    if (!Number.isInteger(table.bytes) || table.bytes <= 0) {
+        throw new RangeError(`${table.name} 的 bytes 必须是正整数`);
     }
     if (!SHA256_PATTERN.test(table.sha256 || "")) throw new RangeError(`${table.name} 缺少完整 SHA-256`);
     const expectedShards = Math.ceil(table.bytes / shardSize);
@@ -76,14 +78,52 @@ function validateTable(table, shardSize) {
         throw new RangeError(`${table.name} 分片总字节 ${offset} 与 ${table.bytes} 不符`);
     }
 
-    return Object.freeze({
+    return {
         name: table.name,
         file: table.file,
-        stateCount: table.stateCount,
         bytes: table.bytes,
         sha256: table.sha256,
         shardSize,
         shards: Object.freeze(shards),
+    };
+}
+
+function validateTable(table, shardSize, encoding) {
+    const base = validateShards(table, shardSize);
+    if (encoding === BYTE_RANGE_ENCODING) {
+        // 字节块表可以有 stateCount（位图表），也可以没有；只要求是正整数。
+        if (table.stateCount !== undefined
+            && (!Number.isInteger(table.stateCount) || table.stateCount <= 0)) {
+            throw new RangeError(`${base.name} 的 stateCount 必须是正整数`);
+        }
+        if (!Number.isInteger(table.bytesPerState) || table.bytesPerState <= 0) {
+            throw new RangeError(`${base.name} 的 bytesPerState 必须是正整数`);
+        }
+        if (table.stateCount !== undefined
+            && table.bytes !== table.stateCount * table.bytesPerState) {
+            throw new RangeError(
+                `${base.name} 的 bytes ${table.bytes} 与 stateCount ${table.stateCount}`
+                + ` × bytesPerState ${table.bytesPerState} 不符`,
+            );
+        }
+        return Object.freeze({
+            ...base,
+            stateCount: table.stateCount,
+            bytesPerState: table.bytesPerState,
+        });
+    }
+
+    // 距离表当前都是 1 字节/状态；格式升级时在这里显式放开。
+    if (!Number.isInteger(table.stateCount) || table.stateCount <= 0) {
+        throw new RangeError(`${table.name} 的 stateCount 必须是正整数`);
+    }
+    if (table.bytes !== table.stateCount) {
+        throw new RangeError(`${table.name} 的 bytes ${table.bytes} 与 stateCount ${table.stateCount} 不符`);
+    }
+    return Object.freeze({
+        ...base,
+        stateCount: table.stateCount,
+        bytesPerState: 1,
     });
 }
 
@@ -103,7 +143,9 @@ export function parseShardManifest(input) {
         throw new RangeError(`分片清单版本 ${manifest.version} 与 ${SHARD_MANIFEST_VERSION} 不符`);
     }
     if (typeof manifest.kind !== "string" || !manifest.kind) throw new RangeError("分片清单缺少 kind");
-    if (manifest.encoding !== "distance-bytes") throw new RangeError("分片清单 encoding 必须是 distance-bytes");
+    if (manifest.encoding !== DISTANCE_ENCODING && manifest.encoding !== BYTE_RANGE_ENCODING) {
+        throw new RangeError(`分片清单 encoding 必须是 ${DISTANCE_ENCODING} 或 ${BYTE_RANGE_ENCODING}`);
+    }
     if (!Number.isInteger(manifest.shardSize) || manifest.shardSize <= 0) {
         throw new RangeError("分片清单 shardSize 必须是正整数");
     }
@@ -114,7 +156,7 @@ export function parseShardManifest(input) {
     const names = new Set();
     let totalBytes = 0;
     const tables = manifest.tables.map((table) => {
-        const normalized = validateTable(table, manifest.shardSize);
+        const normalized = validateTable(table, manifest.shardSize, manifest.encoding);
         if (names.has(normalized.name)) throw new RangeError(`分片清单表名重复：${normalized.name}`);
         names.add(normalized.name);
         totalBytes += normalized.bytes;
@@ -124,6 +166,28 @@ export function parseShardManifest(input) {
         throw new RangeError(`分片清单 totalBytes ${manifest.totalBytes} 与 ${totalBytes} 不符`);
     }
 
+    // 可选的派生前缀文件（如对称角表的 rank 前缀）：只登记元数据，不强制所有清单都有。
+    let ranks = null;
+    if (manifest.ranks !== undefined && manifest.ranks !== null) {
+        const info = manifest.ranks;
+        if (!info || typeof info !== "object") throw new RangeError("分片清单 ranks 必须是对象");
+        if (typeof info.file !== "string" || !info.file) throw new RangeError("分片清单 ranks 缺少 file");
+        if (!Number.isInteger(info.entries) || info.entries <= 0) {
+            throw new RangeError("分片清单 ranks.entries 必须是正整数");
+        }
+        if (!Number.isInteger(info.bytes) || info.bytes <= 0) {
+            throw new RangeError("分片清单 ranks.bytes 必须是正整数");
+        }
+        if (!SHA256_PATTERN.test(info.sha256 || "")) throw new RangeError("分片清单 ranks 缺少完整 SHA-256");
+        ranks = Object.freeze({
+            file: info.file,
+            entries: info.entries,
+            bytes: info.bytes,
+            sha256: info.sha256,
+            blockBits: info.blockBits ?? null,
+        });
+    }
+
     return Object.freeze({
         version: manifest.version,
         kind: manifest.kind,
@@ -131,14 +195,23 @@ export function parseShardManifest(input) {
         shardSize: manifest.shardSize,
         totalBytes,
         tables: Object.freeze(tables),
+        ranks,
     });
 }
 
-/**
- * 为单张表创建分片读取器。
- * `loadShard(shard, { signal })` 必须返回该分片的 Uint8Array / ArrayBuffer。
- */
-export function createShardedTable(table, {
+/** 把分片读取器包装成现有 PDB 层的 `distance[index]` 形态；未加载返回 null。 */
+export function createShardedDistanceFacade(table) {
+    return new Proxy(Object.create(null), {
+        get(_target, property) {
+            if (typeof property === "symbol") return undefined;
+            const index = Number(property);
+            if (!Number.isInteger(index) || index < 0) return undefined;
+            return table.get(index);
+        },
+    });
+}
+
+function createShardStore(table, {
     loadShard,
     byteBudgetBytes = Infinity,
     maxConcurrent = 4,
@@ -146,8 +219,8 @@ export function createShardedTable(table, {
     autoLoad = false,
     onEvent = null,
 } = {}) {
-    if (!table || !Array.isArray(table.shards) || !Number.isInteger(table.stateCount)) {
-        throw new TypeError("createShardedTable 需要 parseShardManifest 规范化后的表条目");
+    if (!table || !Array.isArray(table.shards) || !Number.isInteger(table.bytes)) {
+        throw new TypeError("createShardStore 需要 parseShardManifest 规范化后的表条目");
     }
     if (typeof loadShard !== "function") throw new TypeError("必须提供 loadShard(shard, options)");
     if (!(byteBudgetBytes === Infinity || (Number.isFinite(byteBudgetBytes) && byteBudgetBytes >= 0))) {
@@ -157,7 +230,7 @@ export function createShardedTable(table, {
         throw new RangeError("maxConcurrent 必须是正整数");
     }
 
-    const { shardSize, shards, stateCount, name } = table;
+    const { shardSize, shards, bytes, name } = table;
     const cache = new Map();
     const inflight = new Map();
     const failures = new Map();
@@ -185,10 +258,10 @@ export function createShardedTable(table, {
         }
     };
 
-    const shardIndexAt = (index) => Math.floor(index / shardSize);
+    const shardIndexAtOffset = (offset) => Math.floor(offset / shardSize);
 
-    function isIndex(index) {
-        return Number.isInteger(index) && index >= 0 && index < stateCount;
+    function isOffset(offset) {
+        return Number.isInteger(offset) && offset >= 0 && offset < bytes;
     }
 
     function evictUntilWithinBudget(keepIndex) {
@@ -211,15 +284,15 @@ export function createShardedTable(table, {
         return residentBytes <= byteBudgetBytes;
     }
 
-    function store(shardIndex, bytes) {
+    function store(shardIndex, shardBytes) {
         const existing = cache.get(shardIndex);
         if (existing) return true;
-        cache.set(shardIndex, { bytes });
-        residentBytes += bytes.length;
+        cache.set(shardIndex, { bytes: shardBytes });
+        residentBytes += shardBytes.length;
         if (!evictUntilWithinBudget(shardIndex)) {
             cache.delete(shardIndex);
-            residentBytes -= bytes.length;
-            emit({ type: "budget-exceeded", table: name, shard: shardIndex, bytes: bytes.length });
+            residentBytes -= shardBytes.length;
+            emit({ type: "budget-exceeded", table: name, shard: shardIndex, bytes: shardBytes.length });
             return false;
         }
         emit({ type: "load", table: name, shard: shardIndex, residentBytes });
@@ -231,18 +304,18 @@ export function createShardedTable(table, {
         let result;
         try {
             const loaded = await loadShard(shard, { signal });
-            const bytes = asUint8Array(loaded);
-            if (bytes.length !== shard.bytes) {
-                throw new RangeError(`分片长度 ${bytes.length} 与清单 ${shard.bytes} 不符`);
+            const shardBytes = asUint8Array(loaded);
+            if (shardBytes.length !== shard.bytes) {
+                throw new RangeError(`分片长度 ${shardBytes.length} 与清单 ${shard.bytes} 不符`);
             }
-            const digest = await sha256Hex(bytes);
+            const digest = await sha256Hex(shardBytes);
             if (digest !== shard.sha256) throw new RangeError("分片 SHA-256 不符");
             counters.loads++;
             counters.verified++;
             failures.delete(job.shardIndex);
             if (disposed) {
                 result = fail("disposed");
-            } else if (store(job.shardIndex, bytes)) {
+            } else if (store(job.shardIndex, shardBytes)) {
                 result = { ok: true };
             } else {
                 result = fail("budget-exceeded");
@@ -313,35 +386,61 @@ export function createShardedTable(table, {
     }
 
     /**
-     * 同步取值：已加载返回 0–255，不可用返回 null。
+     * 同步取一个字节：已加载返回 0–255，不可用返回 null。
      * autoLoad=true 时命中未加载分片会排队请求，但本次仍返回 null。
      */
-    function get(index) {
+    function byteAt(offset) {
         counters.requests++;
-        if (!isIndex(index)) {
+        if (!isOffset(offset)) {
             counters.rejectedOutOfRange++;
             return null;
         }
-        const shardIndex = shardIndexAt(index);
+        const shardIndex = shardIndexAtOffset(offset);
         const entry = cache.get(shardIndex);
         if (entry) {
             counters.hits++;
             // Map 的插入顺序就是 LRU 顺序：命中后移到末尾。
             cache.delete(shardIndex);
             cache.set(shardIndex, entry);
-            return entry.bytes[index - shardIndex * shardSize];
+            return entry.bytes[offset - shards[shardIndex].offset];
         }
         counters.misses++;
         if (autoLoad) void requestShard(shardIndex);
         return null;
     }
 
-    /** 预载包含 index 的分片，成功后返回距离，失败返回 null。 */
-    async function loadIndex(index) {
-        if (!isIndex(index)) return { ok: false, reason: "out-of-range", distance: null };
-        const result = await requestShard(shardIndexAt(index));
-        if (!result.ok) return { ...result, distance: null };
-        return { ok: true, distance: get(index) };
+    /**
+     * 同步取一段连续字节：必须完全落在已加载的同一分片内，否则返回 null。
+     * 返回的是缓存缓冲区的视图，调用方不得修改。
+     */
+    function rangeAt(offset, length) {
+        counters.requests++;
+        if (!Number.isInteger(length) || length <= 0 || !isOffset(offset) || !isOffset(offset + length - 1)) {
+            counters.rejectedOutOfRange++;
+            return null;
+        }
+        const shardIndex = shardIndexAtOffset(offset);
+        if (shardIndexAtOffset(offset + length - 1) !== shardIndex) {
+            counters.rejectedOutOfRange++;
+            return null;
+        }
+        const entry = cache.get(shardIndex);
+        if (entry) {
+            counters.hits++;
+            cache.delete(shardIndex);
+            cache.set(shardIndex, entry);
+            const local = offset - shards[shardIndex].offset;
+            return entry.bytes.subarray(local, local + length);
+        }
+        counters.misses++;
+        if (autoLoad) void requestShard(shardIndex);
+        return null;
+    }
+
+    /** 预载包含 offset 的分片。 */
+    async function loadOffset(offset) {
+        if (!isOffset(offset)) return { ok: false, reason: "out-of-range" };
+        return requestShard(shardIndexAtOffset(offset));
     }
 
     /**
@@ -390,11 +489,13 @@ export function createShardedTable(table, {
 
     return Object.freeze({
         name,
-        stateCount,
+        byteLength: bytes,
+        stateCount: table.stateCount ?? null,
         shardSize,
         byteBudgetBytes,
-        get,
-        loadIndex,
+        byteAt,
+        rangeAt,
+        loadOffset,
         requestShard,
         preload,
         whenIdle,
@@ -405,4 +506,70 @@ export function createShardedTable(table, {
             return disposed;
         },
     });
+}
+
+/**
+ * 为单张距离表创建分片读取器。
+ * `loadShard(shard, { signal })` 必须返回该分片的 Uint8Array / ArrayBuffer。
+ */
+export function createShardedTable(table, options = {}) {
+    if (!table || !Number.isInteger(table.stateCount)) {
+        throw new TypeError("createShardedTable 需要 1 字节/状态的距离表条目");
+    }
+    const store = createShardStore(table, options);
+
+    function isIndex(index) {
+        return Number.isInteger(index) && index >= 0 && index < table.stateCount;
+    }
+
+    /** 同步取值：已加载返回 0–255，不可用返回 null。 */
+    function get(index) {
+        // 与旧实现一致：请求计数先加，越界单独记账。
+        if (!isIndex(index)) {
+            store.byteAt(-1);
+            return null;
+        }
+        return store.byteAt(index);
+    }
+
+    /** 预载包含 index 的分片，成功后返回距离，失败返回 null。 */
+    async function loadIndex(index) {
+        if (!isIndex(index)) return { ok: false, reason: "out-of-range", distance: null };
+        const result = await store.requestShard(Math.floor(index / table.shardSize));
+        if (!result.ok) return { ...result, distance: null };
+        return { ok: true, distance: get(index) };
+    }
+
+    return Object.freeze({
+        name: store.name,
+        byteLength: store.byteLength,
+        stateCount: table.stateCount,
+        shardSize: store.shardSize,
+        byteBudgetBytes: store.byteBudgetBytes,
+        byteAt: store.byteAt,
+        rangeAt: store.rangeAt,
+        loadOffset: store.loadOffset,
+        requestShard: store.requestShard,
+        preload: store.preload,
+        whenIdle: store.whenIdle,
+        stats: store.stats,
+        failureReason: store.failureReason,
+        dispose: store.dispose,
+        get disposed() {
+            return store.disposed;
+        },
+        get,
+        loadIndex,
+    });
+}
+
+/**
+ * 为任意字节块创建分片读取器（如对称角表的位图 / 距离文件）。
+ * 用 `getRange(offset, length)` / `byteAt(offset)` 访问；跨片区间返回 null。
+ */
+export function createShardedBlob(table, options = {}) {
+    if (!table || !Number.isInteger(table.bytes)) {
+        throw new TypeError("createShardedBlob 需要规范化后的字节块表条目");
+    }
+    return createShardStore(table, options);
 }

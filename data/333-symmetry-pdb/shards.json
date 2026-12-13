@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "kind": "symmetry-corner-ranges",
+  "encoding": "byte-range",
+  "shardSize": 1048576,
+  "totalBytes": 13783740,
+  "ranks": {
+    "file": "corner.ranks.bin",
+    "entries": 344454,
+    "bytes": 1377816,
+    "sha256": "dc3531c1eb84c85f240685f86161633cf8302b5eca94a1f59ee311549b991daa",
+    "blockBits": 256
+  },
+  "tables": [
+    {
+      "name": "bitset",
+      "file": "corner.bitset.bin",
+      "bytes": 11022480,
+      "bytesPerState": 1,
+      "sha256": "eaf1bfac984ebbf2f1a9bd8e293b6ccbd5a20a51e44a7f30e14057efa1bae4e7",
+      "shards": [
+        {
+          "index": 0,
+          "offset": 0,
+          "bytes": 1048576,
+          "sha256": "d85baf6f9f89b0ce8a0ae589b7029927360326c7c590f0958d26de3014f4cfb4"
+        },
+        {
+          "index": 1,
+          "offset": 1048576,
+          "bytes": 1048576,
+          "sha256": "004808cc875b865087543aafcf8c2cc49bc829b9f9556b3e38ed7086d88fceaf"
+        },
+        {
+          "index": 2,
+          "offset": 2097152,
+          "bytes": 1048576,
+          "sha256": "282dd0069fe4876997b858aded04e1129de904d08d234b8039737b58cf097298"
+        },
+        {
+          "index": 3,
+          "offset": 3145728,
+          "bytes": 1048576,
+          "sha256": "a1d60a4b38765d7caf84f96c53d732de536c82925d818affa46713f19c7a0333"
+        },
+        {
+          "index": 4,
+          "offset": 4194304,
+          "bytes": 1048576,
+          "sha256": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+        },
+        {
+          "index": 5,
+          "offset": 5242880,
+          "bytes": 1048576,
+          "sha256": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+        },
+        {
+          "index": 6,
+          "offset": 6291456,
+          "bytes": 1048576,
+          "sha256": "6c4be86033ef82a63089da61e0c3e45eb460cd0d7dedd58a7eaa2d9c13ea8254"
+        },
+        {
+          "index": 7,
+          "offset": 7340032,
+          "bytes": 1048576,
+          "sha256": "9abfd1a2d942bc2a616d0584ed2998487e2180102a54131567cd9a7e1137a6a8"
+        },
+        {
+          "index": 8,
+          "offset": 8388608,
+          "bytes": 1048576,
+          "sha256": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+        },
+        {
+          "index": 9,
+          "offset": 9437184,
+          "bytes": 1048576,
+          "sha256": "74f423a30f5616b092721dd1ada5acea6e01158f26589ea9b549573b02b75d88"
+        },
+        {
+          "index": 10,
+          "offset": 10485760,
+          "bytes": 536720,
+          "sha256": "d5317d054f710598663c18ad71e43dc11da40274b6809e73d3b9a18a5869e87e"
+        }
+      ]
+    },
+    {
+      "name": "distances",
+      "file": "corner.distances.bin",
+      "bytes": 2761260,
+      "bytesPerState": 1,
+      "sha256": "23855e6d414d273d74e0083cb8fc27d9aa352f879176c54d8b21bd1ad2bf6639",
+      "shards": [
+        {
+          "index": 0,
+          "offset": 0,
+          "bytes": 1048576,
+          "sha256": "de9d22c2f0bb3e07d2ac812256bf17d501f40386981079dff707c5b5015f1bc8"
+        },
+        {
+          "index": 1,
+          "offset": 1048576,
+          "bytes": 1048576,
+          "sha256": "97f7fe5802085b08b3c4db8c7ddc9e9338135ef77c72b1e29331e3a1e610206b"
+        },
+        {
+          "index": 2,
+          "offset": 2097152,
+          "bytes": 664108,
+          "sha256": "edfc0704c50e5d3fbb5550da4ca17382b5e793cb11ee5c2ab8197646a439eee6"
+        }
+      ]
+    }
+  ]
+}

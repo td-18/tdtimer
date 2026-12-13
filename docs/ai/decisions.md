@@ -1078,3 +1078,40 @@
 - 相关文件：`tools/analyze-333-six-edge-groups.mjs`、
   `docs/superpowers/data/2026-12-13-six-edge-symmetry/`、`docs/ai/architecture.md`、
   `docs/superpowers/specs/2026-12-13-333-optimal-next-phases.md`。
+
+## 2026-12-13 联合表与对称角表接入分片读取器
+
+- 状态：已采纳（阶段 B 补齐）
+- 背景：阶段 B 只覆盖参考三表；联合表 `cperm × slice` 已入库但没有进入 Worker，
+  对称角表只能整表加载 13.1 MiB。两者都与参考三表共用同一套 Range / 预算 /
+  校验 / 降级契约，缺口属于接线而不是新数据。
+- 决定：
+  - `shardedTable.js` 抽出字节缓存内核：`createShardedTable` 保持 1 字节/状态与
+    `get(index)` 原 API，新增 `createShardedBlob`（字节块，支持 `rangeAt`）与
+    `createShardedDistanceFacade`；清单 encoding 增加 `byte-range`，可选 `ranks`
+    元数据。
+  - 联合表新增 `data/333-joint-pdb/shards.json`（20 片）与 `jointPdbShards.js`。
+    `solver.html` 新增「联合表 cperm×slice」勾选，Worker 走分片预载；
+    Range 不可用、清单坏或一片未装时回退整表，仍失败只记录错误并降级该层。
+  - 对称角表新增 `data/333-symmetry-pdb/shards.json` 与 `corner.ranks.bin`
+    （每 256 bit 块前缀，1.31 MiB，Uint32 LE）。`symmetryCornerShards.js` 按
+    canonical key → 块前缀 + 块内 popcount → rank → 4-bit 距离查询；位图块或距离
+    字节未加载时返回 `null`。页面默认仍整表加载，分片开关留给基准与低内存设备。
+  - 两个生成器 `tools/build-333-symmetry-shards.mjs` 与
+    `tools/build-333-shard-manifests.mjs --kind` 都支持 `--check`，只读现有 `.bin`，
+    不复制数据。
+- 影响：
+  - 联合表进入页面实验路径；19 MiB 按需取用，不再要求整表常驻。
+  - 对称角表 13.1 MiB 可不整表常驻，代价是覆盖率外状态退回较弱下界。
+  - 本地 HTTP 基准（300 例，seed `20261270`）：联合表 8 MiB 覆盖 120/300、
+    19 MiB 覆盖 299/300；对称角表 8 MiB / 13 MiB 覆盖 113/300、300/300；
+    覆盖率外全部返回 `null`，错值 0。
+  - 同步 IDA* 仍只能搜索前按固定前缀预载，节点内异步等待与按搜索前沿预取未做；
+    移动端真机内存 / 首片往返仍未测。
+- 相关文件：`src/solver/optimal/shardedTable.js`、`jointPdbShards.js`、
+  `symmetryCornerShards.js`、`jointPdb.js`、`worker.js`、`solver.html`、
+  `tools/build-333-shard-manifests.mjs`、`tools/build-333-symmetry-shards.mjs`、
+  `tools/benchmark-333-joint-symmetry-shards.mjs`、
+  `tests/solver-joint-pdb-shards.test.mjs`、`tests/solver-symmetry-shards.test.mjs`、
+  `data/333-joint-pdb/shards.json`、`data/333-symmetry-pdb/{shards.json,corner.ranks.bin}`、
+  `docs/ai/architecture.md`、`docs/superpowers/data/2026-12-13-joint-symmetry-shards/`。

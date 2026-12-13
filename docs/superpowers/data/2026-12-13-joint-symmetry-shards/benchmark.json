@@ -1,0 +1,152 @@
+{
+  "generatedAt": "2026-12-13T07:31:13.041Z",
+  "seed": 20261270,
+  "sampleCount": 300,
+  "transfer": "node + tools/serve.mjs HTTP Range (not real-device browser)",
+  "joint": {
+    "tableBytes": 19958400,
+    "budgets": [
+      {
+        "budgetBytes": 4194304,
+        "preloadMs": 47,
+        "firstShardMs": 19,
+        "shardRequests": 4,
+        "shardBytes": 4194304,
+        "residentBytes": 4194304,
+        "shardsLoaded": 4,
+        "shardCount": 20,
+        "stoppedByBudget": true,
+        "samples": {
+          "covered": 59,
+          "nulls": 241,
+          "mismatches": 0,
+          "mean": 6.7288
+        }
+      },
+      {
+        "budgetBytes": 8388608,
+        "preloadMs": 79,
+        "firstShardMs": 15,
+        "shardRequests": 8,
+        "shardBytes": 8388608,
+        "residentBytes": 8388608,
+        "shardsLoaded": 8,
+        "shardCount": 20,
+        "stoppedByBudget": true,
+        "samples": {
+          "covered": 120,
+          "nulls": 180,
+          "mismatches": 0,
+          "mean": 6.7333
+        }
+      },
+      {
+        "budgetBytes": 19922944,
+        "preloadMs": 188,
+        "firstShardMs": 20,
+        "shardRequests": 19,
+        "shardBytes": 19922944,
+        "residentBytes": 19922944,
+        "shardsLoaded": 19,
+        "shardCount": 20,
+        "stoppedByBudget": true,
+        "samples": {
+          "covered": 299,
+          "nulls": 1,
+          "mismatches": 0,
+          "mean": 6.7625
+        }
+      },
+      {
+        "budgetBytes": null,
+        "preloadMs": 169,
+        "firstShardMs": 12,
+        "shardRequests": 20,
+        "shardBytes": 19958400,
+        "residentBytes": 19958400,
+        "shardsLoaded": 20,
+        "shardCount": 20,
+        "stoppedByBudget": false,
+        "samples": {
+          "covered": 300,
+          "nulls": 0,
+          "mismatches": 0,
+          "mean": 6.76
+        }
+      }
+    ]
+  },
+  "symmetry": {
+    "tableBytes": 13783740,
+    "budgets": [
+      {
+        "budgetBytes": 4194304,
+        "preloadMs": 130,
+        "firstShardMs": 14,
+        "shardRequests": 3,
+        "shardBytes": 3145728,
+        "residentBytes": 3145728,
+        "shardsLoaded": 3,
+        "shardCount": 14,
+        "stoppedByBudget": true,
+        "samples": {
+          "covered": 0,
+          "nulls": 300,
+          "mismatches": 0,
+          "mean": null
+        }
+      },
+      {
+        "budgetBytes": 8388608,
+        "preloadMs": 144,
+        "firstShardMs": 11,
+        "shardRequests": 7,
+        "shardBytes": 7340032,
+        "residentBytes": 7340032,
+        "shardsLoaded": 7,
+        "shardCount": 14,
+        "stoppedByBudget": true,
+        "samples": {
+          "covered": 113,
+          "nulls": 187,
+          "mismatches": 0,
+          "mean": 8.7257
+        }
+      },
+      {
+        "budgetBytes": 19922944,
+        "preloadMs": 193,
+        "firstShardMs": 19,
+        "shardRequests": 14,
+        "shardBytes": 13783740,
+        "residentBytes": 13783740,
+        "shardsLoaded": 14,
+        "shardCount": 14,
+        "stoppedByBudget": false,
+        "samples": {
+          "covered": 300,
+          "nulls": 0,
+          "mismatches": 0,
+          "mean": 8.7733
+        }
+      },
+      {
+        "budgetBytes": null,
+        "preloadMs": 445,
+        "firstShardMs": 37,
+        "shardRequests": 14,
+        "shardBytes": 13783740,
+        "residentBytes": 13783740,
+        "shardsLoaded": 14,
+        "shardCount": 14,
+        "stoppedByBudget": false,
+        "samples": {
+          "covered": 300,
+          "nulls": 0,
+          "mismatches": 0,
+          "mean": 8.7733
+        }
+      }
+    ]
+  }
+}

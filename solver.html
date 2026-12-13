@@ -157,6 +157,9 @@
                 <label><input type="checkbox" id="optimalReference"> 参考三表（按需下载约 166 MiB，内存占用大）</label>
             </div>
             <div>
+                <label><input type="checkbox" id="optimalJoint"> 联合表 cperm×slice（约 19 MiB，按分片取用）</label>
+            </div>
+            <div>
                 <label><input type="checkbox" id="optimalNativeOpt1"> 原生 Opt1（按需约 29 MiB）</label>
             </div>
             <div>
@@ -247,6 +250,7 @@ const optimalNodesEl = document.getElementById("optimalNodes");
 const optimalTimeEl = document.getElementById("optimalTime");
 const optimalSymmetryEl = document.getElementById("optimalSymmetry");
 const optimalReferenceEl = document.getElementById("optimalReference");
+const optimalJointEl = document.getElementById("optimalJoint");
 const optimalNativeOpt1El = document.getElementById("optimalNativeOpt1");
 const optimalNativeOpt2El = document.getElementById("optimalNativeOpt2");
 optimalNativeOpt1El.addEventListener("change", () => {
@@ -561,7 +565,13 @@ function runOptimal() {
                             ? "加载参考三表（首次约 166 MiB，之后走缓存）…"
                             : data.phase === "reference-pdb-failed"
                                 ? `参考三表加载失败（${data.error}），退回其余可用下界继续…`
-                                : data.phase === "native-h48"
+                                : data.phase === "joint-pdb-shards"
+                                    ? "加载联合表 cperm×slice（按分片取用，约 19 MiB）…"
+                                    : data.phase === "joint-pdb"
+                                        ? "加载联合表 cperm×slice（约 19 MiB）…"
+                                        : data.phase === "joint-pdb-failed"
+                                            ? `联合表加载失败（${data.error}），退回其余可用下界继续…`
+                                            : data.phase === "native-h48"
                                     ? `加载原生 Opt${data.variant}（首次约 ${data.variant === 2 ? "116" : "29"} MiB，之后走缓存）…`
                                     : data.phase === "native-h48-failed"
                                         ? `原生 Opt${data.variant} 加载失败（${data.error}），退回其余可用下界继续…`
@@ -599,6 +609,7 @@ function runOptimal() {
         const extras = [
             result.usedSymmetryCornerPdb ? "对称压缩角表" : null,
             result.usedReferencePdb ? "参考三表" : null,
+            result.usedCpermSlicePdb ? "联合表 cperm×slice" : null,
             result.usedNativeH48Opt ? `原生 Opt${result.usedNativeH48Opt}` : null,
         ].filter(Boolean);
         const timing = `节点 ${result.nodes.toLocaleString()}，搜索 ${Math.round(result.elapsedMs)}ms`
@@ -610,6 +621,9 @@ function runOptimal() {
                 : "",
             result.referencePdbError
                 ? `<br><span class="warn">参考三表加载失败：${result.referencePdbError}</span>`
+                : "",
+            result.cpermSlicePdbError
+                ? `<br><span class="warn">联合表加载失败：${result.cpermSlicePdbError}</span>`
                 : "",
             result.nativeH48Error
                 ? `<br><span class="warn">原生 Opt 加载失败：${result.nativeH48Error}</span>`
@@ -635,6 +649,8 @@ function runOptimal() {
         timeLimitMs: Math.max(0, Number(optimalTimeEl.value) || 0),
         symmetryCornerPdb: optimalSymmetryEl.checked,
         referencePdb: optimalReferenceEl.checked,
+        cpermSlicePdb: optimalJointEl.checked,
+        cpermSlicePdbShards: optimalJointEl.checked,
         nativeH48Opt,
     });
 }

@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "kind": "joint-pdb-ranges",
+  "encoding": "distance-bytes",
+  "shardSize": 1048576,
+  "totalBytes": 19958400,
+  "tables": [
+    {
+      "name": "cperm-slice",
+      "file": "cperm-slice.bin",
+      "stateCount": 19958400,
+      "bytes": 19958400,
+      "sha256": "d7de2a9e8aa1817b54f625bd63b8b5c22566606aa7c28a60c24b5208bb64b625",
+      "shards": [
+        {
+          "index": 0,
+          "offset": 0,
+          "bytes": 1048576,
+          "sha256": "0aebfec05a07bc2746db675a3ccc5ffdd95e957e65ec0b3e580cbf964f2c0808"
+        },
+        {
+          "index": 1,
+          "offset": 1048576,
+          "bytes": 1048576,
+          "sha256": "1b81518e1e0098d7552713dea6f8f05fe8a083096b8ed7d01f319e77f6449019"
+        },
+        {
+          "index": 2,
+          "offset": 2097152,
+          "bytes": 1048576,
+          "sha256": "b491f541132691dc72802e4c50efda4207a1fb6999311d1a488c509b8722bf1e"
+        },
+        {
+          "index": 3,
+          "offset": 3145728,
+          "bytes": 1048576,
+          "sha256": "5ce9ac712a739474659a6f45da824ccc04cb7c678c49d17ea4e09a280a4f988e"
+        },
+        {
+          "index": 4,
+          "offset": 4194304,
+          "bytes": 1048576,
+          "sha256": "fa36673b11f247805d8162ffa56f998502b4a1c9256d3861f85ec551dfa13b0b"
+        },
+        {
+          "index": 5,
+          "offset": 5242880,
+          "bytes": 1048576,
+          "sha256": "c331867ec327c9dd4941835067afec716801ffa9b835c66d37f6fa6c153dab69"
+        },
+        {
+          "index": 6,
+          "offset": 6291456,
+          "bytes": 1048576,
+          "sha256": "8dec1b96660e8c4021ff20e28d77f4d7e2be40c26a67dd4add9589a4f441ba6d"
+        },
+        {
+          "index": 7,
+          "offset": 7340032,
+          "bytes": 1048576,
+          "sha256": "5578b556faa97e09046bbbe59d07550c0522f5618ad76f17d19863964c0c2149"
+        },
+        {
+          "index": 8,
+          "offset": 8388608,
+          "bytes": 1048576,
+          "sha256": "f78fc563416a16c327a43c71ffb9458a661136240fa7685d792c44770489fd91"
+        },
+        {
+          "index": 9,
+          "offset": 9437184,
+          "bytes": 1048576,
+          "sha256": "1ea8944cf0d5ba5327d61d85f1cb1e6605e9a7ed8a7e9861c429c14633657f93"
+        },
+        {
+          "index": 10,
+          "offset": 10485760,
+          "bytes": 1048576,
+          "sha256": "dec3e9c36ddbe322a7fe6b45ad1f610604bf9d73acc8838ba6a643220009542b"
+        },
+        {
+          "index": 11,
+          "offset": 11534336,
+          "bytes": 1048576,
+          "sha256": "a86b71d5f353b529a5f601d579d77254f5f011bebbab6560c93dab4b8dc0c373"
+        },
+        {
+          "index": 12,
+          "offset": 12582912,
+          "bytes": 1048576,
+          "sha256": "1a37c1a74383b1f90f904a7715a98f22f6b59e47f8c609999182c514d99faf95"
+        },
+        {
+          "index": 13,
+          "offset": 13631488,
+          "bytes": 1048576,
+          "sha256": "aafd42b9fdaa6d12fd7742e5d7d6cbe4552b006907f8caa31497f64c9390f21f"
+        },
+        {
+          "index": 14,
+          "offset": 14680064,
+          "bytes": 1048576,
+          "sha256": "bbf5d54aece652af37e6816b15ad29544c753828cf38795f23829a0e4f11ff1a"
+        },
+        {
+          "index": 15,
+          "offset": 15728640,
+          "bytes": 1048576,
+          "sha256": "afbb7f95049cf9a71c3e20f9728863622a12568cce9e8e6edc431fe93b54cd7a"
+        },
+        {
+          "index": 16,
+          "offset": 16777216,
+          "bytes": 1048576,
+          "sha256": "ce9e3f4567de69ef0aabacbbf5989bb791de3d9269deac7be977f4e8833d93a9"
+        },
+        {
+          "index": 17,
+          "offset": 17825792,
+          "bytes": 1048576,
+          "sha256": "d14452c912eb14b14697fd213e91f51ef76865b0632135c4714b5d95f39c69ab"
+        },
+        {
+          "index": 18,
+          "offset": 18874368,
+          "bytes": 1048576,
+          "sha256": "75106543ddfb177693bb954f37cc7053c116e84850fb4fcfb9cc97b43313cc8b"
+        },
+        {
+          "index": 19,
+          "offset": 19922944,
+          "bytes": 35456,
+          "sha256": "41179205fab5619bdfcd87cb1f9ea550eb4f1106cb9445ab32f021298c8c623b"
+        }
+      ]
+    }
+  ]
+}

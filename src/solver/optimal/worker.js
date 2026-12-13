@@ -7,6 +7,11 @@ import {
 } from "../../scramble/wca/puzzles/333/cubie.js";
 import { getTables } from "../../scramble/wca/puzzles/333/tables.js";
 import { cornerPermutationOrientationBoundLayer } from "./cornerPermutationOrientationPdb.js";
+import { createCpermSlicePdb, cpermSliceBoundLayer } from "./jointPdb.js";
+import {
+    createShardedCpermSlicePdb,
+    JOINT_PDB_SHARD_MANIFEST_FILE,
+} from "./jointPdbShards.js";
 import { createLayeredHtmBound } from "./layeredBound.js";
 import { existingTablesBoundLayer, htmLowerBound } from "./lowerBound.js";
 import {
@@ -23,6 +28,12 @@ import { searchHtmOptimal } from "./search.js";
 import { createBudgetProjection } from "./searchBudget.js";
 import { sixEdgePermutationOrientationBoundLayer } from "./sixEdgePermutationOrientationPdb.js";
 import { loadSymmetryCornerPdb, symmetryCornerBoundLayer } from "./symmetryCornerPdb.js";
+import {
+    SYMMETRY_CORNER_RANKS_FILE,
+    SYMMETRY_CORNER_SHARD_MANIFEST_FILE,
+    createShardedSymmetryCorner,
+    verifySymmetryCornerRanks,
+} from "./symmetryCornerShards.js";
 import { findShortestVerifiedUpperBound } from "./upperBound.js";
 
 // 先求一条已复核的上界解 U，再只在 [下界, U-1] 内做 HTM 最优搜索：
@@ -39,6 +50,7 @@ const DEFAULT_TIME_LIMIT_MS = 5000;
 // 对称压缩角表 / 参考三表 / 原生 Opt：按需 fetch，manifest 校验长度与 SHA-256。
 const SYMMETRY_PDB_BASE = new URL("../../../data/333-symmetry-pdb/", import.meta.url);
 const REFERENCE_PDB_BASE = new URL("../../../data/333-reference-pdb/", import.meta.url);
+const JOINT_PDB_BASE = new URL("../../../data/333-joint-pdb/", import.meta.url);
 const NATIVE_H48_BASE = new URL("../../../data/333-native-opt/", import.meta.url);
 
 function fetchPdbFile(baseUrl, label) {
@@ -54,11 +66,12 @@ function fetchPdbFile(baseUrl, label) {
 
 const fetchSymmetryPdbFile = fetchPdbFile(SYMMETRY_PDB_BASE, "对称角表");
 const fetchReferencePdbFile = fetchPdbFile(REFERENCE_PDB_BASE, "参考三表");
+const fetchJointPdbFile = fetchPdbFile(JOINT_PDB_BASE, "联合表");
 const fetchNativeH48File = fetchPdbFile(NATIVE_H48_BASE, "原生 Opt 表");
 
-// 参考三表分片：只取字节区间，单片 1 MiB；静态托管必须支持 HTTP Range。
-async function fetchReferencePdbShard(shard, { signal } = {}) {
-    const response = await fetch(new URL(shard.file, REFERENCE_PDB_BASE), {
+// 分片：只取字节区间，单片 1 MiB；静态托管必须支持 HTTP Range。
+async function fetchPdbShard(baseUrl, shard, { signal } = {}) {
+    const response = await fetch(new URL(shard.file, baseUrl), {
         headers: { Range: `bytes=${shard.offset}-${shard.offset + shard.bytes - 1}` },
         signal,
     });
@@ -68,9 +81,13 @@ async function fetchReferencePdbShard(shard, { signal } = {}) {
     return new Uint8Array(await response.arrayBuffer());
 }
 
-async function probeRangeSupport(fileName) {
+const fetchSymmetryPdbShard = (shard, options) => fetchPdbShard(SYMMETRY_PDB_BASE, shard, options);
+const fetchReferencePdbShard = (shard, options) => fetchPdbShard(REFERENCE_PDB_BASE, shard, options);
+const fetchJointPdbShard = (shard, options) => fetchPdbShard(JOINT_PDB_BASE, shard, options);
+
+async function probeRangeSupport(baseUrl, fileName) {
     try {
-        const response = await fetch(new URL(fileName, REFERENCE_PDB_BASE), {
+        const response = await fetch(new URL(fileName, baseUrl), {
             headers: { Range: "bytes=0-0" },
         });
         return response.status === 206;
@@ -79,11 +96,35 @@ async function probeRangeSupport(fileName) {
     }
 }
 
+async function loadShardedSymmetryCornerPdb(request, signal) {
+    const manifest = parseShardManifest(
+        await fetchSymmetryPdbFile(SYMMETRY_CORNER_SHARD_MANIFEST_FILE),
+    );
+    const ranksBytes = await fetchSymmetryPdbFile(SYMMETRY_CORNER_RANKS_FILE);
+    await verifySymmetryCornerRanks(manifest, ranksBytes);
+    if (!(await probeRangeSupport(SYMMETRY_PDB_BASE, manifest.tables[0].file))) {
+        throw new Error("静态服务不支持 HTTP Range");
+    }
+    const requestedBudget = Number(request.symmetryCornerPdbShardBudgetBytes);
+    const sharded = createShardedSymmetryCorner(manifest, {
+        ranksBytes,
+        loadShard: fetchSymmetryPdbShard,
+        byteBudgetBytes: Number.isFinite(requestedBudget) && requestedBudget > 0
+            ? requestedBudget
+            : Infinity,
+        maxConcurrent: 4,
+        signal,
+    });
+    const preload = await sharded.preload();
+    const active = sharded.bitset.stats().shardsLoaded > 0 ? sharded : null;
+    return { sharded, preload, active };
+}
+
 async function loadShardedReferencePdb(request, signal) {
     const manifest = parseShardManifest(
         await fetchReferencePdbFile(REFERENCE_PDB_SHARD_MANIFEST_FILE),
     );
-    if (!(await probeRangeSupport(manifest.tables[0].file))) {
+    if (!(await probeRangeSupport(REFERENCE_PDB_BASE, manifest.tables[0].file))) {
         throw new Error("静态服务不支持 HTTP Range");
     }
     const requestedBudget = Number(request.referencePdbShardBudgetBytes);
@@ -104,18 +145,42 @@ async function loadShardedReferencePdb(request, signal) {
     return { sharded, preload, active };
 }
 
+async function loadShardedJointPdb(request, signal) {
+    const manifest = parseShardManifest(
+        await fetchJointPdbFile(JOINT_PDB_SHARD_MANIFEST_FILE),
+    );
+    if (!(await probeRangeSupport(JOINT_PDB_BASE, manifest.tables[0].file))) {
+        throw new Error("静态服务不支持 HTTP Range");
+    }
+    const requestedBudget = Number(request.cpermSlicePdbShardBudgetBytes);
+    const sharded = createShardedCpermSlicePdb(manifest, {
+        loadShard: fetchJointPdbShard,
+        byteBudgetBytes: Number.isFinite(requestedBudget) && requestedBudget > 0
+            ? requestedBudget
+            : Infinity,
+        maxConcurrent: 4,
+        signal,
+    });
+    const preload = await sharded.preload();
+    // 一片都没加载成功时该层不出现，避免把缺片当成 0 距离。
+    const active = sharded.reader.stats().shardsLoaded > 0 ? sharded : null;
+    return { sharded, preload, active };
+}
+
 /**
- * 组装实验下界：基础 + 可选对称角表 + 可选参考三表 + 可选原生 Opt，只取 max。
+ * 组装实验下界：基础 + 可选对称角表 + 可选参考三表 + 可选联合表 + 可选原生 Opt，只取 max。
  * 没有任何增强层时返回 undefined，让 search 走默认 htmLowerBound。
  */
 export function assembleExperimentHtmBound(tables, {
     symmetryQuery = null,
     referenceTables = null,
+    jointPdb = null,
     nativeH48Query = null,
     nativeH48Variant = null,
 } = {}) {
     const layers = [existingTablesBoundLayer(tables)];
     if (symmetryQuery) layers.push(symmetryCornerBoundLayer(symmetryQuery));
+    if (jointPdb) layers.push(cpermSliceBoundLayer(jointPdb));
     if (referenceTables?.corner) {
         layers.push(cornerPermutationOrientationBoundLayer(referenceTables.corner));
     }
@@ -259,15 +324,37 @@ export async function runOptimalSearch(request, signal, postProgress) {
 
     let symmetryQuery = null;
     let symmetryError = null;
+    let symmetrySharded = null;
+    let symmetryShardStats = null;
     if (request.symmetryCornerPdb) {
-        postProgress?.({ phase: "symmetry-pdb" });
+        postProgress?.({ phase: request.symmetryCornerPdbShards ? "symmetry-pdb-shards" : "symmetry-pdb" });
         try {
-            const symmetry = await loadSymmetryCornerPdb(fetchSymmetryPdbFile);
-            symmetryQuery = symmetry.query;
+            if (request.symmetryCornerPdbShards) {
+                const loaded = await loadShardedSymmetryCornerPdb(request, signal);
+                symmetrySharded = loaded.sharded;
+                symmetryQuery = loaded.active?.query ?? null;
+                symmetryShardStats = {
+                    preload: loaded.preload,
+                    tables: loaded.sharded.stats(),
+                };
+            } else {
+                const symmetry = await loadSymmetryCornerPdb(fetchSymmetryPdbFile);
+                symmetryQuery = symmetry.query;
+            }
         } catch (error) {
             // 加载失败不拦住搜索，退回其余可用层并记录原因。
             symmetryError = error.message;
             postProgress?.({ phase: "symmetry-pdb-failed", error: symmetryError });
+            // 分片路径失败时退回整表加载，保持既有的完整角表能力。
+            if (request.symmetryCornerPdbShards) {
+                try {
+                    const symmetry = await loadSymmetryCornerPdb(fetchSymmetryPdbFile);
+                    symmetryQuery = symmetry.query;
+                    symmetryError += "；已回退整表加载";
+                } catch (fallbackError) {
+                    symmetryError += `；整表回退失败：${fallbackError.message}`;
+                }
+            }
         }
     }
 
@@ -308,6 +395,39 @@ export async function runOptimalSearch(request, signal, postProgress) {
         }
     }
 
+    let jointPdb = null;
+    let jointError = null;
+    let jointSharded = null;
+    let jointShardStats = null;
+    if (request.cpermSlicePdb) {
+        postProgress?.({ phase: request.cpermSlicePdbShards ? "joint-pdb-shards" : "joint-pdb" });
+        try {
+            if (request.cpermSlicePdbShards) {
+                const loaded = await loadShardedJointPdb(request, signal);
+                jointSharded = loaded.sharded;
+                jointPdb = loaded.active?.pdb ?? null;
+                jointShardStats = {
+                    preload: loaded.preload,
+                    tables: loaded.sharded.stats(),
+                };
+            } else {
+                jointPdb = createCpermSlicePdb(await fetchJointPdbFile("cperm-slice.bin"));
+            }
+        } catch (error) {
+            jointError = error.message;
+            postProgress?.({ phase: "joint-pdb-failed", error: jointError });
+            // 分片路径失败时退回整文件加载，保持与接入前一致的能力。
+            if (request.cpermSlicePdbShards) {
+                try {
+                    jointPdb = createCpermSlicePdb(await fetchJointPdbFile("cperm-slice.bin"));
+                    jointError += "；已回退整表加载";
+                } catch (fallbackError) {
+                    jointError += `；整表回退失败：${fallbackError.message}`;
+                }
+            }
+        }
+    }
+
     let nativeH48Query = null;
     let nativeH48Error = null;
     let nativeH48Variant = null;
@@ -334,6 +454,7 @@ export async function runOptimalSearch(request, signal, postProgress) {
     const assembled = assembleExperimentHtmBound(tables, {
         symmetryQuery,
         referenceTables,
+        jointPdb,
         nativeH48Query,
         nativeH48Variant: nativeH48Query ? nativeH48Variant : null,
     });
@@ -416,7 +537,15 @@ export async function runOptimalSearch(request, signal, postProgress) {
     const shardStats = referenceShardStats
         ? { preload: referenceShardStats.preload, tables: referenceSharded?.stats() ?? referenceShardStats.tables }
         : null;
+    const jointShardResultStats = jointShardStats
+        ? { preload: jointShardStats.preload, tables: jointSharded?.stats() ?? jointShardStats.tables }
+        : null;
+    const symmetryShardResultStats = symmetryShardStats
+        ? { preload: symmetryShardStats.preload, tables: symmetrySharded?.stats() ?? symmetryShardStats.tables }
+        : null;
     referenceSharded?.dispose();
+    jointSharded?.dispose();
+    symmetrySharded?.dispose();
     return {
         ...settled,
         length: settled.moves ? settled.moves.length : null,
@@ -427,10 +556,16 @@ export async function runOptimalSearch(request, signal, postProgress) {
         budgetProjection: budgetStop,
         symmetryPdbError: symmetryError,
         usedSymmetryCornerPdb: Boolean(symmetryQuery),
+        symmetryPdbShardStats: symmetryShardResultStats,
+        usedSymmetryCornerPdbShards: Boolean(symmetryShardStats),
         referencePdbError: referenceError,
         usedReferencePdb: Boolean(referenceTables),
         referencePdbShardStats: shardStats,
         usedReferencePdbShards: Boolean(referenceShardStats),
+        cpermSlicePdbError: jointError,
+        usedCpermSlicePdb: Boolean(jointPdb),
+        cpermSlicePdbShardStats: jointShardResultStats,
+        usedCpermSlicePdbShards: Boolean(jointShardStats),
         nativeH48Error,
         usedNativeH48Opt: nativeH48Query ? nativeH48Variant : null,
         boundLayers: assembled.layers,

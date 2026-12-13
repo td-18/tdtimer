@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-13",
-    "srcCount": 125,
-    "srcLoc": 24865,
-    "testCount": 74,
+    "srcCount": 127,
+    "srcLoc": 25413,
+    "testCount": 76,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 125 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 127 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1134,6 +1134,15 @@ export const ARCH_MAP_DATA = {
                 }
               },
               {
+                "label": "jointPdbShards.js",
+                "note": "联合表的 Range 分片装配与预算预载",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/jointPdbShards.js"
+                }
+              },
+              {
                 "label": "nativeH48Pdb.js",
                 "note": "原生 Opt1/Opt2 2-bit 解码、坐标映射与按需加载校验",
                 "kind": "solver",
@@ -1149,6 +1158,15 @@ export const ARCH_MAP_DATA = {
                 "children": null,
                 "meta": {
                   "file": "src/solver/optimal/symmetryCornerPdb.js"
+                }
+              },
+              {
+                "label": "symmetryCornerShards.js",
+                "note": "对称角表的 rank 前缀与位图 / 距离分片查询",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/symmetryCornerShards.js"
                 }
               },
               {
@@ -1940,7 +1958,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 23
+      "inDegree": 24
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -2371,11 +2389,20 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/jointPdb.js",
-      "size": 2615,
+      "size": 2810,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
-      "inDegree": 0
+      "inDegree": 2
+    },
+    {
+      "file": "src/solver/optimal/jointPdbShards.js",
+      "size": 2470,
+      "out": [
+        "src/solver/optimal/jointPdb.js",
+        "src/solver/optimal/shardedTable.js"
+      ],
+      "inDegree": 1
     },
     {
       "file": "src/solver/optimal/layeredBound.js",
@@ -2412,7 +2439,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/referencePdbShards.js",
-      "size": 4038,
+      "size": 3654,
       "out": [
         "src/solver/optimal/shardedTable.js",
         "src/solver/optimal/referencePdbData.js"
@@ -2436,9 +2463,9 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/shardedTable.js",
-      "size": 15287,
+      "size": 21942,
       "out": [],
-      "inDegree": 2
+      "inDegree": 4
     },
     {
       "file": "src/solver/optimal/sixEdgePermutationOrientationPdb.js",
@@ -2462,6 +2489,16 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/solver/optimal/symmetryCornerShards.js",
+      "size": 7407,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/solver/optimal/symmetryCornerPdb.js",
+        "src/solver/optimal/shardedTable.js"
+      ],
       "inDegree": 1
     },
     {
@@ -2476,11 +2513,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/worker.js",
-      "size": 17672,
+      "size": 23794,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/tables.js",
         "src/solver/optimal/cornerPermutationOrientationPdb.js",
+        "src/solver/optimal/jointPdb.js",
+        "src/solver/optimal/jointPdbShards.js",
         "src/solver/optimal/layeredBound.js",
         "src/solver/optimal/lowerBound.js",
         "src/solver/optimal/nativeH48Pdb.js",
@@ -2491,6 +2530,7 @@ export const ARCH_MAP_DATA = {
         "src/solver/optimal/searchBudget.js",
         "src/solver/optimal/sixEdgePermutationOrientationPdb.js",
         "src/solver/optimal/symmetryCornerPdb.js",
+        "src/solver/optimal/symmetryCornerShards.js",
         "src/solver/optimal/upperBound.js"
       ],
       "inDegree": 0
@@ -2624,7 +2664,7 @@ export const ARCH_MAP_DATA = {
   "topDepended": [
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      23
+      24
     ],
     [
       "src/scramble/wca/protocol.js",

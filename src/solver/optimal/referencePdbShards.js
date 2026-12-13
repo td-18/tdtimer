@@ -8,23 +8,15 @@
 // 返回的 pdb 对象兼容现有 BoundLayer 构造函数：`distance[index]` 在分片未加载时
 // 返回 null，`createLayeredHtmBound` 会把它当作「本层当前不可用」跳过。
 
-import { createShardedTable, parseShardManifest } from "./shardedTable.js";
+import {
+    createShardedDistanceFacade,
+    createShardedTable,
+    parseShardManifest,
+} from "./shardedTable.js";
 import { REFERENCE_PDB_FILES } from "./referencePdbData.js";
 
 export const REFERENCE_PDB_SHARD_MANIFEST_FILE = "shards.json";
 export const REFERENCE_PDB_SHARD_MANIFEST_KIND = "reference-pdb-ranges";
-
-/** 把索引读取包装成现有 PDB 层的 `distance[index]` 形态。 */
-function createDistanceFacade(table) {
-    return new Proxy(Object.create(null), {
-        get(_target, property) {
-            if (typeof property === "symbol") return undefined;
-            const index = Number(property);
-            if (!Number.isInteger(index) || index < 0) return undefined;
-            return table.get(index);
-        },
-    });
-}
 
 function tableByName(manifest, meta) {
     const table = manifest.tables.find((row) => row.name === meta.manifestName || row.file === meta.file);
@@ -75,7 +67,7 @@ export function createShardedReferencePdbTables(manifestInput, {
             edges: meta.edges ? [...meta.edges] : undefined,
             sharded: true,
             reader,
-            distance: createDistanceFacade(reader),
+            distance: createShardedDistanceFacade(reader),
         };
     }
 

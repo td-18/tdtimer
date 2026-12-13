@@ -22,7 +22,7 @@
 | 1. 更强下界层（H48 / Opt 档） | 已接入 Opt1 / Opt2，更高等档未接入 | `data/333-native-opt/`、`nativeH48Pdb.js`;Opt3+ 明确不进站 |
 | 2. 互补联合表 | `cperm × slice` 已入库；另两张未入库 | `data/333-joint-pdb/`、`tools/build-333-joint-pdbs.mjs` |
 | 3. 许可与引用 | 已完成 | `THIRD_PARTY_NOTICES.md` 已有 cs0x7f cubeopt-wasm（MIT）条目 |
-| 4. 分片按需加载 | 框架已实现；节点内异步等待与真机预算未完成 | `shardedTable.js` / `referencePdbShards.js`、`data/333-reference-pdb/shards.json` |
+| 4. 分片按需加载 | 参考三表、联合表、对称角表均已接入；节点内异步等待与真机预算未完成 | `shardedTable.js` / `referencePdbShards.js` / `jointPdbShards.js` / `symmetryCornerShards.js`、各表 `shards.json` |
 | 5. 搜索侧增强 | 已实测：转置表无收益，不启用；对称归一化不进入热路径 | `docs/superpowers/data/2026-12-13-search-transposition/` |
 | 6. 六棱表轴对称重分组 | 已测量：可用群阶上限 4，不值得重生成 | `docs/superpowers/data/2026-12-13-six-edge-symmetry/` |
 | 7. 上界与预算策略 | 二阶段 + 贪心上界、迭代预算预测已接入 | `upperBound.js`、`searchBudget.js` |
@@ -136,7 +136,19 @@
   [`../data/2026-12-13-sharded-load/benchmark.json`](../data/2026-12-13-sharded-load/benchmark.json)。
 - 缺口：仍用同步 IDA*，只能在搜索前预载；固定前缀覆盖不是按搜索前沿预取；
   真机移动端首片往返、命中率与内存上限未测（桌面 Chromium 已验证 206 / 8 片 8 MiB /
-  74 ms）；联合表与对称角表尚未接入。
+  74 ms）。
+
+补充（2026-12-13）：联合表与对称角表已接入同一读取器。
+
+- 联合表：`data/333-joint-pdb/shards.json`（20 片）+ `jointPdbShards.js`；
+  `solver.html` 勾选后走 Range 分片，失败回退整表。
+- 对称角表：`data/333-symmetry-pdb/shards.json` + `corner.ranks.bin`
+  （每 256 bit 块前缀 1.31 MiB）+ `symmetryCornerShards.js`；查询缺块返回 `null`，
+  页面默认仍整表加载，分片开关留给基准与低内存设备。
+- 本地 HTTP 基准（300 例，seed `20261270`）：联合表 8 / 19 MiB 覆盖 120 / 299 例，
+  对称角表 8 / 13 MiB 覆盖 113 / 300 例，覆盖率外全部 `null`、错值 0。
+  数据见 [`../data/2026-12-13-joint-symmetry-shards/`](../data/2026-12-13-joint-symmetry-shards/)。
+- 仍未做：节点内异步等待、按搜索前沿预取、移动端真机测量。
 
 ### 阶段 C：上界与预算策略
 

@@ -9,7 +9,7 @@
 // Opt2 的 .dat 超过 GitHub 100 MiB，入库前需 git lfs track。
 
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 

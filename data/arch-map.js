@@ -1107,6 +1107,15 @@ export const ARCH_MAP_DATA = {
                 }
               },
               {
+                "label": "nativeH48Pdb.js",
+                "note": "原生 Opt1/Opt2 2-bit 解码、坐标映射与按需加载校验",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/nativeH48Pdb.js"
+                }
+              },
+              {
                 "label": "symmetryCornerPdb.js",
                 "note": "对称压缩角表：16 对称转移、位图 rank 查询与按需加载校验",
                 "kind": "solver",

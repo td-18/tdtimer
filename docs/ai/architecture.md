@@ -320,11 +320,15 @@ docs/                 项目文档与 AI 文档库
   [`../superpowers/data/2026-12-10-symmetry-pdb/`](../superpowers/data/2026-12-10-symmetry-pdb/)。
 - 原生 Opt1/Opt2：`data/333-native-opt/` 由 `tools/generate-333-native-opt.mjs` 调用
   cs0x7f cubeopt-wasm 离线生成；`nativeH48Pdb.js` 做 2-bit 解码、坐标与 Cubie 映射。
-  浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20 量级；仍不承诺任意硬状态
-  可证最优。Opt3+ 不进站。
+  浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20 量级。目标与设备预算
+  （任意状态可证最优、实验 20/20@≤10s、容量按 Opt4≈464 MiB、含手机、失败报区间）
+  见 `decisions.md`「任意状态最优：目标与设备预算」；**Opt4 数据与解码尚未落地**，
+  Opt5+ 仍不进站。硬状态实测见
+  [`../superpowers/data/2026-12-13-hard-state/`](../superpowers/data/2026-12-13-hard-state/)。
 - 定位与生命周期：这套最优求解器是离线实验工具，用来产出最优解和核对下界；
   所需结果落盘后可以删除求解器与建表工具，产品侧只保留 `data/` 数据文件。
-  参照 CubeRoot：离线预计算、线上按需发数据；原生 Opt 仅实验勾选，不引入其求解器代码。
+  参照 CubeRoot：离线预计算、线上按需发数据；原生表可实验默认加载，不在计时首屏拉取；
+  不默认引入上游 WASM 求解器本体。
 
 ### 蓝牙设备（M1）
 

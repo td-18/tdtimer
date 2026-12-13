@@ -1,0 +1,6735 @@
+{
+  "generatedAt": "2026-12-13T07:09:29.555Z",
+  "metric": "HTM",
+  "stateCount": 42577920,
+  "scope": {
+    "coordinate": "六棱位置 + 朝向：12P6 × 2^6",
+    "candidateSets": "12 个棱中任取 6 个，共 924 个",
+    "symmetryUniverse": "完整立方体旋转 + 反射 48 个",
+    "usableSymmetry": "保留 U/D 轴（y 轴映到 y 轴）的 16 个，再按分组取稳定子",
+    "orbitMethod": "Burnside 引理，固定位置数按标签循环/槽位循环长度精确计数"
+  },
+  "symmetryGroup": {
+    "totalMatrices": 48,
+    "udAxisPreserving": 16,
+    "note": "改变 U/D 轴的对称会把 U/D 棱与中层棱互换，EO 参考轴改变，不能直接压缩本坐标。"
+  },
+  "namedGroups": [
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "DR",
+        "DF"
+      ],
+      "canonicalKey": "0,1,2,3,4,5",
+      "name": "A",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 21290880,
+      "compression": 1.9998196410857607,
+      "bytesCompression": 2.666506342812481,
+      "mask": {
+        "free": true,
+        "encodable": true,
+        "needsExtraMask": false,
+        "note": "轨道代表自带完整坐标，不需要附加掩码。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 10645440,
+        "distributed": 15967680,
+        "distributedMiB": 15.23
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 383235840,
+        "canonicalizationTransforms": 766471680,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            1,
+            0,
+            3,
+            2,
+            5,
+            4
+          ],
+          "fixedPositions": 480,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 3840
+        }
+      ]
+    },
+    {
+      "edges": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "DL",
+        "DB",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,8",
+      "name": "B",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "bytesCompression": 2.6666666666666665,
+      "mask": {
+        "free": false,
+        "encodable": true,
+        "needsExtraMask": true,
+        "note": "轨道代表需要附带每个群元素 1 bit 的中层翻棱标志；距离表本身不增大。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 10644480,
+        "distributed": 15966720,
+        "distributedMiB": 15.23
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 383201280,
+        "canonicalizationTransforms": 766402560,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            1,
+            0,
+            2,
+            5,
+            4,
+            3
+          ],
+          "fixedPositions": 160,
+          "orientationFixed": 2,
+          "orientationConsistent": false,
+          "fixed": 0
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DR",
+        "DL",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "name": "E",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 10650624,
+      "compression": 3.997692529564465,
+      "bytesCompression": 3.9988459319099827,
+      "mask": {
+        "free": true,
+        "encodable": true,
+        "needsExtraMask": false,
+        "note": "轨道代表自带完整坐标，不需要附加掩码。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 5325312,
+        "distributed": 10647552,
+        "distributedMiB": 10.15
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 191711232,
+        "canonicalizationTransforms": 766844928,
+        "canonicalizationWorkRatio": 1.001
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            -1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            2,
+            3,
+            0,
+            1,
+            4,
+            5
+          ],
+          "fixedPositions": 576,
+          "orientationFixed": 16,
+          "orientationConsistent": true,
+          "fixed": 9216
+        },
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            1,
+            -1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            1,
+            0,
+            3,
+            2,
+            5,
+            4
+          ],
+          "fixedPositions": 960,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 7680
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            -1,
+            -1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            3,
+            2,
+            1,
+            0,
+            5,
+            4
+          ],
+          "fixedPositions": 960,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 7680
+        }
+      ]
+    }
+  ],
+  "equivalenceClasses": [
+    {
+      "edges": [
+        0,
+        1,
+        4,
+        5,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DR",
+        "DF",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,7,8,9",
+      "name": null,
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 10646784,
+      "compression": 3.9991343864964293,
+      "bytesCompression": 3.999567146412726,
+      "mask": {
+        "free": false,
+        "encodable": true,
+        "needsExtraMask": true,
+        "note": "轨道代表需要附带每个群元素 1 bit 的中层翻棱标志；距离表本身不增大。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 5323392,
+        "distributed": 10645632,
+        "distributedMiB": 10.15
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 191642112,
+        "canonicalizationTransforms": 766568448,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            -1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            2,
+            3,
+            0,
+            1,
+            4,
+            5
+          ],
+          "fixedPositions": 576,
+          "orientationFixed": 16,
+          "orientationConsistent": true,
+          "fixed": 9216
+        },
+        {
+          "det": -1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            1,
+            0,
+            3,
+            2,
+            4,
+            5
+          ],
+          "fixedPositions": 160,
+          "orientationFixed": 4,
+          "orientationConsistent": false,
+          "fixed": 0
+        },
+        {
+          "det": 1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            -1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            3,
+            2,
+            1,
+            0,
+            4,
+            5
+          ],
+          "fixedPositions": 160,
+          "orientationFixed": 4,
+          "orientationConsistent": false,
+          "fixed": 0
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,3,8,10",
+      "name": null,
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 10647360,
+      "compression": 3.998918041655396,
+      "bytesCompression": 3.9994589476531854,
+      "mask": {
+        "free": false,
+        "encodable": true,
+        "needsExtraMask": true,
+        "note": "轨道代表需要附带每个群元素 1 bit 的中层翻棱标志；距离表本身不增大。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 5323680,
+        "distributed": 10645920,
+        "distributedMiB": 10.15
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 191652480,
+        "canonicalizationTransforms": 766609920,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            1,
+            -1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            2,
+            3,
+            0,
+            1,
+            5,
+            4
+          ],
+          "fixedPositions": 960,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 7680
+        },
+        {
+          "det": -1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            1,
+            0,
+            3,
+            2,
+            4,
+            5
+          ],
+          "fixedPositions": 160,
+          "orientationFixed": 4,
+          "orientationConsistent": false,
+          "fixed": 0
+        },
+        {
+          "det": -1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            -1,
+            1,
+            -1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            3,
+            2,
+            1,
+            0,
+            5,
+            4
+          ],
+          "fixedPositions": 480,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 3840
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        1,
+        6,
+        7,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DL",
+        "DB",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,6,7,8,10",
+      "name": null,
+      "stabilizerSize": 12,
+      "usableGroupSize": 4,
+      "excludedNonAxisCount": 8,
+      "orbitCount": 10647360,
+      "compression": 3.998918041655396,
+      "bytesCompression": 3.9994589476531854,
+      "mask": {
+        "free": false,
+        "encodable": true,
+        "needsExtraMask": true,
+        "note": "轨道代表需要附带每个群元素 1 bit 的中层翻棱标志；距离表本身不增大。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 5323680,
+        "distributed": 10645920,
+        "distributedMiB": 10.15
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 191652480,
+        "canonicalizationTransforms": 766609920,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            -1,
+            -1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            2,
+            3,
+            0,
+            1,
+            5,
+            4
+          ],
+          "fixedPositions": 960,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 7680
+        },
+        {
+          "det": -1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            1,
+            0,
+            3,
+            2,
+            4,
+            5
+          ],
+          "fixedPositions": 160,
+          "orientationFixed": 4,
+          "orientationConsistent": false,
+          "fixed": 0
+        },
+        {
+          "det": 1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            -1,
+            -1,
+            -1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            3,
+            2,
+            1,
+            0,
+            5,
+            4
+          ],
+          "fixedPositions": 480,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 3840
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        1,
+        6,
+        7,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DL",
+        "DB",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,6,7,9,11",
+      "name": null,
+      "stabilizerSize": 12,
+      "usableGroupSize": 4,
+      "excludedNonAxisCount": 8,
+      "orbitCount": 10647360,
+      "compression": 3.998918041655396,
+      "bytesCompression": 3.9994589476531854,
+      "mask": {
+        "free": false,
+        "encodable": true,
+        "needsExtraMask": true,
+        "note": "轨道代表需要附带每个群元素 1 bit 的中层翻棱标志；距离表本身不增大。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 5323680,
+        "distributed": 10645920,
+        "distributedMiB": 10.15
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 191652480,
+        "canonicalizationTransforms": 766609920,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            -1,
+            -1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            2,
+            3,
+            0,
+            1,
+            5,
+            4
+          ],
+          "fixedPositions": 960,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 7680
+        },
+        {
+          "det": -1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            1,
+            0,
+            3,
+            2,
+            5,
+            4
+          ],
+          "fixedPositions": 480,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 3840
+        },
+        {
+          "det": 1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            -1,
+            -1,
+            -1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            3,
+            2,
+            1,
+            0,
+            4,
+            5
+          ],
+          "fixedPositions": 160,
+          "orientationFixed": 4,
+          "orientationConsistent": false,
+          "fixed": 0
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        2,
+        5,
+        7,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DF",
+        "DB",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,4,7,9,10",
+      "name": null,
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 10647360,
+      "compression": 3.998918041655396,
+      "bytesCompression": 3.9994589476531854,
+      "mask": {
+        "free": false,
+        "encodable": true,
+        "needsExtraMask": true,
+        "note": "轨道代表需要附带每个群元素 1 bit 的中层翻棱标志；距离表本身不增大。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 5323680,
+        "distributed": 10645920,
+        "distributedMiB": 10.15
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 191652480,
+        "canonicalizationTransforms": 766609920,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            1,
+            -1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            1,
+            0,
+            3,
+            2,
+            5,
+            4
+          ],
+          "fixedPositions": 960,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 7680
+        },
+        {
+          "det": 1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            -1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            2,
+            3,
+            0,
+            1,
+            4,
+            5
+          ],
+          "fixedPositions": 160,
+          "orientationFixed": 4,
+          "orientationConsistent": false,
+          "fixed": 0
+        },
+        {
+          "det": 1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            -1,
+            -1,
+            -1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            3,
+            2,
+            1,
+            0,
+            5,
+            4
+          ],
+          "fixedPositions": 480,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 3840
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        1,
+        4,
+        5,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DR",
+        "DF",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,7,10,11",
+      "name": null,
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 10648704,
+      "compression": 3.998413328044427,
+      "bytesCompression": 3.999206506645507,
+      "mask": {
+        "free": false,
+        "encodable": true,
+        "needsExtraMask": true,
+        "note": "轨道代表需要附带每个群元素 1 bit 的中层翻棱标志；距离表本身不增大。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 5324352,
+        "distributed": 10646592,
+        "distributedMiB": 10.15
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 191676672,
+        "canonicalizationTransforms": 766706688,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            -1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            2,
+            3,
+            0,
+            1,
+            4,
+            5
+          ],
+          "fixedPositions": 576,
+          "orientationFixed": 16,
+          "orientationConsistent": true,
+          "fixed": 9216
+        },
+        {
+          "det": -1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            1,
+            0,
+            3,
+            2,
+            5,
+            4
+          ],
+          "fixedPositions": 480,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 3840
+        },
+        {
+          "det": 1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            -1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            3,
+            2,
+            1,
+            0,
+            5,
+            4
+          ],
+          "fixedPositions": 480,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 3840
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "DR",
+        "DF",
+        "DL"
+      ],
+      "canonicalKey": "0,1,2,4,5,6",
+      "name": null,
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 10649088,
+      "compression": 3.998269147555171,
+      "bytesCompression": 3.9991343864964293,
+      "mask": {
+        "free": true,
+        "encodable": true,
+        "needsExtraMask": false,
+        "note": "轨道代表自带完整坐标，不需要附加掩码。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 5324544,
+        "distributed": 10646784,
+        "distributedMiB": 10.15
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 191683584,
+        "canonicalizationTransforms": 766734336,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            2,
+            1,
+            0,
+            5,
+            4,
+            3
+          ],
+          "fixedPositions": 576,
+          "orientationFixed": 16,
+          "orientationConsistent": true,
+          "fixed": 9216
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            -1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            3,
+            4,
+            5,
+            0,
+            1,
+            2
+          ],
+          "fixedPositions": 192,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 1536
+        },
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            -1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            5,
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "fixedPositions": 960,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 7680
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "DR",
+        "DL"
+      ],
+      "canonicalKey": "0,1,2,3,4,6",
+      "name": null,
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 10650240,
+      "compression": 3.997836668469443,
+      "bytesCompression": 3.998918041655396,
+      "mask": {
+        "free": true,
+        "encodable": true,
+        "needsExtraMask": false,
+        "note": "轨道代表自带完整坐标，不需要附加掩码。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 5325120,
+        "distributed": 10647360,
+        "distributedMiB": 10.15
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 191704320,
+        "canonicalizationTransforms": 766817280,
+        "canonicalizationWorkRatio": 1.001
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            2,
+            1,
+            0,
+            3,
+            5,
+            4
+          ],
+          "fixedPositions": 576,
+          "orientationFixed": 16,
+          "orientationConsistent": true,
+          "fixed": 9216
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            -1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            3,
+            2,
+            1,
+            4,
+            5
+          ],
+          "fixedPositions": 192,
+          "orientationFixed": 32,
+          "orientationConsistent": true,
+          "fixed": 6144
+        },
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            1,
+            -1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            2,
+            3,
+            0,
+            1,
+            5,
+            4
+          ],
+          "fixedPositions": 960,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 7680
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DR",
+        "DL",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "name": "E",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 10650624,
+      "compression": 3.997692529564465,
+      "bytesCompression": 3.9988459319099827,
+      "mask": {
+        "free": true,
+        "encodable": true,
+        "needsExtraMask": false,
+        "note": "轨道代表自带完整坐标，不需要附加掩码。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 5325312,
+        "distributed": 10647552,
+        "distributedMiB": 10.15
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 191711232,
+        "canonicalizationTransforms": 766844928,
+        "canonicalizationWorkRatio": 1.001
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            -1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            2,
+            3,
+            0,
+            1,
+            4,
+            5
+          ],
+          "fixedPositions": 576,
+          "orientationFixed": 16,
+          "orientationConsistent": true,
+          "fixed": 9216
+        },
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            1,
+            -1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            1,
+            0,
+            3,
+            2,
+            5,
+            4
+          ],
+          "fixedPositions": 960,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 7680
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            -1,
+            -1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            3,
+            2,
+            1,
+            0,
+            5,
+            4
+          ],
+          "fixedPositions": 960,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 7680
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        5,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "DF",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,10",
+      "name": null,
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "bytesCompression": 2.6666666666666665,
+      "mask": {
+        "free": false,
+        "encodable": true,
+        "needsExtraMask": true,
+        "note": "轨道代表需要附带每个群元素 1 bit 的中层翻棱标志；距离表本身不增大。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 10644480,
+        "distributed": 15966720,
+        "distributedMiB": 15.23
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 383201280,
+        "canonicalizationTransforms": 766402560,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": 1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            -1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            1,
+            0,
+            2,
+            5,
+            4,
+            3
+          ],
+          "fixedPositions": 160,
+          "orientationFixed": 2,
+          "orientationConsistent": false,
+          "fixed": 0
+        }
+      ]
+    },
+    {
+      "edges": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "DL",
+        "DB",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,8",
+      "name": "B",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "bytesCompression": 2.6666666666666665,
+      "mask": {
+        "free": false,
+        "encodable": true,
+        "needsExtraMask": true,
+        "note": "轨道代表需要附带每个群元素 1 bit 的中层翻棱标志；距离表本身不增大。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 10644480,
+        "distributed": 15966720,
+        "distributedMiB": 15.23
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 383201280,
+        "canonicalizationTransforms": 766402560,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            1,
+            0,
+            2,
+            5,
+            4,
+            3
+          ],
+          "fixedPositions": 160,
+          "orientationFixed": 2,
+          "orientationConsistent": false,
+          "fixed": 0
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "DR",
+        "DF"
+      ],
+      "canonicalKey": "0,1,2,3,4,5",
+      "name": "A",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 21290880,
+      "compression": 1.9998196410857607,
+      "bytesCompression": 2.666506342812481,
+      "mask": {
+        "free": true,
+        "encodable": true,
+        "needsExtraMask": false,
+        "note": "轨道代表自带完整坐标，不需要附加掩码。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 10645440,
+        "distributed": 15967680,
+        "distributedMiB": 15.23
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 383235840,
+        "canonicalizationTransforms": 766471680,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            1,
+            0,
+            3,
+            2,
+            5,
+            4
+          ],
+          "fixedPositions": 480,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 3840
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "DR",
+        "DF",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,4,5,7",
+      "name": null,
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 21290880,
+      "compression": 1.9998196410857607,
+      "bytesCompression": 2.666506342812481,
+      "mask": {
+        "free": true,
+        "encodable": true,
+        "needsExtraMask": false,
+        "note": "轨道代表自带完整坐标，不需要附加掩码。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 10645440,
+        "distributed": 15967680,
+        "distributedMiB": 15.23
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 383235840,
+        "canonicalizationTransforms": 766471680,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": 1,
+          "permutation": [
+            2,
+            1,
+            0
+          ],
+          "signs": [
+            1,
+            -1,
+            1
+          ],
+          "middleFlip": 1,
+          "sigma": [
+            4,
+            3,
+            5,
+            1,
+            0,
+            2
+          ],
+          "fixedPositions": 480,
+          "orientationFixed": 8,
+          "orientationConsistent": true,
+          "fixed": 3840
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "name": null,
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 21293568,
+      "compression": 1.9995671932482146,
+      "bytesCompression": 2.666281921800606,
+      "mask": {
+        "free": true,
+        "encodable": true,
+        "needsExtraMask": false,
+        "note": "轨道代表自带完整坐标，不需要附加掩码。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 10646784,
+        "distributed": 15969024,
+        "distributedMiB": 15.23
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 383284224,
+        "canonicalizationTransforms": 766568448,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            2,
+            1,
+            0,
+            3,
+            5,
+            4
+          ],
+          "fixedPositions": 576,
+          "orientationFixed": 16,
+          "orientationConsistent": true,
+          "fixed": 9216
+        }
+      ]
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        5,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "DF",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "name": null,
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "excludedNonAxisCount": 0,
+      "orbitCount": 21293568,
+      "compression": 1.9995671932482146,
+      "bytesCompression": 2.666281921800606,
+      "mask": {
+        "free": true,
+        "encodable": true,
+        "needsExtraMask": false,
+        "note": "轨道代表自带完整坐标，不需要附加掩码。"
+      },
+      "bytes": {
+        "full": 42577920,
+        "bitset": 5322240,
+        "distances4Bit": 10646784,
+        "distributed": 15969024,
+        "distributedMiB": 15.23
+      },
+      "build": {
+        "fullTransitions": 766402560,
+        "orbitTransitions": 383284224,
+        "canonicalizationTransforms": 766568448,
+        "canonicalizationWorkRatio": 1
+      },
+      "elements": [
+        {
+          "det": 1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "fixedPositions": 665280,
+          "orientationFixed": 64,
+          "orientationConsistent": true,
+          "fixed": 42577920
+        },
+        {
+          "det": -1,
+          "permutation": [
+            0,
+            1,
+            2
+          ],
+          "signs": [
+            -1,
+            1,
+            1
+          ],
+          "middleFlip": 0,
+          "sigma": [
+            2,
+            1,
+            0,
+            3,
+            5,
+            4
+          ],
+          "fixedPositions": 576,
+          "orientationFixed": 16,
+          "orientationConsistent": true,
+          "fixed": 9216
+        }
+      ]
+    }
+  ],
+  "candidateSets": [
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "DR",
+        "DF"
+      ],
+      "canonicalKey": "0,1,2,3,4,5",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "DR",
+        "DL"
+      ],
+      "canonicalKey": "0,1,2,3,4,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650240,
+      "compression": 3.997837,
+      "maskFree": true,
+      "distributedBytes": 10647360
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "DR",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,3,4,5",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "DF",
+        "DL"
+      ],
+      "canonicalKey": "0,1,2,3,4,5",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "DF",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,3,4,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650240,
+      "compression": 3.997837,
+      "maskFree": true,
+      "distributedBytes": 10647360
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,3,4,5",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,3,8,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,8,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        3,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "UB",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "DR",
+        "DF",
+        "DL"
+      ],
+      "canonicalKey": "0,1,2,4,5,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10649088,
+      "compression": 3.998269,
+      "maskFree": true,
+      "distributedBytes": 10646784
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "DR",
+        "DF",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,4,5,7",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        4,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "DR",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650624,
+      "compression": 3.997693,
+      "maskFree": true,
+      "distributedBytes": 10647552
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        5,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "DF",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,4,5,7",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        5,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "DF",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        5,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "DF",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        7,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "DB",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,7,8,9",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        2,
+        7,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UL",
+        "DB",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,7,10,11",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UB",
+        "DR",
+        "DF",
+        "DL"
+      ],
+      "canonicalKey": "0,1,2,4,5,7",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UB",
+        "DR",
+        "DF",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,4,5,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10649088,
+      "compression": 3.998269,
+      "maskFree": true,
+      "distributedBytes": 10646784
+    },
+    {
+      "edges": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UB",
+        "DR",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,4,5,7",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        0,
+        1,
+        3,
+        4,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UB",
+        "DR",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        3,
+        4,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UB",
+        "DR",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        3,
+        5,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UB",
+        "DF",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650624,
+      "compression": 3.997693,
+      "maskFree": true,
+      "distributedBytes": 10647552
+    },
+    {
+      "edges": [
+        0,
+        1,
+        3,
+        6,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UB",
+        "DL",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,7,8,9",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        3,
+        6,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "UB",
+        "DL",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,7,10,11",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        4,
+        5,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DR",
+        "DF",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,3,4,5",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        0,
+        1,
+        4,
+        5,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DR",
+        "DF",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        4,
+        5,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DR",
+        "DF",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,7,8,9",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10646784,
+      "compression": 3.999134,
+      "maskFree": false,
+      "distributedBytes": 10645632
+    },
+    {
+      "edges": [
+        0,
+        1,
+        4,
+        5,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DR",
+        "DF",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        4,
+        5,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DR",
+        "DF",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        4,
+        5,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DR",
+        "DF",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,7,10,11",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10648704,
+      "compression": 3.998413,
+      "maskFree": false,
+      "distributedBytes": 10646592
+    },
+    {
+      "edges": [
+        0,
+        1,
+        4,
+        5,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DR",
+        "DF",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        1,
+        4,
+        7,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DR",
+        "DB",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,8,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        0,
+        1,
+        4,
+        7,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DR",
+        "DB",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,4,7,9,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        0,
+        1,
+        5,
+        6,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DF",
+        "DL",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,3,8,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        0,
+        1,
+        5,
+        6,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DF",
+        "DL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,4,7,9,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        0,
+        1,
+        6,
+        7,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DL",
+        "DB",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,6,7,8,10",
+      "stabilizerSize": 12,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        0,
+        1,
+        6,
+        7,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "DL",
+        "DB",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,6,7,9,11",
+      "stabilizerSize": 12,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        0,
+        1,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UF",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,8",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "UB",
+        "DR",
+        "DF",
+        "DL"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650624,
+      "compression": 3.997693,
+      "maskFree": true,
+      "distributedBytes": 10647552
+    },
+    {
+      "edges": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "UB",
+        "DR",
+        "DF",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,4,5,7",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        0,
+        2,
+        3,
+        4,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "UB",
+        "DR",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,4,5,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10649088,
+      "compression": 3.998269,
+      "maskFree": true,
+      "distributedBytes": 10646784
+    },
+    {
+      "edges": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "UB",
+        "DF",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,4,5,7",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        0,
+        2,
+        3,
+        5,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "UB",
+        "DF",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,7,10,11",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        2,
+        3,
+        5,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "UB",
+        "DF",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,7,8,9",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        2,
+        3,
+        7,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "UB",
+        "DB",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        2,
+        3,
+        7,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "UB",
+        "DB",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DR",
+        "DF",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,3,4,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650240,
+      "compression": 3.997837,
+      "maskFree": true,
+      "distributedBytes": 10647360
+    },
+    {
+      "edges": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DR",
+        "DL",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,4,5,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10649088,
+      "compression": 3.998269,
+      "maskFree": true,
+      "distributedBytes": 10646784
+    },
+    {
+      "edges": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DR",
+        "DL",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650624,
+      "compression": 3.997693,
+      "maskFree": true,
+      "distributedBytes": 10647552
+    },
+    {
+      "edges": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DR",
+        "DL",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,4,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650240,
+      "compression": 3.997837,
+      "maskFree": true,
+      "distributedBytes": 10647360
+    },
+    {
+      "edges": [
+        0,
+        2,
+        4,
+        6,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DR",
+        "DL",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,3,4,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650240,
+      "compression": 3.997837,
+      "maskFree": true,
+      "distributedBytes": 10647360
+    },
+    {
+      "edges": [
+        0,
+        2,
+        4,
+        6,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DR",
+        "DL",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650624,
+      "compression": 3.997693,
+      "maskFree": true,
+      "distributedBytes": 10647552
+    },
+    {
+      "edges": [
+        0,
+        2,
+        4,
+        6,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DR",
+        "DL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,5,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10649088,
+      "compression": 3.998269,
+      "maskFree": true,
+      "distributedBytes": 10646784
+    },
+    {
+      "edges": [
+        0,
+        2,
+        5,
+        7,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DF",
+        "DB",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        2,
+        5,
+        7,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DF",
+        "DB",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,4,7,9,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        0,
+        2,
+        5,
+        7,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DF",
+        "DB",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        2,
+        5,
+        7,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DF",
+        "DB",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        2,
+        5,
+        7,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DF",
+        "DB",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,4,7,9,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        0,
+        2,
+        5,
+        7,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "DF",
+        "DB",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        2,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UL",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,5,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10649088,
+      "compression": 3.998269,
+      "maskFree": true,
+      "distributedBytes": 10646784
+    },
+    {
+      "edges": [
+        0,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "DR",
+        "DF",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,3,4,5",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        0,
+        3,
+        4,
+        5,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "DR",
+        "DF",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,8,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        0,
+        3,
+        4,
+        5,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "DR",
+        "DF",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,4,7,9,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        0,
+        3,
+        4,
+        7,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "DR",
+        "DB",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        3,
+        4,
+        7,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "DR",
+        "DB",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,7,10,11",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10648704,
+      "compression": 3.998413,
+      "maskFree": false,
+      "distributedBytes": 10646592
+    },
+    {
+      "edges": [
+        0,
+        3,
+        4,
+        7,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "DR",
+        "DB",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        3,
+        4,
+        7,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "DR",
+        "DB",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        3,
+        4,
+        7,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "DR",
+        "DB",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,7,8,9",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10646784,
+      "compression": 3.999134,
+      "maskFree": false,
+      "distributedBytes": 10645632
+    },
+    {
+      "edges": [
+        0,
+        3,
+        4,
+        7,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "DR",
+        "DB",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        3,
+        5,
+        6,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "DF",
+        "DL",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,6,7,9,11",
+      "stabilizerSize": 12,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        0,
+        3,
+        5,
+        6,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "DF",
+        "DL",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,6,7,8,10",
+      "stabilizerSize": 12,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        0,
+        3,
+        6,
+        7,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "DL",
+        "DB",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,4,7,9,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        0,
+        3,
+        6,
+        7,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "DL",
+        "DB",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,8,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        0,
+        3,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "UB",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,8",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        0,
+        4,
+        5,
+        7,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "DR",
+        "DF",
+        "DB",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        4,
+        5,
+        7,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "DR",
+        "DF",
+        "DB",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        4,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "DR",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,4,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650240,
+      "compression": 3.997837,
+      "maskFree": true,
+      "distributedBytes": 10647360
+    },
+    {
+      "edges": [
+        0,
+        5,
+        6,
+        7,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "DF",
+        "DL",
+        "DB",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,7,10,11",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        5,
+        6,
+        7,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UR",
+        "DF",
+        "DL",
+        "DB",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,7,8,9",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        0,
+        5,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "DF",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,10",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        0,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "DL",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650624,
+      "compression": 3.997693,
+      "maskFree": true,
+      "distributedBytes": 10647552
+    },
+    {
+      "edges": [
+        0,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UR",
+        "DB",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,10",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "UB",
+        "DR",
+        "DF",
+        "DL"
+      ],
+      "canonicalKey": "0,1,2,4,5,7",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "UB",
+        "DR",
+        "DF",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650624,
+      "compression": 3.997693,
+      "maskFree": true,
+      "distributedBytes": 10647552
+    },
+    {
+      "edges": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "UB",
+        "DR",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,4,5,7",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        1,
+        2,
+        3,
+        4,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "UB",
+        "DR",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,7,10,11",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        2,
+        3,
+        4,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "UB",
+        "DR",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,7,8,9",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "UB",
+        "DF",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,4,5,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10649088,
+      "compression": 3.998269,
+      "maskFree": true,
+      "distributedBytes": 10646784
+    },
+    {
+      "edges": [
+        1,
+        2,
+        3,
+        6,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "UB",
+        "DL",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        2,
+        3,
+        6,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "UB",
+        "DL",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "DR",
+        "DF",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,3,4,5",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        1,
+        2,
+        4,
+        5,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "DR",
+        "DF",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,3,8,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        1,
+        2,
+        4,
+        5,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "DR",
+        "DF",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,4,7,9,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        1,
+        2,
+        4,
+        7,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "DR",
+        "DB",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,6,7,9,11",
+      "stabilizerSize": 12,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        1,
+        2,
+        4,
+        7,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "DR",
+        "DB",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,6,7,8,10",
+      "stabilizerSize": 12,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        1,
+        2,
+        5,
+        6,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "DF",
+        "DL",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        2,
+        5,
+        6,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "DF",
+        "DL",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,7,10,11",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10648704,
+      "compression": 3.998413,
+      "maskFree": false,
+      "distributedBytes": 10646592
+    },
+    {
+      "edges": [
+        1,
+        2,
+        5,
+        6,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "DF",
+        "DL",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        2,
+        5,
+        6,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "DF",
+        "DL",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        2,
+        5,
+        6,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "DF",
+        "DL",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,7,8,9",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10646784,
+      "compression": 3.999134,
+      "maskFree": false,
+      "distributedBytes": 10645632
+    },
+    {
+      "edges": [
+        1,
+        2,
+        5,
+        6,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "DF",
+        "DL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        2,
+        6,
+        7,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "DL",
+        "DB",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,4,7,9,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        1,
+        2,
+        6,
+        7,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "DL",
+        "DB",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,3,8,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        1,
+        2,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UL",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,8",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "DR",
+        "DF",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,3,4,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650240,
+      "compression": 3.997837,
+      "maskFree": true,
+      "distributedBytes": 10647360
+    },
+    {
+      "edges": [
+        1,
+        3,
+        4,
+        6,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "DR",
+        "DL",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        3,
+        4,
+        6,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "DR",
+        "DL",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,4,7,9,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        1,
+        3,
+        4,
+        6,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "DR",
+        "DL",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        3,
+        4,
+        6,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "DR",
+        "DL",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        3,
+        4,
+        6,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "DR",
+        "DL",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,4,7,9,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        1,
+        3,
+        4,
+        6,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "DR",
+        "DL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        3,
+        5,
+        7,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "DF",
+        "DB",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,3,4,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650240,
+      "compression": 3.997837,
+      "maskFree": true,
+      "distributedBytes": 10647360
+    },
+    {
+      "edges": [
+        1,
+        3,
+        5,
+        7,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "DF",
+        "DB",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650624,
+      "compression": 3.997693,
+      "maskFree": true,
+      "distributedBytes": 10647552
+    },
+    {
+      "edges": [
+        1,
+        3,
+        5,
+        7,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "DF",
+        "DB",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,5,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10649088,
+      "compression": 3.998269,
+      "maskFree": true,
+      "distributedBytes": 10646784
+    },
+    {
+      "edges": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "DF",
+        "DB",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,4,5,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10649088,
+      "compression": 3.998269,
+      "maskFree": true,
+      "distributedBytes": 10646784
+    },
+    {
+      "edges": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "DF",
+        "DB",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650624,
+      "compression": 3.997693,
+      "maskFree": true,
+      "distributedBytes": 10647552
+    },
+    {
+      "edges": [
+        1,
+        3,
+        5,
+        7,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "DF",
+        "DB",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,4,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650240,
+      "compression": 3.997837,
+      "maskFree": true,
+      "distributedBytes": 10647360
+    },
+    {
+      "edges": [
+        1,
+        3,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "UB",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,5,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10649088,
+      "compression": 3.998269,
+      "maskFree": true,
+      "distributedBytes": 10646784
+    },
+    {
+      "edges": [
+        1,
+        4,
+        5,
+        6,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UF",
+        "DR",
+        "DF",
+        "DL",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        4,
+        5,
+        6,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "DR",
+        "DF",
+        "DL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        4,
+        6,
+        7,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UF",
+        "DR",
+        "DL",
+        "DB",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,7,10,11",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        4,
+        6,
+        7,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "DR",
+        "DL",
+        "DB",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,7,8,9",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        1,
+        4,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "DR",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,10",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        1,
+        5,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "DF",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,4,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650240,
+      "compression": 3.997837,
+      "maskFree": true,
+      "distributedBytes": 10647360
+    },
+    {
+      "edges": [
+        1,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "DL",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,10",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        1,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UF",
+        "DB",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650624,
+      "compression": 3.997693,
+      "maskFree": true,
+      "distributedBytes": 10647552
+    },
+    {
+      "edges": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "DR",
+        "DF",
+        "DL",
+        "DB"
+      ],
+      "canonicalKey": "0,1,2,3,4,5",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21290880,
+      "compression": 1.99982,
+      "maskFree": true,
+      "distributedBytes": 15967680
+    },
+    {
+      "edges": [
+        2,
+        3,
+        4,
+        5,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "DR",
+        "DF",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,6,7,8,10",
+      "stabilizerSize": 12,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        2,
+        3,
+        4,
+        5,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "DR",
+        "DF",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,6,7,9,11",
+      "stabilizerSize": 12,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        2,
+        3,
+        4,
+        7,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "DR",
+        "DB",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,4,7,9,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        2,
+        3,
+        4,
+        7,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "DR",
+        "DB",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,8,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        2,
+        3,
+        5,
+        6,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "DF",
+        "DL",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,4,7,9,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        2,
+        3,
+        5,
+        6,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "DF",
+        "DL",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,3,8,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21292800,
+      "compression": 1.999639,
+      "maskFree": true,
+      "distributedBytes": 15968640
+    },
+    {
+      "edges": [
+        2,
+        3,
+        6,
+        7,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "DL",
+        "DB",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        2,
+        3,
+        6,
+        7,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "DL",
+        "DB",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,7,8,9",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10646784,
+      "compression": 3.999134,
+      "maskFree": false,
+      "distributedBytes": 10645632
+    },
+    {
+      "edges": [
+        2,
+        3,
+        6,
+        7,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "DL",
+        "DB",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        2,
+        3,
+        6,
+        7,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "DL",
+        "DB",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        2,
+        3,
+        6,
+        7,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "DL",
+        "DB",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,7,10,11",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10648704,
+      "compression": 3.998413,
+      "maskFree": false,
+      "distributedBytes": 10646592
+    },
+    {
+      "edges": [
+        2,
+        3,
+        6,
+        7,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "DL",
+        "DB",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        2,
+        3,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UL",
+        "UB",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,8",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        2,
+        4,
+        5,
+        7,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UL",
+        "DR",
+        "DF",
+        "DB",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,7,8,9",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        2,
+        4,
+        5,
+        7,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UL",
+        "DR",
+        "DF",
+        "DB",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,7,10,11",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        2,
+        4,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UL",
+        "DR",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650624,
+      "compression": 3.997693,
+      "maskFree": true,
+      "distributedBytes": 10647552
+    },
+    {
+      "edges": [
+        2,
+        5,
+        6,
+        7,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "UL",
+        "DF",
+        "DL",
+        "DB",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        2,
+        5,
+        6,
+        7,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "UL",
+        "DF",
+        "DL",
+        "DB",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        2,
+        5,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UL",
+        "DF",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,10",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        2,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UL",
+        "DL",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,4,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650240,
+      "compression": 3.997837,
+      "maskFree": true,
+      "distributedBytes": 10647360
+    },
+    {
+      "edges": [
+        2,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UL",
+        "DB",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,10",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UB",
+        "DR",
+        "DF",
+        "DL",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,7,8,9",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        3,
+        4,
+        5,
+        6,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UB",
+        "DR",
+        "DF",
+        "DL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,7,10,11",
+      "stabilizerSize": 4,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        3,
+        4,
+        6,
+        7,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "UB",
+        "DR",
+        "DL",
+        "DB",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,5,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        3,
+        4,
+        6,
+        7,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UB",
+        "DR",
+        "DL",
+        "DB",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        3,
+        4,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UB",
+        "DR",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,10",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        3,
+        5,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UB",
+        "DF",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,7",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650624,
+      "compression": 3.997693,
+      "maskFree": true,
+      "distributedBytes": 10647552
+    },
+    {
+      "edges": [
+        3,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UB",
+        "DL",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,10",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        3,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "UB",
+        "DB",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,4,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10650240,
+      "compression": 3.997837,
+      "maskFree": true,
+      "distributedBytes": 10647360
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "edgeNames": [
+        "DR",
+        "DF",
+        "DL",
+        "DB",
+        "FR",
+        "FL"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        10
+      ],
+      "edgeNames": [
+        "DR",
+        "DF",
+        "DL",
+        "DB",
+        "FR",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,3,8,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        11
+      ],
+      "edgeNames": [
+        "DR",
+        "DF",
+        "DL",
+        "DB",
+        "FR",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7,
+        9,
+        10
+      ],
+      "edgeNames": [
+        "DR",
+        "DF",
+        "DL",
+        "DB",
+        "FL",
+        "BL"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7,
+        9,
+        11
+      ],
+      "edgeNames": [
+        "DR",
+        "DF",
+        "DL",
+        "DB",
+        "FL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,8,10",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10647360,
+      "compression": 3.998918,
+      "maskFree": false,
+      "distributedBytes": 10645920
+    },
+    {
+      "edges": [
+        4,
+        5,
+        6,
+        7,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "DR",
+        "DF",
+        "DL",
+        "DB",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,3,10,11",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21293568,
+      "compression": 1.999567,
+      "maskFree": true,
+      "distributedBytes": 15969024
+    },
+    {
+      "edges": [
+        4,
+        5,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "DR",
+        "DF",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,8",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        4,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "DR",
+        "DL",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,5,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10649088,
+      "compression": 3.998269,
+      "maskFree": true,
+      "distributedBytes": 10646784
+    },
+    {
+      "edges": [
+        4,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "DR",
+        "DB",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,8",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "DF",
+        "DL",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,8",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    },
+    {
+      "edges": [
+        5,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "DF",
+        "DB",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,5,6",
+      "stabilizerSize": 4,
+      "usableGroupSize": 4,
+      "orbitCount": 10649088,
+      "compression": 3.998269,
+      "maskFree": true,
+      "distributedBytes": 10646784
+    },
+    {
+      "edges": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "edgeNames": [
+        "DL",
+        "DB",
+        "FR",
+        "FL",
+        "BL",
+        "BR"
+      ],
+      "canonicalKey": "0,1,2,4,6,8",
+      "stabilizerSize": 2,
+      "usableGroupSize": 2,
+      "orbitCount": 21288960,
+      "compression": 2,
+      "maskFree": false,
+      "distributedBytes": 15966720
+    }
+  ],
+  "summary": {
+    "sets": 924,
+    "candidateSets": 172,
+    "equivalenceClasses": 15,
+    "maxStabilizerSize": 12,
+    "maxUsableGroupSize": 4,
+    "maxCompression": 3.9991,
+    "eCompression": 3.9977,
+    "bestMaskFreeCompression": 3.9983,
+    "bestMaskFreeEdges": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6
+    ],
+    "maskFreeClasses": 7,
+    "maskRequiredClasses": 8,
+    "decision": {
+      "verdict": "not-worth-regenerating",
+      "scope": "以更强下界 / 更少搜索节点为目标；E/O 的 4× 内存收益另属阶段 B 的内存布局决策",
+      "changeReferencePdb": false,
+      "memoryOption": "E/O 两张压缩表约 20.3 MiB，对比 A/B 两张完整表约 81.2 MiB；下界没有更强，若阶段 B 后内存仍是瓶颈，可单独评估 E/O 分片。",
+      "reasons": [
+        "924 个六棱集合中，只有 172 个有非平凡的可用对称稳定子，按完整 48 对称归一后是 15 个等价类。",
+        "可用群阶上限是 4；最高压缩 3.999×，E 为 3.998×，没有任何候选超过 4×。",
+        "有 8 个集合的全稳定子达到 12 个元素，但每个这样的稳定子里有 8 个元素会把 U/D 轴映到 x/z 轴，翻棱参考轴改变，不能沿用现有 EO 坐标，因此不计入可用压缩。",
+        "4× 压缩把单表从 42,577,920 B 降到 10,647,552 B（10.15 MiB），但轨道 BFS 每个状态仍要试 4 个对称，规范化变换数约为完整表的 1.001×，建表不会更快。",
+        "现有 A/B 表、manifest、测试和页面路径都按原分组固定；重生成只换内存布局，不换搜索强度，迁移与复核成本大于收益。",
+        "抽样 3000 个均匀随机状态：max(E,O) 的平均下界 7.984，max(A,B) 为 7.999；E/O 胜 569 例，A/B 胜 598 例，多数只差 1，没有显示更强。"
+      ]
+    }
+  },
+  "boundStrength": {
+    "samples": 3000,
+    "seed": 20261213,
+    "tables": {
+      "A": {
+        "edges": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source": "data/333-reference-pdb/six-edge-permutation-orientation-a.bin"
+      },
+      "B": {
+        "edges": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "source": "data/333-reference-pdb/six-edge-permutation-orientation-b.bin"
+      },
+      "E": {
+        "edges": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "maxDistance": 10,
+        "buildMs": 35608,
+        "source": "内存构建"
+      },
+      "O": {
+        "edges": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11
+        ],
+        "maxDistance": 10,
+        "buildMs": 34880,
+        "source": "内存构建"
+      }
+    },
+    "meanLowerBound": {
+      "A": 7.643,
+      "B": 7.624,
+      "E": 7.625,
+      "O": 7.619,
+      "maxAB": 7.999,
+      "maxEO": 7.984
+    },
+    "wins": {
+      "eoOverAB": 569,
+      "abOverEO": 598,
+      "ties": 1833
+    },
+    "differenceHistogram": {
+      "0": 1833,
+      "1": 546,
+      "2": 23,
+      "-1": 562,
+      "-2": 34,
+      "-3": 2
+    },
+    "note": "均匀随机合法状态；maxAB = max(A,B)，maxEO = max(E,O)。只读 A/B 数据，E/O 仅在内存构建。"
+  }
+}

@@ -333,11 +333,15 @@ docs/                 项目文档与 AI 文档库
   与参考三表一并经 `layeredBound` 取 max，加载失败自动退回其余可用层并在结果标注。压缩查询
   约 +10%；60 例搜索（`tools/benchmark-333-corner-symmetry.mjs`）节点与解长和完整角表
   逐例一致，墙钟约为完整表的 1.5 倍（旧 8 例记录的 +16% 已更正）。
-  `tests/solver-symmetry-pdb.test.mjs` 做逐例、邻接与篡改拦截回归。现有六棱 A/B 分组
-  只被 2 个对称固定且翻棱无固定掩码，须改成轴对称分组（对照组 E 4 个对称、4×）才能
-  压缩；48× 全量压缩需要对称坐标搜索或面片级规范化。数据见
+  `tests/solver-symmetry-pdb.test.mjs` 做逐例、邻接与篡改拦截回归。六棱 A 分组只被
+  2 个对称固定；阶段 D 枚举了全部 924 个六棱分组，可用群阶上限为 4，最高压缩
+  3.9991×（E 3.9977×，免掩码），没有更强候选；3000 例抽样 `max(E,O)` 均值 7.984
+  与 `max(A,B)` 7.999 基本持平，结论是不重生成现有 A/B 表。48× 全量压缩需要对称
+  坐标搜索或面片级规范化。数据见
   [`../superpowers/data/2026-12-10-symmetry-pdb/`](../superpowers/data/2026-12-10-symmetry-pdb/)
-  与 [`../superpowers/data/2026-12-13-corner-symmetry-60/`](../superpowers/data/2026-12-13-corner-symmetry-60/)。
+  与 [`../superpowers/data/2026-12-13-corner-symmetry-60/`](../superpowers/data/2026-12-13-corner-symmetry-60/)，
+  六棱分组测量见
+  [`../superpowers/data/2026-12-13-six-edge-symmetry/`](../superpowers/data/2026-12-13-six-edge-symmetry/)。
 - 原生 Opt1/Opt2：`data/333-native-opt/` 由 `tools/generate-333-native-opt.mjs` 调用
   cs0x7f cubeopt-wasm 离线生成；`nativeH48Pdb.js` 做 2-bit 解码、坐标与 Cubie 映射。
   两个 `.dat` 体积大且不入库，按 `data/333-native-opt/README.md` 本地生成或拷贝；

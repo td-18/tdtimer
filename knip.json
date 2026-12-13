@@ -4,6 +4,7 @@
     "knip-entry.mjs",
     "knip-public-api.mjs",
     "tests/*.test.mjs",
+    "tools/analyze-333-six-edge-groups.mjs",
     "tools/benchmark-333-corner-eo.mjs",
     "tools/benchmark-333-corner-symmetry.mjs",
     "tools/benchmark-333-joint-pdb.mjs",

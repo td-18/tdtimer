@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-13",
     "srcCount": 125,
-    "srcLoc": 24864,
+    "srcLoc": 24865,
     "testCount": 74,
     "guardCount": 19,
     "lockDeps": 138
@@ -2476,7 +2476,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/worker.js",
-      "size": 17639,
+      "size": 17672,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/tables.js",

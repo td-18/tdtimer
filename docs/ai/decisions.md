@@ -1060,3 +1060,21 @@
   `tools/build-333-shard-manifests.mjs`、`tools/benchmark-333-shards.mjs`、
   `data/333-reference-pdb/shards.json`、`tools/serve.mjs`、`tools/serve.ps1`、
   `tests/solver-sharded-pdb.test.mjs`、`tests/solver-sharded-http.test.mjs`。
+
+## 2026-12-13 六棱表不按轴对称重分组
+
+- 状态：已采纳（阶段 D 测量结论）
+- 背景：现有六棱 A/B 分组各只被 2 个立方体对称固定；曾考虑改成轴对称分组
+  （对照组 E：4 个对称、约 4×）以获得更小距离表。
+- 决定：
+  - 枚举全部 `C(12,6)=924` 个六棱分组后，保留 U/D 轴的可用对称群阶上限是 4，
+    最高压缩 3.9991×，没有任何候选超过 4×；E 的 3.9977× 已是这一档代表；
+  - 3000 个均匀随机状态下 `max(E,O)` 平均 7.984，`max(A,B)` 7.999，E/O 没有更强；
+  - 4× 压缩只省内存，建表规范化工作量约为完整表的 1.001×、实测约 2× 慢，
+    现有 A/B 数据 / manifest / 测试 / 页面路径迁移成本大于收益；
+  - 不重生成 `data/333-reference-pdb/`。若阶段 B 分片后内存仍是瓶颈，再把 E/O
+    作为分片布局单独评估。
+- 影响：参考三表数据与查询路径不变；阶段 D 只新增测量脚本与报告。
+- 相关文件：`tools/analyze-333-six-edge-groups.mjs`、
+  `docs/superpowers/data/2026-12-13-six-edge-symmetry/`、`docs/ai/architecture.md`、
+  `docs/superpowers/specs/2026-12-13-333-optimal-next-phases.md`。

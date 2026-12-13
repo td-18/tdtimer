@@ -162,6 +162,8 @@ function buildTree(srcFiles) {
                     node("nativeH48Pdb.js", "原生 Opt1/Opt2 2-bit 解码、坐标映射与按需加载校验", "solver", null, { file: "src/solver/optimal/nativeH48Pdb.js" }),
                     node("symmetryCornerPdb.js", "对称压缩角表：16 对称转移、位图 rank 查询与按需加载校验", "solver", null, { file: "src/solver/optimal/symmetryCornerPdb.js" }),
                     node("search.js", "IDA* 搜索实现", "solver", null, { file: "src/solver/optimal/search.js" }),
+                    node("searchBudget.js", "迭代加深的节点 / 时间预算预测与提前停止", "solver", null, { file: "src/solver/optimal/searchBudget.js" }),
+                    node("upperBound.js", "二阶段 + 最佳优先贪心的已复核上界候选", "solver", null, { file: "src/solver/optimal/upperBound.js" }),
                     node("worker.js", "最优搜索 Worker 入口", "solver", null, { file: "src/solver/optimal/worker.js" }),
                 ]),
                 node("capacity.js", "搜索规模估算与长度上限", "solver", null, { file: "src/solver/capacity.js" }),

@@ -7,6 +7,7 @@
     "tools/benchmark-333-corner-eo.mjs",
     "tools/benchmark-333-corner-symmetry.mjs",
     "tools/benchmark-333-joint-pdb.mjs",
+    "tools/benchmark-333-upper-bound.mjs",
     "tools/build-333-joint-pdbs.mjs",
     "tools/build-333-reference-pdbs.mjs",
     "tools/build-333-symmetry-pdb.mjs",

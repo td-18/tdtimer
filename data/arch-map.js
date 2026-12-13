@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-13",
-    "srcCount": 121,
-    "srcLoc": 23884,
+    "srcCount": 123,
+    "srcLoc": 24263,
     "testCount": 72,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 121 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 123 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1143,6 +1143,24 @@ export const ARCH_MAP_DATA = {
                 }
               },
               {
+                "label": "searchBudget.js",
+                "note": "迭代加深的节点 / 时间预算预测与提前停止",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/searchBudget.js"
+                }
+              },
+              {
+                "label": "upperBound.js",
+                "note": "二阶段 + 最佳优先贪心的已复核上界候选",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/upperBound.js"
+                }
+              },
+              {
                 "label": "worker.js",
                 "note": "最优搜索 Worker 入口",
                 "kind": "solver",
@@ -1904,7 +1922,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 22
+      "inDegree": 23
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -2384,6 +2402,12 @@ export const ARCH_MAP_DATA = {
       "inDegree": 2
     },
     {
+      "file": "src/solver/optimal/searchBudget.js",
+      "size": 3744,
+      "out": [],
+      "inDegree": 1
+    },
+    {
       "file": "src/solver/optimal/sixEdgePermutationOrientationPdb.js",
       "size": 7757,
       "out": [
@@ -2408,21 +2432,31 @@ export const ARCH_MAP_DATA = {
       "inDegree": 1
     },
     {
-      "file": "src/solver/optimal/worker.js",
-      "size": 12520,
+      "file": "src/solver/optimal/upperBound.js",
+      "size": 9084,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/search.js",
+        "src/solver/moveset.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/solver/optimal/worker.js",
+      "size": 14151,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/tables.js",
-        "src/solver/moveset.js",
         "src/solver/optimal/cornerPermutationOrientationPdb.js",
         "src/solver/optimal/layeredBound.js",
         "src/solver/optimal/lowerBound.js",
         "src/solver/optimal/nativeH48Pdb.js",
         "src/solver/optimal/referencePdbData.js",
         "src/solver/optimal/search.js",
+        "src/solver/optimal/searchBudget.js",
         "src/solver/optimal/sixEdgePermutationOrientationPdb.js",
-        "src/solver/optimal/symmetryCornerPdb.js"
+        "src/solver/optimal/symmetryCornerPdb.js",
+        "src/solver/optimal/upperBound.js"
       ],
       "inDegree": 0
     },
@@ -2555,7 +2589,7 @@ export const ARCH_MAP_DATA = {
   "topDepended": [
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      22
+      23
     ],
     [
       "src/scramble/wca/protocol.js",

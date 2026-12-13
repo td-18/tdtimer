@@ -3,6 +3,13 @@ import assert from "node:assert/strict";
 
 import { CubieCube, applyMoves, isSolved, stringToMoves } from "../src/scramble/wca/puzzles/333/cubie.js";
 import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
+import { htmLowerBound } from "../src/solver/optimal/lowerBound.js";
+import { createBudgetProjection } from "../src/solver/optimal/searchBudget.js";
+import {
+    findShortestVerifiedUpperBound,
+    greedyDescentUpperBound,
+    pickShortestVerifiedUpperBound,
+} from "../src/solver/optimal/upperBound.js";
 import {
     assembleExperimentHtmBound,
     optimalSearchWindow,
@@ -194,4 +201,92 @@ test("实验组装：无增强层时不注入 lowerBound；对称 / 原生 query
     });
     assert.deepEqual(withNative.layers, ["twist-flip-slice", "native-h48-opt1"]);
     assert.equal(withNative.lowerBound(startFrom("R")), 4);
+});
+
+test("贪心下降给出可复核的上界候选", async () => {
+    const tables = await getTables();
+    const startCube = startFrom("R U F2 L");
+    const result = greedyDescentUpperBound(
+        startCube,
+        (cube) => htmLowerBound(cube, tables),
+        { maxLength: 12, timeLimitMs: 2000 },
+    );
+
+    assert.equal(result.aborted, false);
+    assert.ok(result.moves, "浅状态应能找到解");
+    assert.ok(result.moves.length <= 12, "不能超过限长");
+    assert.equal(isSolved(applyMoves(startCube, result.moves)), true, "候选必须真的还原");
+});
+
+test("上界候选只保留复核通过的最短解", () => {
+    const startCube = startFrom("R U");
+    const valid = stringToMoves("U' R'");
+    const shorterButInvalid = stringToMoves("R");
+
+    assert.deepEqual(pickShortestVerifiedUpperBound(startCube, [shorterButInvalid, valid]), valid);
+    assert.equal(pickShortestVerifiedUpperBound(startCube, [shorterButInvalid]), null);
+});
+
+test("最短上界同时试二阶段与贪心下降", async () => {
+    const tables = await getTables();
+    const startCube = startFrom("R U F2");
+    const upper = findShortestVerifiedUpperBound(
+        startCube,
+        tables,
+        (cube) => htmLowerBound(cube, tables),
+    );
+
+    assert.ok(upper.moves);
+    assert.equal(isSolved(applyMoves(startCube, upper.moves)), true);
+    assert.ok(upper.moves.length <= 3, "逆序即解，上界不会超过打乱长度");
+    assert.ok(Number.isFinite(upper.twoPhaseMs));
+    assert.ok(Number.isFinite(upper.greedyMs));
+});
+
+test("预算预测：下一层预计大幅超出节点预算时叫停", () => {
+    const projection = createBudgetProjection({ nodeLimit: 1000, timeLimitMs: 0 });
+    assert.equal(projection.observe({ completedDepth: 5, nodes: 100, elapsedMs: 1 }), null);
+    assert.equal(projection.observe({ completedDepth: 6, nodes: 300, elapsedMs: 2 }), null);
+
+    const decision = projection.observe({ completedDepth: 7, nodes: 800, elapsedMs: 3 });
+    assert.equal(decision.reason, "budget-projection");
+    assert.equal(decision.dimension, "nodes");
+    assert.equal(decision.completedDepth, 7);
+    assert.ok(decision.predictedNodes > decision.remainingNodes);
+});
+
+test("预算预测：下一层预计大幅超出时间预算时叫停", () => {
+    const projection = createBudgetProjection({ nodeLimit: 0, timeLimitMs: 1000 });
+    assert.equal(projection.observe({ completedDepth: 5, nodes: 100, elapsedMs: 100 }), null);
+    assert.equal(projection.observe({ completedDepth: 6, nodes: 300, elapsedMs: 300 }), null);
+
+    const decision = projection.observe({ completedDepth: 7, nodes: 900, elapsedMs: 900 });
+    assert.equal(decision.reason, "budget-projection");
+    assert.equal(decision.dimension, "time");
+});
+
+test("预算预测：预算充足时不叫停", () => {
+    const projection = createBudgetProjection({ nodeLimit: 1_000_000, timeLimitMs: 10_000 });
+    assert.equal(projection.observe({ completedDepth: 5, nodes: 100, elapsedMs: 10 }), null);
+    assert.equal(projection.observe({ completedDepth: 6, nodes: 200, elapsedMs: 20 }), null);
+    assert.equal(projection.observe({ completedDepth: 7, nodes: 400, elapsedMs: 40 }), null);
+});
+
+test("关闭预算预测不改变最优性判定", async () => {
+    const startCube = startFrom("R U");
+    const result = await runOptimalSearch(
+        {
+            start: stateData(startCube),
+            maxDepth: 4,
+            nodeLimit: 1_000_000,
+            timeLimitMs: 0,
+            budgetProjection: false,
+        },
+        undefined,
+        () => {},
+    );
+
+    assert.equal(result.status, "optimal");
+    assert.equal(result.length, 2);
+    assert.equal(result.budgetProjection, null);
 });

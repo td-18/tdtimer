@@ -5,28 +5,31 @@ import {
     isSolved,
     stringToMoves,
 } from "../../scramble/wca/puzzles/333/cubie.js";
-import { solveCube } from "../../scramble/wca/puzzles/333/search.js";
 import { getTables } from "../../scramble/wca/puzzles/333/tables.js";
-import { simplifyToFixed } from "../moveset.js";
 import { cornerPermutationOrientationBoundLayer } from "./cornerPermutationOrientationPdb.js";
 import { createLayeredHtmBound } from "./layeredBound.js";
-import { existingTablesBoundLayer } from "./lowerBound.js";
+import { existingTablesBoundLayer, htmLowerBound } from "./lowerBound.js";
 import {
     loadNativeH48Pdb,
     nativeH48BoundLayer,
 } from "./nativeH48Pdb.js";
 import { loadReferencePdbTables } from "./referencePdbData.js";
 import { searchHtmOptimal } from "./search.js";
+import { createBudgetProjection } from "./searchBudget.js";
 import { sixEdgePermutationOrientationBoundLayer } from "./sixEdgePermutationOrientationPdb.js";
 import { loadSymmetryCornerPdb, symmetryCornerBoundLayer } from "./symmetryCornerPdb.js";
+import { findShortestVerifiedUpperBound } from "./upperBound.js";
 
 // 先求一条已复核的上界解 U，再只在 [下界, U-1] 内做 HTM 最优搜索：
 // - U 本身就是一条可用解，搜索预算用尽也不会丢；
 // - 搜到 d < U 时 d 即最优（更浅深度已全部穷尽）；
 // - 穷尽 0..U-1 仍无解时 U 即最优，不必再搜到用户给的深层上限；
 // - 用户深度上限比 U-1 更浅时只报告区间，不冒充最优。
-const UPPER_BOUND_TIME_MS = 2000;
-const UPPER_BOUND_NODE_LIMIT = 6_000_000;
+//
+// 上界候选有两条：二阶段 `solveCube()` 与用已加载下界做的贪心下降，
+// 都化简并复核后取最短。上界在增强层加载完之后计算，贪心才能用到同一套下界。
+const DEFAULT_NODE_LIMIT = 5_000_000;
+const DEFAULT_TIME_LIMIT_MS = 5000;
 
 // 对称压缩角表 / 参考三表 / 原生 Opt：按需 fetch，manifest 校验长度与 SHA-256。
 const SYMMETRY_PDB_BASE = new URL("../../../data/333-symmetry-pdb/", import.meta.url);
@@ -86,23 +89,6 @@ export function assembleExperimentHtmBound(tables, {
 
 function moveText(moves) {
     return moves.map((move) => MOVE_NAMES[move]).join(" ");
-}
-
-// 二阶段解只当上界候选：先化简，化简不通过就退回原解，最后都必须复核。
-function verifiedUpperBound(startCube, tables) {
-    const startedAt = Date.now();
-    const solved = solveCube(startCube, tables, {
-        timeLimitMs: UPPER_BOUND_TIME_MS,
-        nodeLimit: UPPER_BOUND_NODE_LIMIT,
-    });
-    const elapsedMs = Date.now() - startedAt;
-    if (!solved) return { moves: null, elapsedMs };
-
-    const candidates = [simplifyToFixed(solved.moves), solved.moves];
-    for (const moves of candidates) {
-        if (isSolved(applyMoves(startCube, moves))) return { moves, elapsedMs };
-    }
-    return { moves: null, elapsedMs };
 }
 
 // 有上界时最多搜到 U-1；capped 表示用户的深度上限不足以覆盖到 U-1。
@@ -175,6 +161,24 @@ function cubeFromData(data) {
     return applyMoves(new CubieCube(), stringToMoves(data?.moves || ""));
 }
 
+function cancelledResult() {
+    return {
+        status: "incomplete",
+        moves: null,
+        length: null,
+        provenOptimal: false,
+        completedDepth: -1,
+        nodes: 0,
+        elapsedMs: 0,
+        reason: "cancelled",
+        proof: null,
+        provenLowerBound: 0,
+        upperBound: null,
+        upperBoundMs: null,
+        text: "",
+    };
+}
+
 export async function runOptimalSearch(request, signal, postProgress) {
     const tables = await getTables();
     const start = cubeFromData(request.start);
@@ -198,29 +202,7 @@ export async function runOptimalSearch(request, signal, postProgress) {
         };
     }
 
-    if (signal?.aborted) {
-        return {
-            status: "incomplete",
-            moves: null,
-            length: null,
-            provenOptimal: false,
-            completedDepth: -1,
-            nodes: 0,
-            elapsedMs: 0,
-            reason: "cancelled",
-            proof: null,
-            provenLowerBound: 0,
-            upperBound: null,
-            upperBoundMs: null,
-            text: "",
-        };
-    }
-
-    const upper = verifiedUpperBound(start, tables);
-    const window = optimalSearchWindow(
-        upper.moves ? upper.moves.length : null,
-        requestedMaxDepth,
-    );
+    if (signal?.aborted) return cancelledResult();
 
     let symmetryQuery = null;
     let symmetryError = null;
@@ -280,26 +262,79 @@ export async function runOptimalSearch(request, signal, postProgress) {
         nativeH48Variant: nativeH48Query ? nativeH48Variant : null,
     });
 
-    const searchResult = signal?.aborted
-        ? {
-            status: "incomplete",
-            moves: null,
-            length: null,
-            provenOptimal: false,
-            completedDepth: -1,
-            nodes: 0,
-            elapsedMs: 0,
-            reason: "cancelled",
-        }
-        : searchHtmOptimal(start, {
-            tables,
-            lowerBound: assembled.lowerBound,
-            maxDepth: window.maxDepth,
-            nodeLimit: request.nodeLimit,
-            timeLimitMs: request.timeLimitMs,
-            signal,
-            onProgress: postProgress,
+    if (signal?.aborted) return cancelledResult();
+
+    // 上界候选与搜索共用同一套下界；没有增强层时退回基础 HTM 下界。
+    const upperBoundQuery = assembled.lowerBound
+        ?? ((cube) => htmLowerBound(cube, tables));
+    const upper = findShortestVerifiedUpperBound(start, tables, upperBoundQuery, {
+        signal,
+        greedy: request.greedyUpperBound !== false,
+    });
+    const window = optimalSearchWindow(
+        upper.moves ? upper.moves.length : null,
+        requestedMaxDepth,
+    );
+
+    const nodeLimit = request.nodeLimit ?? DEFAULT_NODE_LIMIT;
+    const timeLimitMs = request.timeLimitMs ?? DEFAULT_TIME_LIMIT_MS;
+    const searchStartedAt = Date.now();
+    const controller = new AbortController();
+    let budgetStop = null;
+    const forwardAbort = () => controller.abort();
+    if (signal) {
+        if (signal.aborted) controller.abort();
+        else signal.addEventListener("abort", forwardAbort, { once: true });
+    }
+    // 按已完成深度的增长预测下一层；注定装不进预算时提前停，已完成的层不受影响。
+    const projection = request.budgetProjection === false
+        ? null
+        : createBudgetProjection({ nodeLimit, timeLimitMs });
+    const onProgress = (data) => {
+        postProgress?.(data);
+        if (!projection || budgetStop || controller.signal.aborted) return;
+        // 只剩最后一层时不预测：那一层是证明最优的最后机会，交给真实预算决定。
+        if (!(data.nextDepth < window.maxDepth)) return;
+        const decision = projection.observe({
+            completedDepth: data.completedDepth,
+            nodes: data.nodes,
+            elapsedMs: Date.now() - searchStartedAt,
         });
+        if (decision) {
+            budgetStop = decision;
+            controller.abort();
+        }
+    };
+
+    let searchResult;
+    try {
+        searchResult = controller.signal.aborted
+            ? {
+                status: "incomplete",
+                moves: null,
+                length: null,
+                provenOptimal: false,
+                completedDepth: -1,
+                nodes: 0,
+                elapsedMs: 0,
+                reason: "cancelled",
+            }
+            : searchHtmOptimal(start, {
+                tables,
+                lowerBound: assembled.lowerBound,
+                maxDepth: window.maxDepth,
+                nodeLimit,
+                timeLimitMs,
+                signal: controller.signal,
+                onProgress,
+            });
+    } finally {
+        signal?.removeEventListener("abort", forwardAbort);
+    }
+
+    if (budgetStop && searchResult.reason === "cancelled") {
+        searchResult = { ...searchResult, reason: "budget-projection" };
+    }
 
     const settled = settleWithUpperBound(searchResult, upper.moves, window.capped);
     return {
@@ -308,6 +343,8 @@ export async function runOptimalSearch(request, signal, postProgress) {
         provenOptimal: settled.status === "optimal",
         text: settled.moves ? moveText(settled.moves) : "",
         upperBoundMs: upper.elapsedMs,
+        upperBoundLength: upper.moves ? upper.moves.length : null,
+        budgetProjection: budgetStop,
         symmetryPdbError: symmetryError,
         usedSymmetryCornerPdb: Boolean(symmetryQuery),
         referencePdbError: referenceError,

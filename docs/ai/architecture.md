@@ -306,11 +306,13 @@ docs/                 项目文档与 AI 文档库
   （位图 + 4-bit 距离 + manifest / SHA-256）。`symmetryCornerPdb.js` 校验加载
   （长度 + SHA-256，重建秩索引），`solver.html` 最优模式勾选后 Worker 按需 fetch，
   下界增强为 `max(基础, 压缩角表)`，加载失败自动退回基础下界并在结果标注。压缩查询
-  约 +10%、搜索墙钟约 +16%，节点数与完整角表逐例相同；`tests/solver-symmetry-pdb.test.mjs`
-  做逐例、邻接与篡改拦截回归。现有六棱 A/B 分组只被 2 个对称固定且翻棱无固定掩码，
-  须改成轴对称分组（对照组 E 4 个对称、4×）才能压缩；48× 全量压缩需要对称坐标搜索
-  或面片级规范化。数据见
-  [`../superpowers/data/2026-12-10-symmetry-pdb/`](../superpowers/data/2026-12-10-symmetry-pdb/)。
+  约 +10%；60 例搜索（`tools/benchmark-333-corner-symmetry.mjs`）节点与解长和完整角表
+  逐例一致，墙钟约为完整表的 1.5 倍（旧 8 例记录的 +16% 已更正）。
+  `tests/solver-symmetry-pdb.test.mjs` 做逐例、邻接与篡改拦截回归。现有六棱 A/B 分组
+  只被 2 个对称固定且翻棱无固定掩码，须改成轴对称分组（对照组 E 4 个对称、4×）才能
+  压缩；48× 全量压缩需要对称坐标搜索或面片级规范化。数据见
+  [`../superpowers/data/2026-12-10-symmetry-pdb/`](../superpowers/data/2026-12-10-symmetry-pdb/)
+  与 [`../superpowers/data/2026-12-13-corner-symmetry-60/`](../superpowers/data/2026-12-13-corner-symmetry-60/)。
 - 定位与生命周期：这套最优求解器是离线实验工具，用来产出最优解和核对下界；
   所需结果落盘后可以删除求解器与建表工具，产品侧只保留 `data/` 数据文件。
   参照 CubeRoot 的做法是离线预计算、线上只发数据，未引入其代码。
@@ -361,6 +363,9 @@ npm run knip:all
 
 # 重新生成「架构与依赖」数据快照（改完 src 模块后）
 node tools/build-arch-map.mjs
+
+# 对比基础 / 完整角表 / 对称压缩角表（--stats / --probe 3 / --search --runs 5）
+node tools/benchmark-333-corner-symmetry.mjs --stats
 
 # 刷新一步 LSLL 全量数据
 node tools/fetch-lsll-full.mjs

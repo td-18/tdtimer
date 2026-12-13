@@ -55,6 +55,7 @@ import { normalizeFormulaAlg } from "./src/algNotation.js";
 import "./tools/benchmark-333-search.mjs";
 import "./tools/benchmark-333-reference-pdb.mjs";
 import "./tools/benchmark-333-lower-bound-scan.mjs";
+import "./tools/benchmark-333-corner-symmetry.mjs";
 import "./src/solver/optimal/worker.js";
 
 // Worker 入口

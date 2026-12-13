@@ -1,0 +1,1702 @@
+{
+  "generatedAt": "2026-12-13T05:45:43.359Z",
+  "protocol": {
+    "seed": 20261212,
+    "sampleCount": 60,
+    "nodeLimit": 2000000,
+    "maxDepth": 12,
+    "mode": "search",
+    "runs": 5,
+    "probe": 0
+  },
+  "samples": {
+    "rule": "no-adjacent-same-face",
+    "pattern": [
+      10,
+      11,
+      12
+    ],
+    "distribution": {
+      "10": 20,
+      "11": 20,
+      "12": 20
+    },
+    "reducible": 0,
+    "optimalUpperBound": "≤ 打乱长度（逆序即解）"
+  },
+  "tables": {
+    "fullCornerBytes": 88179840,
+    "symmetryCornerBytes": 13783740,
+    "loadMs": 2347
+  },
+  "bounds": {
+    "base": {
+      "mean": 6.4667,
+      "min": 4,
+      "max": 8,
+      "histogram": {
+        "4": 3,
+        "5": 6,
+        "6": 16,
+        "7": 30,
+        "8": 5
+      },
+      "improvedOverBase": 0,
+      "maxGainOverBase": 0
+    },
+    "fullCorner": {
+      "mean": 7.8,
+      "min": 4,
+      "max": 10,
+      "histogram": {
+        "4": 2,
+        "5": 1,
+        "6": 4,
+        "7": 19,
+        "8": 15,
+        "9": 12,
+        "10": 7
+      },
+      "improvedOverBase": 40,
+      "maxGainOverBase": 5
+    },
+    "symmetryCorner": {
+      "mean": 7.8,
+      "min": 4,
+      "max": 10,
+      "histogram": {
+        "4": 2,
+        "5": 1,
+        "6": 4,
+        "7": 19,
+        "8": 15,
+        "9": 12,
+        "10": 7
+      },
+      "improvedOverBase": 40,
+      "maxGainOverBase": 5
+    },
+    "symmetryVsFullMismatches": 0
+  },
+  "search": {
+    "runs": [
+      {
+        "base": {
+          "nodes": 49573517,
+          "elapsedMs": 12000,
+          "complete": 41,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 787.4
+        },
+        "fullCorner": {
+          "nodes": 10888472,
+          "elapsedMs": 4149,
+          "complete": 58,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 754.9
+        },
+        "symmetryCorner": {
+          "nodes": 10888472,
+          "elapsedMs": 6475,
+          "complete": 58,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 1149.9
+        }
+      },
+      {
+        "base": {
+          "nodes": 49573517,
+          "elapsedMs": 15161,
+          "complete": 41,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 1144
+        },
+        "fullCorner": {
+          "nodes": 10888472,
+          "elapsedMs": 5663,
+          "complete": 58,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 1398.5
+        },
+        "symmetryCorner": {
+          "nodes": 10888472,
+          "elapsedMs": 8681,
+          "complete": 58,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 1506.2
+        }
+      },
+      {
+        "base": {
+          "nodes": 49573517,
+          "elapsedMs": 10775,
+          "complete": 41,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 584.1
+        },
+        "fullCorner": {
+          "nodes": 10888472,
+          "elapsedMs": 4090,
+          "complete": 58,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 784.3
+        },
+        "symmetryCorner": {
+          "nodes": 10888472,
+          "elapsedMs": 6243,
+          "complete": 58,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 1134.4
+        }
+      },
+      {
+        "base": {
+          "nodes": 49573517,
+          "elapsedMs": 10494,
+          "complete": 41,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 494.3
+        },
+        "fullCorner": {
+          "nodes": 10888472,
+          "elapsedMs": 3972,
+          "complete": 58,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 753
+        },
+        "symmetryCorner": {
+          "nodes": 10888472,
+          "elapsedMs": 6078,
+          "complete": 58,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 1128.3
+        }
+      },
+      {
+        "base": {
+          "nodes": 49573517,
+          "elapsedMs": 13350,
+          "complete": 41,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 1525
+        },
+        "fullCorner": {
+          "nodes": 10888472,
+          "elapsedMs": 4728,
+          "complete": 58,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 1009.6
+        },
+        "symmetryCorner": {
+          "nodes": 10888472,
+          "elapsedMs": 7195,
+          "complete": 58,
+          "worstNodes": 2000000,
+          "worstElapsedMs": 1186.6
+        }
+      }
+    ],
+    "rows": [
+      {
+        "index": 1,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 161271,
+          "elapsedMs": 39.4
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 9216,
+          "elapsedMs": 3.1
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 9216,
+          "elapsedMs": 4.3
+        }
+      },
+      {
+        "index": 2,
+        "nominal": 11,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 70279,
+          "elapsedMs": 14.9
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 3126,
+          "elapsedMs": 1.1
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 3126,
+          "elapsedMs": 1.7
+        }
+      },
+      {
+        "index": 3,
+        "nominal": 12,
+        "base": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 1367031,
+          "elapsedMs": 288.7
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 84593,
+          "elapsedMs": 28.4
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 84593,
+          "elapsedMs": 44.4
+        }
+      },
+      {
+        "index": 4,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 49446,
+          "elapsedMs": 10
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 2023,
+          "elapsedMs": 0.7
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 2023,
+          "elapsedMs": 1.1
+        }
+      },
+      {
+        "index": 5,
+        "nominal": 11,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 9,
+          "nodes": 2000000,
+          "elapsedMs": 383.6
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 17905,
+          "elapsedMs": 7
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 17905,
+          "elapsedMs": 10.3
+        }
+      },
+      {
+        "index": 6,
+        "nominal": 12,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 10,
+          "nodes": 2000000,
+          "elapsedMs": 386.6
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 255609,
+          "elapsedMs": 86.3
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 255609,
+          "elapsedMs": 130.3
+        }
+      },
+      {
+        "index": 7,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 52488,
+          "elapsedMs": 12.1
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 3794,
+          "elapsedMs": 1.3
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 3794,
+          "elapsedMs": 2.1
+        }
+      },
+      {
+        "index": 8,
+        "nominal": 11,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 10,
+          "nodes": 2000000,
+          "elapsedMs": 1043.2
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 302048,
+          "elapsedMs": 362.6
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 302048,
+          "elapsedMs": 579.8
+        }
+      },
+      {
+        "index": 9,
+        "nominal": 12,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 9,
+          "nodes": 2000000,
+          "elapsedMs": 1525
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 398612,
+          "elapsedMs": 220.4
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 398612,
+          "elapsedMs": 362
+        }
+      },
+      {
+        "index": 10,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 72733,
+          "elapsedMs": 20.7
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 1697,
+          "elapsedMs": 0.9
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 1697,
+          "elapsedMs": 1.6
+        }
+      },
+      {
+        "index": 11,
+        "nominal": 11,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 9,
+          "nodes": 2000000,
+          "elapsedMs": 609.3
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 53453,
+          "elapsedMs": 25.6
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 53453,
+          "elapsedMs": 112
+        }
+      },
+      {
+        "index": 12,
+        "nominal": 12,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 10,
+          "nodes": 2000000,
+          "elapsedMs": 580.4
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 388164,
+          "elapsedMs": 187.1
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 388164,
+          "elapsedMs": 339.9
+        }
+      },
+      {
+        "index": 13,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 412659,
+          "elapsedMs": 111.5
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 6411,
+          "elapsedMs": 3.8
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 6411,
+          "elapsedMs": 14.5
+        }
+      },
+      {
+        "index": 14,
+        "nominal": 11,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 28562,
+          "elapsedMs": 9.6
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 2912,
+          "elapsedMs": 1.4
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 2912,
+          "elapsedMs": 3.3
+        }
+      },
+      {
+        "index": 15,
+        "nominal": 12,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 11,
+          "nodes": 2000000,
+          "elapsedMs": 560.9
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 121242,
+          "elapsedMs": 66.3
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 121242,
+          "elapsedMs": 110.6
+        }
+      },
+      {
+        "index": 16,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 347873,
+          "elapsedMs": 114.6
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 1167,
+          "elapsedMs": 0.6
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 1167,
+          "elapsedMs": 1
+        }
+      },
+      {
+        "index": 17,
+        "nominal": 11,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 126037,
+          "elapsedMs": 43.8
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 10188,
+          "elapsedMs": 5
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 10188,
+          "elapsedMs": 11.2
+        }
+      },
+      {
+        "index": 18,
+        "nominal": 12,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 10,
+          "nodes": 2000000,
+          "elapsedMs": 610.4
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 232184,
+          "elapsedMs": 117.1
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 232184,
+          "elapsedMs": 252.8
+        }
+      },
+      {
+        "index": 19,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 157071,
+          "elapsedMs": 56.3
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 7669,
+          "elapsedMs": 3.7
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 7669,
+          "elapsedMs": 7.3
+        }
+      },
+      {
+        "index": 20,
+        "nominal": 11,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 10,
+          "nodes": 2000000,
+          "elapsedMs": 582.7
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 118094,
+          "elapsedMs": 51.2
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 118094,
+          "elapsedMs": 98.5
+        }
+      },
+      {
+        "index": 21,
+        "nominal": 12,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 10,
+          "nodes": 2000000,
+          "elapsedMs": 574.2
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 245570,
+          "elapsedMs": 113.3
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 245570,
+          "elapsedMs": 234.5
+        }
+      },
+      {
+        "index": 22,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 15745,
+          "elapsedMs": 4.3
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 2589,
+          "elapsedMs": 1.5
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 2589,
+          "elapsedMs": 2.4
+        }
+      },
+      {
+        "index": 23,
+        "nominal": 11,
+        "base": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 599699,
+          "elapsedMs": 183.8
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 35398,
+          "elapsedMs": 18
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 35398,
+          "elapsedMs": 35.1
+        }
+      },
+      {
+        "index": 24,
+        "nominal": 12,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 9,
+          "nodes": 2000000,
+          "elapsedMs": 590.4
+        },
+        "fullCorner": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 11,
+          "nodes": 2000000,
+          "elapsedMs": 1009.6
+        },
+        "symmetryCorner": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 11,
+          "nodes": 2000000,
+          "elapsedMs": 1088.2
+        }
+      },
+      {
+        "index": 25,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 234492,
+          "elapsedMs": 49.8
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 26769,
+          "elapsedMs": 10.8
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 26769,
+          "elapsedMs": 14.3
+        }
+      },
+      {
+        "index": 26,
+        "nominal": 11,
+        "base": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 1646969,
+          "elapsedMs": 336.5
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 36801,
+          "elapsedMs": 13.8
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 36801,
+          "elapsedMs": 18.5
+        }
+      },
+      {
+        "index": 27,
+        "nominal": 12,
+        "base": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 181442,
+          "elapsedMs": 36
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 3156,
+          "elapsedMs": 1.3
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 3156,
+          "elapsedMs": 1.8
+        }
+      },
+      {
+        "index": 28,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 137172,
+          "elapsedMs": 27.7
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 17493,
+          "elapsedMs": 7.2
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 17493,
+          "elapsedMs": 10.9
+        }
+      },
+      {
+        "index": 29,
+        "nominal": 11,
+        "base": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 864081,
+          "elapsedMs": 172.7
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 93150,
+          "elapsedMs": 31.4
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 93150,
+          "elapsedMs": 54
+        }
+      },
+      {
+        "index": 30,
+        "nominal": 12,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 11,
+          "nodes": 2000000,
+          "elapsedMs": 417.1
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 108885,
+          "elapsedMs": 40.5
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 108885,
+          "elapsedMs": 59.6
+        }
+      },
+      {
+        "index": 31,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 2304,
+          "elapsedMs": 0.9
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 1443,
+          "elapsedMs": 0.9
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 1443,
+          "elapsedMs": 0.9
+        }
+      },
+      {
+        "index": 32,
+        "nominal": 11,
+        "base": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 336274,
+          "elapsedMs": 70.6
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 8537,
+          "elapsedMs": 3.5
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 8537,
+          "elapsedMs": 4.5
+        }
+      },
+      {
+        "index": 33,
+        "nominal": 12,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 24316,
+          "elapsedMs": 5.1
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 10654,
+          "elapsedMs": 3.5
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 10654,
+          "elapsedMs": 5.9
+        }
+      },
+      {
+        "index": 34,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 8,
+          "completedDepth": 8,
+          "nodes": 29983,
+          "elapsedMs": 6.2
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 8,
+          "completedDepth": 8,
+          "nodes": 6040,
+          "elapsedMs": 1.9
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 8,
+          "completedDepth": 8,
+          "nodes": 6040,
+          "elapsedMs": 3.2
+        }
+      },
+      {
+        "index": 35,
+        "nominal": 11,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 10,
+          "nodes": 2000000,
+          "elapsedMs": 400.8
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 102455,
+          "elapsedMs": 37.5
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 102455,
+          "elapsedMs": 52.2
+        }
+      },
+      {
+        "index": 36,
+        "nominal": 12,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 11,
+          "nodes": 2000000,
+          "elapsedMs": 414
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 568113,
+          "elapsedMs": 200.2
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 568113,
+          "elapsedMs": 281.7
+        }
+      },
+      {
+        "index": 37,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 6,
+          "completedDepth": 6,
+          "nodes": 156,
+          "elapsedMs": 0.1
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 6,
+          "completedDepth": 6,
+          "nodes": 26,
+          "elapsedMs": 0.2
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 6,
+          "completedDepth": 6,
+          "nodes": 26,
+          "elapsedMs": 0
+        }
+      },
+      {
+        "index": 38,
+        "nominal": 11,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 10,
+          "nodes": 2000000,
+          "elapsedMs": 394.4
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 38909,
+          "elapsedMs": 12.9
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 38909,
+          "elapsedMs": 18.9
+        }
+      },
+      {
+        "index": 39,
+        "nominal": 12,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 10,
+          "nodes": 2000000,
+          "elapsedMs": 424.2
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 437185,
+          "elapsedMs": 170.6
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 437185,
+          "elapsedMs": 248
+        }
+      },
+      {
+        "index": 40,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 19436,
+          "elapsedMs": 4.2
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 1092,
+          "elapsedMs": 0.4
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 1092,
+          "elapsedMs": 0.6
+        }
+      },
+      {
+        "index": 41,
+        "nominal": 11,
+        "base": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 515953,
+          "elapsedMs": 114.9
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 38046,
+          "elapsedMs": 14.4
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 38046,
+          "elapsedMs": 20.1
+        }
+      },
+      {
+        "index": 42,
+        "nominal": 12,
+        "base": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 732311,
+          "elapsedMs": 151
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 126263,
+          "elapsedMs": 46.8
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 126263,
+          "elapsedMs": 72.2
+        }
+      },
+      {
+        "index": 43,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 111978,
+          "elapsedMs": 22.6
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 5000,
+          "elapsedMs": 2
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 5000,
+          "elapsedMs": 3.4
+        }
+      },
+      {
+        "index": 44,
+        "nominal": 11,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 129508,
+          "elapsedMs": 29
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 3754,
+          "elapsedMs": 2
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 3754,
+          "elapsedMs": 2.6
+        }
+      },
+      {
+        "index": 45,
+        "nominal": 12,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 66380,
+          "elapsedMs": 15
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 4920,
+          "elapsedMs": 1.9
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 4920,
+          "elapsedMs": 2.9
+        }
+      },
+      {
+        "index": 46,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 717347,
+          "elapsedMs": 145.9
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 149477,
+          "elapsedMs": 52.7
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 149477,
+          "elapsedMs": 87.7
+        }
+      },
+      {
+        "index": 47,
+        "nominal": 11,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 9,
+          "nodes": 2000000,
+          "elapsedMs": 404.1
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 551430,
+          "elapsedMs": 185
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 551430,
+          "elapsedMs": 282.7
+        }
+      },
+      {
+        "index": 48,
+        "nominal": 12,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 206644,
+          "elapsedMs": 49.2
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 3970,
+          "elapsedMs": 1.5
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 3970,
+          "elapsedMs": 3.2
+        }
+      },
+      {
+        "index": 49,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 333530,
+          "elapsedMs": 70.7
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 1553,
+          "elapsedMs": 0.7
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 1553,
+          "elapsedMs": 1.1
+        }
+      },
+      {
+        "index": 50,
+        "nominal": 11,
+        "base": {
+          "status": "optimal",
+          "length": 5,
+          "completedDepth": 5,
+          "nodes": 66,
+          "elapsedMs": 0
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 5,
+          "completedDepth": 5,
+          "nodes": 36,
+          "elapsedMs": 0
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 5,
+          "completedDepth": 5,
+          "nodes": 36,
+          "elapsedMs": 0.1
+        }
+      },
+      {
+        "index": 51,
+        "nominal": 12,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 10,
+          "nodes": 2000000,
+          "elapsedMs": 433
+        },
+        "fullCorner": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 11,
+          "nodes": 2000000,
+          "elapsedMs": 746.5
+        },
+        "symmetryCorner": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 11,
+          "nodes": 2000000,
+          "elapsedMs": 1186.6
+        }
+      },
+      {
+        "index": 52,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 8,
+          "completedDepth": 8,
+          "nodes": 1030,
+          "elapsedMs": 0.3
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 8,
+          "completedDepth": 8,
+          "nodes": 294,
+          "elapsedMs": 0.1
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 8,
+          "completedDepth": 8,
+          "nodes": 294,
+          "elapsedMs": 0.2
+        }
+      },
+      {
+        "index": 53,
+        "nominal": 11,
+        "base": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 1322987,
+          "elapsedMs": 279.5
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 423431,
+          "elapsedMs": 163.2
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 11,
+          "completedDepth": 11,
+          "nodes": 423431,
+          "elapsedMs": 233.5
+        }
+      },
+      {
+        "index": 54,
+        "nominal": 12,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 22524,
+          "elapsedMs": 5.3
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 2954,
+          "elapsedMs": 1.1
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 2954,
+          "elapsedMs": 1.6
+        }
+      },
+      {
+        "index": 55,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 73664,
+          "elapsedMs": 14.5
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 9086,
+          "elapsedMs": 3
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 9086,
+          "elapsedMs": 4.4
+        }
+      },
+      {
+        "index": 56,
+        "nominal": 11,
+        "base": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 175116,
+          "elapsedMs": 40.1
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 77487,
+          "elapsedMs": 30.4
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 10,
+          "completedDepth": 10,
+          "nodes": 77487,
+          "elapsedMs": 37.2
+        }
+      },
+      {
+        "index": 57,
+        "nominal": 12,
+        "base": {
+          "status": "incomplete",
+          "length": null,
+          "completedDepth": 10,
+          "nodes": 2000000,
+          "elapsedMs": 410.9
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 1720048,
+          "elapsedMs": 621.8
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 12,
+          "completedDepth": 12,
+          "nodes": 1720048,
+          "elapsedMs": 1027.7
+        }
+      },
+      {
+        "index": 58,
+        "nominal": 10,
+        "base": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 14190,
+          "elapsedMs": 3
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 732,
+          "elapsedMs": 0.5
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 732,
+          "elapsedMs": 0.5
+        }
+      },
+      {
+        "index": 59,
+        "nominal": 11,
+        "base": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 8499,
+          "elapsedMs": 2.1
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 422,
+          "elapsedMs": 0.2
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 422,
+          "elapsedMs": 0.3
+        }
+      },
+      {
+        "index": 60,
+        "nominal": 12,
+        "base": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 204271,
+          "elapsedMs": 42.4
+        },
+        "fullCorner": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 5197,
+          "elapsedMs": 1.7
+        },
+        "symmetryCorner": {
+          "status": "optimal",
+          "length": 9,
+          "completedDepth": 9,
+          "nodes": 5197,
+          "elapsedMs": 3.2
+        }
+      }
+    ]
+  }
+}

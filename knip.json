@@ -5,6 +5,7 @@
     "knip-public-api.mjs",
     "tests/*.test.mjs",
     "tools/benchmark-333-corner-eo.mjs",
+    "tools/benchmark-333-corner-symmetry.mjs",
     "tools/build-333-reference-pdbs.mjs",
     "tools/build-333-symmetry-pdb.mjs"
   ],

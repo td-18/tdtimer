@@ -998,9 +998,23 @@
   - 仅在 `solver.html` 最优模式增加独立勾选「参考三表」，默认不勾选，带 ~166 MiB 体积警示；
   - Worker 按需 fetch + manifest/SHA 校验；失败只降级该层，不错误剪枝；
   - 与对称压缩角表可叠加，经 `layeredBound` 取 max；不进 `index.html` 计时主链路；
-  - 小投影 UI、Opt 接入、双底题库仍默认不做。
+  - 小投影 UI、双底题库仍默认不做；Opt1/Opt2 见下条。
 - 影响：实验页可采纳更强剪枝；新口径既有数字：60 例节点 −92.8%、完成 60/60；均匀随机
   2000 例下界均值 7.1785→8.881。大表驻留仍依赖用户显式勾选与设备能力。
 - 相关文件：`solver.html`、`src/solver/optimal/worker.js`、`referencePdbData.js`、
   `layeredBound.js`、`symmetryCornerPdb.js`、`docs/ai/architecture.md`、
   `tests/solver-reference-pdb.test.mjs`、`tests/solver-optimal-upper-bound.test.mjs`。
+
+## 2026-12-13 原生 Opt1 / Opt2 进入 solver 实验勾选
+
+- 状态：已采纳
+- 背景：用户确认 CubeRoot H48 / cube48opt 表可用于本项目分发；Opt1≈29 MiB、Opt2≈116 MiB
+  纯 JS 可解码，收益实测显著；Opt3+ 因体积/RSS 仍不进站。
+- 决定：
+  - `data/333-native-opt/` vendoring Opt1/Opt2（`.dat` 走 Git LFS）+ small-memory + manifest；
+  - `solver.html` 最优模式独立勾选，默认关，Opt1/Opt2 互斥；Worker 按需加载，失败降级；
+  - `deviceMemory` 门禁 + XOR/长度校验；`THIRD_PARTY_NOTICES.md` 登记 MIT 生成器来源；
+  - 不引入上游 WASM 求解器或 Opt6+。
+- 影响：实验搜索可叠加原生可采纳下界；浅层抽样相对基础节点可降一个数量级以上。
+- 相关文件：`nativeH48Pdb.js`、`worker.js`、`solver.html`、`tools/generate-333-native-opt.mjs`、
+  `tests/solver-native-h48.test.mjs`、`THIRD_PARTY_NOTICES.md`。

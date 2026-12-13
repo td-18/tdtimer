@@ -11,6 +11,10 @@ import { simplifyToFixed } from "../moveset.js";
 import { cornerPermutationOrientationBoundLayer } from "./cornerPermutationOrientationPdb.js";
 import { createLayeredHtmBound } from "./layeredBound.js";
 import { existingTablesBoundLayer } from "./lowerBound.js";
+import {
+    loadNativeH48Pdb,
+    nativeH48BoundLayer,
+} from "./nativeH48Pdb.js";
 import { loadReferencePdbTables } from "./referencePdbData.js";
 import { searchHtmOptimal } from "./search.js";
 import { sixEdgePermutationOrientationBoundLayer } from "./sixEdgePermutationOrientationPdb.js";
@@ -24,9 +28,10 @@ import { loadSymmetryCornerPdb, symmetryCornerBoundLayer } from "./symmetryCorne
 const UPPER_BOUND_TIME_MS = 2000;
 const UPPER_BOUND_NODE_LIMIT = 6_000_000;
 
-// 对称压缩角表 / 参考三表：按需 fetch，manifest 校验长度与 SHA-256。
+// 对称压缩角表 / 参考三表 / 原生 Opt：按需 fetch，manifest 校验长度与 SHA-256。
 const SYMMETRY_PDB_BASE = new URL("../../../data/333-symmetry-pdb/", import.meta.url);
 const REFERENCE_PDB_BASE = new URL("../../../data/333-reference-pdb/", import.meta.url);
+const NATIVE_H48_BASE = new URL("../../../data/333-native-opt/", import.meta.url);
 
 function fetchPdbFile(baseUrl, label) {
     return (fileName) => fetch(new URL(fileName, baseUrl))
@@ -41,14 +46,17 @@ function fetchPdbFile(baseUrl, label) {
 
 const fetchSymmetryPdbFile = fetchPdbFile(SYMMETRY_PDB_BASE, "对称角表");
 const fetchReferencePdbFile = fetchPdbFile(REFERENCE_PDB_BASE, "参考三表");
+const fetchNativeH48File = fetchPdbFile(NATIVE_H48_BASE, "原生 Opt 表");
 
 /**
- * 组装实验下界：基础 + 可选对称角表 + 可选参考三表，只取 max。
+ * 组装实验下界：基础 + 可选对称角表 + 可选参考三表 + 可选原生 Opt，只取 max。
  * 没有任何增强层时返回 undefined，让 search 走默认 htmLowerBound。
  */
 export function assembleExperimentHtmBound(tables, {
     symmetryQuery = null,
     referenceTables = null,
+    nativeH48Query = null,
+    nativeH48Variant = null,
 } = {}) {
     const layers = [existingTablesBoundLayer(tables)];
     if (symmetryQuery) layers.push(symmetryCornerBoundLayer(symmetryQuery));
@@ -66,6 +74,10 @@ export function assembleExperimentHtmBound(tables, {
             referenceTables.edgeB,
             "six-edge-permutation-orientation-b",
         ));
+    }
+    if (nativeH48Query) {
+        const name = nativeH48Variant === 2 ? "native-h48-opt2" : "native-h48-opt1";
+        layers.push(nativeH48BoundLayer(nativeH48Query, name));
     }
     if (layers.length === 1) return { lowerBound: undefined, layers: ["twist-flip-slice"] };
     const assembled = createLayeredHtmBound({ layers });
@@ -238,9 +250,34 @@ export async function runOptimalSearch(request, signal, postProgress) {
         }
     }
 
+    let nativeH48Query = null;
+    let nativeH48Error = null;
+    let nativeH48Variant = null;
+    const requestedNative = Number(request.nativeH48Opt);
+    if (requestedNative === 1 || requestedNative === 2) {
+        nativeH48Variant = requestedNative;
+        postProgress?.({ phase: "native-h48", variant: nativeH48Variant });
+        try {
+            const pdb = await loadNativeH48Pdb(fetchNativeH48File, nativeH48Variant, {
+                verifyChecksum: true,
+            });
+            nativeH48Query = pdb.query;
+        } catch (error) {
+            nativeH48Error = error.message;
+            nativeH48Query = null;
+            postProgress?.({
+                phase: "native-h48-failed",
+                variant: nativeH48Variant,
+                error: nativeH48Error,
+            });
+        }
+    }
+
     const assembled = assembleExperimentHtmBound(tables, {
         symmetryQuery,
         referenceTables,
+        nativeH48Query,
+        nativeH48Variant: nativeH48Query ? nativeH48Variant : null,
     });
 
     const searchResult = signal?.aborted
@@ -275,6 +312,8 @@ export async function runOptimalSearch(request, signal, postProgress) {
         usedSymmetryCornerPdb: Boolean(symmetryQuery),
         referencePdbError: referenceError,
         usedReferencePdb: Boolean(referenceTables),
+        nativeH48Error,
+        usedNativeH48Opt: nativeH48Query ? nativeH48Variant : null,
         boundLayers: assembled.layers,
     };
 }

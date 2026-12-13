@@ -123,7 +123,7 @@
                 <option value="dr">DR（降到 Domino 子群）</option>
                 <option value="optimal">HTM 最优搜索（实验）</option>
             </select>
-            <p class="mini">完整解不受动作族、长度和下面的筛选限制，并会用最优搜索复核：短解直接证明最优，否则标出与已证明下界的差距；DR 模式只使用起点，目标固定为 DR 子群；最优搜索只使用起点，在预算内完成所有更浅深度后才会证明全局 HTM 最短解，达到预算时会显示未完成，同时给出已证明的下界和一条已知上界解。勾选“对称压缩角表”会按需下载约 13 MiB 的压缩距离表来增强下界，加载或校验失败时自动退回基础下界。</p>
+            <p class="mini">完整解不受动作族、长度和下面的筛选限制，并会用最优搜索复核：短解直接证明最优，否则标出与已证明下界的差距；DR 模式只使用起点，目标固定为 DR 子群；最优搜索只使用起点，在预算内完成所有更浅深度后才会证明全局 HTM 最短解，达到预算时会显示未完成，同时给出已证明的下界和一条已知上界解。勾选增强下界表会按需下载；加载或校验失败时自动退回其余可用层。</p>
         </div>
 
         <div class="field grid">
@@ -155,7 +155,13 @@
             </div>
             <div>
                 <label><input type="checkbox" id="optimalReference"> 参考三表（按需下载约 166 MiB，内存占用大）</label>
-                <p class="dim" style="margin:0.25rem 0 0;font-size:0.85em">实验增强下界；可与对称角表叠加取 max。勿在低内存设备默认勾选。</p>
+            </div>
+            <div>
+                <label><input type="checkbox" id="optimalNativeOpt1"> 原生 Opt1（按需约 29 MiB）</label>
+            </div>
+            <div>
+                <label><input type="checkbox" id="optimalNativeOpt2"> 原生 Opt2（按需约 116 MiB，内存占用大）</label>
+                <p class="dim" style="margin:0.25rem 0 0;font-size:0.85em">实验增强下界；可叠加取 max。原生 Opt1/Opt2 互斥（勾选 Opt2 时优先 Opt2）。勿在低内存设备默认勾选。</p>
             </div>
         </div>
 
@@ -241,6 +247,14 @@ const optimalNodesEl = document.getElementById("optimalNodes");
 const optimalTimeEl = document.getElementById("optimalTime");
 const optimalSymmetryEl = document.getElementById("optimalSymmetry");
 const optimalReferenceEl = document.getElementById("optimalReference");
+const optimalNativeOpt1El = document.getElementById("optimalNativeOpt1");
+const optimalNativeOpt2El = document.getElementById("optimalNativeOpt2");
+optimalNativeOpt1El.addEventListener("change", () => {
+    if (optimalNativeOpt1El.checked) optimalNativeOpt2El.checked = false;
+});
+optimalNativeOpt2El.addEventListener("change", () => {
+    if (optimalNativeOpt2El.checked) optimalNativeOpt1El.checked = false;
+});
 const cancelEl = document.getElementById("cancel");
 
 let optimalWorker = null;
@@ -546,7 +560,11 @@ function runOptimal() {
                             ? "加载参考三表（首次约 166 MiB，之后走缓存）…"
                             : data.phase === "reference-pdb-failed"
                                 ? `参考三表加载失败（${data.error}），退回其余可用下界继续…`
-                                : `搜索中：已完成深度 ${data.completedDepth}，节点 ${data.nodes.toLocaleString()}…`;
+                                : data.phase === "native-h48"
+                                    ? `加载原生 Opt${data.variant}（首次约 ${data.variant === 2 ? "116" : "29"} MiB，之后走缓存）…`
+                                    : data.phase === "native-h48-failed"
+                                        ? `原生 Opt${data.variant} 加载失败（${data.error}），退回其余可用下界继续…`
+                                        : `搜索中：已完成深度 ${data.completedDepth}，节点 ${data.nodes.toLocaleString()}…`;
             return;
         }
         if (message.type === "error") {
@@ -580,6 +598,7 @@ function runOptimal() {
         const extras = [
             result.usedSymmetryCornerPdb ? "对称压缩角表" : null,
             result.usedReferencePdb ? "参考三表" : null,
+            result.usedNativeH48Opt ? `原生 Opt${result.usedNativeH48Opt}` : null,
         ].filter(Boolean);
         const timing = `节点 ${result.nodes.toLocaleString()}，搜索 ${Math.round(result.elapsedMs)}ms`
             + (result.upperBoundMs == null ? "" : `，上界求解 ${Math.round(result.upperBoundMs)}ms`)
@@ -590,6 +609,9 @@ function runOptimal() {
                 : "",
             result.referencePdbError
                 ? `<br><span class="warn">参考三表加载失败：${result.referencePdbError}</span>`
+                : "",
+            result.nativeH48Error
+                ? `<br><span class="warn">原生 Opt 加载失败：${result.nativeH48Error}</span>`
                 : "",
         ].join("");
         statusEl.innerHTML = `${head}<br>${detail}<br>${timing}${warnings}`;
@@ -602,6 +624,7 @@ function runOptimal() {
         optimalWorker = null;
         setOptimalBusy(false);
     };
+    const nativeH48Opt = optimalNativeOpt2El.checked ? 2 : optimalNativeOpt1El.checked ? 1 : 0;
     optimalWorker.postMessage({
         id,
         type: "search",
@@ -611,6 +634,7 @@ function runOptimal() {
         timeLimitMs: Math.max(0, Number(optimalTimeEl.value) || 0),
         symmetryCornerPdb: optimalSymmetryEl.checked,
         referencePdb: optimalReferenceEl.checked,
+        nativeH48Opt,
     });
 }
 

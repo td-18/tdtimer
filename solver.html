@@ -614,6 +614,7 @@ function runOptimal() {
         ].filter(Boolean);
         const timing = `节点 ${result.nodes.toLocaleString()}，搜索 ${Math.round(result.elapsedMs)}ms`
             + (result.upperBoundMs == null ? "" : `，上界求解 ${Math.round(result.upperBoundMs)}ms`)
+            + (result.shardWaitMs ? `，分片等待 ${Math.round(result.shardWaitMs)}ms` : "")
             + (extras.length ? `，含${extras.join("+")}` : "");
         const warnings = [
             result.symmetryPdbError

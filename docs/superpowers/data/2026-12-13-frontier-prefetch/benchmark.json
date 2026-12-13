@@ -1,0 +1,239 @@
+{
+  "generatedAt": "2026-12-13T07:42:50.245Z",
+  "seed": 20261280,
+  "sampleCount": 12,
+  "nodeLimit": 500000,
+  "maxDepth": 10,
+  "waitBudgetMs": 1500,
+  "maxShardLoads": 80,
+  "samples": {
+    "rule": "no-adjacent-same-face",
+    "pattern": [
+      10,
+      11,
+      12
+    ],
+    "distribution": {
+      "10": 4,
+      "11": 4,
+      "12": 4
+    },
+    "reducible": 0,
+    "optimalUpperBound": "≤ 打乱长度（逆序即解）"
+  },
+  "baseline": {
+    "proven": 4,
+    "nodes": 2685979,
+    "elapsedMs": 686,
+    "waits": 0,
+    "waitMs": 0,
+    "lengths": [
+      10,
+      null,
+      null,
+      10,
+      null,
+      null,
+      null,
+      10,
+      null,
+      10,
+      null,
+      null
+    ]
+  },
+  "rows": [
+    {
+      "mode": "fixed",
+      "budgetBytes": 4194304,
+      "preloadMs": 46,
+      "elapsedMs": 2072,
+      "shardRequests": 4,
+      "shardBytes": 4194304,
+      "shardsLoaded": 4,
+      "shardCount": 20,
+      "loadAttempts": 4,
+      "searches": {
+        "proven": 5,
+        "nodes": 2580887,
+        "elapsedMs": 2072,
+        "waits": 0,
+        "waitMs": 0,
+        "lengths": [
+          10,
+          null,
+          10,
+          10,
+          null,
+          null,
+          null,
+          10,
+          null,
+          10,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "mode": "frontier",
+      "budgetBytes": 4194304,
+      "preloadMs": 0,
+      "elapsedMs": 3211,
+      "shardRequests": 20,
+      "shardBytes": 19958400,
+      "shardsLoaded": 4,
+      "shardCount": 20,
+      "loadAttempts": 20,
+      "searches": {
+        "proven": 4,
+        "nodes": 2608900,
+        "elapsedMs": 3194,
+        "waits": 20,
+        "waitMs": 169,
+        "lengths": [
+          10,
+          null,
+          null,
+          10,
+          null,
+          null,
+          null,
+          10,
+          null,
+          10,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "mode": "fixed",
+      "budgetBytes": 8388608,
+      "preloadMs": 57,
+      "elapsedMs": 2085,
+      "shardRequests": 8,
+      "shardBytes": 8388608,
+      "shardsLoaded": 8,
+      "shardCount": 20,
+      "loadAttempts": 8,
+      "searches": {
+        "proven": 5,
+        "nodes": 2217971,
+        "elapsedMs": 2085,
+        "waits": 0,
+        "waitMs": 0,
+        "lengths": [
+          10,
+          null,
+          10,
+          10,
+          null,
+          null,
+          null,
+          10,
+          null,
+          10,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "mode": "frontier",
+      "budgetBytes": 8388608,
+      "preloadMs": 0,
+      "elapsedMs": 2878,
+      "shardRequests": 20,
+      "shardBytes": 19958400,
+      "shardsLoaded": 8,
+      "shardCount": 20,
+      "loadAttempts": 20,
+      "searches": {
+        "proven": 5,
+        "nodes": 2252883,
+        "elapsedMs": 2867,
+        "waits": 20,
+        "waitMs": 160,
+        "lengths": [
+          10,
+          null,
+          10,
+          10,
+          null,
+          null,
+          null,
+          10,
+          null,
+          10,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "mode": "fixed",
+      "budgetBytes": 19922944,
+      "preloadMs": 152,
+      "elapsedMs": 764,
+      "shardRequests": 19,
+      "shardBytes": 19922944,
+      "shardsLoaded": 19,
+      "shardCount": 20,
+      "loadAttempts": 19,
+      "searches": {
+        "proven": 6,
+        "nodes": 723175,
+        "elapsedMs": 764,
+        "waits": 0,
+        "waitMs": 0,
+        "lengths": [
+          10,
+          null,
+          10,
+          10,
+          null,
+          null,
+          10,
+          10,
+          null,
+          10,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "mode": "frontier",
+      "budgetBytes": 19922944,
+      "preloadMs": 0,
+      "elapsedMs": 1304,
+      "shardRequests": 20,
+      "shardBytes": 19958400,
+      "shardsLoaded": 19,
+      "shardCount": 20,
+      "loadAttempts": 20,
+      "searches": {
+        "proven": 6,
+        "nodes": 822199,
+        "elapsedMs": 1297,
+        "waits": 20,
+        "waitMs": 156,
+        "lengths": [
+          10,
+          null,
+          10,
+          10,
+          null,
+          null,
+          10,
+          10,
+          null,
+          10,
+          null,
+          null
+        ]
+      }
+    }
+  ]
+}

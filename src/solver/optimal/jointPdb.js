@@ -62,9 +62,15 @@ export function cpermSliceBoundLayer(pdb) {
     if (!pdb || pdb.distance === null || pdb.distance === undefined) {
         throw new TypeError("cperm-slice 下界层需要 distance 数据");
     }
-    return {
+    const layer = {
         name: CPERM_SLICE_NAME,
         admissible: true,
         query: (cube) => cpermSliceLowerBound(cube, pdb),
     };
+    // 分片表附带前沿预取与等待钩子；整表没有 reader，保持纯同步层。
+    if (pdb.reader?.prefetchIndex) {
+        layer.prefetch = (cube) => pdb.reader.prefetchIndex(cpermSliceIndex(cube));
+        layer.whenIdle = () => pdb.reader.whenIdle();
+    }
+    return layer;
 }

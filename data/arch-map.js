@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-13",
     "srcCount": 127,
-    "srcLoc": 25413,
+    "srcLoc": 25744,
     "testCount": 76,
     "guardCount": 19,
     "lockDeps": 138
@@ -2365,7 +2365,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/cornerPermutationOrientationPdb.js",
-      "size": 3567,
+      "size": 3888,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
@@ -2389,7 +2389,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/jointPdb.js",
-      "size": 2810,
+      "size": 3112,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
@@ -2397,7 +2397,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/jointPdbShards.js",
-      "size": 2470,
+      "size": 2523,
       "out": [
         "src/solver/optimal/jointPdb.js",
         "src/solver/optimal/shardedTable.js"
@@ -2406,7 +2406,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/layeredBound.js",
-      "size": 2296,
+      "size": 3179,
       "out": [],
       "inDegree": 1
     },
@@ -2439,7 +2439,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/referencePdbShards.js",
-      "size": 3654,
+      "size": 3711,
       "out": [
         "src/solver/optimal/shardedTable.js",
         "src/solver/optimal/referencePdbData.js"
@@ -2448,7 +2448,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/search.js",
-      "size": 6850,
+      "size": 13342,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/solver/optimal/lowerBound.js"
@@ -2463,13 +2463,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/shardedTable.js",
-      "size": 21942,
+      "size": 23728,
       "out": [],
       "inDegree": 4
     },
     {
       "file": "src/solver/optimal/sixEdgePermutationOrientationPdb.js",
-      "size": 7757,
+      "size": 8084,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
@@ -2485,7 +2485,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/symmetryCornerPdb.js",
-      "size": 10646,
+      "size": 11100,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
@@ -2493,7 +2493,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/symmetryCornerShards.js",
-      "size": 7407,
+      "size": 8112,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/solver/optimal/symmetryCornerPdb.js",
@@ -2513,7 +2513,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/worker.js",
-      "size": 23794,
+      "size": 25659,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/tables.js",

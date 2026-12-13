@@ -33,6 +33,7 @@ function findByMeta(manifest, file, stateCount) {
 export function createShardedCpermSlicePdb(manifestInput, {
     loadShard,
     byteBudgetBytes = Infinity,
+    maxShardLoads = Infinity,
     maxConcurrent = 4,
     signal = null,
     onEvent = null,
@@ -45,6 +46,7 @@ export function createShardedCpermSlicePdb(manifestInput, {
     const reader = createShardedTable(tableToken, {
         loadShard,
         byteBudgetBytes,
+        maxShardLoads,
         maxConcurrent,
         signal,
         onEvent,

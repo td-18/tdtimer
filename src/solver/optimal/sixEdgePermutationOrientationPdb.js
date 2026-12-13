@@ -195,9 +195,15 @@ export function sixEdgePermutationOrientationLowerBound(cube, pdb) {
 }
 
 export function sixEdgePermutationOrientationBoundLayer(pdb, name = "six-edge-permutation-orientation") {
-    return {
+    const layer = {
         name,
         admissible: true,
         query: (cube) => sixEdgePermutationOrientationLowerBound(cube, pdb),
     };
+    // 分片表附带前沿预取与等待钩子；整表没有 reader，保持纯同步层。
+    if (pdb?.reader?.prefetchIndex) {
+        layer.prefetch = (cube) => pdb.reader.prefetchIndex(sixEdgePermutationOrientationIndex(cube, pdb));
+        layer.whenIdle = () => pdb.reader.whenIdle();
+    }
+    return layer;
 }

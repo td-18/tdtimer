@@ -4,11 +4,17 @@ import { open, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CubieCube, randomCube } from "../src/scramble/wca/puzzles/333/cubie.js";
+import {
+    CubieCube,
+    applyMoves,
+    randomCube,
+    stringToMoves,
+} from "../src/scramble/wca/puzzles/333/cubie.js";
 import { createSeededRng } from "../src/scramble/wca/rng.js";
 import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
-import { htmLowerBound } from "../src/solver/optimal/lowerBound.js";
+import { existingTablesBoundLayer, htmLowerBound } from "../src/solver/optimal/lowerBound.js";
 import { createLayeredHtmBound } from "../src/solver/optimal/layeredBound.js";
+import { searchHtmOptimal, searchHtmOptimalAsync } from "../src/solver/optimal/search.js";
 import {
     CPERM_SLICE_FILE,
     CPERM_SLICE_STATE_COUNT,
@@ -107,6 +113,70 @@ test("kind 不符时拒绝装配", async () => {
         () => createShardedCpermSlicePdb(manifest, { loadShard: diskLoader() }),
         /kind/,
     );
+});
+
+test("异步搜索在节点内等待缺失分片且不改变最优解长", async () => {
+    const tables = await getTables();
+    const cube = applyMoves(new CubieCube(), stringToMoves("R U R' U'"));
+
+    const baseline = searchHtmOptimal(cube, {
+        tables,
+        maxDepth: 4,
+        nodeLimit: 500_000,
+        timeLimitMs: 0,
+    });
+    assert.equal(baseline.status, "optimal");
+
+    // 不预载，完全靠搜索前沿按节点取片。
+    const sharded = createShardedCpermSlicePdb(await loadManifest(), {
+        loadShard: diskLoader(),
+    });
+    const layered = createLayeredHtmBound({
+        layers: [existingTablesBoundLayer(tables), cpermSliceBoundLayer(sharded.pdb)],
+    });
+    assert.equal(typeof layered.prefetch, "function");
+    assert.equal(typeof layered.whenIdle, "function");
+
+    const enhanced = await searchHtmOptimalAsync(cube, {
+        tables,
+        lowerBound: layered.lowerBound,
+        prefetch: layered.prefetch,
+        whenIdle: layered.whenIdle,
+        maxDepth: 4,
+        nodeLimit: 500_000,
+        timeLimitMs: 0,
+        waitBudgetMs: 10_000,
+    });
+    assert.equal(enhanced.status, "optimal");
+    assert.equal(enhanced.length, baseline.length, "等待分片不能改变最优解长");
+    assert.ok(enhanced.shardWaits > 0, "搜索应在节点内等待缺失分片");
+    assert.ok(sharded.stats().shardsLoaded > 1, "前沿预取应加载多个分片");
+    sharded.dispose();
+});
+
+test("等待预算耗尽后只预取不阻塞，仍返回相同解长", async () => {
+    const tables = await getTables();
+    const cube = applyMoves(new CubieCube(), stringToMoves("R U R' U'"));
+    const sharded = createShardedCpermSlicePdb(await loadManifest(), {
+        loadShard: diskLoader(),
+    });
+    const layered = createLayeredHtmBound({
+        layers: [existingTablesBoundLayer(tables), cpermSliceBoundLayer(sharded.pdb)],
+    });
+    const enhanced = await searchHtmOptimalAsync(cube, {
+        tables,
+        lowerBound: layered.lowerBound,
+        prefetch: layered.prefetch,
+        whenIdle: layered.whenIdle,
+        maxDepth: 4,
+        nodeLimit: 500_000,
+        timeLimitMs: 0,
+        waitBudgetMs: 0,
+    });
+    assert.equal(enhanced.status, "optimal");
+    assert.equal(enhanced.length, 4);
+    assert.equal(enhanced.shardWaits, 0, "预算为 0 时不应等待");
+    sharded.dispose();
 });
 
 test("实验下界装配包含联合表且仍取 max", async () => {

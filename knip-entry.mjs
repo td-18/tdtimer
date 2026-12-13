@@ -58,6 +58,7 @@ import "./tools/benchmark-333-lower-bound-scan.mjs";
 import "./tools/benchmark-333-corner-symmetry.mjs";
 import "./tools/build-333-symmetry-shards.mjs";
 import "./tools/benchmark-333-joint-symmetry-shards.mjs";
+import "./tools/benchmark-333-frontier-prefetch.mjs";
 import "./src/solver/optimal/worker.js";
 
 // Worker 入口

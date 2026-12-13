@@ -385,6 +385,36 @@ test("缺片、坏片、超预算下解长与完整内存表一致", async () =>
     corrupt.dispose();
 });
 
+test("maxShardLoads 限制总装载次数", async () => {
+    const { data, manifest } = makeSynthetic();
+    const table = createShardedTable(parseShardManifest(manifest).tables[0], {
+        loadShard: async (shard) => data.subarray(shard.offset, shard.offset + shard.bytes),
+        maxShardLoads: 2,
+    });
+    assert.equal((await table.loadIndex(0)).ok, true);
+    assert.equal((await table.loadIndex(4)).ok, true);
+    const third = await table.loadIndex(8);
+    assert.equal(third.ok, false);
+    assert.equal(third.reason, "load-budget-exceeded");
+    assert.equal(table.stats().loadAttempts, 2);
+});
+
+test("前沿预取不重复装载已被驱逐的分片", async () => {
+    const { data, manifest } = makeSynthetic();
+    const table = createShardedTable(parseShardManifest(manifest).tables[0], {
+        loadShard: async (shard) => data.subarray(shard.offset, shard.offset + shard.bytes),
+        byteBudgetBytes: 4,
+    });
+    assert.equal(table.prefetchIndex(0), true);
+    await table.whenIdle();
+    assert.equal(table.prefetchIndex(0), false, "已加载的分片不应再预取");
+    await table.loadIndex(4);
+    assert.equal(table.get(0), null, "预算 4 字节时 shard 0 应被驱逐");
+    assert.equal(table.prefetchIndex(0), false, "曾加载过的分片被驱逐后不再重复预取");
+    assert.equal(table.prefetchIndex(8), true, "从未加载的分片仍可预取");
+    table.dispose();
+});
+
 test("分片清单 kind 不符时拒绝装配", async () => {
     const manifestBytes = JSON.parse(
         await readFile(path.join(SHARD_DIR, REFERENCE_PDB_SHARD_MANIFEST_FILE), "utf8"),

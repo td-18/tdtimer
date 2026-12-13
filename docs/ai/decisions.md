@@ -1115,3 +1115,29 @@
   `tests/solver-joint-pdb-shards.test.mjs`、`tests/solver-symmetry-shards.test.mjs`、
   `data/333-joint-pdb/shards.json`、`data/333-symmetry-pdb/{shards.json,corner.ranks.bin}`、
   `docs/ai/architecture.md`、`docs/superpowers/data/2026-12-13-joint-symmetry-shards/`。
+
+## 2026-12-13 IDA* 节点内等待与搜索前沿预取
+
+- 状态：已采纳（阶段 B 补齐，能力保留、默认不启用）
+- 背景：同步 IDA* 只能在搜索前按固定前缀预载分片，搜索前沿真正需要的分片可能没装，
+  只能退回较弱下界。需要在不破坏可采纳性与最优性判定的前提下，按节点补齐分片。
+- 决定：
+  - `layeredBound` 聚合各层可选的 `prefetch(state)` / `whenIdle()`；
+  分片层按索引或字节偏移请求缺失片。
+  - `search.js` 新增 `searchHtmOptimalAsync`：节点先预取，命中 in-flight 时等待
+  `whenIdle()` 并重算下界；等待有总预算（默认时间上限 1/4、最多 5 秒），超预算后
+  只退回较弱下界。无缺口时保持同步快路径，只有等待的子树转成 Promise。
+  - 读取器记录“曾加载成功”的分片，被 LRU 驱逐后不再触发前沿预取，避免预算小于
+  工作集时反复装载；新增 `maxShardLoads` 作为总装载次数上限。
+  - Worker 只有检测到分片未全部加载时才走异步搜索；全量预算仍走同步路径。
+- 影响（实测，12 例，seed `20261280`，500k 节点/例，深度 10，等待上限 1.5 s）：
+  - 4 / 8 / 19 MiB：fixed 与 frontier 证明数相同（5/12、5/12、6/12）。
+  - 节点 −1.1% / +1.6% / +13.7%，墙钟 +55%～+71%；前沿预取最多装载 20 片、
+    等待约 20 次 / 160 ms。
+  - 结论：节点等待没有性能收益，收益 0；仅作为分片预算不足时的能力保留，
+    不进入默认路径。全量预算下仍走同步搜索。
+- 相关文件：`src/solver/optimal/search.js`、`layeredBound.js`、`shardedTable.js`、
+  `jointPdb.js`、`cornerPermutationOrientationPdb.js`、`sixEdgePermutationOrientationPdb.js`、
+  `symmetryCornerPdb.js`、`symmetryCornerShards.js`、`worker.js`、`solver.html`、
+  `tools/benchmark-333-frontier-prefetch.mjs`、`tests/solver-joint-pdb-shards.test.mjs`、
+  `tests/solver-symmetry-shards.test.mjs`、`docs/superpowers/data/2026-12-13-frontier-prefetch/`。

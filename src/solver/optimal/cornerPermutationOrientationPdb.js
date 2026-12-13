@@ -91,9 +91,15 @@ export function cornerPermutationOrientationLowerBound(cube, pdb) {
 }
 
 export function cornerPermutationOrientationBoundLayer(pdb) {
-    return {
+    const layer = {
         name: "corner-permutation-orientation",
         admissible: true,
         query: (cube) => cornerPermutationOrientationLowerBound(cube, pdb),
     };
+    // 分片表附带前沿预取与等待钩子；整表没有 reader，保持纯同步层。
+    if (pdb?.reader?.prefetchIndex) {
+        layer.prefetch = (cube) => pdb.reader.prefetchIndex(cornerPermutationOrientationIndex(cube));
+        layer.whenIdle = () => pdb.reader.whenIdle();
+    }
+    return layer;
 }

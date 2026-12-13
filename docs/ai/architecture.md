@@ -334,8 +334,19 @@ docs/                 项目文档与 AI 文档库
   联合表 8 MiB 预算覆盖 120/300、19 MiB 覆盖 299/300，对称角表 8 MiB / 13 MiB 预算
   覆盖 113/300、300/300，覆盖率外的状态全部返回 `null`，错值 0。数据见
   [`../superpowers/data/2026-12-13-joint-symmetry-shards/`](../superpowers/data/2026-12-13-joint-symmetry-shards/)。
-  缺口：同步 IDA* 只能搜索前按固定前缀预载，节点内异步等待与按搜索前沿预取未做；
-  桌面 Chromium 已验证 Range 取片与 8 MiB 预算，移动端内存上限未测。
+- 节点等待与前沿预取：`layeredBound` 聚合分片层的 `prefetch(state)` / `whenIdle()`；
+  `search.js` 新增 `searchHtmOptimalAsync`：每个节点先请求缺失分片，命中 in-flight 时
+  在节点内等待并重算下界。等待有总预算（默认时间上限的 1/4、最多 5 秒），超预算后
+  只退回较弱下界，绝不因此声称最优。没有缺口时保持同步快路径，只有真正等待的子树
+  才转成 Promise。读取器记录“曾加载成功”的分片，被 LRU 驱逐后不再重复前沿预取，
+  避免预算小于工作集时反复装载。Worker 只在校验到分片未全部加载时走异步搜索，
+  全量预算仍走同步路径。
+  本地 HTTP 基准（12 例，seed `20261280`，500k 节点/例，深度 10，等待上限 1.5 s）：
+  4 / 8 / 19 MiB 预算下，fixed 前缀预载与 frontier 前沿预取证明数相同（5/12、5/12、
+  6/12），节点 −1.1% / +1.6% / +13.7%，墙钟 +55%～+71%；前沿预取最多装载 20 片、
+  等待约 20 次 / 160 ms。收益 0，不进入默认路径。数据见
+  [`../superpowers/data/2026-12-13-frontier-prefetch/`](../superpowers/data/2026-12-13-frontier-prefetch/)。
+  缺口：桌面 Chromium 已验证 Range 取片与 8 MiB 预算，移动端内存上限未测。
 - 对称压缩：`tools/build-333-symmetry-pdb.mjs` 把角表用 16 个保留 U/D 轴的符号翻转对称
   压到 13.14 MiB（6.4×；轨道 4-bit 理论 32×），数据在 `data/333-symmetry-pdb/`
   （位图 + 4-bit 距离 + manifest / SHA-256）。`symmetryCornerPdb.js` 校验加载

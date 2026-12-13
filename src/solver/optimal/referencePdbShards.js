@@ -34,6 +34,7 @@ function tableByName(manifest, meta) {
 export function createShardedReferencePdbTables(manifestInput, {
     loadShard,
     byteBudgetBytes = Infinity,
+    maxShardLoads = Infinity,
     maxConcurrent = 4,
     signal = null,
     onEvent = null,
@@ -56,6 +57,7 @@ export function createShardedReferencePdbTables(manifestInput, {
         const reader = createShardedTable(tableMeta, {
             loadShard,
             byteBudgetBytes: tableBudget,
+            maxShardLoads,
             maxConcurrent,
             signal,
             onEvent,

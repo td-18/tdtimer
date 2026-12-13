@@ -24,7 +24,7 @@ import {
     REFERENCE_PDB_SHARD_MANIFEST_FILE,
 } from "./referencePdbShards.js";
 import { parseShardManifest } from "./shardedTable.js";
-import { searchHtmOptimal } from "./search.js";
+import { searchHtmOptimal, searchHtmOptimalAsync } from "./search.js";
 import { createBudgetProjection } from "./searchBudget.js";
 import { sixEdgePermutationOrientationBoundLayer } from "./sixEdgePermutationOrientationPdb.js";
 import { loadSymmetryCornerPdb, symmetryCornerBoundLayer } from "./symmetryCornerPdb.js";
@@ -85,6 +85,12 @@ const fetchSymmetryPdbShard = (shard, options) => fetchPdbShard(SYMMETRY_PDB_BAS
 const fetchReferencePdbShard = (shard, options) => fetchPdbShard(REFERENCE_PDB_BASE, shard, options);
 const fetchJointPdbShard = (shard, options) => fetchPdbShard(JOINT_PDB_BASE, shard, options);
 
+// 分片加载总次数上限；未设置时只受字节预算与等待预算约束。
+function shardLoadLimit(request) {
+    const value = Number(request.maxShardLoads);
+    return Number.isInteger(value) && value > 0 ? value : Infinity;
+}
+
 async function probeRangeSupport(baseUrl, fileName) {
     try {
         const response = await fetch(new URL(fileName, baseUrl), {
@@ -112,6 +118,7 @@ async function loadShardedSymmetryCornerPdb(request, signal) {
         byteBudgetBytes: Number.isFinite(requestedBudget) && requestedBudget > 0
             ? requestedBudget
             : Infinity,
+        maxShardLoads: shardLoadLimit(request),
         maxConcurrent: 4,
         signal,
     });
@@ -133,6 +140,7 @@ async function loadShardedReferencePdb(request, signal) {
         byteBudgetBytes: Number.isFinite(requestedBudget) && requestedBudget > 0
             ? requestedBudget
             : Infinity,
+        maxShardLoads: shardLoadLimit(request),
         maxConcurrent: 4,
         signal,
     });
@@ -158,6 +166,7 @@ async function loadShardedJointPdb(request, signal) {
         byteBudgetBytes: Number.isFinite(requestedBudget) && requestedBudget > 0
             ? requestedBudget
             : Infinity,
+        maxShardLoads: shardLoadLimit(request),
         maxConcurrent: 4,
         signal,
     });
@@ -200,9 +209,21 @@ export function assembleExperimentHtmBound(tables, {
         const name = nativeH48Variant === 2 ? "native-h48-opt2" : "native-h48-opt1";
         layers.push(nativeH48BoundLayer(nativeH48Query, name));
     }
-    if (layers.length === 1) return { lowerBound: undefined, layers: ["twist-flip-slice"] };
+    if (layers.length === 1) {
+        return {
+            lowerBound: undefined,
+            layers: ["twist-flip-slice"],
+            prefetch: null,
+            whenIdle: null,
+        };
+    }
     const assembled = createLayeredHtmBound({ layers });
-    return { lowerBound: assembled.lowerBound, layers: assembled.layers };
+    return {
+        lowerBound: assembled.lowerBound,
+        layers: assembled.layers,
+        prefetch: assembled.prefetch,
+        whenIdle: assembled.whenIdle,
+    };
 }
 
 function moveText(moves) {
@@ -332,7 +353,8 @@ export async function runOptimalSearch(request, signal, postProgress) {
             if (request.symmetryCornerPdbShards) {
                 const loaded = await loadShardedSymmetryCornerPdb(request, signal);
                 symmetrySharded = loaded.sharded;
-                symmetryQuery = loaded.active?.query ?? null;
+                // 传整个分片对象，让 bound layer 拿到 prefetch / whenIdle。
+                symmetryQuery = loaded.active ?? null;
                 symmetryShardStats = {
                     preload: loaded.preload,
                     tables: loaded.sharded.stats(),
@@ -503,6 +525,15 @@ export async function runOptimalSearch(request, signal, postProgress) {
         }
     };
 
+    // 全部分片已加载时没有可等待的缺口，走同步搜索避免每个节点的 async 开销。
+    const shardRows = [
+        ...(referenceSharded?.stats() ?? []),
+        ...(jointSharded ? [jointSharded.stats()] : []),
+        ...(symmetrySharded?.stats() ?? []),
+    ];
+    const hasPartialShards = shardRows.some((row) => row.shardsLoaded < row.shardCount);
+    const useAsyncSearch = Boolean(assembled.prefetch) && hasPartialShards;
+
     let searchResult;
     try {
         searchResult = controller.signal.aborted
@@ -516,15 +547,28 @@ export async function runOptimalSearch(request, signal, postProgress) {
                 elapsedMs: 0,
                 reason: "cancelled",
             }
-            : searchHtmOptimal(start, {
-                tables,
-                lowerBound: assembled.lowerBound,
-                maxDepth: window.maxDepth,
-                nodeLimit,
-                timeLimitMs,
-                signal: controller.signal,
-                onProgress,
-            });
+            : useAsyncSearch
+                ? await searchHtmOptimalAsync(start, {
+                    tables,
+                    lowerBound: assembled.lowerBound,
+                    maxDepth: window.maxDepth,
+                    nodeLimit,
+                    timeLimitMs,
+                    signal: controller.signal,
+                    onProgress,
+                    prefetch: assembled.prefetch,
+                    whenIdle: assembled.whenIdle,
+                    waitBudgetMs: request.shardWaitBudgetMs,
+                })
+                : searchHtmOptimal(start, {
+                    tables,
+                    lowerBound: assembled.lowerBound,
+                    maxDepth: window.maxDepth,
+                    nodeLimit,
+                    timeLimitMs,
+                    signal: controller.signal,
+                    onProgress,
+                });
     } finally {
         signal?.removeEventListener("abort", forwardAbort);
     }
@@ -554,6 +598,9 @@ export async function runOptimalSearch(request, signal, postProgress) {
         upperBoundMs: upper.elapsedMs,
         upperBoundLength: upper.moves ? upper.moves.length : null,
         budgetProjection: budgetStop,
+        shardWaits: searchResult.shardWaits ?? 0,
+        shardWaitMs: searchResult.shardWaitMs ?? 0,
+        usedAsyncSearch: useAsyncSearch,
         symmetryPdbError: symmetryError,
         usedSymmetryCornerPdb: Boolean(symmetryQuery),
         symmetryPdbShardStats: symmetryShardResultStats,

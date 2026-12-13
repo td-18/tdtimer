@@ -214,6 +214,7 @@ export function createShardedDistanceFacade(table) {
 function createShardStore(table, {
     loadShard,
     byteBudgetBytes = Infinity,
+    maxShardLoads = Infinity,
     maxConcurrent = 4,
     signal = null,
     autoLoad = false,
@@ -229,14 +230,21 @@ function createShardStore(table, {
     if (!Number.isInteger(maxConcurrent) || maxConcurrent < 1) {
         throw new RangeError("maxConcurrent 必须是正整数");
     }
+    if (!(maxShardLoads === Infinity || (Number.isInteger(maxShardLoads) && maxShardLoads >= 0))) {
+        throw new RangeError("maxShardLoads 必须是非负整数或 Infinity");
+    }
 
     const { shardSize, shards, bytes, name } = table;
     const cache = new Map();
     const inflight = new Map();
     const failures = new Map();
+    // 本读取器生命周期内成功加载过的分片；被 LRU 驱逐后不再触发前沿预取，
+    // 避免预算小于工作集时反复装载同一片。
+    const everLoaded = new Set();
     const queue = [];
     let active = 0;
     let residentBytes = 0;
+    let loadAttempts = 0;
     let disposed = false;
     const counters = {
         requests: 0,
@@ -288,6 +296,7 @@ function createShardStore(table, {
         const existing = cache.get(shardIndex);
         if (existing) return true;
         cache.set(shardIndex, { bytes: shardBytes });
+        everLoaded.add(shardIndex);
         residentBytes += shardBytes.length;
         if (!evictUntilWithinBudget(shardIndex)) {
             cache.delete(shardIndex);
@@ -302,27 +311,32 @@ function createShardStore(table, {
     async function run(job) {
         const shard = shards[job.shardIndex];
         let result;
-        try {
-            const loaded = await loadShard(shard, { signal });
-            const shardBytes = asUint8Array(loaded);
-            if (shardBytes.length !== shard.bytes) {
-                throw new RangeError(`分片长度 ${shardBytes.length} 与清单 ${shard.bytes} 不符`);
+        if (loadAttempts >= maxShardLoads) {
+            result = fail("load-budget-exceeded");
+        } else {
+            loadAttempts++;
+            try {
+                const loaded = await loadShard(shard, { signal });
+                const shardBytes = asUint8Array(loaded);
+                if (shardBytes.length !== shard.bytes) {
+                    throw new RangeError(`分片长度 ${shardBytes.length} 与清单 ${shard.bytes} 不符`);
+                }
+                const digest = await sha256Hex(shardBytes);
+                if (digest !== shard.sha256) throw new RangeError("分片 SHA-256 不符");
+                counters.loads++;
+                counters.verified++;
+                failures.delete(job.shardIndex);
+                if (disposed) {
+                    result = fail("disposed");
+                } else if (store(job.shardIndex, shardBytes)) {
+                    result = { ok: true };
+                } else {
+                    result = fail("budget-exceeded");
+                }
+            } catch (error) {
+                counters.failures++;
+                result = fail(error.message || "shard-load-failed");
             }
-            const digest = await sha256Hex(shardBytes);
-            if (digest !== shard.sha256) throw new RangeError("分片 SHA-256 不符");
-            counters.loads++;
-            counters.verified++;
-            failures.delete(job.shardIndex);
-            if (disposed) {
-                result = fail("disposed");
-            } else if (store(job.shardIndex, shardBytes)) {
-                result = { ok: true };
-            } else {
-                result = fail("budget-exceeded");
-            }
-        } catch (error) {
-            counters.failures++;
-            result = fail(error.message || "shard-load-failed");
         }
         if (!result.ok) {
             failures.set(job.shardIndex, result.reason);
@@ -444,6 +458,20 @@ function createShardStore(table, {
     }
 
     /**
+     * 搜索前沿预取：分片未加载时发起请求并返回 true（表示本层暂时无法回答）；
+     * 已加载或已判定失败返回 false，避免对坏片反复重试。in-flight 也返回 true，
+     * 上层可以在节点内等待 `whenIdle()`。
+     */
+    function prefetchOffset(offset) {
+        if (!isOffset(offset)) return false;
+        const shardIndex = shardIndexAtOffset(offset);
+        if (cache.has(shardIndex) || failures.has(shardIndex) || everLoaded.has(shardIndex)) return false;
+        if (inflight.has(shardIndex)) return true;
+        void requestShard(shardIndex);
+        return true;
+    }
+
+    /**
      * 按顺序预载分片，直到达到字节预算或 `maxShards`。
      * 单片失败会继续后面的分片；返回统计与停止原因，供上层记录。
      */
@@ -475,7 +503,10 @@ function createShardStore(table, {
             ...counters,
             shardCount: shards.length,
             shardsLoaded: cache.size,
+            shardsSeen: everLoaded.size,
             residentBytes,
+            loadAttempts,
+            maxShardLoads: maxShardLoads === Infinity ? null : maxShardLoads,
         };
     }
 
@@ -496,6 +527,7 @@ function createShardStore(table, {
         byteAt,
         rangeAt,
         loadOffset,
+        prefetchOffset,
         requestShard,
         preload,
         whenIdle,
@@ -540,6 +572,12 @@ export function createShardedTable(table, options = {}) {
         return { ok: true, distance: get(index) };
     }
 
+    /** 搜索前沿预取：索引所在分片未加载时发起请求并返回 true。 */
+    function prefetchIndex(index) {
+        if (!isIndex(index)) return false;
+        return store.prefetchOffset(index);
+    }
+
     return Object.freeze({
         name: store.name,
         byteLength: store.byteLength,
@@ -560,6 +598,7 @@ export function createShardedTable(table, options = {}) {
         },
         get,
         loadIndex,
+        prefetchIndex,
     });
 }
 

@@ -52,6 +52,7 @@ export function createShardedSymmetryCorner(manifestInput, {
     ranksBytes,
     loadShard,
     byteBudgetBytes = Infinity,
+    maxShardLoads = Infinity,
     maxConcurrent = 4,
     signal = null,
     onEvent = null,
@@ -85,6 +86,7 @@ export function createShardedSymmetryCorner(manifestInput, {
     const bitset = createShardedBlob(bitsetMeta, {
         loadShard,
         byteBudgetBytes: budgetFor(bitsetMeta),
+        maxShardLoads,
         maxConcurrent,
         signal,
         onEvent,
@@ -92,6 +94,7 @@ export function createShardedSymmetryCorner(manifestInput, {
     const distances = createShardedBlob(distancesMeta, {
         loadShard,
         byteBudgetBytes: budgetFor(distancesMeta),
+        maxShardLoads,
         maxConcurrent,
         signal,
         onEvent,
@@ -131,6 +134,20 @@ export function createShardedSymmetryCorner(manifestInput, {
         return (packed >> ((rank & 1) * 4)) & 0x0f;
     }
 
+    // 前沿预取：先补齐位图块，再按 rank 补齐距离字节；缺任何一块都返回 true。
+    function prefetch(cube) {
+        const key = canonical(getCPerm(cube), getTwist(cube));
+        const blockOffset = (key >>> 8) * SYMMETRY_CORNER_BLOCK_BYTES;
+        if (bitset.prefetchOffset(blockOffset)) return true;
+        const rank = rankOf(key);
+        if (rank === null) return true;
+        return distances.prefetchOffset(rank >> 1);
+    }
+
+    function whenIdle() {
+        return Promise.all([bitset.whenIdle(), distances.whenIdle()]).then(() => undefined);
+    }
+
     async function preload() {
         const [bitsetResult, distancesResult] = await Promise.all([
             bitset.preload(),
@@ -159,6 +176,8 @@ export function createShardedSymmetryCorner(manifestInput, {
     return Object.freeze({
         query,
         distance: query,
+        prefetch,
+        whenIdle,
         manifest,
         bitset,
         distances,

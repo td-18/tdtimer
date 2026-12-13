@@ -251,13 +251,22 @@ export async function loadSymmetryCornerPdb(readBinary) {
     };
 }
 
-/** 把对称角表 query 包装成 layeredBound 可用的 BoundLayer。 */
-export function symmetryCornerBoundLayer(query, name = "symmetry-corner") {
-    if (typeof query !== "function") throw new TypeError("对称角表层需要 query(cube)");
-    return {
+/**
+ * 把对称角表 query 包装成 layeredBound 可用的 BoundLayer。
+ * 可传入函数，或传入分片模块的 `{ query, prefetch, whenIdle }` 对象。
+ */
+export function symmetryCornerBoundLayer(source, name = "symmetry-corner") {
+    const sourceObject = typeof source === "function" ? { query: source } : source;
+    if (!sourceObject || typeof sourceObject.query !== "function") {
+        throw new TypeError("对称角表层需要 query(cube)");
+    }
+    const layer = {
         name,
         admissible: true,
-        query,
+        query: sourceObject.query,
     };
+    if (typeof sourceObject.prefetch === "function") layer.prefetch = sourceObject.prefetch;
+    if (typeof sourceObject.whenIdle === "function") layer.whenIdle = sourceObject.whenIdle;
+    return layer;
 }
 

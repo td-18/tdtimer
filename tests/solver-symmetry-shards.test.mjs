@@ -4,11 +4,17 @@ import { open, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { randomCube } from "../src/scramble/wca/puzzles/333/cubie.js";
+import {
+    CubieCube,
+    applyMoves,
+    randomCube,
+    stringToMoves,
+} from "../src/scramble/wca/puzzles/333/cubie.js";
 import { createSeededRng } from "../src/scramble/wca/rng.js";
 import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
-import { htmLowerBound } from "../src/solver/optimal/lowerBound.js";
+import { existingTablesBoundLayer, htmLowerBound } from "../src/solver/optimal/lowerBound.js";
 import { createLayeredHtmBound } from "../src/solver/optimal/layeredBound.js";
+import { searchHtmOptimal, searchHtmOptimalAsync } from "../src/solver/optimal/search.js";
 import {
     loadSymmetryCornerPdb,
     symmetryCornerBoundLayer,
@@ -107,6 +113,38 @@ test("预算不足时只返回 null，不返回错误距离", async () => {
     }
     assert.ok(unavailable > 0, "超出预算的状态应返回 null 而不是猜测值");
     assert.ok(sharded.stats().some((table) => table.shardsLoaded < table.shardCount));
+    sharded.dispose();
+});
+
+test("异步搜索按节点补齐位图与距离分片", async () => {
+    const tables = await getTables();
+    const cube = applyMoves(new CubieCube(), stringToMoves("R U R' U'"));
+    const baseline = searchHtmOptimal(cube, {
+        tables,
+        maxDepth: 4,
+        nodeLimit: 300_000,
+        timeLimitMs: 0,
+    });
+    assert.equal(baseline.status, "optimal");
+
+    const sharded = await loadSharded();
+    const layered = createLayeredHtmBound({
+        layers: [existingTablesBoundLayer(tables), symmetryCornerBoundLayer(sharded)],
+    });
+    assert.equal(typeof layered.prefetch, "function");
+    const enhanced = await searchHtmOptimalAsync(cube, {
+        tables,
+        lowerBound: layered.lowerBound,
+        prefetch: layered.prefetch,
+        whenIdle: layered.whenIdle,
+        maxDepth: 4,
+        nodeLimit: 300_000,
+        timeLimitMs: 0,
+        waitBudgetMs: 10_000,
+    });
+    assert.equal(enhanced.status, "optimal");
+    assert.equal(enhanced.length, baseline.length);
+    assert.ok(enhanced.shardWaits > 0, "搜索应在节点内等待分片");
     sharded.dispose();
 });
 

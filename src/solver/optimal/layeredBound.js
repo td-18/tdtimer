@@ -58,8 +58,30 @@ export function createLayeredHtmBound({ layers = [], onLayerError } = {}) {
         return strongest;
     };
 
+    // 分片层带前沿预取：任一层的必需分片缺失时返回 true，搜索可在节点内等待。
+    const prefetchers = layers.filter((layer) => typeof layer.prefetch === "function");
+    const idlers = layers.filter((layer) => typeof layer.whenIdle === "function");
+    const prefetch = prefetchers.length === 0
+        ? null
+        : (state) => {
+            let missing = false;
+            for (const layer of prefetchers) {
+                try {
+                    if (layer.prefetch(state)) missing = true;
+                } catch (error) {
+                    reportError(onLayerError, layer, error);
+                }
+            }
+            return missing;
+        };
+    const whenIdle = idlers.length === 0
+        ? null
+        : () => Promise.all(idlers.map((layer) => layer.whenIdle())).then(() => undefined);
+
     return Object.freeze({
         lowerBound,
         layers: Object.freeze(layers.map(({ name }) => name)),
+        prefetch,
+        whenIdle,
     });
 }

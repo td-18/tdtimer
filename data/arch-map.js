@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-12",
     "srcCount": 119,
-    "srcLoc": 23262,
+    "srcLoc": 23392,
     "testCount": 70,
     "guardCount": 19,
     "lockDeps": 138
@@ -2297,7 +2297,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/solver/optimal/cornerPermutationPdb.js",
@@ -2319,7 +2319,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/solver/optimal/layeredBound.js",
       "size": 2296,
       "out": [],
-      "inDegree": 0
+      "inDegree": 1
     },
     {
       "file": "src/solver/optimal/lowerBound.js",
@@ -2336,9 +2336,9 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/referencePdbData.js",
-      "size": 2135,
+      "size": 4610,
       "out": [],
-      "inDegree": 0
+      "inDegree": 1
     },
     {
       "file": "src/solver/optimal/search.js",
@@ -2355,7 +2355,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/solver/optimal/sixEdgePermutationPdb.js",
@@ -2367,7 +2367,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/symmetryCornerPdb.js",
-      "size": 10321,
+      "size": 10646,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
@@ -2375,14 +2375,18 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/worker.js",
-      "size": 8630,
+      "size": 11005,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/search.js",
         "src/scramble/wca/puzzles/333/tables.js",
         "src/solver/moveset.js",
+        "src/solver/optimal/cornerPermutationOrientationPdb.js",
+        "src/solver/optimal/layeredBound.js",
         "src/solver/optimal/lowerBound.js",
+        "src/solver/optimal/referencePdbData.js",
         "src/solver/optimal/search.js",
+        "src/solver/optimal/sixEdgePermutationOrientationPdb.js",
         "src/solver/optimal/symmetryCornerPdb.js"
       ],
       "inDegree": 0

@@ -988,3 +988,19 @@
   `src/hardware/transport.js`、`src/hardware/replay.js`、
   `src/scramble/wca/puzzles/333/cubie.js`、`src/bld/letterScheme.js`、
   `src/scramble/wca/puzzles/444/pool.js`、`src/scramble.js`、`src/training.js`。
+
+## 2026-12-12 参考三表进入 solver 实验勾选
+
+- 状态：已采纳（推翻先前「不做实验开关」成本决策）
+- 背景：Gitee 已上传 `data/333-reference-pdb/`（~166 MiB）是仓内最强自研下界，但此前因浏览器
+  常驻未测而保持离线。用户定调本轮目标是**补强下界能力**，不是胶水重构或双底题库。
+- 决定：
+  - 仅在 `solver.html` 最优模式增加独立勾选「参考三表」，默认不勾选，带 ~166 MiB 体积警示；
+  - Worker 按需 fetch + manifest/SHA 校验；失败只降级该层，不错误剪枝；
+  - 与对称压缩角表可叠加，经 `layeredBound` 取 max；不进 `index.html` 计时主链路；
+  - 小投影 UI、Opt 接入、双底题库仍默认不做。
+- 影响：实验页可采纳更强剪枝；新口径既有数字：60 例节点 −92.8%、完成 60/60；均匀随机
+  2000 例下界均值 7.1785→8.881。大表驻留仍依赖用户显式勾选与设备能力。
+- 相关文件：`solver.html`、`src/solver/optimal/worker.js`、`referencePdbData.js`、
+  `layeredBound.js`、`symmetryCornerPdb.js`、`docs/ai/architecture.md`、
+  `tests/solver-reference-pdb.test.mjs`、`tests/solver-optimal-upper-bound.test.mjs`。

@@ -153,6 +153,10 @@
             <div>
                 <label><input type="checkbox" id="optimalSymmetry"> 对称压缩角表（按需下载约 13 MiB）</label>
             </div>
+            <div>
+                <label><input type="checkbox" id="optimalReference"> 参考三表（按需下载约 166 MiB，内存占用大）</label>
+                <p class="dim" style="margin:0.25rem 0 0;font-size:0.85em">实验增强下界；可与对称角表叠加取 max。勿在低内存设备默认勾选。</p>
+            </div>
         </div>
 
         <button id="run">生成候选</button>
@@ -236,6 +240,7 @@ const optimalDepthEl = document.getElementById("optimalDepth");
 const optimalNodesEl = document.getElementById("optimalNodes");
 const optimalTimeEl = document.getElementById("optimalTime");
 const optimalSymmetryEl = document.getElementById("optimalSymmetry");
+const optimalReferenceEl = document.getElementById("optimalReference");
 const cancelEl = document.getElementById("cancel");
 
 let optimalWorker = null;
@@ -536,8 +541,12 @@ function runOptimal() {
                 : data.phase === "symmetry-pdb"
                     ? "加载对称压缩角表（首次约 13 MiB，之后走缓存）…"
                     : data.phase === "symmetry-pdb-failed"
-                        ? `对称角表加载失败（${data.error}），退回基础下界继续…`
-                        : `搜索中：已完成深度 ${data.completedDepth}，节点 ${data.nodes.toLocaleString()}…`;
+                        ? `对称角表加载失败（${data.error}），退回其余可用下界继续…`
+                        : data.phase === "reference-pdb"
+                            ? "加载参考三表（首次约 166 MiB，之后走缓存）…"
+                            : data.phase === "reference-pdb-failed"
+                                ? `参考三表加载失败（${data.error}），退回其余可用下界继续…`
+                                : `搜索中：已完成深度 ${data.completedDepth}，节点 ${data.nodes.toLocaleString()}…`;
             return;
         }
         if (message.type === "error") {
@@ -568,13 +577,22 @@ function runOptimal() {
             const reason = OPTIMAL_REASON_TEXT[result.reason] || result.reason || "达到搜索边界";
             detail = `${bound}${known}<br><span class="dim">原因：${reason}</span>`;
         }
+        const extras = [
+            result.usedSymmetryCornerPdb ? "对称压缩角表" : null,
+            result.usedReferencePdb ? "参考三表" : null,
+        ].filter(Boolean);
         const timing = `节点 ${result.nodes.toLocaleString()}，搜索 ${Math.round(result.elapsedMs)}ms`
             + (result.upperBoundMs == null ? "" : `，上界求解 ${Math.round(result.upperBoundMs)}ms`)
-            + (result.usedSymmetryCornerPdb ? "，含对称压缩角表" : "");
-        const warning = result.symmetryPdbError
-            ? `<br><span class="warn">对称角表加载失败：${result.symmetryPdbError}</span>`
-            : "";
-        statusEl.innerHTML = `${head}<br>${detail}<br>${timing}${warning}`;
+            + (extras.length ? `，含${extras.join("+")}` : "");
+        const warnings = [
+            result.symmetryPdbError
+                ? `<br><span class="warn">对称角表加载失败：${result.symmetryPdbError}</span>`
+                : "",
+            result.referencePdbError
+                ? `<br><span class="warn">参考三表加载失败：${result.referencePdbError}</span>`
+                : "",
+        ].join("");
+        statusEl.innerHTML = `${head}<br>${detail}<br>${timing}${warnings}`;
         optimalWorker.terminate();
         optimalWorker = null;
         setOptimalBusy(false);
@@ -592,6 +610,7 @@ function runOptimal() {
         nodeLimit: Math.max(1, Number(optimalNodesEl.value) || 1),
         timeLimitMs: Math.max(0, Number(optimalTimeEl.value) || 0),
         symmetryCornerPdb: optimalSymmetryEl.checked,
+        referencePdb: optimalReferenceEl.checked,
     });
 }
 

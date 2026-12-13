@@ -251,3 +251,13 @@ export async function loadSymmetryCornerPdb(readBinary) {
     };
 }
 
+/** 把对称角表 query 包装成 layeredBound 可用的 BoundLayer。 */
+export function symmetryCornerBoundLayer(query, name = "symmetry-corner") {
+    if (typeof query !== "function") throw new TypeError("对称角表层需要 query(cube)");
+    return {
+        name,
+        admissible: true,
+        query,
+    };
+}
+

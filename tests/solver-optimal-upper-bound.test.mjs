@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { CubieCube, applyMoves, isSolved, stringToMoves } from "../src/scramble/wca/puzzles/333/cubie.js";
+import { getTables } from "../src/scramble/wca/puzzles/333/tables.js";
 import {
+    assembleExperimentHtmBound,
     optimalSearchWindow,
     runOptimalSearch,
     settleWithUpperBound,
@@ -172,4 +174,17 @@ test("浅状态先取上界再证明最优", async () => {
     assert.equal(result.provenLowerBound, 2);
     assert.equal(result.upperBound, null);
     assert.equal(isSolved(applyMoves(startCube, stringToMoves(result.text))), true);
+});
+
+test("实验组装：无增强层时不注入 lowerBound；对称 query 可叠加", async () => {
+    const tables = await getTables();
+    const assembled = assembleExperimentHtmBound(tables);
+    assert.equal(assembled.lowerBound, undefined);
+    assert.deepEqual(assembled.layers, ["twist-flip-slice"]);
+
+    const withSymmetry = assembleExperimentHtmBound(tables, {
+        symmetryQuery: () => 3,
+    });
+    assert.deepEqual(withSymmetry.layers, ["twist-flip-slice", "symmetry-corner"]);
+    assert.equal(withSymmetry.lowerBound(startFrom("R")), 3);
 });

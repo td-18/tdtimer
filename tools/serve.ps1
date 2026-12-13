@@ -355,6 +355,9 @@ try {
             $sourceLength = 0
             # X-Cache 仅供本地开发服务诊断，不影响生产协议。
             $cacheStatus = $null
+            $rangeStart = $null
+            $rangeEnd = $null
+            $contentRange = $null
 
             if ($method -ne "GET" -and $method -ne "HEAD") {
                 $status = "405 Method Not Allowed"
@@ -392,6 +395,45 @@ try {
                 $sourceTicks = $fileInfo.LastWriteTimeUtc.Ticks
                 $sourceLength = [long]$fileInfo.Length
 
+                # 分片 PDB 依赖 HTTP Range：只对不可压缩二进制生效，
+                # 避免 Range 与 Content-Encoding 的偏移语义冲突。
+                $rangeHeader = $requestHeaders["range"]
+                if (-not $compressible -and -not [string]::IsNullOrWhiteSpace($rangeHeader)) {
+                    $rangeStart = $null
+                    $rangeEnd = $null
+                    if ($rangeHeader -match '^bytes=(\d*)-(\d*)$') {
+                        $startText = $Matches[1]
+                        $endText = $Matches[2]
+                        if ($startText -ne "") { $rangeStart = [long]$startText }
+                        if ($endText -ne "") { $rangeEnd = [long]$endText }
+                        if ($null -eq $rangeStart -and $null -eq $rangeEnd) {
+                            $rangeStart = -1
+                        } elseif ($null -eq $rangeStart) {
+                            $rangeStart = [Math]::Max(0, $sourceLength - $rangeEnd)
+                            $rangeEnd = $sourceLength - 1
+                        } elseif ($null -eq $rangeEnd) {
+                            $rangeEnd = $sourceLength - 1
+                        }
+                    } else {
+                        $rangeStart = -1
+                    }
+
+                    if (
+                        $rangeStart -lt 0 -or
+                        $rangeStart -ge $sourceLength -or
+                        $rangeEnd -lt $rangeStart
+                    ) {
+                        $status = "416 Range Not Satisfiable"
+                        $body = [Text.Encoding]::UTF8.GetBytes("range not satisfiable")
+                        $contentLength = $body.Length
+                        $contentRange = "bytes */$sourceLength"
+                    } else {
+                        $rangeEnd = [Math]::Min($rangeEnd, $sourceLength - 1)
+                        $status = "206 Partial Content"
+                        $contentRange = "bytes $rangeStart-$rangeEnd/$sourceLength"
+                    }
+                }
+
                 if ($compressible) {
                     $acceptEncoding = $requestHeaders["accept-encoding"]
                     $forcedEncoding = Get-ForcedEncoding $rawUrl
@@ -427,6 +469,9 @@ try {
                     $etag = 'W/"' + $sourceTicks + "-" + $sourceLength +
                         "-" + $encodingTag + '"'
                 }
+            } elseif ($status -eq "206 Partial Content") {
+                $servePath = $full
+                $contentLength = $rangeEnd - $rangeStart + 1
             }
 
             $headerLines = @(
@@ -440,6 +485,10 @@ try {
             if ($compressible) { $headerLines += "Vary: Accept-Encoding" }
             if ($encoding) { $headerLines += "Content-Encoding: $encoding" }
             if ($encoding -and $cacheStatus) { $headerLines += "X-Cache: $cacheStatus" }
+            if ($contentRange) {
+                $headerLines += "Content-Range: $contentRange"
+                $headerLines += "Accept-Ranges: bytes"
+            }
             $header = ($headerLines -join "`r`n") + "`r`n`r`n"
             $headerBytes = [Text.Encoding]::ASCII.GetBytes($header)
             $stream.Write($headerBytes, 0, $headerBytes.Length)
@@ -453,6 +502,25 @@ try {
                         [IO.FileShare]::Read
                     )
                     try { $input.CopyTo($stream) } finally { $input.Dispose() }
+                } elseif ($status -eq "206 Partial Content") {
+                    $input = [IO.File]::Open(
+                        $servePath,
+                        [IO.FileMode]::Open,
+                        [IO.FileAccess]::Read,
+                        [IO.FileShare]::Read
+                    )
+                    try {
+                        $input.Position = $rangeStart
+                        $remaining = $contentLength
+                        $buffer = New-Object byte[] 65536
+                        while ($remaining -gt 0) {
+                            $want = [int][Math]::Min([long]$buffer.Length, $remaining)
+                            $read = $input.Read($buffer, 0, $want)
+                            if ($read -le 0) { break }
+                            $stream.Write($buffer, 0, $read)
+                            $remaining -= $read
+                        }
+                    } finally { $input.Dispose() }
                 } else {
                     $stream.Write($body, 0, $body.Length)
                 }

@@ -1,0 +1,196 @@
+{
+  "generatedAt": "2026-12-13T06:57:30.441Z",
+  "seed": 20261213,
+  "sampleCount": 20,
+  "samples": {
+    "rule": "no-adjacent-same-face",
+    "pattern": [
+      10,
+      11,
+      12
+    ],
+    "distribution": {
+      "10": 7,
+      "11": 7,
+      "12": 6
+    },
+    "reducible": 0,
+    "optimalUpperBound": "≤ 打乱长度（逆序即解）"
+  },
+  "nodeLimit": 500000,
+  "maxDepth": 10,
+  "baseline": {
+    "proven": 11,
+    "nodes": 3982193,
+    "elapsedMs": 915,
+    "lengths": [
+      6,
+      null,
+      8,
+      9,
+      10,
+      null,
+      10,
+      null,
+      null,
+      10,
+      null,
+      null,
+      10,
+      null,
+      10,
+      10,
+      7,
+      null,
+      10,
+      null
+    ]
+  },
+  "monolith": {
+    "bytes": 173335680,
+    "loadMs": 767,
+    "searches": {
+      "proven": 11,
+      "nodes": 58442,
+      "elapsedMs": 77,
+      "lengths": [
+        6,
+        null,
+        8,
+        9,
+        10,
+        null,
+        10,
+        null,
+        null,
+        10,
+        null,
+        null,
+        10,
+        null,
+        10,
+        10,
+        7,
+        null,
+        10,
+        null
+      ]
+    }
+  },
+  "budgets": [
+    {
+      "budgetBytes": 8388608,
+      "preloadMs": 57,
+      "shardRequests": 6,
+      "shardBytes": 6291456,
+      "residentBytes": 6291456,
+      "shardsLoaded": 6,
+      "shardCount": 167,
+      "stoppedByBudget": true,
+      "searches": {
+        "proven": 11,
+        "nodes": 3633563,
+        "elapsedMs": 6711,
+        "lengths": [
+          6,
+          null,
+          8,
+          9,
+          10,
+          null,
+          10,
+          null,
+          null,
+          10,
+          null,
+          null,
+          10,
+          null,
+          10,
+          10,
+          7,
+          null,
+          10,
+          null
+        ]
+      },
+      "matchesMonolith": true
+    },
+    {
+      "budgetBytes": 33554432,
+      "preloadMs": 230,
+      "shardRequests": 30,
+      "shardBytes": 31457280,
+      "residentBytes": 31457280,
+      "shardsLoaded": 30,
+      "shardCount": 167,
+      "stoppedByBudget": true,
+      "searches": {
+        "proven": 11,
+        "nodes": 2176080,
+        "elapsedMs": 4470,
+        "lengths": [
+          6,
+          null,
+          8,
+          9,
+          10,
+          null,
+          10,
+          null,
+          null,
+          10,
+          null,
+          null,
+          10,
+          null,
+          10,
+          10,
+          7,
+          null,
+          10,
+          null
+        ]
+      },
+      "matchesMonolith": true
+    },
+    {
+      "budgetBytes": null,
+      "preloadMs": 1139,
+      "shardRequests": 167,
+      "shardBytes": 173335680,
+      "residentBytes": 173335680,
+      "shardsLoaded": 167,
+      "shardCount": 167,
+      "stoppedByBudget": false,
+      "searches": {
+        "proven": 11,
+        "nodes": 58442,
+        "elapsedMs": 188,
+        "lengths": [
+          6,
+          null,
+          8,
+          9,
+          10,
+          null,
+          10,
+          null,
+          null,
+          10,
+          null,
+          null,
+          10,
+          null,
+          10,
+          10,
+          7,
+          null,
+          10,
+          null
+        ]
+      },
+      "matchesMonolith": true
+    }
+  ]
+}

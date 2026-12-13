@@ -110,3 +110,11 @@ node tools/benchmark-333-joint-pdb.mjs --json docs/superpowers/data/2026-12-13-3
 node tools/benchmark-333-upper-bound.mjs --samples 60 --hard 16 --node-limit 2000000 --hard-node-limit 3000000 --json docs/superpowers/data/2026-12-13-upper-bound-budget/benchmark.json
 node tools/benchmark-333-search.mjs git:b737d6d
 ```
+
+## 后续（2026-12-13）
+
+- 阶段 B 分片加载框架已落地：`shardedTable.js` / `referencePdbShards.js`、
+  `data/333-reference-pdb/shards.json`、`tools/build-333-shard-manifests.mjs` 与
+  `tools/benchmark-333-shards.mjs`。完整分片预算与整表节点数一致（58,442），
+  部分预算只增加节点、不改变证明数与解长。详见
+  [`2026-12-13-sharded-load/README.md`](../2026-12-13-sharded-load/README.md)。

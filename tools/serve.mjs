@@ -7,7 +7,7 @@
 import { createServer } from "node:http";
 import { createHash } from "node:crypto";
 import { gzipSync, brotliCompressSync, constants as zlibConstants } from "node:zlib";
-import { statSync, existsSync, mkdirSync, readdirSync, rmSync, utimesSync, readFileSync, writeFileSync } from "node:fs";
+import { statSync, existsSync, mkdirSync, readdirSync, rmSync, utimesSync, readFileSync, writeFileSync, openSync, readSync, closeSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import process from "node:process";
@@ -214,8 +214,40 @@ const server = createServer((req, res) => {
     }
 });
 
-function handle(req, res) {
-    const method = req.method;
+// 解析单区间 Range。返回 null 表示没有 Range；false 表示区间非法（416）。
+function parseByteRange(header, size) {
+    if (!header) return null;
+    const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+    if (!match) return false;
+    let start = match[1] === "" ? null : Number(match[1]);
+    let end = match[2] === "" ? null : Number(match[2]);
+    if (start === null && end === null) return false;
+    if (start === null) {
+        // bytes=-N：最后 N 个字节。
+        if (!Number.isInteger(end) || end <= 0) return false;
+        start = Math.max(0, size - end);
+        end = size - 1;
+    } else {
+        if (!Number.isInteger(start) || start < 0 || start >= size) return false;
+        if (end === null) end = size - 1;
+    }
+    if (!Number.isInteger(end) || end < start) return false;
+    return { start, end: Math.min(end, size - 1) };
+}
+
+function readFileRange(filePath, start, end) {
+    const length = end - start + 1;
+    const buffer = Buffer.alloc(length);
+    const fd = openSync(filePath, "r");
+    try {
+        readSync(fd, buffer, 0, length, start);
+    } finally {
+        closeSync(fd);
+    }
+    return buffer;
+}
+
+function handle(req, res) {    const method = req.method;
     const rawUrl = req.url || "/";
     const pathPart = rawUrl.split("?")[0];
 
@@ -259,6 +291,32 @@ function handle(req, res) {
     const ext = path.extname(full).toLowerCase();
     const contentType = CONTENT_TYPES[ext] || "application/octet-stream";
     const compressible = COMPRESSIBLE.has(ext);
+
+    // 分片 PDB 依赖 HTTP Range：只对不可压缩的二进制（.bin / .dat）生效，
+    // 不压缩分片，避免 Range 与 Content-Encoding 的偏移语义冲突。
+    const range = !compressible ? parseByteRange(req.headers.range, st.size) : null;
+    if (range === false) {
+        res.writeHead(416, {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Content-Range": `bytes */${st.size}`,
+            "Connection": "close",
+            "Cache-Control": "no-store",
+        });
+        return res.end();
+    }
+    if (range) {
+        const body = readFileRange(full, range.start, range.end);
+        res.writeHead(206, {
+            "Content-Type": contentType,
+            "Connection": "close",
+            "Cache-Control": "no-store",
+            "Accept-Ranges": "bytes",
+            "Content-Range": `bytes ${range.start}-${range.end}/${st.size}`,
+            "Content-Length": String(body.length),
+        });
+        if (method !== "HEAD") res.write(body);
+        return res.end();
+    }
 
     let encoding = null;
     if (compressible) {

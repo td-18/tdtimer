@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-13",
-    "srcCount": 123,
-    "srcLoc": 24263,
-    "testCount": 72,
+    "srcCount": 125,
+    "srcLoc": 24864,
+    "testCount": 74,
     "guardCount": 19,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 123 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 125 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1104,6 +1104,24 @@ export const ARCH_MAP_DATA = {
                 "children": null,
                 "meta": {
                   "file": "src/solver/optimal/referencePdbData.js"
+                }
+              },
+              {
+                "label": "shardedTable.js",
+                "note": "分片读取：Promise 去重、字节预算、校验与降级",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/shardedTable.js"
+                }
+              },
+              {
+                "label": "referencePdbShards.js",
+                "note": "参考三表的 Range 分片装配与预算预载",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/referencePdbShards.js"
                 }
               },
               {
@@ -2390,6 +2408,15 @@ export const ARCH_MAP_DATA = {
       "file": "src/solver/optimal/referencePdbData.js",
       "size": 4610,
       "out": [],
+      "inDegree": 2
+    },
+    {
+      "file": "src/solver/optimal/referencePdbShards.js",
+      "size": 4038,
+      "out": [
+        "src/solver/optimal/shardedTable.js",
+        "src/solver/optimal/referencePdbData.js"
+      ],
       "inDegree": 1
     },
     {
@@ -2406,6 +2433,12 @@ export const ARCH_MAP_DATA = {
       "size": 3744,
       "out": [],
       "inDegree": 1
+    },
+    {
+      "file": "src/solver/optimal/shardedTable.js",
+      "size": 15287,
+      "out": [],
+      "inDegree": 2
     },
     {
       "file": "src/solver/optimal/sixEdgePermutationOrientationPdb.js",
@@ -2443,7 +2476,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/worker.js",
-      "size": 14151,
+      "size": 17639,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/tables.js",
@@ -2452,6 +2485,8 @@ export const ARCH_MAP_DATA = {
         "src/solver/optimal/lowerBound.js",
         "src/solver/optimal/nativeH48Pdb.js",
         "src/solver/optimal/referencePdbData.js",
+        "src/solver/optimal/referencePdbShards.js",
+        "src/solver/optimal/shardedTable.js",
         "src/solver/optimal/search.js",
         "src/solver/optimal/searchBudget.js",
         "src/solver/optimal/sixEdgePermutationOrientationPdb.js",

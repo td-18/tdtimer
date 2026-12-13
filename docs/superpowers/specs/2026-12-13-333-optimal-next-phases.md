@@ -22,7 +22,7 @@
 | 1. 更强下界层（H48 / Opt 档） | 已接入 Opt1 / Opt2，更高等档未接入 | `data/333-native-opt/`、`nativeH48Pdb.js`;Opt3+ 明确不进站 |
 | 2. 互补联合表 | `cperm × slice` 已入库；另两张未入库 | `data/333-joint-pdb/`、`tools/build-333-joint-pdbs.mjs` |
 | 3. 许可与引用 | 已完成 | `THIRD_PARTY_NOTICES.md` 已有 cs0x7f cubeopt-wasm（MIT）条目 |
-| 4. 分片按需加载 | 未实现（框架 B 阶段缺口） | `referencePdbData.js` / `symmetryCornerPdb.js` 整文件 fetch |
+| 4. 分片按需加载 | 框架已实现；节点内异步等待与真机预算未完成 | `shardedTable.js` / `referencePdbShards.js`、`data/333-reference-pdb/shards.json` |
 | 5. 搜索侧增强 | 已实测：转置表无收益，不启用；对称归一化不进入热路径 | `docs/superpowers/data/2026-12-13-search-transposition/` |
 | 6. 六棱表轴对称重分组 | 未测量 | 现有 A/B 分组只被 2 个对称固定 |
 | 7. 上界与预算策略 | 二阶段 + 贪心上界、迭代预算预测已接入 | `upperBound.js`、`searchBudget.js` |
@@ -53,9 +53,8 @@
 
 ### 4. 分片按需加载
 
-现状是整文件下载：参考三表 165.3 MiB、Opt2 116 MiB 都必须一次性进入内存。
-框架 B 阶段的验收标准（分片 Promise 去重、容量上限、manifest 校验、缺片降级）
-一条都未实现。
+原来整文件下载：参考三表 165.3 MiB、Opt2 116 MiB 都必须一次性进入内存。
+阶段 B 已落地参考三表的分片框架（2026-12-13），验收项与缺口如下。
 
 ## 实施顺序
 
@@ -113,6 +112,31 @@
 - 缺片、坏片、超预算三种故障下，解长与最优性判定与完整内存表逐例一致。
 - 缓存驱逐与重复请求行为稳定；读取失败的层不会出现在 `boundLayers` 里。
 - 浏览器实测：记录首片往返、命中率、常驻内存，给出移动端可接受的上限结论。
+
+实现（2026-12-13）：
+
+- 数据：`data/333-reference-pdb/shards.json` 由 `tools/build-333-shard-manifests.mjs`
+  生成，按 1 MiB 字节区间描述现有 `.bin`，每片记录偏移、字节数与 SHA-256；
+  不复制 165.3 MiB 数据。浏览器走 HTTP Range，Node 按同一偏移读文件。
+- 读取器：`shardedTable.js` 负责 Promise 去重、并发上限、字节预算 LRU、长度 /
+  SHA-256 校验、缺片 / 坏片 / 超预算降级、abort / dispose 清理与失败重试；
+  `referencePdbShards.js` 把表包装成现有 `distance[index]` 形态，未加载分片返回
+  `null`，由 `layeredBound` 跳过并退回较弱下界。
+- 装配：Worker 新增可选 `referencePdbShards`（默认关闭，页面尚未发送）。预载前
+  探测 Range，服务不支持 206 时自动回退整表加载；搜索结束释放分片缓存；
+  至少加载成功一片的表才进入 `boundLayers`，否则该层不出现。
+- 测试：`tests/solver-sharded-pdb.test.mjs` 覆盖去重、重试、篡改、预算驱逐、
+  单片超预算、dispose / abort、越界与真实数据逐例一致；缺片 / 坏片 / 超预算三种
+  故障下解长与完整内存表一致。`tests/solver-sharded-http.test.mjs` 验证本地
+  HTTP Range 取片与 206 语义。
+- 基准（20 例，seed `20261213`，500,000 节点 / 例，深度 10）：整表 165.3 MiB /
+  767 ms / 58,442 节点；分片 8 MiB 预算 6.0 MiB / 57 ms / 3,633,563 节点；
+  32 MiB 预算 2,176,080 节点；完整分片预算与整表节点数完全一致。三档预算下
+  证明数 11 / 20 与解长逐例一致。数据见
+  [`../data/2026-12-13-sharded-load/benchmark.json`](../data/2026-12-13-sharded-load/benchmark.json)。
+- 缺口：仍用同步 IDA*，只能在搜索前预载；固定前缀覆盖不是按搜索前沿预取；
+  真机移动端首片往返、命中率与内存上限未测（桌面 Chromium 已验证 206 / 8 片 8 MiB /
+  74 ms）；联合表与对称角表尚未接入。
 
 ### 阶段 C：上界与预算策略
 

@@ -313,6 +313,19 @@ docs/                 项目文档与 AI 文档库
   只保留坐标与查询，`referencePdbData.js` 负责按需加载与可选 manifest 校验；数据由
   `tools/build-333-reference-pdbs.mjs` 离线构建与核对。`solver.html` 实验勾选后 Worker
   按需接入；新口径 60 例相对基础节点 49.57M→3.57M（−92.8%）、完成 41→60/60（见实验规格）。
+- 分片加载（阶段 B）：`data/333-reference-pdb/shards.json` 由
+  `tools/build-333-shard-manifests.mjs` 按 1 MiB 字节区间生成，每片记录偏移、字节数、
+  SHA-256，不复制 165.3 MiB 数据。`shardedTable.js` 管 Promise 去重、并发上限、
+  字节预算 LRU、长度 / SHA-256 校验、abort / dispose 与失败重试；
+  `referencePdbShards.js` 包装成现有 `distance[index]` 形态，未加载分片返回 `null`，
+  `layeredBound` 只跳过该层、退回较弱下界。Worker 可选 `referencePdbShards`（默认关闭，
+  页面未发送），Range 不可用时回退整表；至少加载成功一片的表才进入 `boundLayers`。
+  本地 HTTP 基准（20 例，seed `20261213`，500k 节点/例）：完整分片预算与整表节点数
+  都是 58,442；8 MiB / 32 MiB 预算节点升到 3.63M / 2.18M，但证明数与解长逐例一致。
+  数据见
+  [`../superpowers/data/2026-12-13-sharded-load/`](../superpowers/data/2026-12-13-sharded-load/)。
+  缺口：同步 IDA* 只能搜索前预载；桌面 Chromium 已验证 Range 取片与 8 MiB 预算，
+  移动端内存上限未测。
 - 对称压缩：`tools/build-333-symmetry-pdb.mjs` 把角表用 16 个保留 U/D 轴的符号翻转对称
   压到 13.14 MiB（6.4×；轨道 4-bit 理论 32×），数据在 `data/333-symmetry-pdb/`
   （位图 + 4-bit 距离 + manifest / SHA-256）。`symmetryCornerPdb.js` 校验加载
@@ -335,7 +348,7 @@ docs/                 项目文档与 AI 文档库
   距离表（1 字节/状态，19.0 MiB，最大距离 9），由 `tools/build-333-joint-pdbs.mjs` 全量
   BFS 生成，默认逐状态 × 18 动作做 3.59 亿次转移的可采纳性检查（0 超界）。`jointPdb.js`
   只保留坐标（`getCPerm * 495 + getSlice`）、查询与动作指纹；manifest 记录坐标版本、
-  动作指纹、字节数与 SHA-256。数据加载留给阶段 B 的分片读取器，目前不进入页面默认路径。
+  动作指纹、字节数与 SHA-256。联合表尚未接入阶段 B 的分片读取器，目前不进入页面默认路径。
   `tests/solver-joint-pdb.test.mjs` 做离线 BFS 逐状态对比、邻接与 manifest 校验，
   基准见 `tools/benchmark-333-joint-pdb.mjs`。
 - 定位与生命周期：这套最优求解器是离线实验工具，用来产出最优解和核对下界；

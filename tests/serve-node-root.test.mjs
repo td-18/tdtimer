@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { once } from "node:events";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -64,6 +65,18 @@ test("Node 版本地服务能解析仓库根并返回静态文件", { timeout: 1
         const tokens = await fetch(`http://127.0.0.1:${port}/tokens.css`);
         assert.equal(tokens.status, 200);
         assert.match(await tokens.text(), /--color-ink/);
+
+        // 分片 PDB 依赖 Range；.bin 不压缩，响应必须是 206 + Content-Range。
+        const rangePath = "data/333-reference-pdb/six-edge-permutation-orientation-a.bin";
+        const ranged = await fetch(`http://127.0.0.1:${port}/${rangePath}`, {
+            headers: { Range: "bytes=0-15" },
+        });
+        assert.equal(ranged.status, 206);
+        assert.match(ranged.headers.get("content-range"), /^bytes 0-15\/\d+$/);
+        const bytes = new Uint8Array(await ranged.arrayBuffer());
+        assert.equal(bytes.length, 16);
+        const expected = readFileSync(path.join(ROOT, rangePath)).subarray(0, 16);
+        assert.deepEqual(bytes, new Uint8Array(expected));
     } finally {
         child.kill();
     }

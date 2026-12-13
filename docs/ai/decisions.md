@@ -1036,3 +1036,27 @@
 - 相关文件：`.gitattributes`、`.gitignore`、`data/333-native-opt/README.md`、
   `tests/solver-native-h48.test.mjs`、`docs/ai/architecture.md`、`THIRD_PARTY_NOTICES.md`、
   `tools/generate-333-native-opt.mjs`、`tools/benchmark-333-joint-pdb.mjs`。
+
+## 2026-12-13 参考三表分片采用「Range 虚拟分片」而非复制分片文件
+
+- 状态：已采纳（阶段 B 框架）
+- 背景：阶段 A 后参考三表 165.3 MiB 已入库，整表加载在内存受限设备上不可接受。
+  若按阶段 B 字面生成独立分片目录，会在仓库里再复制一份 165 MiB，且 Gitee 配额
+  与克隆体积都不可接受。
+- 决定：
+  - 分片清单只记录现有 `.bin` 的 1 MiB 字节区间与每片 SHA-256，浏览器用 HTTP Range、
+    Node 用文件偏移读取，不复制数据；
+  - 读取器统一放在 `shardedTable.js`：Promise 去重、并发上限、字节预算 LRU、
+    长度 / SHA-256 校验、缺片 / 坏片 / 超预算降级、abort / dispose、失败重试；
+  - 未加载分片返回 `null`，由 `layeredBound` 跳过；至少成功加载一片的表才进入
+    `boundLayers`，不把缺片当剪枝依据；
+  - Worker 通过可选 `referencePdbShards` 启用（默认关闭，页面暂不发送）；Range 不可用
+    自动回退整表；搜索结束释放缓存；
+  - 同步 IDA* 只做搜索前按预算预载，节点内异步等待留待后续；部分预算覆盖是固定前缀，
+    不按搜索前沿预取。
+- 影响：完整分片预算与整表节点数逐例一致（58,442）；8 / 32 MiB 预算只增加节点，
+  证明数与解长不变。真机浏览器 / 移动端预算仍未测。
+- 相关文件：`src/solver/optimal/shardedTable.js`、`referencePdbShards.js`、`worker.js`、
+  `tools/build-333-shard-manifests.mjs`、`tools/benchmark-333-shards.mjs`、
+  `data/333-reference-pdb/shards.json`、`tools/serve.mjs`、`tools/serve.ps1`、
+  `tests/solver-sharded-pdb.test.mjs`、`tests/solver-sharded-http.test.mjs`。

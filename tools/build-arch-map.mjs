@@ -158,6 +158,8 @@ function buildTree(srcFiles) {
                     node("cornerPermutationOrientationPdb.js", "88,179,840 状态角排列与朝向 HTM 表", "solver", null, { file: "src/solver/optimal/cornerPermutationOrientationPdb.js" }),
                     node("sixEdgePermutationOrientationPdb.js", "42,577,920 状态六棱位置与朝向 HTM 表", "solver", null, { file: "src/solver/optimal/sixEdgePermutationOrientationPdb.js" }),
                     node("referencePdbData.js", "参考口径三张大表的落盘数据入口", "solver", null, { file: "src/solver/optimal/referencePdbData.js" }),
+                    node("shardedTable.js", "分片读取：Promise 去重、字节预算、校验与降级", "solver", null, { file: "src/solver/optimal/shardedTable.js" }),
+                    node("referencePdbShards.js", "参考三表的 Range 分片装配与预算预载", "solver", null, { file: "src/solver/optimal/referencePdbShards.js" }),
                     node("jointPdb.js", "cperm × slice 联合投影：坐标、查询与动作指纹", "solver", null, { file: "src/solver/optimal/jointPdb.js" }),
                     node("nativeH48Pdb.js", "原生 Opt1/Opt2 2-bit 解码、坐标映射与按需加载校验", "solver", null, { file: "src/solver/optimal/nativeH48Pdb.js" }),
                     node("symmetryCornerPdb.js", "对称压缩角表：16 对称转移、位图 rank 查询与按需加载校验", "solver", null, { file: "src/solver/optimal/symmetryCornerPdb.js" }),

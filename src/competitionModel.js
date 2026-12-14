@@ -1,14 +1,26 @@
 // 模拟比赛纯逻辑：时间解析 / 格式化、WCA ao5、最好最差标记、历史归一化。
-import { effectiveTimeMs, calcWcaAverage, PENALTY_DNF, PENALTY_PLUS2 } from "./stats.js";
+import { effectiveTimeMs, calcWcaAverage, PENALTY_DNF } from "./stats.js";
 
 export const COMPETITION_ATTEMPTS = 5;
 export const COMPETITION_HISTORY_LIMIT = 30;
 
-const PENALTIES = new Set(["", PENALTY_PLUS2, PENALTY_DNF]);
+function penaltySeconds(value) {
+    if (typeof value !== "string" || !/^\+[1-9]\d*$/.test(value)) return 0;
+    const seconds = Number(value);
+    return Number.isSafeInteger(seconds * 1000) && seconds % 2 === 0 ? seconds : 0;
+}
+
+// WCA A7b4：观察与其他独立罚时求和，原始计时不含罚时。
+export function competitionPenalty(inspection, extra) {
+    if (inspection === PENALTY_DNF || extra === PENALTY_DNF) return PENALTY_DNF;
+    const total = penaltySeconds(inspection) + penaltySeconds(extra);
+    return total ? `+${total}` : "";
+}
 
 export function effectiveAttemptMs(attempt) {
     if (!attempt) return null;
-    return effectiveTimeMs(attempt.time, attempt.penalty);
+    const time = effectiveTimeMs(attempt.time, attempt.penalty === PENALTY_DNF ? PENALTY_DNF : "");
+    return time === null ? null : time + penaltySeconds(attempt.penalty) * 1000;
 }
 
 // 显示到厘秒；超过一分钟显示 m:ss.xx，避免成绩卡出现 83.45 这种长秒数。
@@ -30,7 +42,9 @@ export function formatCompetitionTime(ms) {
 export function formatCompetitionAttempt(attempt) {
     const value = effectiveAttemptMs(attempt);
     if (value === null || value === Infinity) return "DNF";
-    return formatCompetitionTime(value);
+    const seconds = penaltySeconds(attempt.penalty);
+    const result = formatCompetitionTime(value);
+    return seconds ? `${formatCompetitionTime(attempt.time)} + ${seconds} = ${result}` : result;
 }
 
 // 接受 12.34 / 1:23.45 / 83.45；分数最多到毫秒，最终按整数毫秒保存。
@@ -81,7 +95,7 @@ export function competitionHighlights(attempts) {
 
 function normalizeAttempt(raw) {
     if (!raw || typeof raw !== "object") return null;
-    const penalty = PENALTIES.has(raw.penalty) ? raw.penalty : "";
+    const penalty = competitionPenalty(raw.penalty, "");
     if (penalty === PENALTY_DNF) return { time: 0, penalty: PENALTY_DNF };
     const time = Number(raw.time);
     if (!Number.isFinite(time) || time <= 0) return null;

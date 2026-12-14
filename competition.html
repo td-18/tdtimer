@@ -83,15 +83,22 @@
 
             <form id="competitionEntryForm" class="competition-entry" hidden>
                 <label class="competition-field" for="competitionTimeInput">
-                    <span>本次成绩</span>
+                    <span>原始时间（不含罚时）</span>
                     <input id="competitionTimeInput" type="text" inputmode="decimal" autocomplete="off"
                         spellcheck="false" placeholder="12.34 或 1:23.45">
                 </label>
                 <label class="competition-field" for="competitionPenaltySelect">
-                    <span>判罚</span>
+                    <span>额外判罚（不含观察）</span>
                     <select id="competitionPenaltySelect">
-                        <option value="">无判罚</option>
+                        <option value="">无额外判罚</option>
                         <option value="+2">+2</option>
+                        <option value="+4">+4</option>
+                        <option value="+6">+6</option>
+                        <option value="+8">+8</option>
+                        <option value="+10">+10</option>
+                        <option value="+12">+12</option>
+                        <option value="+14">+14</option>
+                        <option value="+16">+16</option>
                         <option value="DNF">DNF</option>
                     </select>
                 </label>

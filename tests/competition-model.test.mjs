@@ -5,6 +5,7 @@ import {
     COMPETITION_ATTEMPTS,
     calcCompetitionAverage,
     competitionHighlights,
+    competitionPenalty,
     effectiveAttemptMs,
     formatCompetitionAttempt,
     formatCompetitionTime,
@@ -73,8 +74,24 @@ test("模拟比赛：最快与最慢下标用于括号显示", () => {
 
 test("模拟比赛：+2 参与格式化和平均计算", () => {
     const attempt = { time: 10000, penalty: "+2" };
-    assert.equal(formatCompetitionAttempt(attempt), "12.00");
+    assert.equal(formatCompetitionAttempt(attempt), "10.00 + 2 = 12.00");
     assert.equal(effectiveAttemptMs(attempt), 12000);
+});
+
+test("WCA A7b4：独立罚时累计，DNF 优先，重载后按最终时间排名和计算", () => {
+    const penalty = competitionPenalty("+2", "+2");
+    assert.equal(penalty, "+4");
+    assert.equal(competitionPenalty("+2", "+4"), "+6");
+    assert.equal(competitionPenalty("+2", "DNF"), "DNF");
+    assert.equal(competitionPenalty("DNF", "+2"), "DNF");
+    assert.equal(competitionPenalty("+2", ""), "+2");
+    const attempts = [17650, 18000, 20000, 22000, 24000].map(time => ({ time, penalty: "" }));
+    attempts[0].penalty = penalty;
+    const [round] = normalizeCompetitionHistory([{ mode: "offline", attempts }]);
+    assert.deepEqual(round.attempts, attempts);
+    assert.equal(formatCompetitionAttempt(round.attempts[0]), "17.65 + 4 = 21.65");
+    assert.deepEqual(competitionHighlights(round.attempts), { bestIndex: 1, worstIndex: 4 });
+    assert.equal(round.average, (20000 + 21650 + 22000) / 3);
 });
 
 test("模拟比赛：历史只保留结构完整的 5 次轮次并重算平均", () => {

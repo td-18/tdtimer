@@ -8,6 +8,7 @@ import {
     COMPETITION_HISTORY_LIMIT,
     calcCompetitionAverage,
     competitionHighlights,
+    competitionPenalty,
     formatCompetitionAttempt,
     formatCompetitionTime,
     normalizeCompetitionHistory,
@@ -81,7 +82,6 @@ export function initCompetition() {
         attempts: [],
         phase: "setup",
         inspectionPenalty: "",
-        over: false,
         pressing: false,
         holdPhase: "idle",
         obsAt: 0,
@@ -129,7 +129,7 @@ export function initCompetition() {
         if (state.phase !== "inspect" || state.pressing) return;
         const elapsed = performance.now() - state.obsAt;
         dom.clock.className = "observe";
-        if (state.over) {
+        if (state.inspectionPenalty === "+2") {
             dom.clock.textContent = "+2";
             return;
         }
@@ -141,15 +141,13 @@ export function initCompetition() {
         const elapsed = performance.now() - state.obsAt;
         if (elapsed >= OBSERVE_DNF_MS) {
             state.inspectionPenalty = "DNF";
-            state.over = true;
             recordAttempt({ time: 0, penalty: "DNF" });
             return;
         }
         if (elapsed >= OBSERVE_MS) {
             if (state.inspectionPenalty !== "+2") {
                 state.inspectionPenalty = "+2";
-                state.over = true;
-                dom.timerHint.textContent = "观察已超过 15 秒：+2；超过 17 秒判 DNF。";
+                dom.timerHint.textContent = "观察已满 15 秒：+2；满 17 秒判 DNF。";
             }
             if (!state.pressing) {
                 dom.clock.className = "observe";
@@ -163,7 +161,6 @@ export function initCompetition() {
     function showScramble() {
         state.phase = "scramble";
         state.inspectionPenalty = "";
-        state.over = false;
         state.pressing = false;
         state.holdPhase = "idle";
         clearTimers();
@@ -206,7 +203,6 @@ export function initCompetition() {
         if (state.phase !== "scramble") return;
         state.phase = "inspect";
         state.inspectionPenalty = "";
-        state.over = false;
         state.pressing = false;
         state.holdPhase = "idle";
         dom.scrambleDoneBtn.hidden = true;
@@ -241,7 +237,6 @@ export function initCompetition() {
             return;
         }
         state.inspectionPenalty = elapsed >= OBSERVE_MS ? "+2" : "";
-        state.over = state.inspectionPenalty === "+2";
         clearTimers();
         state.phase = "manual";
         dom.clock.className = "";
@@ -261,7 +256,7 @@ export function initCompetition() {
         dom.timeInput.value = "";
         dom.penaltySelect.value = "";
         dom.inspectionNote.hidden = state.inspectionPenalty !== "+2";
-        dom.inspectionNote.textContent = "观察 +2 已自动计入，最终成绩至少 +2。";
+        dom.inspectionNote.textContent = "观察 +2 已自动计入。只选其他判罚，再选 +2 即合计 +4。";
         dom.timeInput.focus();
     }
 
@@ -280,9 +275,7 @@ export function initCompetition() {
             }
             time = parsed;
         }
-        const finalPenalty = penalty === "DNF"
-            ? "DNF"
-            : (penalty === "+2" || state.inspectionPenalty === "+2" ? "+2" : "");
+        const finalPenalty = competitionPenalty(state.inspectionPenalty, penalty);
         recordAttempt({ time, penalty: finalPenalty });
     }
 
@@ -365,7 +358,7 @@ export function initCompetition() {
         state.holdPhase = "idle";
         state.attempts.push({
             time: Math.max(0, Math.round(Number(attempt.time) || 0)),
-            penalty: attempt.penalty === "+2" || attempt.penalty === "DNF" ? attempt.penalty : "",
+            penalty: attempt.penalty,
         });
         state.phase = "result";
         if (state.attempts.length >= COMPETITION_ATTEMPTS) saveRound();
@@ -420,7 +413,7 @@ export function initCompetition() {
         if (state.phase !== "running") return;
         recordAttempt({
             time: performance.now() - state.runningAt,
-            penalty: state.over ? "+2" : "",
+            penalty: state.inspectionPenalty,
         });
     }
 
@@ -451,7 +444,9 @@ export function initCompetition() {
         }
         if (state.phase !== "inspect") return;
         if (state.holdPhase === "go") {
-            startOnlineTimer();
+            // 松手可能刚好跨过阈值，不能依赖上一次 100ms 轮询。
+            updateInspection();
+            if (state.phase === "inspect") startOnlineTimer();
             return;
         }
         state.holdPhase = "idle";
@@ -619,7 +614,6 @@ export function initCompetition() {
         state.attemptIndex = 0;
         state.pressing = false;
         state.holdPhase = "idle";
-        state.over = false;
         state.inspectionPenalty = "";
         dom.run.hidden = true;
         dom.finished.hidden = true;

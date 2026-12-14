@@ -1141,3 +1141,43 @@
   `symmetryCornerPdb.js`、`symmetryCornerShards.js`、`worker.js`、`solver.html`、
   `tools/benchmark-333-frontier-prefetch.mjs`、`tests/solver-joint-pdb-shards.test.mjs`、
   `tests/solver-symmetry-shards.test.mjs`、`docs/superpowers/data/2026-12-13-frontier-prefetch/`。
+
+## 2026-12-14 数据资产复用闸门（方案，未实现）
+
+- 状态：已确认方向，暂不实现（用户要求只留方案）。
+- 背景：现有守卫覆盖「文件没人引用」（`tests/module-references.test.mjs`、`knip`）、
+  「快照过期」（`tests/arch-map-drift.test.mjs`）、「某个具体台账对不上」
+  （`tests/data-ledger-drift.test.mjs` 只管 444 池与 `data/lsll.js`）。这些都不拦
+  「同一个东西又生成了一遍」：新增数据文件只要被入口引用、或新模块只要进了架构
+  快照，现有守卫全部放行。本轮求解器工作已经出现过多张投影表、多套分片清单、
+  多个池，后续再加项目时同一风险会重复出现。
+- 决定：补三层，按成本从低到高，落地顺序 1 → 3 → 2。
+  1. 数据资产台账 `docs/ai/data-assets.json`：逐条登记贵重产物，字段为
+     `path`（可含 glob）、`purpose`、`generator`（`tools/*.mjs`）、`buildCost`、
+     `consumers`（运行期读它的 `src/` 模块）、`size`、`sha256`、`reusable`、
+     `note`（「为什么不能再造一份 / 该复用哪个入口」）。目录级产物（如
+     `data/lsll-one-step/*.js`、分片目录）记一条 glob，不逐文件写。
+     守卫 `tests/data-asset-guard.test.mjs` 校验四个方向：
+     `data/` 下每个文件或目录被台账覆盖（否则进 `unmanaged` 白名单并写原因）；
+     登记的 `path` / `generator` / `consumers` 必须真实存在；任意两条登记
+     `sha256` 相同即失败（这就是「换个名字又生成一遍」）；二进制或超过约
+     256 KB 的产物必须带 manifest、SHA-256 与生成器。
+  2. 能力索引 `docs/ai/capabilities.json`：能力 → 唯一实现模块[] + 依赖数据[]，
+     外加「为什么不能改已有实现」。守卫要求 `src/` 每个模块至少被一条能力认领
+     （否则进 `module-allowlist.json` 写原因），每条能力至少一个模块；同时检查
+     `src/` 内 `export function` / `export const` 重名（显式登记的别名除外）。
+     这一层成本最高：现有 100+ 模块需要先补一轮认领条目，首轮必然暴露存量问题，
+     所以排在最后。
+  3. 复用检索入口 `tools/find-reuse.mjs <关键词>`：同时查台账的 `path` / `purpose`
+     / `generator`、`data/arch-map.js` 的模块与导出名、`src/` 注释，输出候选与
+     建议入口。守卫只能事后报错，AI 真正需要的是动手前查得到。配套在
+     `AGENTS.md` 默认流程里加一句硬规则：新增数据文件 / 大表 / 公式库前必须先跑
+     一次复用检索，提交信息写明检索结果；确认不能复用才新建，并把理由写进本文件。
+- 不做：全局 ignore 掩盖、自写 ESLint 规则判重、要求每条台账手写完整元数据
+  （会漂移；应由生成脚本从现有 manifest 推导 `assets.json` 初稿，再补人工字段）。
+- 影响：方案阶段不改变任何代码与守卫；落地时第一批改动为
+  `docs/ai/data-assets.json`、`tests/data-asset-guard.test.mjs`、`docs/ai/guards.md`
+  一行登记、`docs/ai/README.md` 表格一行、`AGENTS.md` 流程规则一句。
+- 相关文件：`docs/ai/guards.md`、`docs/ai/module-allowlist.json`、
+  `tests/module-references.test.mjs`、`tests/arch-map-drift.test.mjs`、
+  `tests/data-ledger-drift.test.mjs`、`tools/build-arch-map.mjs`、`AGENTS.md`。

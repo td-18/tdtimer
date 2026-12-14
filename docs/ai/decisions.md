@@ -1144,8 +1144,10 @@
 
 ## 2026-12-14 数据资产复用闸门（方案，未实现）
 
-- 状态：第 1、3 层已实现（2026-12-14，`docs/ai/data-assets.json` +
-  `tests/data-asset-guard.test.mjs` + `tools/find-reuse.mjs`）；第 2 层只留方案。
+- 状态：三层均已实现（2026-12-14）：`docs/ai/data-assets.json` +
+  `tests/data-asset-guard.test.mjs`、`docs/ai/capabilities.json` +
+  `docs/ai/capability-allowlist.json` + `tests/capability-index-guard.test.mjs`、
+  `tools/find-reuse.mjs`。
 - 背景：现有守卫覆盖「文件没人引用」（`tests/module-references.test.mjs`、`knip`）、
   「快照过期」（`tests/arch-map-drift.test.mjs`）、「某个具体台账对不上」
   （`tests/data-ledger-drift.test.mjs` 只管 444 池与 `data/lsll.js`）。这些都不拦
@@ -1168,25 +1170,35 @@
      测试不重算 230 MiB。
      首批登记的领域：`scramble-engine`、`formula-library`、`bld-comm-formulas`、
      `zbll-code-table`、`optimal-lower-bounds`、`arch-map-snapshot`。
-  2. 能力索引 `docs/ai/capabilities.json`：能力 → 唯一实现模块[] + 依赖数据[]，
-     外加「为什么不能改已有实现」。守卫要求 `src/` 每个模块至少被一条能力认领
-     （否则进 `module-allowlist.json` 写原因），每条能力至少一个模块；同时检查
-     `src/` 内 `export function` / `export const` 重名（显式登记的别名除外）。
-     这一层成本最高：现有 100+ 模块需要先补一轮认领条目，首轮必然暴露存量问题，
-     所以排在最后。
+  2. 能力索引 `docs/ai/capabilities.json`：把 127 个 `src/` 模块划进 11 个能力
+     （计时与成绩、模拟比赛、打乱引擎、公式与训练、魔方视图、盲拧、ZB 编码、
+     求解器、最优搜索与下界、蓝牙、页面装配与架构页）。每个能力写 `title` /
+     `summary` / `modules`（可 glob）/ `dataDomains`（引用数据资产领域）/
+     `singleSource` / `reuseWhen` / `doNotRebuild`。守卫
+     `tests/capability-index-guard.test.mjs` 要求每个模块被**恰好一个**能力认领
+     （未归属须进 `capability-allowlist.json` 写原因），数据领域必须被能力引用，
+     模块数超过 3 的能力必须写单一来源。
+     同名导出也只放行存量：本地定义的导出名重复时必须命中
+     `capability-allowlist.json` 的规则（导入后再导出的转发不计入），规则失效
+     也会失败。现有 31 组同名导出收敛成 6 条规则：26 个按项目保留的块模型 API
+     （范围 `src/scramble/wca/puzzles/**`）加 `encodeCube`、`invertAlg`、
+     `FACE_ORDER`、`createSolvedState`、`SOLVED_FACELETS` 五组跨模块同名。
   3. 复用检索入口 `tools/find-reuse.mjs <关键词>`（`npm run reuse -- <关键词>`）：
-     同时查台账的 `title` / `keywords` / `summary` / `entry` / `variants`、
-     `data/arch-map.js` 的模块路径与分组职责、以及 `src/` 文件内容，输出命中的
-     领域（含 `reuseWhen` / `doNotRebuild` / 具体产物）与现有模块，支持 `--limit`、
-     `--json`、`--list`。守卫只能事后报错，AI 真正需要的是动手前查得到。
-     `AGENTS.md` 默认流程已加硬规则：新增数据文件 / 大表 / 公式库或疑似重复实现前
-     必须先跑一次复用检索，提交信息写明检索结果；确认不能复用才新建。
+      先查 `capabilities.json` 的能力（归属模块、单一来源、复用场景、关联数据领域），
+      再查 `data-assets.json` 领域（`entry` / `variants` / `reuseWhen` /
+      `doNotRebuild`），最后给 `data/arch-map.js` 的模块与 `src/` 内容命中；
+      支持 `--limit`、`--json`、`--list`。守卫只能事后报错，AI 真正需要的是动手前
+      查得到。`AGENTS.md` 默认流程已加硬规则：新增数据文件 / 大表 / 公式库 / 新模块
+      或疑似重复实现前必须先跑一次复用检索，提交信息写明检索结果；确认不能复用才新建。
 - 不做：全局 ignore 掩盖、自写 ESLint 规则判重、要求每条台账手写完整元数据
   （会漂移；应由生成脚本从现有 manifest 推导 `assets.json` 初稿，再补人工字段）。
-- 影响：第 1 层已落地，不改变任何运行时行为与既有数据；只新增一张台账、一个守卫
-  与两行文档登记。守卫失败信息会直接指向「补哪个领域的 variant」或「哪两份指纹重复」。
-  第 2 层（能力索引）仍未实现。
+- 影响：三层都不改变运行时行为与既有数据。第 1 层新增数据领域台账与覆盖守卫；
+  第 2 层把 127 个模块划进 11 个能力，31 组存量同名导出登记为 6 条规则；
+  第 3 层给 AI 一个动手前的检索入口。守卫失败信息会直接指向「补哪个领域 variant」
+  「哪两份指纹重复」「哪个模块没认领能力」「哪条豁免规则过期」。
 - 相关文件：`docs/ai/data-assets.json`、`tests/data-asset-guard.test.mjs`、
-  `tools/find-reuse.mjs`、`AGENTS.md`、`docs/ai/guards.md`、`docs/ai/README.md`、
+  `docs/ai/capabilities.json`、`docs/ai/capability-allowlist.json`、
+  `tests/capability-index-guard.test.mjs`、`tools/find-reuse.mjs`、`AGENTS.md`、
+  `docs/ai/architecture.md`、`docs/ai/guards.md`、`docs/ai/README.md`、
   `tests/data-ledger-drift.test.mjs`、`tests/arch-map-drift.test.mjs`、
   `tools/build-arch-map.mjs`。

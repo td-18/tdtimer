@@ -41,8 +41,9 @@
 新增数据文件 / 大表 / 公式库，或看起来像「再实现一个」的模块之前，先跑
 `node tools/find-reuse.mjs <关键词>`（`--list` 看全部领域）。命中就先改现有实现或
 产物；确认不能复用时才新建，并在提交信息里写明检索关键词与结论。数据类改动同步
-登记 `docs/ai/data-assets.json` 的领域 / variants，否则
-`tests/data-asset-guard.test.mjs` 会失败。
+登记 `docs/ai/data-assets.json` 的领域 / variants；新增 `src/` 模块同步在
+`docs/ai/capabilities.json` 认领能力。否则 `tests/data-asset-guard.test.mjs` 或
+`tests/capability-index-guard.test.mjs` 会失败。
 
 验证要求：
 

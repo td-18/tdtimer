@@ -16,6 +16,8 @@
 | `pages.md` | 页面登记表，与根目录 HTML 的 `<title>` 双向校验 |
 | `module-allowlist.json` | 从入口不可达、但由测试 / 工具使用或保留的模块，每条带原因 |
 | `data-assets.json` | 数据资产按领域（打乱引擎、公式表、下界表等）登记；新增数据前先查这里，再进 variants 看具体产物 |
+| `capabilities.json` | 能力索引：每个 `src/` 模块归属哪个能力、单一来源在哪、复用与不要重造什么 |
+| `capability-allowlist.json` | 能力索引的存量豁免：未归属模块与已存在的同名导出，每条带原因，过期会被守卫要求删除 |
 | `preferences.md` | 已迁移到资料库，仅保留入口 |
 | `workflow.md` | 已迁移到资料库，仅保留入口 |
 

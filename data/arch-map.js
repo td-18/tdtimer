@@ -5,8 +5,8 @@ export const ARCH_MAP_DATA = {
     "generated": "2026-12-14",
     "srcCount": 127,
     "srcLoc": 25744,
-    "testCount": 77,
-    "guardCount": 20,
+    "testCount": 78,
+    "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {

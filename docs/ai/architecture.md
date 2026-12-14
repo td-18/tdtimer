@@ -17,6 +17,11 @@
   由根目录 `knip-entry.mjs` 镜像各 `.html` 的 script 与内联 import，
   改页面入口时同步更新；有意保留但暂无生产调用方的公共 API 在
   `knip-public-api.mjs` 登记，避免全局 ignore。
+- 能力索引：`docs/ai/capabilities.json` 把 `src/` 模块划进 11 个能力，每个模块
+  必须归属恰好一个能力，并写清单一来源、复用场景与不要重造的东西；存量同名
+  导出在 `docs/ai/capability-allowlist.json` 按规则登记。新增模块前先跑
+  `node tools/find-reuse.mjs <关键词>` 查能力与数据领域，守卫与流程见
+  `tests/capability-index-guard.test.mjs`、`docs/ai/guards.md`。
 
 ## 目录与模块
 
@@ -115,7 +120,7 @@ src/
 tests/                node:test 纯逻辑测试
 tools/                本地静态服务器、数据抓取、浏览器冒烟页
   build-arch-map.mjs    生成 data/arch-map.js 架构导图快照
-  find-reuse.mjs        按关键词检索数据资产领域与现有模块，新增前先跑
+  find-reuse.mjs        按关键词检索能力索引、数据资产领域与现有模块，新增前先跑
 docs/                 项目文档与 AI 文档库
 ```
 

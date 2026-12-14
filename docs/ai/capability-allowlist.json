@@ -1,0 +1,63 @@
+{
+  "description": "能力索引的存量豁免表。unclaimedModules 登记暂时不归属任何能力的 src 模块（必须写原因）；allowedDuplicateExports 登记已经存在的同名导出，只豁免存量，新增同名导出必须先在 docs/ai/capabilities.json 里说明归属，或在这里补规则。每条规则都必须在当前代码里仍然命中，否则 tests/capability-index-guard.test.mjs 会要求删除。",
+  "unclaimedModules": [],
+  "allowedDuplicateExports": [
+    {
+      "names": [
+        "applyMoves",
+        "invertMoves",
+        "applyMove",
+        "movesToString",
+        "stringToMoves",
+        "getTables",
+        "MOVE_VARIANTS",
+        "MOVE_NAMES",
+        "invertMove",
+        "solvedState",
+        "isSolvedState",
+        "FACE_NAMES",
+        "isSolvedCube",
+        "simplifyMoves",
+        "isSolved",
+        "randomCube",
+        "solveCube",
+        "verifyScramble",
+        "MIN_MOVES",
+        "STATE_COUNT",
+        "applyScramble",
+        "getMove",
+        "encodeState",
+        "decodeState",
+        "buildMoveTables",
+        "nextStateFromTables"
+      ],
+      "files": ["src/scramble/wca/puzzles/**"],
+      "reason": "各项目块模型按项目独立实现，同名 API 的状态表示不同（见 decisions 2026-12-11「重复实现归一」的保留项），不合并"
+    },
+    {
+      "names": ["encodeCube"],
+      "files": ["src/scramble/wca/puzzles/222/cubie.js", "src/solver/bidirectional.js"],
+      "reason": "二阶段求解的块编码与双向 BFS 的编码，状态模型不同，不能共用"
+    },
+    {
+      "names": ["invertAlg"],
+      "files": ["src/algInverse.js", "src/scramble/wca/notation.js"],
+      "reason": "公式记号域与打乱记号域不同，2026-12-11 决策明确暂不合并"
+    },
+    {
+      "names": ["FACE_ORDER"],
+      "files": ["src/bld/letterScheme.js", "src/solver/moveset.js"],
+      "reason": "盲拧编码的面序与求解器动作集的面序用途不同，各自定义"
+    },
+    {
+      "names": ["createSolvedState"],
+      "files": ["src/bld/letterScheme.js", "src/scramble/wca/puzzles/444/verify.js"],
+      "reason": "盲拧贴纸模型与四阶核验模型的初始状态结构不同"
+    },
+    {
+      "names": ["SOLVED_FACELETS"],
+      "files": ["src/cubeThumb.js", "src/hardware/protocols/gan.js"],
+      "reason": "视图层贴纸串与协议层面片串各自冻结一份，避免视图依赖蓝牙协议层"
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "description": "能力索引：每个 src 模块必须归属恰好一个能力，回答「这块功能归谁、单一来源在哪、要改先看哪」。新增模块前先看这里；找不到归属就先在现有能力里加模块，不要为同一能力另起一套实现。校验见 tests/capability-index-guard.test.mjs，存量同名导出见 docs/ai/capability-allowlist.json。",
+  "howToUse": [
+    "1. 按需求看 capabilities[].title / summary，找到能力。",
+    "2. 确认要改的是哪个模块；singleSource 写的是这条能力里唯一允许的规则 / 数据入口。",
+    "3. 现有能力都不能覆盖时才新建模块，并在这里认领；为同一能力再写一套实现需要先改本表并说明理由。",
+    "4. 数据产物不在本表登记，见 docs/ai/data-assets.json 的领域。"
+  ],
+  "capabilities": [
+    {
+      "id": "timer-records",
+      "title": "计时与成绩",
+      "summary": "计时状态机、观察罚时、成绩存取与 WCA 统计；localStorage 只经 safeLS，随机数与洗牌在 state.js。",
+      "modules": [
+        "src/timer-entry.js",
+        "src/timer.js",
+        "src/records.js",
+        "src/stats.js",
+        "src/storage.js",
+        "src/state.js",
+        "src/ui.js"
+      ],
+      "dataDomains": [],
+      "singleSource": "时间规则（+2 / DNF / mo3 / aoN / 长按与观察阈值）只在 src/stats.js；localStorage 只经 src/storage.js 的 safeLS；随机数与洗牌在 src/state.js。",
+      "reuseWhen": "新增计时模式、判罚或成绩视图时，复用 timer.js 状态机与 records.js；统计只调 stats.js。",
+      "doNotRebuild": "不要再写第二套 +2 / DNF 判定、平均算法或 localStorage 封装；不要复制 state.js 的随机数。"
+    },
+    {
+      "id": "competition",
+      "title": "模拟比赛",
+      "summary": "三阶 5 次平均的赛制状态机、线下 / 线上计时与独立历史；不写普通成绩键。",
+      "modules": [
+        "src/competition-entry.js",
+        "src/competition.js",
+        "src/competitionModel.js",
+        "src/competitionScramble.js"
+      ],
+      "dataDomains": [],
+      "singleSource": "比赛时间解析、WCA ao5 与历史归一化只在 src/competitionModel.js；线上计时状态机在 competition.js，独立于计时页全局计时器。",
+      "reuseWhen": "改赛制、罚时显示或成绩卡时先改 competitionModel.js 的纯逻辑，UI 只消费结果。",
+      "doNotRebuild": "不要把比赛逻辑并回 timer.js，也不要在计时页加比赛模式分支。"
+    },
+    {
+      "id": "scramble-engine",
+      "title": "打乱引擎",
+      "summary": "WCA 各项目本地随机状态打乱、worker 协议、按需 provider 与 cubing.js 降级；四阶额外有离线池。",
+      "modules": [
+        "src/scramble.js",
+        "src/loadGuard.js",
+        "src/scramble/wca/**"
+      ],
+      "dataDomains": ["scramble-engine"],
+      "singleSource": "统一入口 src/scramble/wca/index.js；每个项目一个 provider（src/scramble/wca/puzzles/<项目>/）；worker 协议与请求序号只在 src/scramble/wca/；随机数与洗牌共用 src/state.js 与 src/scramble/wca/rng.js。",
+      "reuseWhen": "新项目加打乱时先加 provider，复用现有协议、超时与降级链路；只有 provider 结构本身不适用才动引擎层。",
+      "doNotRebuild": "不要另起打乱 worker 协议、请求序号、随机数或离线池格式；不要为单个项目复制整套引擎。"
+    },
+    {
+      "id": "formula-training",
+      "title": "公式与训练",
+      "summary": "公式库浏览、分类元数据、公式求逆与各类训练出题；数据统一挂 window.FormulaDB / window.LSLLDB。",
+      "modules": [
+        "src/formula-entry.js",
+        "src/formula.js",
+        "src/formulaSets.js",
+        "src/formulaFamilies.js",
+        "src/algNotation.js",
+        "src/algInverse.js",
+        "src/lsllLoader.js",
+        "src/training-entry.js",
+        "src/training.js",
+        "src/sixStickerTraining.js",
+        "src/cornerRecognitionTraining.js",
+        "src/dualZbllTraining.js"
+      ],
+      "dataDomains": ["formula-library"],
+      "singleSource": "公式数据只在 window.FormulaDB / window.LSLLDB；分类与家族规则在 formulaSets.js / formulaFamilies.js；公式求逆在 algInverse.js。",
+      "reuseWhen": "加公式、分组或训练模式时先确认能否并进现有 FormulaDB / LSLLDB 分类；出题复用公式求逆。",
+      "doNotRebuild": "不要为单个页面或训练模式复制公式数据、分类规则或求逆实现。"
+    },
+    {
+      "id": "cube-views",
+      "title": "魔方视图",
+      "summary": "平面展开图、缩略图、SQ1 自绘与 cubing.js 3D 加载降级。",
+      "modules": [
+        "src/cubeThumb.js",
+        "src/flatCubeView.js",
+        "src/twistyView.js",
+        "src/sq1Thumb.js",
+        "src/puzzleIcons.js"
+      ],
+      "dataDomains": [],
+      "singleSource": "3D 统一走 twistyView.js（cubing.js + 5 秒超时降级平面图）；平面绘制在 cubeThumb.js / flatCubeView.js；SQ1 缩略图在 sq1Thumb.js。",
+      "reuseWhen": "需要展示魔方状态时先用现有视图组件，按项目选择平面 / 3D / 自绘。",
+      "doNotRebuild": "不要在页面里直接加载 cubing.js 或另写一套贴纸模拟 / 缩略图渲染。"
+    },
+    {
+      "id": "bld",
+      "title": "盲拧",
+      "summary": "彳亍编码位表、循环编码、编码练习与三循环公式查询。",
+      "modules": ["src/bld-entry.js", "src/bld/**"],
+      "dataDomains": ["bld-comm-formulas"],
+      "singleSource": "位置字母表与循环编码只在 src/bld/letterScheme.js；三循环公式转换与查询在 src/bld/commFormulas.js；基础公式在 src/bld/formulas.js。",
+      "reuseWhen": "改编码或加公式时复用 letterScheme 与 commFormulas，不要另算一套缓冲 / 字母表。",
+      "doNotRebuild": "不要重新抓 CubeRoot 或另存换算后的三循环表。"
+    },
+    {
+      "id": "zbll-code",
+      "title": "ZB 编码",
+      "summary": "ZBLL 状态读取、类 / 角码 / 棱码、归一化与编码表页面。",
+      "modules": ["src/zbll/**"],
+      "dataDomains": ["zbll-code-table"],
+      "singleSource": "状态读取、编码与归一化只在 src/zbll/code.js。",
+      "reuseWhen": "需要 ZBLL 编码时复用 code.js 与现有编码表；新口径先确认是不是分类别名。",
+      "doNotRebuild": "不要为训练或详情页另写归一化或编码表。"
+    },
+    {
+      "id": "solver",
+      "title": "求解器",
+      "summary": "候选生成、任意 A→B 完整解与 DR；完整解复用 333 二阶段求解器。",
+      "modules": [
+        "src/solver/index.js",
+        "src/solver/bidirectional.js",
+        "src/solver/complete.js",
+        "src/solver/dr.js",
+        "src/solver/capacity.js",
+        "src/solver/moveset.js",
+        "src/solver/filter.js",
+        "src/solver/cases.js",
+        "src/solver/llcases.js",
+        "src/solver/selftest.js"
+      ],
+      "dataDomains": [],
+      "singleSource": "三个入口职责分离：generateCandidates（族内限长）/ solveBetween（任意完整解）/ solveToDR（到 G1）；动作集与化简在 moveset.js。",
+      "reuseWhen": "新需求先判断属于哪一类产出，复用对应入口；搜索结果统一用块模型复核。",
+      "doNotRebuild": "不要把候选生成、完整解与 DR 合成一个 API，也不要另写动作化简。"
+    },
+    {
+      "id": "solver-optimal",
+      "title": "最优搜索与下界",
+      "summary": "HTM 最优搜索、下界层聚合、分片读取与实验表（参考三表 / 联合表 / 对称角表 / 原生 Opt）。",
+      "modules": ["src/solver/optimal/**"],
+      "dataDomains": ["optimal-lower-bounds"],
+      "singleSource": "下界统一经 layeredBound 取 max；分片读取与校验统一在 shardedTable.js；搜索与预算在 search.js / searchBudget.js。",
+      "reuseWhen": "需要更强剪枝时先看现有层的坐标与 manifest；新表必须接进 layeredBound 并复用分片契约。",
+      "doNotRebuild": "不要重新生成已验证的表，也不要另写一套分片读取器、哈希校验或预算预测。"
+    },
+    {
+      "id": "bluetooth",
+      "title": "蓝牙硬件",
+      "summary": "Web Bluetooth 连接、设备画像识别、GAN 计时器 / 魔方解码与计时联动。",
+      "modules": ["src/hardware/**"],
+      "dataDomains": [],
+      "singleSource": "连接流程在 session.js；设备识别在 registry.js；解码分层 transport → profiles → codec → protocols；回放走 replay.js。",
+      "reuseWhen": "接入新设备时先加 profile / protocol，复用 transport 与 codec；解码保持纯函数。",
+      "doNotRebuild": "不要绕过 transport 直接调 navigator.bluetooth，也不要把解码逻辑写进 UI。"
+    },
+    {
+      "id": "pages-shell",
+      "title": "页面装配与架构页",
+      "summary": "页面入口装配、旧入口兼容转发，以及「架构与依赖」页的快照渲染。",
+      "modules": ["src/main.js", "src/archMap.js"],
+      "dataDomains": ["arch-map-snapshot"],
+      "singleSource": "页面入口只做装配，业务逻辑放对应能力模块；旧入口 src/main.js 只转发 timer-entry；架构页只读 data/arch-map.js 快照。",
+      "reuseWhen": "新增页面时新建 entry 装配文件并引用现有能力模块，不要复制业务逻辑。",
+      "doNotRebuild": "不要在入口文件里写状态机或统计，也不要手写第二份依赖清单。"
+    }
+  ]
+}

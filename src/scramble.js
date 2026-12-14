@@ -218,6 +218,7 @@ async function prefetch() {
 
 export async function genScr() {
     const token = ++genToken;
+    state.scramble = "";
 
     const puzzle = state.puzzle;
     const puzzleKey = puzzle.puzzle || puzzle.key;

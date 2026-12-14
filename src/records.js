@@ -12,43 +12,84 @@ export function recordsKey() {
 }
 
 export function loadRecords() {
-    return safeLS.get(recordsKey());
+    const key = recordsKey();
+    return (pending.get(key) || []).concat(safeLS.get(key));
 }
 
 function isHistVisible() {
     return document.getElementById("historyPanel").style.display === "flex";
 }
 
-export function addRecord(time, scramble, penalty) {
-    const r = loadRecords();
-    r.unshift({ time, scramble, penalty, date: new Date().toLocaleString() });
-    safeLS.set(recordsKey(), r);
-    renderStats(r);
+const pending = new Map();
+
+function flushRecords(key) {
+    const queue = pending.get(key);
+    if (!queue) return;
+    const saved = safeLS.get(key, null);
+    const records = saved && queue.concat(saved);
+    if (!records || !safeLS.set(key, records)) return;
+    pending.delete(key);
+    if (key !== recordsKey()) return;
     if (isHistVisible()) renderHist();
+    else renderStats(records);
+}
+
+function updateRetry() {
+    let retry = document.getElementById("retryRecords");
+    if (!pending.size) {
+        retry?.remove();
+        return;
+    }
+    if (!retry) {
+        retry = document.createElement("button");
+        retry.id = "retryRecords";
+        retry.style.cssText = "position:fixed;bottom:12px;left:5%;width:90%;z-index:9999";
+        retry.onclick = () => {
+            for (const key of pending.keys()) flushRecords(key);
+            updateRetry();
+        };
+        document.body.append(retry);
+    }
+    const count = Array.from(pending.values()).reduce((n, rows) => n + rows.length, 0);
+    retry.textContent = `${count} 条成绩未保存，离开页面会丢失。检查存储后点击重试`;
+}
+
+export function addRecord(time, scramble, penalty, key = recordsKey()) {
+    if (!pending.has(key)) pending.set(key, []);
+    pending.get(key).unshift({ time, scramble, penalty, date: new Date().toLocaleString() });
+    flushRecords(key);
+    updateRetry();
+    if (key === recordsKey() && pending.has(key)) {
+        if (isHistVisible()) renderHist();
+        else renderStats(loadRecords());
+    }
 }
 
 export function setPenalty(index, penalty) {
-    const r = loadRecords();
-    if (!r[index]) return;
+    const r = safeLS.get(recordsKey(), null);
+    index -= pending.get(recordsKey())?.length || 0;
+    if (!r?.[index]) return alert("无法修改，请先重试保存。");
     r[index].penalty = penalty;
-    safeLS.set(recordsKey(), r);
-    renderStats(r);
+    if (!safeLS.set(recordsKey(), r)) return alert("判罚未保存，请检查浏览器存储。");
     renderHist();
 }
 
 export function deleteRecord(index) {
-    const r = loadRecords();
+    const r = safeLS.get(recordsKey(), null);
+    index -= pending.get(recordsKey())?.length || 0;
+    if (!r?.[index]) return alert("无法删除，请先重试保存。");
     r.splice(index, 1);
+    if (!safeLS.set(recordsKey(), r)) return alert("删除失败，请检查浏览器存储。");
     activeHistoryIdx = null;
-    safeLS.set(recordsKey(), r);
-    renderStats(r);
     renderHist();
 }
 
 export function clearRecords() {
-    safeLS.remove(recordsKey());
+    const key = recordsKey();
+    if (!safeLS.remove(key)) return alert("清空失败，请检查浏览器存储。");
+    pending.delete(key);
+    updateRetry();
     activeHistoryIdx = null;
-    renderStats([]);
     renderHist();
 }
 
@@ -59,6 +100,7 @@ export function renderHist() {
     const box = document.getElementById("historyList");
     while (box.firstChild) box.removeChild(box.firstChild);
 
+    const unsavedCount = (pending.get(recordsKey()) || []).length;
     r.forEach((x, i) => {
         const row = document.createElement("div");
         row.className = "history-item";
@@ -98,7 +140,7 @@ export function renderHist() {
 
         const date = document.createElement("span");
         date.className = "date-text";
-        date.textContent = x.date;
+        date.textContent = i < unsavedCount ? `未保存 · ${x.date}` : x.date;
 
         row.appendChild(left);
         row.appendChild(date);

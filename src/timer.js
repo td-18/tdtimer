@@ -1,7 +1,7 @@
 // 计时状态机：idle → readyCount(0.48s) → ready → running；支持 15s 观察
 import { isFormControl, state } from "./state.js";
-import { addRecord } from "./records.js";
-import { HOLD_MS, OBSERVE_MS, OBSERVE_DNF_MS } from "./stats.js";
+import { addRecord, recordsKey } from "./records.js";
+import { effectiveTimeMs, HOLD_MS, OBSERVE_MS, OBSERVE_DNF_MS } from "./stats.js";
 
 export function initTimer(options = {}) {
     const onStart = typeof options.onStart === "function" ? options.onStart : null;
@@ -16,7 +16,23 @@ export function initTimer(options = {}) {
     let over = false;
     let pressAt = 0;
     let wasIdle = false;
-    let pressing = false;
+    let pressing = null;
+    let attempt = null;
+    function lockAttempt() {
+        if (attempt) return;
+        const controls = document.querySelectorAll("#newScrambleBtn, #puzzleMainBtn, #btnStartTrain, #btnStopTrain, #btnExitTrain, #observeCheckbox");
+        attempt = { key: recordsKey(), scramble: state.scramble, controls: [...controls].filter(el => !el.disabled) };
+        for (const control of attempt.controls) control.disabled = true;
+        const puzzleList = document.getElementById("puzzleDropdownList");
+        if (puzzleList) puzzleList.dataset.locked = "true";
+    }
+    function unlockAttempt() {
+        if (!attempt) return;
+        for (const control of attempt.controls) control.disabled = false;
+        const puzzleList = document.getElementById("puzzleDropdownList");
+        if (puzzleList) delete puzzleList.dataset.locked;
+        attempt = null;
+    }
 
     function clearTimers() {
         if (raf) { cancelAnimationFrame(raf); raf = null; }
@@ -26,6 +42,8 @@ export function initTimer(options = {}) {
 
     function reset() {
         clearTimers();
+        unlockAttempt();
+        pressing = null;
         tState = "idle";
         over = false;
         tDom.className = "";
@@ -33,6 +51,7 @@ export function initTimer(options = {}) {
     }
 
     function startTimer() {
+        lockAttempt();
         clearTimers();
         startAt = performance.now();
         tState = "running";
@@ -51,12 +70,33 @@ export function initTimer(options = {}) {
             reset();
             return;
         }
-        addRecord(performance.now() - startAt, state.scramble, over ? "+2" : "");
+        const time = performance.now() - startAt;
+        const penalty = over ? "+2" : "";
+        tDom.textContent = (effectiveTimeMs(time, penalty) / 1000).toFixed(2);
+        addRecord(time, attempt.scramble, penalty, attempt.key);
+        unlockAttempt();
         tState = "idle";
         over = false;
         clearTimers();
         tDom.className = "";
         if (onStop) onStop();
+    }
+
+    function updateObservation() {
+        const elapsed = performance.now() - obsAt;
+        if (elapsed >= OBSERVE_DNF_MS) {
+            addRecord(0, attempt.scramble, "DNF", attempt.key);
+            reset();
+            tDom.className = "observe";
+            tDom.textContent = "DNF";
+            if (onStop) onStop();
+            return false;
+        }
+        over = elapsed >= OBSERVE_MS;
+        if (tState === "observe") {
+            tDom.textContent = over ? "+2" : String(Math.ceil((OBSERVE_MS - elapsed) / 1000));
+        }
+        return true;
     }
 
     function startObserve() {
@@ -66,32 +106,17 @@ export function initTimer(options = {}) {
         over = false;
         tDom.className = "observe";
         tDom.textContent = "15";
-        obsTimer = setInterval(() => {
-            const elapsed = performance.now() - obsAt;
-            if (elapsed >= OBSERVE_DNF_MS) {
-                addRecord(0, state.scramble, "DNF");
-                reset();
-                tDom.className = "observe";
-                tDom.textContent = "DNF";
-                if (onStop) onStop();
-                return;
-            }
-            if (elapsed >= OBSERVE_MS) {
-                over = true;
-                tDom.textContent = "+2";
-            } else {
-                tDom.textContent = Math.ceil((OBSERVE_MS - elapsed) / 1000).toString();
-            }
-        }, 100);
+        obsTimer = setInterval(updateObservation, 100);
     }
 
     function press() {
-        clearTimers();
         if (tState === "running") {
             stopTimer();
             return;
         }
+        if (tState === "readyCount" || tState === "ready") return;
         if (tState === "idle" || tState === "observe") {
+            lockAttempt();
             pressAt = performance.now();
             tState = "readyCount";
             tDom.className = "ready";
@@ -111,16 +136,31 @@ export function initTimer(options = {}) {
         readyTimer = null;
 
         if (tState === "ready") {
-            startTimer();
+            if (!obsTimer || updateObservation()) startTimer();
         } else if (tState === "readyCount") {
             if (held < HOLD_MS && wasIdle && state.observe) {
-                reset();
                 startObserve();
+            } else if (obsTimer) {
+                resumeObservation();
             } else {
-                tState = "idle";
-                tDom.className = "";
+                reset();
             }
         }
+    }
+
+    function resumeObservation() {
+        tState = "observe";
+        tDom.className = "observe";
+        if (!updateObservation()) return;
+        if (!obsTimer) obsTimer = setInterval(updateObservation, 100);
+    }
+
+    function cancelPress() {
+        if (pressing === null) return;
+        pressing = null;
+        clearTimeout(readyTimer);
+        if (obsTimer) resumeObservation();
+        else if (tState !== "running") reset();
     }
 
     // 外部设备（蓝牙计时器）控制：只影响状态机，不改键盘 / 触控路径
@@ -146,6 +186,7 @@ export function initTimer(options = {}) {
     function externalCancelReady() {
         if (tState !== "ready" && tState !== "readyCount") return;
         clearTimers();
+        unlockAttempt();
         tState = "idle";
         tDom.className = "";
     }
@@ -181,52 +222,51 @@ export function initTimer(options = {}) {
         return !!(panel && !panel.hidden);
     }
 
-    function down(target) {
-        if (isInteractive(target)) return;
-        pressing = true;
+    function down(source, target) {
+        if (pressing !== null || (source !== "Space" && isInteractive(target)) || (tState === "idle" && !state.scramble)) return;
+        if (document.querySelector("#detailModal.show, #settingsModal.show, #bluetoothModal.show")) return;
+        pressing = source;
         wasIdle = tState === "idle";
         press();
     }
 
-    function up() {
-        if (!pressing) return;
-        pressing = false;
+    function up(source) {
+        if (pressing !== source) return;
+        pressing = null;
         if (tState !== "running") release();
     }
 
-    document.addEventListener("mousedown", (e) => {
-        if (e.button !== 0) return;
-        down(e.target);
+    document.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || !e.isPrimary) return;
+        down(e.pointerId, e.target);
     });
-    document.addEventListener("mouseup", (e) => {
-        if (e.button !== 0) return;
-        up();
+    document.addEventListener("pointerup", (e) => up(e.pointerId));
+    document.addEventListener("pointercancel", (e) => {
+        if (pressing === e.pointerId) cancelPress();
     });
-    document.addEventListener("touchstart", (e) => down(e.target), { passive: true });
-    document.addEventListener("touchend", up);
+    window.addEventListener("blur", cancelPress);
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) cancelPress();
+        else if (obsTimer) updateObservation();
+    });
     document.addEventListener("contextmenu", (e) => {
         if (isInteractive(e.target)) return;
         e.preventDefault();
     });
     document.addEventListener("keydown", (e) => {
         if (e.code !== "Space") return;
+        if (e.defaultPrevented || e.target.closest?.("#retryRecords")) return;
         if (isFormControl(e.target)) return;
         if (isDualPanelOpen()) return;
         e.preventDefault();
         if (e.repeat) return;
-        pressing = true;
-        wasIdle = tState === "idle";
-        press();
+        down("Space", e.target);
     });
     document.addEventListener("keyup", (e) => {
         if (e.code !== "Space") return;
-        if (isFormControl(e.target)) return;
-        if (isDualPanelOpen()) return;
+        if (pressing !== "Space") return;
         e.preventDefault();
-        if (pressing) {
-            pressing = false;
-            if (tState !== "running") release();
-        }
+        up("Space");
     });
 
     return {

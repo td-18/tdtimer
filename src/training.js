@@ -129,6 +129,7 @@ export async function nextTrainingScramble() {
     const mode = state.trainMode;
     if (!mode) return false;
     const pickToken = ++trainingPickToken;
+    state.scramble = "";
     const [puzzleKey, groupName, catName] = mode;
     let categories = getGroupCategories(puzzleKey, groupName).filter(
         (cat) =>

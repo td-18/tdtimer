@@ -4,8 +4,8 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-14",
     "srcCount": 127,
-    "srcLoc": 25744,
-    "testCount": 78,
+    "srcLoc": 25835,
+    "testCount": 79,
     "guardCount": 21,
     "lockDeps": 138
   },
@@ -1841,7 +1841,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/records.js",
-      "size": 5764,
+      "size": 7668,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -1851,7 +1851,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble.js",
-      "size": 9915,
+      "size": 9940,
       "out": [
         "src/state.js",
         "src/scramble/wca/index.js",
@@ -2562,13 +2562,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/stats.js",
-      "size": 2949,
+      "size": 2948,
       "out": [],
       "inDegree": 5
     },
     {
       "file": "src/storage.js",
-      "size": 525,
+      "size": 725,
       "out": [],
       "inDegree": 4
     },
@@ -2588,7 +2588,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer.js",
-      "size": 7408,
+      "size": 9424,
       "out": [
         "src/state.js",
         "src/records.js",
@@ -2613,7 +2613,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training.js",
-      "size": 9949,
+      "size": 9974,
       "out": [
         "src/state.js",
         "src/formulaSets.js",
@@ -2636,7 +2636,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/ui.js",
-      "size": 4626,
+      "size": 4683,
       "out": [
         "src/state.js"
       ],

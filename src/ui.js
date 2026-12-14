@@ -79,6 +79,7 @@ export function initPuzzleDropdown(onChange) {
         opt.dataset.key = puzzle.key;
 
         const select = async () => {
+            if (list.dataset.locked === "true") return;
             close();
             btn.textContent = puzzle.name;
             options.forEach((o) => o.classList.toggle("active", o === opt));
@@ -96,6 +97,7 @@ export function initPuzzleDropdown(onChange) {
         list.appendChild(opt);
         options.push(opt);
     });
+
 
     // 面板居中挂在按钮下方；窄屏靠右时整体推回视口内，避免右缘被裁。
     // 用 margin-left 叠加偏移，不新增 :root 令牌。

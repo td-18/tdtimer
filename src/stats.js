@@ -1,5 +1,5 @@
 // WCA 时间与成绩规则：+2 / DNF、mo3 / aoN、历史最佳，以及计时页与比赛页共用的阈值。
-// 规则：mo3 去掉最好最差取中间；aoN 去掉最好最差取平均。
+// 规则：mo3 三次算术平均；aoN 去掉最好最差取平均。
 // DNF：mo3 有 DNF 即无效；aoN 允许 1 个 DNF（按最差剔除），2 个及以上无效。
 
 // 长按准备时间与观察窗口；计时页和模拟比赛共用同一组阈值。
@@ -25,13 +25,14 @@ export function recTime(r) {
     return value === null ? NaN : value;
 }
 
-// 对一组有效时间（Infinity 表示 DNF）计算去最好最差的平均。
+// Infinity 表示 DNF。
 export function calcWcaAverage(values, n) {
     if (!Array.isArray(values) || values.length < n) return null;
     const sample = values.slice(0, n);
     if (sample.some((value) => value === null || Number.isNaN(value))) return null;
     const dnf = sample.filter((value) => value === Infinity).length;
     if (n === 3 ? dnf > 0 : dnf >= 2) return null;
+    if (n === 3) return (sample[0] + sample[1] + sample[2]) / 3;
     const sorted = sample.slice().sort((a, b) => a - b);
     return sorted.slice(1, -1).reduce((sum, value) => sum + value, 0) / (n - 2);
 }

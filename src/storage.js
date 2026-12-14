@@ -1,21 +1,25 @@
-// localStorage 读写：失败时静默降级，不让页面崩掉
+// 默认读取失败返回空数组；成绩写入前须区分读取失败与空历史。
 export const safeLS = {
-    get(key) {
+    get(key, fallback = []) {
         try {
-            const v = JSON.parse(localStorage.getItem(key));
-            return Array.isArray(v) ? v : [];
+            const raw = localStorage.getItem(key);
+            if (raw === null) return [];
+            const v = JSON.parse(raw);
+            return Array.isArray(v) ? v : fallback;
         } catch (e) {
-            return [];
+            return fallback;
         }
     },
     set(key, value) {
         try {
             localStorage.setItem(key, JSON.stringify(value));
-        } catch (e) {}
+            return true;
+        } catch (e) { return false; }
     },
     remove(key) {
         try {
             localStorage.removeItem(key);
-        } catch (e) {}
+            return true;
+        } catch (e) { return false; }
     },
 };

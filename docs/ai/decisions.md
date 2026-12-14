@@ -1144,14 +1144,16 @@
 
 ## 2026-12-14 Gitee 主仓，GitHub 主要用于部署
 
-- 状态：已采纳
+- 状态：已采纳（同日补充：GitHub 不建开发分支、不擅自合分支）
 - 背景：双远端长期并存，容易在 GitHub 上单独堆积开发提交、与 Gitee 漂移；
   实际使用上改动主要发生在 Gitee，GitHub Pages 负责正式站点，
   Cloudflare Worker `tdtimer-gitee` 从 Gitee 拉备用入口。
+  曾误把 Gitee 功能分支镜像到 GitHub，并提议合入 `main`，不符合部署角色。
 - 决定：
   - Gitee 为开发与合并的主仓库；GitHub 为部署镜像（Pages）。
   - 本地默认跟踪 `gitee/main`；用户确认推送时默认先推 `gitee`，
-    仅在要求部署或明确同步时再推 `github`。
-  - 同步以 Gitee 为准，避免 GitHub 长期独有开发分支成为事实源。
+    开发分支只推 Gitee。
+  - 部署同步仅 `gitee/main` → `github/main`；不在 GitHub 新建 / 镜像开发分支，
+    不做全分支镜像；不擅自把 Gitee 功能分支合进 `main`。
 - 影响：协作入口与架构说明改写仓库角色；不改变 Pages / Worker 的线上 URL。
 - 相关文件：`AGENTS.md`、`docs/ai/architecture.md`、`arch.html`。

@@ -20,10 +20,11 @@
 - GitHub Pages：https://td-18.github.io/tdtimer/
 - Cloudflare Worker 生产服务名：`tdtimer-gitee`（从 Gitee 拉取）
 - 两个 Git 远端名分别为 `gitee`、`github`，默认分支为 `main`。
-- 角色：改动主要在 Gitee 上发生并合入；需要上线 Pages 时，把已合入的
-  `main`（及相关部署所需分支）同步到 GitHub。本地默认跟踪 `gitee/main`。
-- 同步方向：以 Gitee 为准；GitHub 落后时快进 / 推送跟上，不要在 GitHub
-  上单独堆积长期只存在于那边的开发提交。
+- 角色：开发分支与日常合并只在 Gitee；GitHub **只用于部署**——默认只同步已合入
+  的 `main` 到 GitHub 以触发 Pages。本地默认跟踪 `gitee/main`。
+- 禁止擅自：在 GitHub 新建 / 镜像开发分支；把 Gitee 功能分支合进 `main`；
+  把功能分支推到 GitHub。部署同步 = `gitee/main` → `github/main`，
+  不做全分支镜像，也不主动提合并。
 
 ## 本项目硬性约束
 
@@ -37,7 +38,8 @@
 - 不删除第三方许可证与 `THIRD_PARTY_NOTICES.md` 记录。
 - 每次实质改动后自动在本地 `git commit`（只提交本次涉及文件），不 `git push`；
   交付时报提交 hash 与回退方式，推送和回退提交等用户确认。用户确认推送时，
-  默认先推 `gitee`；仅在用户要求部署或明确同步时再推 `github`。
+  默认先推 `gitee`（开发分支只推 Gitee）。用户要求部署时，只把
+  `main` 同步到 `github`，不在 GitHub 建分支。
 - 多文件或较大改动，先列文件清单与影响范围，等确认再动手。
 - 不做与任务无关的批量格式化、重命名或文件搬迁。
 

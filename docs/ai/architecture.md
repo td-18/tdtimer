@@ -3,9 +3,10 @@
 ## 技术栈
 
 - 纯静态站点：入口 HTML + `tokens.css` + `styles.css` + 原生 ES Module，无打包、无构建。
-- 仓库角色：Gitee 主仓（日常开发 / 合并），GitHub 部署镜像。
-- 部署：GitHub Pages（把已合入 Gitee 的 `main` 同步推到 GitHub 后自动构建）；
-  另有 Cloudflare Worker `tdtimer-gitee` 作为备用入口（从 Gitee 拉取）。
+- 仓库角色：Gitee 主仓（开发分支与合并）；GitHub 只部署（默认仅 `main`）。
+- 部署：GitHub Pages（`gitee/main` → `github/main` 后自动构建）；不在 GitHub
+  建开发分支、不做全分支镜像。另有 Cloudflare Worker `tdtimer-gitee` 备用
+  （从 Gitee 拉取）。
 - 外部能力：cubing.js 通过 CDN 提供盲拧随机朝向打乱、部分项目兜底、公式 3D
   和 SQ1 状态计算；
   打乱和 3D 加载均有 5 秒超时，公式 3D 失败时降级为平面图。

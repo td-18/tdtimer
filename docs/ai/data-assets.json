@@ -1,0 +1,172 @@
+{
+  "description": "数据资产按「领域」登记：先看 domains 的 title / summary / reuseWhen 找领域，再进 variants 看具体产物。新增数据前先查本表；能改现有产物解决就不要新建第二份。字段与校验规则见 docs/ai/decisions.md（2026-12-14 数据资产复用闸门）与 tests/data-asset-guard.test.mjs。",
+  "howToUse": [
+    "1. 按需求关键词看 domains[].title / summary / keywords，找到最接近的领域。",
+    "2. 进该领域 variants[]，确认现有产物是否已经覆盖；能改生成脚本或复用入口就不要再造一份。",
+    "3. 领域和 variants 都没有覆盖时才新建产物，并同时补登记：path、purpose、source、generator。",
+    "4. 新增产物后跑 node --test tests/data-asset-guard.test.mjs，覆盖、哈希、重复指纹任一不通过都会直接报错。"
+  ],
+  "unmanaged": [
+    {
+      "path": "data/333-native-opt/**/*.dat",
+      "reason": "体积大且不入库（.gitignore 已忽略），需要实验时按 data/333-native-opt/README.md 本地生成或拷贝；默认克隆不包含这些文件"
+    }
+  ],
+  "domains": [
+    {
+      "id": "scramble-engine",
+      "title": "打乱引擎",
+      "summary": "WCA 各项目的本地随机状态打乱、cubing.js 降级与四阶离线兜底池；按项目拆成 provider，随机数与洗牌等公共能力在 state.js。",
+      "keywords": ["打乱", "scramble", "随机状态", "worker", "四阶", "池", "兜底", "降级"],
+      "entry": ["src/scramble.js", "src/scramble/wca/", "src/scramble/wca/puzzles/444/provider.js"],
+      "reuseWhen": "需要给新项目加打乱、换打乱来源、或补离线兜底时：先在 src/scramble/wca/puzzles/<项目>/ 下加 provider，并复用 src/state.js 的随机数与洗牌；只有 provider 结构本身不适用才动引擎层。",
+      "doNotRebuild": "不要再写第二套打乱调度、请求序号或洗牌；不要为单个项目另建离线池格式，先看现有池的 manifest / 分片契约。",
+      "variants": [
+        {
+          "path": "data/scramble-pools/444/**",
+          "purpose": "四阶 10,000 条故障兜底池（10 个分片 + manifest）",
+          "source": "generated",
+          "generator": "tools/generate-444-pool.mjs",
+          "note": "正常路径不读这个池；求解器失败或超时才用，再失败交 cubing.js。校验见 tools/verify-444-pool.mjs 与 tests/data-ledger-drift.test.mjs。"
+        },
+        {
+          "path": "data/scramble-pools/444-first/**",
+          "purpose": "四阶 200 条首把池的校验台账（运行时实际用内嵌的 first-pool-data.js）",
+          "source": "generated",
+          "generator": "tools/generate-444-first-pool.mjs",
+          "note": "别为「首把」再造一套池；运行时数据在 src/scramble/wca/puzzles/444/first-pool-data.js。"
+        }
+      ]
+    },
+    {
+      "id": "formula-library",
+      "title": "公式表",
+      "summary": "公式库数据：CubeRoot 三阶/二阶、一步 LSLL、LSLL 分类元数据；浏览与训练都读 window.FormulaDB / window.LSLLDB。",
+      "keywords": ["公式", "公式库", "OLL", "PLL", "COLL", "ZBLL", "LSLL", "CubeRoot", "公式表"],
+      "entry": ["src/formula.js", "src/formulaSets.js", "src/lsllLoader.js", "formulas.js"],
+      "reuseWhen": "需要新增或展示公式时，先确认能否并进现有 FormulaDB / LSLLDB 的某个项目或分组；训练与浏览复用同一份数据，不按页面各存一套。",
+      "doNotRebuild": "不要为单个页面或训练模式复制公式数据；不要另建分类元数据，家族与分组规则在 src/formulaFamilies.js / src/formulaSets.js。",
+      "variants": [
+        {
+          "path": "data/cuberoot.js",
+          "purpose": "CubeRoot 三阶 / 二阶公式库，挂到 window.FormulaDB",
+          "source": "generated",
+          "generator": "tools/fetch-cuberoot.ps1",
+          "size": 461733,
+          "sha256": "21b9bd1bcfdcae9321332863246c6480939f5efcabe6fb49fec9c78dd5868eae"
+        },
+        {
+          "path": "data/lsll.js",
+          "purpose": "一步 LSLL 的分类元数据与 window.LSLLDB.families",
+          "source": "generated",
+          "generator": "tools/fetch-lsll-full.mjs",
+          "size": 43128,
+          "sha256": "9667a3b58563a6c68e80f6866ab8a509c33506e2b9bb8aaf2e7b49d6299bb452",
+          "note": "families[] 与 data/lsll-one-step/*.js 的文件集合由 tests/data-ledger-drift.test.mjs 双向校验。"
+        },
+        {
+          "path": "data/lsll-one-step/*.js",
+          "purpose": "一步 LSLL 的 41 个大类文件，按族按需加载",
+          "source": "generated",
+          "generator": "tools/fetch-lsll-full.mjs",
+          "note": "拆分结构直接影响首屏体积，不要合并成单个大文件。"
+        }
+      ]
+    },
+    {
+      "id": "bld-comm-formulas",
+      "title": "盲拧三循环公式库",
+      "summary": "CubeRoot 三盲三循环公式（角 378 / 棱 440），已换算成彳亍编码并并入盲拧页公式查询。",
+      "keywords": ["盲拧", "三循环", "彳亍", "3-style", "comm", "角块", "棱块"],
+      "entry": ["src/bld/commFormulas.js", "src/bld/formulas.js"],
+      "reuseWhen": "需要在盲拧页加公式或按编码出公式时，先复用 commFormulas 的转换与查询；基础公式仍放 src/bld/formulas.js。",
+      "doNotRebuild": "不要重新抓一遍 CubeRoot 或另存一份换算后的公式表；换算与验证在 tools/build-cuberoot-bld.mjs。",
+      "variants": [
+        {
+          "path": "data/cuberoot-bld.js",
+          "purpose": "CubeRoot 三循环公式库（角 378 / 棱 440），带面片模型验证结果",
+          "source": "generated",
+          "generator": "tools/build-cuberoot-bld.mjs",
+          "size": 34042,
+          "sha256": "02e12323d9cc937d2008cce465f5c0f274a7a67db3851986447bedbee68b95ed"
+        }
+      ]
+    },
+    {
+      "id": "zbll-code-table",
+      "title": "ZBLL 编码表",
+      "summary": "ZBLL 状态 → 编码映射，按需以 script 方式加载，供编码页与双面 ZBLL 训练共用。",
+      "keywords": ["ZBLL", "编码", "编码表", "code", "状态"],
+      "entry": ["src/zbll/code.js", "src/zbll/main.js", "src/dualZbllTraining.js"],
+      "reuseWhen": "需要 ZBLL 编码时复用现有表与 src/zbll/code.js 的查询；新编码口径先确认是否只是分类别名。",
+      "doNotRebuild": "不要为训练或详情页各存一份编码表；也不要另写一套状态归一化，复用 src/zbll/code.js。",
+      "variants": [
+        {
+          "path": "data/zbll-codes.js",
+          "purpose": "ZBLL 编码表数据",
+          "source": "generated",
+          "generator": "tools/build-zbll-codes.mjs",
+          "size": 120067,
+          "sha256": "6243afc52704a4837d67419e3a7c429af3f6f910d3a749a78b8eb7dec120ace6"
+        }
+      ]
+    },
+    {
+      "id": "optimal-lower-bounds",
+      "title": "最优求解下界表",
+      "summary": "三阶 HTM 最优搜索的下界投影表：参考三表、cperm×slice 联合表、对称压缩角表、CubeRoot 原生 Opt1 / Opt2；统一经 layeredBound 取 max，读取统一走 shardedTable。",
+      "keywords": ["下界", "PDB", "剪枝", "optimal", "HTM", "最优", "分片", "shard", "联合表", "对称"],
+      "entry": ["src/solver/optimal/layeredBound.js", "src/solver/optimal/shardedTable.js", "src/solver/optimal/worker.js"],
+      "reuseWhen": "需要更强剪枝或新投影表时，先看现有层的坐标与 manifest 能否直接复用；新表必须接进 layeredBound 并走同一套分片 / 校验 / 降级契约。",
+      "doNotRebuild": "不要重新生成已验证的表（六棱轴对称压缩已否定、Opt3+ 体量不进站）；不要另写一套分片读取器或哈希校验。",
+      "variants": [
+        {
+          "path": "data/333-reference-pdb/**",
+          "purpose": "参考口径三表：角排列+朝向 88,179,840 状态，双六棱各 42,577,920 状态",
+          "source": "generated",
+          "generator": "tools/build-333-reference-pdbs.mjs",
+          "note": "分片清单由 tools/build-333-shard-manifests.mjs 生成，不复制数据文件。"
+        },
+        {
+          "path": "data/333-joint-pdb/**",
+          "purpose": "cperm × slice 联合投影表，19,958,400 状态，1 字节/状态",
+          "source": "generated",
+          "generator": "tools/build-333-joint-pdbs.mjs",
+          "note": "shards.json 由 tools/build-333-shard-manifests.mjs --kind 生成。"
+        },
+        {
+          "path": "data/333-symmetry-pdb/**",
+          "purpose": "对称压缩角表：位图 + 4-bit 距离 + 秩前缀",
+          "source": "generated",
+          "generator": "tools/build-333-symmetry-pdb.mjs",
+          "note": "corner.ranks.bin 与 shards.json 由 tools/build-333-symmetry-shards.mjs 生成。"
+        },
+        {
+          "path": "data/333-native-opt/**",
+          "purpose": "CubeRoot cube48opt H48 Opt1 / Opt2 剪枝表的 manifest 与小内存壳（.dat 不入库）",
+          "source": "vendored",
+          "generator": "tools/generate-333-native-opt.mjs",
+          "note": "上游 MIT 生成器，来源与许可登记在 THIRD_PARTY_NOTICES.md；.dat 见 unmanaged。"
+        }
+      ]
+    },
+    {
+      "id": "arch-map-snapshot",
+      "title": "架构与依赖快照",
+      "summary": "「架构与依赖」页的数据快照：模块清单、import 关系与体积，由脚本从 src 推导。",
+      "keywords": ["架构", "依赖", "arch", "快照", "导图"],
+      "entry": ["src/archMap.js", "tools/build-arch-map.mjs"],
+      "reuseWhen": "需要看或展示模块关系时读这份快照，不要手写第二份依赖清单。",
+      "doNotRebuild": "改完 src/ 模块后跑 npm run arch:map 重新生成，不要手改 data/arch-map.js。",
+      "variants": [
+        {
+          "path": "data/arch-map.js",
+          "purpose": "架构与依赖数据快照",
+          "source": "snapshot",
+          "generator": "tools/build-arch-map.mjs",
+          "note": "新鲜度由 tests/arch-map-drift.test.mjs 校验。"
+        }
+      ]
+    }
+  ]
+}

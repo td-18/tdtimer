@@ -28,3 +28,4 @@
 | `tests/puzzle-image-fallback-guard.test.mjs` | 2–7 阶降级图必须反映公式；其它项目或解析失败时有公式就不生成静态图，避免假装完整魔方 |
 | `tests/home-order-guard.test.mjs` | 首页「架构与依赖」必须始终是最后一个板块，板块序号按顺序连续，新增板块只能插在它前面 |
 | `tests/arch-map-drift.test.mjs` | 「架构与依赖」数据快照必须与当前 src 的 import 关系和模块清单一致；新增模块未分组、快照过期都会失败 |
+| `tests/data-asset-guard.test.mjs` | 数据资产按领域登记：`data/` 下每个文件必须被唯一领域覆盖；单文件 size / SHA-256 与台账一致；大文件必须带生成器与 manifest 哈希；两份产物文件名 + 大小指纹相同即失败 |

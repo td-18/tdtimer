@@ -1144,7 +1144,8 @@
 
 ## 2026-12-14 数据资产复用闸门（方案，未实现）
 
-- 状态：已确认方向，暂不实现（用户要求只留方案）。
+- 状态：第 1 层已实现（2026-12-14，`docs/ai/data-assets.json` +
+  `tests/data-asset-guard.test.mjs`）；第 2、3 层只留方案。
 - 背景：现有守卫覆盖「文件没人引用」（`tests/module-references.test.mjs`、`knip`）、
   「快照过期」（`tests/arch-map-drift.test.mjs`）、「某个具体台账对不上」
   （`tests/data-ledger-drift.test.mjs` 只管 444 池与 `data/lsll.js`）。这些都不拦
@@ -1152,16 +1153,21 @@
   快照，现有守卫全部放行。本轮求解器工作已经出现过多张投影表、多套分片清单、
   多个池，后续再加项目时同一风险会重复出现。
 - 决定：补三层，按成本从低到高，落地顺序 1 → 3 → 2。
-  1. 数据资产台账 `docs/ai/data-assets.json`：逐条登记贵重产物，字段为
-     `path`（可含 glob）、`purpose`、`generator`（`tools/*.mjs`）、`buildCost`、
-     `consumers`（运行期读它的 `src/` 模块）、`size`、`sha256`、`reusable`、
-     `note`（「为什么不能再造一份 / 该复用哪个入口」）。目录级产物（如
-     `data/lsll-one-step/*.js`、分片目录）记一条 glob，不逐文件写。
-     守卫 `tests/data-asset-guard.test.mjs` 校验四个方向：
-     `data/` 下每个文件或目录被台账覆盖（否则进 `unmanaged` 白名单并写原因）；
-     登记的 `path` / `generator` / `consumers` 必须真实存在；任意两条登记
-     `sha256` 相同即失败（这就是「换个名字又生成一遍」）；二进制或超过约
-     256 KB 的产物必须带 manifest、SHA-256 与生成器。
+  1. 数据资产台账 `docs/ai/data-assets.json`：**按领域登记，不按文件登记**——领域是
+     「打乱引擎」「公式表」「盲拧三循环公式库」「ZBLL 编码表」「最优求解下界表」
+     「架构与依赖快照」这类大概念，每条领域带 `title`、`summary`、`keywords`、
+     `entry`（该复用的代码入口）、`reuseWhen`、`doNotRebuild`，具体产物放在
+     `variants[]` 里细分（`path` 可含 glob、`purpose`、`source`、`generator`、
+     `size` / `sha256`、`note`）。检索先按领域定位，再落到具体 variant，避免拿
+     文件名找东西却看不出它属于哪套资产。没入库的本地产物（如 Opt1/Opt2 `.dat`）
+     进 `unmanaged` 并写原因。
+     守卫 `tests/data-asset-guard.test.mjs` 校验：`data/` 下每个文件被唯一领域
+     variant 覆盖或进 `unmanaged`；`entry` / `generator` 必须存在；单文件产物的
+     `size` / `sha256` 与磁盘一致；超过 256 KB 必须有生成器；两份产物文件名 + 大小
+     指纹相同即失败（「换个目录又生成一遍」）；大文件用同目录 manifest 记哈希，
+     测试不重算 230 MiB。
+     首批登记的领域：`scramble-engine`、`formula-library`、`bld-comm-formulas`、
+     `zbll-code-table`、`optimal-lower-bounds`、`arch-map-snapshot`。
   2. 能力索引 `docs/ai/capabilities.json`：能力 → 唯一实现模块[] + 依赖数据[]，
      外加「为什么不能改已有实现」。守卫要求 `src/` 每个模块至少被一条能力认领
      （否则进 `module-allowlist.json` 写原因），每条能力至少一个模块；同时检查
@@ -1175,9 +1181,10 @@
      一次复用检索，提交信息写明检索结果；确认不能复用才新建，并把理由写进本文件。
 - 不做：全局 ignore 掩盖、自写 ESLint 规则判重、要求每条台账手写完整元数据
   （会漂移；应由生成脚本从现有 manifest 推导 `assets.json` 初稿，再补人工字段）。
-- 影响：方案阶段不改变任何代码与守卫；落地时第一批改动为
-  `docs/ai/data-assets.json`、`tests/data-asset-guard.test.mjs`、`docs/ai/guards.md`
-  一行登记、`docs/ai/README.md` 表格一行、`AGENTS.md` 流程规则一句。
-- 相关文件：`docs/ai/guards.md`、`docs/ai/module-allowlist.json`、
-  `tests/module-references.test.mjs`、`tests/arch-map-drift.test.mjs`、
-  `tests/data-ledger-drift.test.mjs`、`tools/build-arch-map.mjs`、`AGENTS.md`。
+- 影响：第 1 层已落地，不改变任何运行时行为与既有数据；只新增一张台账、一个守卫
+  与两行文档登记。守卫失败信息会直接指向「补哪个领域的 variant」或「哪两份指纹重复」。
+  第 2、3 层（能力索引、`tools/find-reuse.mjs` 检索入口与 `AGENTS.md` 流程规则）
+  仍未实现。
+- 相关文件：`docs/ai/data-assets.json`、`tests/data-asset-guard.test.mjs`、
+  `docs/ai/guards.md`、`docs/ai/README.md`、`tests/data-ledger-drift.test.mjs`、
+  `tests/arch-map-drift.test.mjs`、`tools/build-arch-map.mjs`。

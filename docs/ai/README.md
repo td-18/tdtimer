@@ -15,6 +15,7 @@
 | `tokens.md` | 设计令牌登记表，与 `tokens.css` 的 `:root` 双向校验；候选缓存见 `token-candidates.json` |
 | `pages.md` | 页面登记表，与根目录 HTML 的 `<title>` 双向校验 |
 | `module-allowlist.json` | 从入口不可达、但由测试 / 工具使用或保留的模块，每条带原因 |
+| `data-assets.json` | 数据资产按领域（打乱引擎、公式表、下界表等）登记；新增数据前先查这里，再进 variants 看具体产物 |
 | `preferences.md` | 已迁移到资料库，仅保留入口 |
 | `workflow.md` | 已迁移到资料库，仅保留入口 |
 

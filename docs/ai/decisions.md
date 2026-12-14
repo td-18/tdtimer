@@ -1141,3 +1141,17 @@
   `symmetryCornerPdb.js`、`symmetryCornerShards.js`、`worker.js`、`solver.html`、
   `tools/benchmark-333-frontier-prefetch.mjs`、`tests/solver-joint-pdb-shards.test.mjs`、
   `tests/solver-symmetry-shards.test.mjs`、`docs/superpowers/data/2026-12-13-frontier-prefetch/`。
+
+## 2026-12-14 Gitee 主仓，GitHub 主要用于部署
+
+- 状态：已采纳
+- 背景：双远端长期并存，容易在 GitHub 上单独堆积开发提交、与 Gitee 漂移；
+  实际使用上改动主要发生在 Gitee，GitHub Pages 负责正式站点，
+  Cloudflare Worker `tdtimer-gitee` 从 Gitee 拉备用入口。
+- 决定：
+  - Gitee 为开发与合并的主仓库；GitHub 为部署镜像（Pages）。
+  - 本地默认跟踪 `gitee/main`；用户确认推送时默认先推 `gitee`，
+    仅在要求部署或明确同步时再推 `github`。
+  - 同步以 Gitee 为准，避免 GitHub 长期独有开发分支成为事实源。
+- 影响：协作入口与架构说明改写仓库角色；不改变 Pages / Worker 的线上 URL。
+- 相关文件：`AGENTS.md`、`docs/ai/architecture.md`、`arch.html`。

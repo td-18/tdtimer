@@ -9,15 +9,21 @@
 ## 一句话
 
 现状是纯静态、无构建的 WCA 魔方计时器（HTML + CSS + 原生 ES Module），
-部署在 GitHub Pages；另有 Cloudflare Worker `tdtimer-gitee` 作为备用入口。
+**Gitee 是主仓库**（日常开发与合并以它为准），GitHub 主要用于部署
+（GitHub Pages）；另有 Cloudflare Worker `tdtimer-gitee` 作为备用入口。
 用户是唯一决策者，AI 每次改完自动本地提交、不自动推送，推送与回退需用户确认。
+
 ## 仓库与线上入口
 
-- Gitee 仓库：https://gitee.com/td-18/tdtimer.git
-- GitHub 仓库：https://github.com/td-18/tdtimer.git
+- Gitee 仓库（主仓）：https://gitee.com/td-18/tdtimer.git
+- GitHub 仓库（部署镜像）：https://github.com/td-18/tdtimer.git
 - GitHub Pages：https://td-18.github.io/tdtimer/
-- Cloudflare Worker 生产服务名：`tdtimer-gitee`
+- Cloudflare Worker 生产服务名：`tdtimer-gitee`（从 Gitee 拉取）
 - 两个 Git 远端名分别为 `gitee`、`github`，默认分支为 `main`。
+- 角色：改动主要在 Gitee 上发生并合入；需要上线 Pages 时，把已合入的
+  `main`（及相关部署所需分支）同步到 GitHub。本地默认跟踪 `gitee/main`。
+- 同步方向：以 Gitee 为准；GitHub 落后时快进 / 推送跟上，不要在 GitHub
+  上单独堆积长期只存在于那边的开发提交。
 
 ## 本项目硬性约束
 
@@ -30,7 +36,8 @@
 - 不删除或弱化 cubing.js CDN 的降级逻辑。
 - 不删除第三方许可证与 `THIRD_PARTY_NOTICES.md` 记录。
 - 每次实质改动后自动在本地 `git commit`（只提交本次涉及文件），不 `git push`；
-  交付时报提交 hash 与回退方式，推送和回退提交等用户确认。
+  交付时报提交 hash 与回退方式，推送和回退提交等用户确认。用户确认推送时，
+  默认先推 `gitee`；仅在用户要求部署或明确同步时再推 `github`。
 - 多文件或较大改动，先列文件清单与影响范围，等确认再动手。
 - 不做与任务无关的批量格式化、重命名或文件搬迁。
 
@@ -95,7 +102,8 @@
 - 通用习惯 / 流程：更新本地 AI 资料库（AI 可直接提交并推送，不要把地址写入本项目）。
 - 项目架构、数据格式、验收路径：更新本仓库的 `docs/ai/`。
 - 面向用户的能力变化：同步 README，但只写主要能力。
-- 项目代码改动自动本地提交、不自动推送；推送和回退提交等用户确认。
+- 项目代码改动自动本地提交、不自动推送；推送和回退提交等用户确认
+  （默认推 Gitee；部署再推 GitHub）。
 
 > 如果本地还存在 `.opencode/agents/tdtimer.md`，它是同一套约定的本地副本；
 > 内容冲突时以 `AGENTS.md`、AI 资料库和 `docs/ai/` 为准。

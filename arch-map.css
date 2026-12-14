@@ -45,7 +45,8 @@ body.arch-page {
 }
 
 .arch-stat {
-    padding: 6px 12px;
+    position: relative;
+    padding: 0;
     border: 1px solid var(--color-border);
     border-radius: 10px;
     background: var(--color-surface);
@@ -53,10 +54,61 @@ body.arch-page {
     color: var(--color-muted);
 }
 
+.arch-stat-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.arch-stat-summary::-webkit-details-marker {
+    display: none;
+}
+
+.arch-stat-summary::after {
+    content: "+";
+    margin-left: 4px;
+    color: var(--color-muted);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.arch-stat[open] .arch-stat-summary::after {
+    content: "−";
+}
+
+.arch-stat-summary:hover {
+    color: var(--color-accent);
+}
+
+.arch-stat-summary:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
 .arch-stat b {
-    margin-right: 4px;
+    margin-right: 0;
     color: var(--color-ink);
     font-size: 15px;
+}
+
+.arch-stat-detail {
+    margin: 0;
+    padding: 0 12px 8px;
+    max-width: 220px;
+    color: var(--color-blue-22);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.arch-stat[open] {
+    border-color: var(--color-blue-19);
+    background: var(--color-blue-01);
 }
 
 .arch-tabs {

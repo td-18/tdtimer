@@ -216,21 +216,30 @@ for (const kind of Object.keys(KIND_LABELS)) {
     legend.appendChild(item);
 }
 
-// 统计
+// 统计：默认只显示笼统标签，点开看说明（说明不带具体文件名）
 const stats = document.getElementById("archStats");
 const statItems = [
-    [DATA.meta.srcCount, "个前端模块"],
-    [(DATA.meta.srcLoc / 1000).toFixed(1) + "k", "行源码"],
-    [DATA.meta.testCount, "个测试文件"],
-    [DATA.meta.guardCount, "个守卫"],
-    ["0", "个运行时 npm 依赖"],
-    [DATA.meta.generated, "更新日期"],
+    [DATA.meta.srcCount, "个前端模块", "计时、训练、公式等能力按模块拆开，页面只加载自己需要的部分。"],
+    [(DATA.meta.srcLoc / 1000).toFixed(1) + "k", "行源码", "前端业务与引擎源码规模，不含第三方 CDN。"],
+    [DATA.meta.testCount, "项自动化测试", "用 Node 内置测试跑纯逻辑与对账，不另装测试框架。"],
+    [DATA.meta.guardCount, "项质量守卫", "自动核对文档、数据归属、能力索引等是否悄悄漂移。"],
+    ["0", "个运行时依赖", "线上页面不装任何 npm 运行时包，无构建步骤，打开即可跑。"],
+    [DATA.meta.generated, "更新日期", "架构快照最近一次从源码生成的日期。"],
 ];
-for (const [value, label] of statItems) {
-    const card = el("div", "arch-stat");
-    card.append(el("b", "", String(value)), el("span", "", label));
+for (const [value, label, detail] of statItems) {
+    const card = el("details", "arch-stat");
+    const summary = el("summary", "arch-stat-summary");
+    summary.append(el("b", "", String(value)), el("span", "", label));
+    card.append(summary, el("p", "arch-stat-detail", detail));
     stats.appendChild(card);
 }
+stats.addEventListener("toggle", (event) => {
+    const opened = event.target;
+    if (!(opened instanceof HTMLDetailsElement) || !opened.open) return;
+    for (const other of stats.querySelectorAll("details.arch-stat")) {
+        if (other !== opened) other.open = false;
+    }
+}, true);
 
 // 搜索
 const search = document.getElementById("archSearch");

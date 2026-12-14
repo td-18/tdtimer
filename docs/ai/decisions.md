@@ -1144,8 +1144,8 @@
 
 ## 2026-12-14 数据资产复用闸门（方案，未实现）
 
-- 状态：第 1 层已实现（2026-12-14，`docs/ai/data-assets.json` +
-  `tests/data-asset-guard.test.mjs`）；第 2、3 层只留方案。
+- 状态：第 1、3 层已实现（2026-12-14，`docs/ai/data-assets.json` +
+  `tests/data-asset-guard.test.mjs` + `tools/find-reuse.mjs`）；第 2 层只留方案。
 - 背景：现有守卫覆盖「文件没人引用」（`tests/module-references.test.mjs`、`knip`）、
   「快照过期」（`tests/arch-map-drift.test.mjs`）、「某个具体台账对不上」
   （`tests/data-ledger-drift.test.mjs` 只管 444 池与 `data/lsll.js`）。这些都不拦
@@ -1174,17 +1174,19 @@
      `src/` 内 `export function` / `export const` 重名（显式登记的别名除外）。
      这一层成本最高：现有 100+ 模块需要先补一轮认领条目，首轮必然暴露存量问题，
      所以排在最后。
-  3. 复用检索入口 `tools/find-reuse.mjs <关键词>`：同时查台账的 `path` / `purpose`
-     / `generator`、`data/arch-map.js` 的模块与导出名、`src/` 注释，输出候选与
-     建议入口。守卫只能事后报错，AI 真正需要的是动手前查得到。配套在
-     `AGENTS.md` 默认流程里加一句硬规则：新增数据文件 / 大表 / 公式库前必须先跑
-     一次复用检索，提交信息写明检索结果；确认不能复用才新建，并把理由写进本文件。
+  3. 复用检索入口 `tools/find-reuse.mjs <关键词>`（`npm run reuse -- <关键词>`）：
+     同时查台账的 `title` / `keywords` / `summary` / `entry` / `variants`、
+     `data/arch-map.js` 的模块路径与分组职责、以及 `src/` 文件内容，输出命中的
+     领域（含 `reuseWhen` / `doNotRebuild` / 具体产物）与现有模块，支持 `--limit`、
+     `--json`、`--list`。守卫只能事后报错，AI 真正需要的是动手前查得到。
+     `AGENTS.md` 默认流程已加硬规则：新增数据文件 / 大表 / 公式库或疑似重复实现前
+     必须先跑一次复用检索，提交信息写明检索结果；确认不能复用才新建。
 - 不做：全局 ignore 掩盖、自写 ESLint 规则判重、要求每条台账手写完整元数据
   （会漂移；应由生成脚本从现有 manifest 推导 `assets.json` 初稿，再补人工字段）。
 - 影响：第 1 层已落地，不改变任何运行时行为与既有数据；只新增一张台账、一个守卫
   与两行文档登记。守卫失败信息会直接指向「补哪个领域的 variant」或「哪两份指纹重复」。
-  第 2、3 层（能力索引、`tools/find-reuse.mjs` 检索入口与 `AGENTS.md` 流程规则）
-  仍未实现。
+  第 2 层（能力索引）仍未实现。
 - 相关文件：`docs/ai/data-assets.json`、`tests/data-asset-guard.test.mjs`、
-  `docs/ai/guards.md`、`docs/ai/README.md`、`tests/data-ledger-drift.test.mjs`、
-  `tests/arch-map-drift.test.mjs`、`tools/build-arch-map.mjs`。
+  `tools/find-reuse.mjs`、`AGENTS.md`、`docs/ai/guards.md`、`docs/ai/README.md`、
+  `tests/data-ledger-drift.test.mjs`、`tests/arch-map-drift.test.mjs`、
+  `tools/build-arch-map.mjs`。

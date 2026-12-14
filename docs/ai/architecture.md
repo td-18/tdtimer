@@ -115,6 +115,7 @@ src/
 tests/                node:test 纯逻辑测试
 tools/                本地静态服务器、数据抓取、浏览器冒烟页
   build-arch-map.mjs    生成 data/arch-map.js 架构导图快照
+  find-reuse.mjs        按关键词检索数据资产领域与现有模块，新增前先跑
 docs/                 项目文档与 AI 文档库
 ```
 
@@ -429,6 +430,10 @@ npm run knip:all
 
 # 重新生成「架构与依赖」数据快照（改完 src 模块后）
 node tools/build-arch-map.mjs
+
+# 新增数据 / 大表 / 公式库或疑似重复实现前，先查现有资产（--list 看全部领域）
+node tools/find-reuse.mjs 打乱
+node tools/find-reuse.mjs 下界 PDB --limit 3
 
 # 对比基础 / 完整角表 / 对称压缩角表（--stats / --probe 3 / --search --runs 5）
 node tools/benchmark-333-corner-symmetry.mjs --stats

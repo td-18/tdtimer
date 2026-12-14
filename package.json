@@ -17,6 +17,7 @@
     "pool:generate-first": "node tools/generate-444-first-pool.mjs",
     "pool:verify": "node tools/verify-444-pool.mjs",
     "pool:bench": "node tools/bench-444-pool.mjs",
+    "reuse": "node tools/find-reuse.mjs",
     "arch:map": "node tools/build-arch-map.mjs"
   },
   "devDependencies": {

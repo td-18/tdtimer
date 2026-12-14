@@ -59,69 +59,119 @@
         </section>
 
         <section class="arch-view" id="arch-view-stack">
+            <p class="arch-stack-hint">点开条目查看说明</p>
             <div class="arch-cards">
                 <div class="arch-card">
                     <h3>前端运行时：HTML + CSS + 原生 ES Module</h3>
-                    <p><b>页面</b>：11 个 HTML（含 <code>solver.html</code>、<code>sq1-preview.html</code> 两个开发工具页），
-                        每个页面一个入口模块，普通链接互相跳转。</p>
-                    <p><b>模块系统</b>：<code>src/</code> 下用原生 <code>import</code> 装配，浏览器直接执行，
-                        不经过打包；页面只加载自己需要的数据与模块。</p>
-                    <p><b>样式</b>：<code>tokens.css</code> 放设计令牌（<code>:root</code> 变量）必须最先引入，
-                        <code>styles.css</code> 全站样式，<code>arch-map.css</code> 只给本页。</p>
-                    <p class="arch-note">结果：0 个 npm 运行时包、0 个构建步骤，<code>index.html</code> 打开即跑。</p>
+                    <details class="arch-detail">
+                        <summary>页面</summary>
+                        <p>约 11 个页面（含两个开发工具页），每个页面一个入口模块，用普通链接互相跳转。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>模块系统</summary>
+                        <p>用浏览器原生模块装配，直接执行、不经过打包；页面只加载自己需要的数据与逻辑。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>样式</summary>
+                        <p>设计令牌（根变量）最先引入，再叠全站样式与页面专用样式。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>结果</summary>
+                        <p>0 个 npm 运行时包、0 个构建步骤，首页打开即可运行。</p>
+                    </details>
                 </div>
 
                 <div class="arch-card">
                     <h3>外部能力：CDN、浏览器 API</h3>
-                    <p><b>cubing.js（CDN）</b>：盲拧随机朝向打乱、部分项目打乱兜底、公式与编码的 3D 演示、
-                        SQ1 状态计算。统一 5 秒超时，失败降级成本地平面图。</p>
-                    <p><b>Web Worker</b>：本地 WCA 打乱引擎、四阶三阶段求解器、最优搜索都在 worker 里跑，
-                        不阻塞计时与界面。</p>
-                    <p><b>localStorage</b>：成绩、设置、蓝牙设备缓存，统一走 <code>src/storage.js</code>
-                        的 <code>safeLS</code>，读写失败静默降级。</p>
-                    <p><b>Web Bluetooth</b>：连接 GAN 计时器与 GAN 魔方，
-                        解码链 <code>transport → profiles → codec → protocols → session</code>。</p>
+                    <details class="arch-detail">
+                        <summary>3D / 状态计算（CDN）</summary>
+                        <p>盲拧随机朝向打乱、部分项目打乱兜底、公式与编码的 3D 演示、SQ1 状态计算；统一约 5 秒超时，失败降级成本地平面图。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>Web Worker</summary>
+                        <p>本地 WCA 打乱引擎、四阶求解器、最优搜索在后台线程跑，不阻塞计时与界面。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>本地存储</summary>
+                        <p>成绩、设置、蓝牙设备缓存统一封装读写；失败时静默降级，不打断使用。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>Web Bluetooth</summary>
+                        <p>连接 GAN 计时器与 GAN 魔方；解码按传输 → 设备画像 → 编解码 → 协议 → 会话分层。</p>
+                    </details>
                 </div>
 
                 <div class="arch-card">
                     <h3>数据与引擎：打乱、公式、成绩</h3>
-                    <p><b>本地打乱引擎</b>：<code>src/scramble/wca/</code> 按项目 provider 求随机状态，
-                        17 个 WCA 项目大多走本地；超时或失败回退 cubing.js。</p>
-                    <p><b>四阶兜底</b>：200 条首把池 + 10,000 条故障兜底池（10 个分片按需下载），
-                        求解器未就绪时不空等。</p>
-                    <p><b>公式库</b>：<code>data/cuberoot.js</code>、<code>data/lsll.js</code>、
-                        <code>data/lsll-one-step/</code> 按需加载，训练题由公式求逆生成。</p>
-                    <p><b>成绩</b>：<code>td_records_*</code> 与比赛独立 key，字段语义改动必须兼容旧数据。</p>
+                    <details class="arch-detail">
+                        <summary>本地打乱引擎</summary>
+                        <p>按项目求随机状态，17 个 WCA 项目大多走本地；超时或失败再回退 CDN 能力。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>四阶兜底</summary>
+                        <p>小规模首把池 + 大规模故障兜底池（多分片按需下载），求解器未就绪时不空等。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>公式库</summary>
+                        <p>公式与一步变体按需加载；训练题由公式求逆生成。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>成绩</summary>
+                        <p>成绩与比赛各自独立存储；字段语义改动必须兼容旧数据。</p>
+                    </details>
                 </div>
 
                 <div class="arch-card">
                     <h3>开发期工具链</h3>
-                    <p><b>Node.js</b>：<code>^20.19.0 || ^22.13.0 || &gt;=24</code>，只用于跑脚本与测试。</p>
-                    <p><b>node --test</b>：纯逻辑测试，不装额外测试框架。</p>
-                    <p><b>ESLint + @eslint/js + globals</b>：只做正确性检查，
-                        <code>npm run lint</code>，不参与前端构建。</p>
-                    <p><b>Knip</b>：<code>npm run knip</code> 拦未引用文件 / 依赖 / 漏声明 / 命令行工具；
-                        页面入口由 <code>knip-entry.mjs</code> 镜像，暂留 API 在
-                        <code>knip-public-api.mjs</code> 登记。</p>
-                    <p><b>tools/</b>：本地静态服务、架构快照生成、数据抓取与基准脚本。</p>
+                    <details class="arch-detail">
+                        <summary>Node.js</summary>
+                        <p>只用于跑脚本与测试，不参与前端运行时。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>内置测试</summary>
+                        <p>用 Node 自带测试跑纯逻辑，不装额外测试框架。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>静态检查</summary>
+                        <p>ESLint 只做正确性检查，不参与前端构建。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>未引用检查</summary>
+                        <p>拦未引用文件 / 依赖 / 漏声明；页面入口与暂留公开 API 单独登记，避免误报。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>本地工具脚本</summary>
+                        <p>静态服务、架构快照生成、数据抓取与基准脚本。</p>
+                    </details>
                 </div>
 
                 <div class="arch-card">
                     <h3>守卫：把「会悄悄漂移」的东西钉住</h3>
-                    <p><b>引用完整性</b>：<code>module-references</code>（HTML 引用必须存在）、
-                        <code>architecture-tree</code>（文档目录树）、<code>arch-map-drift</code>（本页快照）。</p>
-                    <p><b>样式令牌</b>：<code>tokens-drift</code> 校验 <code>tokens.css</code> 与文档一致，
-                        禁止字面量回流与未定义 <code>var()</code>。</p>
-                    <p><b>数据台账</b>：<code>data-ledger-drift</code>（444 池 manifest / 分片哈希）、
-                        <code>data-asset-guard</code>（每个数据文件归一个领域）。</p>
-                    <p><b>能力索引</b>：<code>capability-index-guard</code> 要求每个
-                        <code>src/</code> 模块恰好被一个能力认领。</p>
-                    <p><b>交互与可达性</b>：菜单命名、裸 checkbox、弹窗点外关闭、下拉越界、
-                        <code>a</code> 嵌套、假按钮。</p>
-                    <p><b>运行稳健性</b>：超时降级、打乱懒加载、<code>localStorage</code> 直写、
-                        旧 WebKit 正则、降级图与首页顺序。</p>
-                    <p class="arch-note">共 21 项，登记表见 <code>docs/ai/guards.md</code>，
-                        由 <code>guards-registry</code> 双向校验标记与条目。</p>
+                    <details class="arch-detail">
+                        <summary>引用完整性</summary>
+                        <p>页面引用必须存在、文档目录树与本页架构快照保持同步。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>样式令牌</summary>
+                        <p>设计令牌与文档一致；禁止硬编码色值回流与未定义变量。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>数据台账</summary>
+                        <p>四阶池清单与分片哈希、以及每个数据文件的领域归属都要对账。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>能力索引</summary>
+                        <p>每个前端模块恰好归属一个能力，避免同一能力再造一套。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>交互与可达性</summary>
+                        <p>菜单命名、裸勾选框、弹窗点外关闭、下拉越界、链接嵌套、假按钮等。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>运行稳健性</summary>
+                        <p>超时降级、打乱懒加载、本地存储直写、旧浏览器正则、降级图与首页顺序。</p>
+                    </details>
+                    <p class="arch-note">共 21 项，登记表与代码标记双向校验。</p>
                 </div>
             </div>
         </section>

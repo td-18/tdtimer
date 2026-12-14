@@ -219,7 +219,7 @@ for (const kind of Object.keys(KIND_LABELS)) {
 // 统计
 const stats = document.getElementById("archStats");
 const statItems = [
-    [DATA.meta.srcCount, "个 src 模块"],
+    [DATA.meta.srcCount, "个前端模块"],
     [(DATA.meta.srcLoc / 1000).toFixed(1) + "k", "行源码"],
     [DATA.meta.testCount, "个测试文件"],
     [DATA.meta.guardCount, "个守卫"],

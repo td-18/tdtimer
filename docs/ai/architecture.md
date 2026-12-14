@@ -33,7 +33,7 @@ training.html         训练入口：现有分组 / 套训练 + 计时记录
 competition.html      模拟比赛：三阶 5 次平均，线下 / 线上计时
 zbll.html             ZB 编码页：状态出码 + 全量编码表
 zbll-guide.html       ZB 编码逻辑说明页（静态）
-arch.html             架构与依赖：交互式架构导图与依赖清单
+arch.html             架构与依赖：交互式架构导图、依赖清单与技术栈分工
 bld.html              盲拧页：编码块（编码表 / 编码练习）+ 公式块
 solver.html           开发工具：公式候选生成与自检
 sq1-preview.html      开发工具：SQ1 3D 缩略图调试预览

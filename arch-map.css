@@ -100,7 +100,8 @@ body.arch-page {
     flex-direction: column;
 }
 
-#arch-view-ext.active {
+#arch-view-ext.active,
+#arch-view-stack.active {
     display: block;
     overflow: auto;
 }

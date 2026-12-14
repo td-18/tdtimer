@@ -9,15 +9,26 @@
 ## 一句话
 
 现状是纯静态、无构建的 WCA 魔方计时器（HTML + CSS + 原生 ES Module），
-部署在 GitHub Pages；另有 Cloudflare Worker `tdtimer-gitee` 作为备用入口。
-用户是唯一决策者，AI 每次改完自动本地提交、不自动推送，推送与回退需用户确认。
+**Gitee 是主仓库**，GitHub 主要用于部署（GitHub Pages）；另有 Cloudflare Worker
+`tdtimer-gitee` 作为备用入口。用户是唯一决策者，AI 每次改完自动本地提交、
+不自动推送，推送与回退需用户确认。
+
 ## 仓库与线上入口
 
-- Gitee 仓库：https://gitee.com/td-18/tdtimer.git
-- GitHub 仓库：https://github.com/td-18/tdtimer.git
+- Gitee 仓库（主仓）：https://gitee.com/td-18/tdtimer.git
+- GitHub 仓库（部署）：https://github.com/td-18/tdtimer.git
 - GitHub Pages：https://td-18.github.io/tdtimer/
-- Cloudflare Worker 生产服务名：`tdtimer-gitee`
+- Cloudflare Worker 生产服务名：`tdtimer-gitee`（从 Gitee 拉取）
 - 两个 Git 远端名分别为 `gitee`、`github`，默认分支为 `main`。
+- 本地默认跟踪 `gitee/main`；日常开发分支只在 Gitee。
+
+### Gitee ↔ GitHub 同步规则
+
+- 用户**点名**要把某 Gitee 分支内容同步到 GitHub / 要部署时：把该分支内容
+  **直接部署到 GitHub `main`**（可先快进 / 合入 Gitee `main` 再推
+  `github/main`），**不在 GitHub 新建或镜像开发分支**。
+- 用户**未点名** Gitee 分支时：不要去同步、镜像或清理那些分支；只做当前任务。
+- 未要求部署时：不要推 `github`；确认推送默认只推 `gitee`。
 
 ## 本项目硬性约束
 
@@ -30,9 +41,11 @@
 - 不删除或弱化 cubing.js CDN 的降级逻辑。
 - 不删除第三方许可证与 `THIRD_PARTY_NOTICES.md` 记录。
 - 每次实质改动后自动在本地 `git commit`（只提交本次涉及文件），不 `git push`；
-  交付时报提交 hash 与回退方式，推送和回退提交等用户确认。
+  交付时报提交 hash 与回退方式，推送和回退提交等用户确认。用户确认推送时默认
+  先推 `gitee`；仅在用户要求部署 / 同步到 GitHub 时再推 `github/main`。
 - 多文件或较大改动，先列文件清单与影响范围，等确认再动手。
 - 不做与任务无关的批量格式化、重命名或文件搬迁。
+- 不擅自把 Gitee 功能分支合进 `main`；不在 GitHub 建开发分支。
 
 ## 默认流程
 
@@ -102,7 +115,8 @@
 - 通用习惯 / 流程：更新本地 AI 资料库（AI 可直接提交并推送，不要把地址写入本项目）。
 - 项目架构、数据格式、验收路径：更新本仓库的 `docs/ai/`。
 - 面向用户的能力变化：同步 README，但只写主要能力。
-- 项目代码改动自动本地提交、不自动推送；推送和回退提交等用户确认。
+- 项目代码改动自动本地提交、不自动推送；推送和回退提交等用户确认
+  （默认推 Gitee；点名部署 / 同步时才推 GitHub `main`）。
 
 > 如果本地还存在 `.opencode/agents/tdtimer.md`，它是同一套约定的本地副本；
 > 内容冲突时以 `AGENTS.md`、AI 资料库和 `docs/ai/` 为准。

@@ -1202,3 +1202,17 @@
   `docs/ai/architecture.md`、`docs/ai/guards.md`、`docs/ai/README.md`、
   `tests/data-ledger-drift.test.mjs`、`tests/arch-map-drift.test.mjs`、
   `tools/build-arch-map.mjs`。
+
+## 2026-12-14 Gitee 主仓；点名同步才部署 GitHub
+
+- 状态：已采纳
+- 背景：双远端易漂移；曾误在 GitHub 镜像功能分支、未点名却全量同步，又曾在
+  用户要部署时去建分支或只问是否合并，不符合「GitHub 用来部署」的用法。
+- 决定：
+  - Gitee 主仓，开发分支只在 Gitee；GitHub 只承担部署（Pages）。
+  - 用户点名要把某 Gitee 分支内容同步到 GitHub / 要部署时：将该内容直接部署到
+    GitHub `main`，不在 GitHub 新建或镜像开发分支。
+  - 用户未点名 Gitee 分支时：不同步、不镜像、不清理那些分支。
+  - 未要求部署时不推 `github`；确认推送默认只推 `gitee`。
+- 影响：`AGENTS.md` / 架构说明写明上述规则；不改变 Pages / Worker 线上 URL。
+- 相关文件：`AGENTS.md`、`docs/ai/architecture.md`、`arch.html`。

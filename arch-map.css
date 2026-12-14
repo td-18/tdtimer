@@ -440,7 +440,13 @@ body.arch-page {
     line-height: 1.7;
 }
 
-/* 外部依赖卡片 */
+/* 外部依赖 / 技术栈卡片 */
+.arch-stack-hint {
+    margin: 0 0 10px;
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
 .arch-cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -481,6 +487,60 @@ body.arch-page {
     background: var(--color-panel);
     font-family: Consolas, monospace;
     font-size: 12px;
+}
+
+.arch-detail {
+    border-top: 1px dashed var(--color-border);
+}
+
+.arch-detail:first-of-type {
+    border-top: 0;
+}
+
+.arch-detail summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    color: var(--color-ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+}
+
+.arch-detail summary::-webkit-details-marker {
+    display: none;
+}
+
+.arch-detail summary::after {
+    content: "+";
+    flex: none;
+    color: var(--color-muted);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.arch-detail[open] summary::after {
+    content: "−";
+}
+
+.arch-detail summary:hover {
+    color: var(--color-accent);
+}
+
+.arch-detail summary:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.arch-detail p {
+    margin: 0 0 10px;
+    padding-bottom: 2px;
 }
 
 .arch-kv {

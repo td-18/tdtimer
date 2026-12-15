@@ -1,6 +1,6 @@
 // 成绩记录：存取、列表渲染、详情弹窗
 import { state } from "./state.js";
-import { safeLS } from "./storage.js";
+import { safeLS, useDatabase, historyTransaction } from "./storage.js";
 import { effectiveTimeMs, renderStats } from "./stats.js";
 
 let activeRecord = null;
@@ -13,7 +13,8 @@ export function recordsKey() {
 
 export function loadRecords() {
     const key = recordsKey();
-    return (pending.get(key) || []).concat(safeLS.get(key));
+    const saved = useDatabase ? (cache.get(key)?.items ?? []).map(item => item.row) : safeLS.get(key);
+    return (pending.get(key) || []).concat(saved);
 }
 
 function isHistVisible() {
@@ -21,8 +22,56 @@ function isHistVisible() {
 }
 
 const pending = new Map();
+const cache = new Map();
+const saving = new Set();
+
+function display(key, data) {
+    if (cache.get(key)?.revision > data.revision) return;
+    cache.set(key, data);
+    if (key !== recordsKey()) return;
+    document.getElementById("retryLoadRecords")?.remove();
+    const records = loadRecords();
+    if (isHistVisible()) renderHist(records);
+    else renderStats(records);
+}
+
+async function refresh(key) {
+    try {
+        const data = await historyTransaction(key, { cache: cache.get(key) });
+        display(key, data);
+    } catch {
+        if (key !== recordsKey() || document.getElementById("retryLoadRecords")) return;
+        const button = document.createElement("button");
+        button.id = "retryLoadRecords";
+        button.textContent = "历史读取失败，点击重试";
+        button.onclick = () => refresh(recordsKey());
+        document.getElementById("historyPanel").before(button);
+    }
+}
+
+async function commitPending(key) {
+    if (saving.has(key)) return;
+    saving.add(key);
+    try {
+        while (pending.has(key)) {
+            const queue = pending.get(key);
+            const batch = queue.slice();
+            let data;
+            try {
+                data = await historyTransaction(key, { append: batch, cache: cache.get(key) });
+            } catch { break; }
+            queue.splice(-batch.length);
+            if (!queue.length) pending.delete(key);
+            display(key, data);
+        }
+    } finally {
+        saving.delete(key);
+        updateRetry();
+    }
+}
 
 function flushRecords(key) {
+    if (useDatabase) return commitPending(key);
     const queue = pending.get(key);
     if (!queue) return;
     const saved = safeLS.get(key, null);
@@ -36,7 +85,8 @@ function flushRecords(key) {
 
 function updateRetry() {
     let retry = document.getElementById("retryRecords");
-    if (!pending.size) {
+    const failed = [...pending].filter(([key]) => !saving.has(key));
+    if (!failed.length) {
         retry?.remove();
         return;
     }
@@ -50,7 +100,7 @@ function updateRetry() {
         };
         document.body.append(retry);
     }
-    const count = Array.from(pending.values()).reduce((n, rows) => n + rows.length, 0);
+    const count = failed.reduce((n, [, rows]) => n + rows.length, 0);
     retry.textContent = `${count} 条成绩未保存，离开页面会丢失。检查存储后点击重试`;
 }
 
@@ -60,8 +110,24 @@ export function addRecord(time, scramble, penalty, key = recordsKey()) {
     flushRecords(key);
     updateRetry();
     if (key === recordsKey() && pending.has(key)) {
-        if (isHistVisible()) renderHist();
+        if (isHistVisible()) renderHist(loadRecords());
         else renderStats(loadRecords());
+    }
+}
+
+async function editStored(target, action) {
+    const { key, id } = target;
+    if (!id) return alert("请先重试保存成绩，再重新选择。");
+    if (key !== recordsKey()) return;
+    try {
+        const data = await historyTransaction(key, { target, ...action });
+        if (!action.remove) target.row = data.items.find(item => item.id === id).row;
+        display(key, data);
+        return true;
+    } catch (error) {
+        if (target === activeRecord) document.getElementById("closeDetailBtn").click();
+        await refresh(key);
+        alert(`更改未保存。${error.message}`);
     }
 }
 
@@ -82,15 +148,29 @@ function editRecord(target, change) {
 }
 
 export function setPenalty(target, penalty) {
+    if (useDatabase) return editStored(target, { penalty });
     return editRecord(target, (rows, i) => { rows[i].penalty = penalty; });
 }
 
 export function deleteRecord(target) {
+    if (useDatabase) return editStored(target, { remove: true });
     return editRecord(target, (rows, i) => rows.splice(i, 1));
 }
 
-export function clearRecords() {
+export async function clearRecords() {
     const key = recordsKey();
+    if (useDatabase) {
+        if (pending.has(key)) return alert("请先保存待处理成绩。");
+        try {
+            const data = await historyTransaction(key, { clear: true, revision: cache.get(key)?.revision });
+            activeRecord = null;
+            display(key, data);
+        } catch (error) {
+            await refresh(key);
+            alert(`清空失败。${error.message}`);
+        }
+        return;
+    }
     if (!safeLS.remove(key)) return alert("清空失败，请检查浏览器存储。");
     pending.delete(key);
     updateRetry();
@@ -98,13 +178,16 @@ export function clearRecords() {
     renderHist();
 }
 
-export function renderHist(r = loadRecords()) {
+export function renderHist(r) {
+    if (!r && useDatabase) return refresh(recordsKey());
+    r ??= loadRecords();
     renderStats(r);
 
     const box = document.getElementById("historyList");
     while (box.firstChild) box.removeChild(box.firstChild);
 
     const key = recordsKey();
+    const items = cache.get(key)?.items;
     const unsavedCount = (pending.get(key) || []).length;
     const appendRow = (x, i) => {
         if (!x || typeof x !== "object") return;
@@ -152,7 +235,8 @@ export function renderHist(r = loadRecords()) {
         row.appendChild(date);
 
         const openDetail = () => {
-            activeRecord = { key, index: i - unsavedCount, row: x };
+            const index = i - unsavedCount;
+            activeRecord = { key, index, id: items?.[index]?.id, row: x };
             document.getElementById("detailScramble").textContent = x.scramble;
             document.getElementById("detailDate").textContent = "记录时间: " + x.date;
             document.getElementById("detailModal").classList.add("show");
@@ -190,6 +274,14 @@ export function renderHist(r = loadRecords()) {
 }
 
 export function initRecordsUI() {
+    if (useDatabase) {
+        window.addEventListener("focus", () => refresh(recordsKey()));
+        window.addEventListener("beforeunload", event => {
+            if (!pending.size) return;
+            event.preventDefault();
+            event.returnValue = true;
+        });
+    }
     const modal = document.getElementById("detailModal");
 
     document.getElementById("btnStatTab").onclick = () => {
@@ -212,13 +304,14 @@ export function initRecordsUI() {
         activeRecord = null;
     };
 
-    document.getElementById("detailPenaltyBtns").onclick = (e) => {
+    document.getElementById("detailPenaltyBtns").onclick = async (e) => {
         const btn = e.target.closest("button");
         if (!btn || !activeRecord) return;
 
         const act = btn.dataset.act;
         if (act === "del") {
-            if (deleteRecord(activeRecord)) document.getElementById("closeDetailBtn").click();
+            const target = activeRecord;
+            if (await deleteRecord(target) && activeRecord === target) document.getElementById("closeDetailBtn").click();
             return;
         }
         if (act === "p2") setPenalty(activeRecord, "+2");

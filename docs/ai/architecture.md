@@ -71,7 +71,7 @@ src/
   algInverse.js       不依赖 CDN 的公式求逆
   lsllLoader.js       一步 LSLL 大类文件按需加载
   state.js            全局状态、17 个项目列表、常量、兜底公式
-  storage.js          localStorage 安全读写、批量保存冲突检查与失败重试提示
+  storage.js          IndexedDB 事务、旧数组迁移、存储冲突检查与失败重试提示
   stats.js            WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩与计时阈值
   records.js          成绩存取、列表、详情、+2 / DNF / 删除
   timer.js            计时状态机、观察、触控 / 键盘输入
@@ -159,15 +159,19 @@ docs/                 项目文档与 AI 文档库
 
 - 状态机：`idle → readyCount（长按 0.48s）→ running`。
 - 观察：开启后 15 秒，超过 15s 记 +2，超过 17s 判 DNF。
-- 成绩存 localStorage，key 由 `recordsKey()` 生成：
+- 成绩存 IndexedDB `tdtimer-history`，分组 key 由 `recordsKey()` 生成：
   - 普通模式：`td_records_<puzzle.key>`，如 `td_records_3x3x3`
   - 训练模式：`td_records_<puzzle>_<group>[_<cat>]`
 - 记录字段：`time`（毫秒）、`scramble`、`penalty`（`"+2"` / `"DNF"` / 空）、`date`。
 - 修改存储结构必须兼容读取旧数据，不能直接丢历史成绩。
-- 成绩详情在修改前核对分组、位置与记录内容，发现冲突则刷新列表并要求重新选择。
+- `groups` 保存分组序号、版本、比赛历史和训练数组，`records` 用 `[key, 序号]` 作为主键。
+  首次访问按分组在事务内导入并回读校验，保留原 localStorage 数组作为迁移前备份。
+  `td_history_indexeddb_v1` 标识已启用数据库。已启用却无法打开时提示失败，避免写回旧快照。
+  无 IndexedDB 且未启用过数据库的环境继续使用原数组。历史每批显示 50 条，统计包含全部记录。
+- 成绩详情在修改前核对分组、序号与记录内容，发现冲突则刷新列表并要求重新选择。
 - 统计以有效时间序列校验上次历史，只有旧序列完整保留在尾部时才增量更新最佳平均。
-- 模拟比赛保存失败时整轮保留在内存并可重试。双 ZBLL 沿用原有数组键，批量保存失败时
-  尝试恢复已写项，检测到其他页面修改时拒绝覆盖。重试前须保留当前页面。
+- 模拟比赛保存失败时整轮保留在内存并可重试。双 ZBLL 使用事务保存多个数组，检测到
+  其他页面修改时拒绝覆盖。重试前须保留当前页面。
 
 ### 模拟比赛
 

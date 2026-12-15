@@ -74,7 +74,7 @@ function buildTree(srcFiles) {
                 node("timer.js", "计时状态机：idle → readyCount → running", "timer", null, { file: "src/timer.js" }),
                 node("records.js", "成绩存取 / +2 / DNF / 删除", "timer", null, { file: "src/records.js" }),
                 node("stats.js", "WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩与阈值", "timer", null, { file: "src/stats.js" }),
-                node("storage.js", "localStorage 安全读写，失败静默降级", "timer", null, { file: "src/storage.js" }),
+                node("storage.js", "IndexedDB 事务、旧数组迁移与保存重试", "timer", null, { file: "src/storage.js" }),
                 node("state.js", "全局状态、17 个项目、常量与兜底公式", "timer", null, { file: "src/state.js" }),
                 node("ui.js", "页签与项目下拉", "timer", null, { file: "src/ui.js" }),
             ]),

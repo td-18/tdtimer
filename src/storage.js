@@ -61,10 +61,168 @@ export const safeLS = {
     },
 };
 
+// 已启用数据库的页面不能在打开失败时悄悄写回旧备份。
+const databaseMarker = "td_history_indexeddb_v1";
+export const useDatabase = typeof window !== "undefined" && (() => {
+    try { return !!window.indexedDB || localStorage.getItem(databaseMarker) !== null; }
+    catch { return true; }
+})();
+let connection;
+function openDatabase() {
+    if (!connection) connection = new Promise((resolve, reject) => {
+        const request = indexedDB.open("tdtimer-history", 1);
+        request.onupgradeneeded = () => {
+            // 已经迁移过却丢失数据库时，禁止把过期备份当成最新成绩重新导入。
+            if (localStorage.getItem(databaseMarker) !== null) {
+                request.transaction.abort();
+                return;
+            }
+            request.result.createObjectStore("groups");
+            request.result.createObjectStore("records");
+        };
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+            const db = request.result;
+            if (!safeLS.set(databaseMarker, [1])) {
+                db.close();
+                reject(Error("无法登记数据库，请检查存储空间"));
+                return;
+            }
+            db.onversionchange = () => { db.close(); connection = null; };
+            db.onclose = () => { connection = null; };
+            resolve(db);
+        };
+    }).catch(error => { connection = null; throw error; });
+    return connection;
+}
+
+function result(request) {
+    return new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+// 事务内只等待本事务的请求。直到 complete 才允许 UI 清空待保存队列。
+async function transact(work) {
+    const db = await openDatabase();
+    const tx = db.transaction(["groups", "records"], "readwrite");
+    const done = new Promise((resolve, reject) => {
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error || Error("保存中断"));
+    });
+    try {
+        const value = await work(tx.objectStore("groups"), tx.objectStore("records"));
+        await done;
+        return value;
+    } catch (error) {
+        try { tx.abort(); } catch { /* 已结束 */ }
+        await done.catch(() => {});
+        throw error;
+    }
+}
+
+function legacyRows(key) {
+    const rows = safeLS.get(key, null);
+    if (!rows) throw Error("旧数据读取失败，暂缓迁移");
+    return rows;
+}
+
+// 成绩主键为 [原分组名, 递增序号]。清空不重置序号，旧详情不会命中新记录。
+export function historyTransaction(key, action = {}) {
+    return transact(async (groups, rows) => {
+        const range = IDBKeyRange.bound([key, 0], [key, Infinity]);
+        let meta = await result(groups.get(key));
+        if (!meta) {
+            const old = legacyRows(key);
+            meta = { last: old.length, revision: 0 };
+            old.forEach((row, i) => rows.add({ id: old.length - i, row }, [key, old.length - i]));
+            const copy = await result(rows.getAll(range));
+            if (JSON.stringify(copy.reverse().map(item => item.row)) !== JSON.stringify(old)) {
+                throw Error("历史迁移校验失败");
+            }
+            groups.add(meta, key);
+        }
+        const initial = meta.revision;
+        const added = [];
+        if (action.append) {
+            for (const row of [...action.append].reverse()) {
+                const item = { id: ++meta.last, row };
+                rows.add(item, [key, item.id]);
+                added.push(item);
+            }
+        } else if (action.clear) {
+            if (action.revision !== initial) throw Error("成绩已更新，请重新确认清空");
+            rows.delete(range);
+        } else if (action.target) {
+            const { id, row } = action.target;
+            const item = await result(rows.get([key, id]));
+            if (!item || JSON.stringify(item.row) !== JSON.stringify(row)) throw Error("成绩已变化，请重新选择");
+            if (action.remove) rows.delete([key, id]);
+            else {
+                item.row.penalty = action.penalty;
+                rows.put(item, [key, id]);
+            }
+        }
+        if (action.append || action.clear || action.target) {
+            meta.revision++;
+            groups.put(meta, key);
+        }
+        const items = !action.clear && !action.target && action.cache?.revision === initial
+            ? added.reverse().concat(action.cache.items)
+            : (await result(rows.getAll(range))).reverse();
+        return { items, revision: meta.revision };
+    });
+}
+
+// 比赛的有限历史和训练的多个数组在一次事务中读取、比较并写入。
+export function updateArrays(keys, transform) {
+    return transact(async groups => {
+        const values = {};
+        for (const key of keys) {
+            let array = await result(groups.get(key));
+            if (array === undefined) {
+                array = legacyRows(key);
+                groups.add(array, key);
+                if (JSON.stringify(await result(groups.get(key))) !== JSON.stringify(array)) throw Error("迁移校验失败");
+            }
+            values[key] = array;
+        }
+        const changes = transform?.(values) || {};
+        for (const [key, value] of Object.entries(changes)) groups.put(value, key);
+        return Object.assign(values, changes);
+    });
+}
+
+export async function trainingSnapshot(keys) {
+    if (!useDatabase) return safeLS.snapshot(keys);
+    let saved = await updateArrays(keys);
+    return { values: structuredClone(saved), async save(changes) {
+        saved = await updateArrays(keys, current => {
+            if (JSON.stringify(saved) !== JSON.stringify(current)) throw Error("其他页面已修改训练进度");
+            return changes;
+        });
+        return true;
+    } };
+}
+
 export function saveWithRetry(label, save) {
     let button;
-    return function retry() {
-        if (save()) {
+    let busy = false;
+    let again = false;
+    return async function retry() {
+        if (busy) { again = true; return; }
+        busy = true;
+        let ok;
+        do {
+            again = false;
+            try {
+                const attempt = save();
+                ok = typeof attempt === "boolean" ? attempt : await attempt;
+            } catch { ok = false; }
+        } while (again);
+        busy = false;
+        if (ok) {
             button?.remove();
             button = null;
         } else if (!button) {

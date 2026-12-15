@@ -1,6 +1,6 @@
 // 模拟比赛：三阶固定 5 次，线下计时器 / 网站在线计时两套流程。
 import { isFormControl, pList } from "./state.js";
-import { safeLS, saveWithRetry } from "./storage.js";
+import { safeLS, saveWithRetry, useDatabase, updateArrays } from "./storage.js";
 import { renderFlatCube } from "./flatCubeView.js";
 import { generateCompetitionScrambles, preloadCompetitionScrambler } from "./competitionScramble.js";
 import {
@@ -32,6 +32,16 @@ const $ = (id) => document.getElementById(id);
 export function createRoundSaver(renderHistory) {
     const pending = [];
     const flush = saveWithRetry("比赛成绩", () => {
+        if (useDatabase) {
+            const batch = pending.slice();
+            return updateArrays([HISTORY_KEY], current => ({
+                [HISTORY_KEY]: normalizeCompetitionHistory([...batch, ...current[HISTORY_KEY]]),
+            })).then(() => {
+                pending.splice(0, pending.length, ...pending.filter(round => !batch.includes(round)));
+                renderHistory();
+                return true;
+            });
+        }
         const history = safeLS.get(HISTORY_KEY, null);
         if (!history) return false;
         const rounds = normalizeCompetitionHistory([...pending, ...history]);
@@ -569,8 +579,16 @@ export function initCompetition() {
         }
     }
 
-    function renderHistory() {
-        const rounds = normalizeCompetitionHistory(safeLS.get(HISTORY_KEY));
+    async function renderHistory() {
+        let raw;
+        try {
+            raw = useDatabase ? (await updateArrays([HISTORY_KEY]))[HISTORY_KEY] : safeLS.get(HISTORY_KEY, null);
+        } catch { raw = null; }
+        if (!raw) {
+            dom.historyList.textContent = "比赛历史读取失败，请检查浏览器存储。";
+            return;
+        }
+        const rounds = normalizeCompetitionHistory(raw);
         dom.historyList.replaceChildren();
         if (!rounds.length) {
             const empty = document.createElement("p");

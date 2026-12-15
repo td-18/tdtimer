@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-15",
     "srcCount": 131,
-    "srcLoc": 26958,
+    "srcLoc": 27232,
     "testCount": 83,
     "guardCount": 21,
     "lockDeps": 138
@@ -142,7 +142,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "storage.js",
-            "note": "localStorage 安全读写，失败静默降级",
+            "note": "IndexedDB 事务、旧数组迁移与保存重试",
             "kind": "timer",
             "children": null,
             "meta": {
@@ -1650,7 +1650,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition.js",
-      "size": 26189,
+      "size": 26977,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -1695,7 +1695,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 38340,
+      "size": 38600,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
@@ -1896,7 +1896,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/records.js",
-      "size": 8367,
+      "size": 11812,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -2642,7 +2642,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/storage.js",
-      "size": 3010,
+      "size": 9321,
       "out": [],
       "inDegree": 4
     },

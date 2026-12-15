@@ -12,7 +12,7 @@
 import { applyAlgToFacelets, cubeNetSVG, cubeThumbSVG, SOLVED_FACELETS } from "./cubeThumb.js";
 import { invertAlg } from "./algInverse.js";
 import { settleWithin } from "./loadGuard.js";
-import { safeLS, saveWithRetry } from "./storage.js";
+import { trainingSnapshot, saveWithRetry } from "./storage.js";
 import { safeRandom, shuffle } from "./state.js";
 import { HOLD_MS, effectiveTimeMs, PENALTY_DNF, PENALTY_PLUS2 } from "./stats.js";
 
@@ -385,7 +385,7 @@ export function ensureMin2Phase(timeoutMs = 15000) {
     }), timeoutMs, "打乱求解器");
 }
 
-export function initDualZbllTrainingUI() {
+export async function initDualZbllTrainingUI() {
     const modal = document.getElementById("specialTrainingModal");
     const openBtn = document.getElementById("btnSpecialTrain");
     const startBtn = document.getElementById("btnStartDualZbll");
@@ -424,7 +424,9 @@ export function initDualZbllTrainingUI() {
         document.querySelector(".timer-layout"),
     ].filter(Boolean);
 
-    const snapshot = safeLS.snapshot(Object.values(DUAL_ZBLL_KEYS));
+    startBtn.disabled = true;
+    const snapshot = await trainingSnapshot(Object.values(DUAL_ZBLL_KEYS)).catch(() => null);
+    startBtn.disabled = false;
     const read = key => snapshot?.values[key] ?? [];
     const state = {
         db: null,
@@ -459,12 +461,15 @@ export function initDualZbllTrainingUI() {
     let phase = "idle";
 
     let dirty = {};
-    const flush = saveWithRetry("双 ZBLL 训练数据", () => {
-        if (!snapshot?.save(dirty)) return false;
-        dirty = {};
+    const flush = saveWithRetry("双 ZBLL 训练数据", async () => {
+        const batch = structuredClone(dirty);
+        const current = dirty;
+        if (!await snapshot?.save(batch)) return false;
+        if (current === dirty) dirty = {};
         return true;
     });
     const persistMeta = () => {
+        dirty = { ...dirty };
         dirty[DUAL_ZBLL_KEYS.scope] = state.scope;
         dirty[DUAL_ZBLL_KEYS.timing] = [state.mode];
         dirty[DUAL_ZBLL_KEYS.queue] = state.queue;
@@ -474,7 +479,7 @@ export function initDualZbllTrainingUI() {
     };
 
     const persistTimes = () => {
-        dirty[DUAL_ZBLL_KEYS.times] = state.times;
+        dirty = { ...dirty, [DUAL_ZBLL_KEYS.times]: state.times };
         flush();
     };
 

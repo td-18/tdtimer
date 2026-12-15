@@ -1,7 +1,11 @@
 import { applyAlgToFaceletsForPuzzle, cubeNetSVG, WCA_NET_COLORS } from "./cubeThumb.js";
 import { renderSq1ScrambleInto } from "./sq1FlatView.js";
+import { skewbScrambleSVG } from "./skewbFlatView.js";
+import { pyraminxScrambleSVG } from "./pyraFlatView.js";
 
 const SQ1_KEYS = new Set(["sq1", "square1"]);
+const SKEWB_KEYS = new Set(["skewb"]);
+const PYRAMINX_KEYS = new Set(["pyraminx", "pyram"]);
 
 const CUBE_KEY_BY_PUZZLE = {
     "2x2": "2x2",
@@ -30,6 +34,26 @@ export function flatCubeSVG(puzzle, alg, size = 220, options = {}) {
             });
         } catch {
             // 原始记法暂时无法解析时，仍保留可识别的平面占位，不影响计时。
+        }
+    }
+    if (SKEWB_KEYS.has(puzzle)) {
+        try {
+            return skewbScrambleSVG(alg || "", size, {
+                label: options.label || "Skewb 当前打乱的六面平面展开图",
+                colors: options.whiteTop ? WCA_NET_COLORS : null,
+            });
+        } catch {
+            // 记法无法解析或状态异常时降级为占位，不影响计时。
+        }
+    }
+    if (PYRAMINX_KEYS.has(puzzle)) {
+        try {
+            return pyraminxScrambleSVG(alg || "", size, {
+                label: options.label || "Pyraminx 当前打乱的四面平面展开图",
+                colors: options.whiteTop ? WCA_NET_COLORS : null,
+            });
+        } catch {
+            // 记法无法解析或状态异常时降级为占位，不影响计时。
         }
     }
     return `<div class="flatStateUnavailable" role="img" aria-label="当前项目暂无本地平面状态模拟">`

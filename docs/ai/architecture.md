@@ -95,6 +95,8 @@ src/
   cubeThumb.js        平面缩略图、六面展开图与贴纸模拟
   sq1Thumb.js         SQ1 自绘缩略图与黑白平面图
   sq1FlatView.js      SQ1 打乱平面图：上下两层俯视双色面板
+  skewbFlatView.js    Skewb 打乱平面图：贴纸级几何模拟 + 六面展开
+  pyraFlatView.js     Pyraminx 打乱平面图：四面展开（角尖/棱/菱形格）
   puzzleIcons.js      WCA 项目图标
   scramble/wca/       本地 WCA 打乱引擎
   solver/             求解器：公式候选生成 + 任意起止完整解

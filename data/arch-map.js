@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-15",
-    "srcCount": 128,
-    "srcLoc": 26057,
-    "testCount": 80,
+    "srcCount": 130,
+    "srcLoc": 26507,
+    "testCount": 82,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 128 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 130 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -917,6 +917,24 @@ export const ARCH_MAP_DATA = {
                 }
               },
               {
+                "label": "skewbFlatView.js",
+                "note": "Skewb 打乱平面图（贴纸级几何模拟）",
+                "kind": "formula",
+                "children": null,
+                "meta": {
+                  "file": "src/skewbFlatView.js"
+                }
+              },
+              {
+                "label": "pyraFlatView.js",
+                "note": "Pyraminx 打乱平面图（四面展开）",
+                "kind": "formula",
+                "children": null,
+                "meta": {
+                  "file": "src/pyraFlatView.js"
+                }
+              },
+              {
                 "label": "puzzleIcons.js",
                 "note": "WCA 项目图标",
                 "kind": "formula",
@@ -1664,7 +1682,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/cubeThumb.js",
       "size": 26314,
       "out": [],
-      "inDegree": 7
+      "inDegree": 9
     },
     {
       "file": "src/dualZbllTraining.js",
@@ -1681,10 +1699,12 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/flatCubeView.js",
-      "size": 1962,
+      "size": 2962,
       "out": [
         "src/cubeThumb.js",
-        "src/sq1FlatView.js"
+        "src/sq1FlatView.js",
+        "src/skewbFlatView.js",
+        "src/pyraFlatView.js"
       ],
       "inDegree": 5
     },
@@ -1847,6 +1867,15 @@ export const ARCH_MAP_DATA = {
       "file": "src/puzzleIcons.js",
       "size": 718,
       "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/pyraFlatView.js",
+      "size": 7930,
+      "out": [
+        "src/scramble/wca/puzzles/pyra/cubie.js",
+        "src/cubeThumb.js"
+      ],
       "inDegree": 1
     },
     {
@@ -2176,7 +2205,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/scramble/wca/puzzles/pyra/provider.js",
@@ -2211,7 +2240,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/scramble/wca/puzzles/skewb/provider.js",
@@ -2285,6 +2314,15 @@ export const ARCH_MAP_DATA = {
         "src/algInverse.js",
         "src/algNotation.js",
         "src/state.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/skewbFlatView.js",
+      "size": 8591,
+      "out": [
+        "src/scramble/wca/puzzles/skewb/cubie.js",
+        "src/cubeThumb.js"
       ],
       "inDegree": 1
     },
@@ -2700,7 +2738,7 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/cubeThumb.js",
-      7
+      9
     ],
     [
       "src/scramble/wca/puzzles/lib/perm.js",

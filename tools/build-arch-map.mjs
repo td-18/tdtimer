@@ -132,6 +132,8 @@ function buildTree(srcFiles) {
                     node("twistyView.js", "cubing.js 3D 异步加载与降级", "formula", null, { file: "src/twistyView.js" }),
                     node("sq1Thumb.js", "SQ1 自绘缩略图", "formula", null, { file: "src/sq1Thumb.js" }),
                     node("sq1FlatView.js", "SQ1 打乱平面图（上下两层俯视）", "formula", null, { file: "src/sq1FlatView.js" }),
+                    node("skewbFlatView.js", "Skewb 打乱平面图（贴纸级几何模拟）", "formula", null, { file: "src/skewbFlatView.js" }),
+                    node("pyraFlatView.js", "Pyraminx 打乱平面图（四面展开）", "formula", null, { file: "src/pyraFlatView.js" }),
                     node("puzzleIcons.js", "WCA 项目图标", "formula", null, { file: "src/puzzleIcons.js" }),
                 ]),
             ]),

@@ -15,9 +15,9 @@ node tools/benchmark-333-hard-state.mjs --search-only --samples 16 --nodes 20000
 
 | 文件 | 内容 |
 | --- | --- |
-| `bound-stats.json` | 2000 例下界均值 / 直方图 / 相对基础抬升 |
-| `node-budget.json` | 16 例搜索（节点预算），含逐例结果 |
-| `hard-state.json` | 上述汇总 |
+| `bound-stats.json` | 2000 例下界均值 / 直方图 / 相对基础抬升（已入库） |
+| `node-budget.json` | 16 例搜索（节点预算），含逐例结果；**尚未生成，未入库** |
+| `hard-state.json` | 上述汇总；**尚未生成，未入库** |
 
 ## 口径
 
@@ -44,7 +44,7 @@ node tools/benchmark-333-hard-state.mjs --search-only --samples 16 --nodes 20000
 
 ### 全量 16×2000 万节点
 
-后台续跑中；完成后写入 `node-budget.json` / `hard-state.json`。
+尚未在本仓产出结果文件（`node-budget.json` / `hard-state.json` 不存在）；当前目录只保留已完成的下界统计 `bound-stats.json`。需要时在本地准备 Opt1 / Opt2 表后按上方命令重跑。
 
 ### 与目标的关系
 

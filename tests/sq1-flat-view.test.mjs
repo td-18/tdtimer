@@ -30,8 +30,8 @@ test("贴纸颜色：顶层黄、底层白，外圈为侧面色带", () => {
     // 顶层 4 个角块尖端构成黄色贴纸（含中心区域）
     assert.ok(topHalf.includes('fill="#FFD500"'));
     assert.ok(svg.includes('fill="#F4F4F4"'));
-    // 侧面色带使用固定四色
-    for (const color of ["#E2231A", "#00A651", "#F58220", "#1E3F94"]) {
+    // 外圈色带使用浅亮高饱和四色
+    for (const color of ["#FF3B30", "#00E676", "#FF9100", "#2979FF"]) {
         assert.ok(svg.includes(color), `缺少侧面色 ${color}`);
     }
 });

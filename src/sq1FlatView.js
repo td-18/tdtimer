@@ -16,11 +16,19 @@ import {
     wedgeShape,
     layerGroups,
     WEDGE_META,
-    SIDE_COLORS,
     TOP_COLOR,
     BOTTOM_COLOR,
     TIP_R,
 } from "./sq1Thumb.js";
+
+// 平面图专用色带：浅而亮的高饱和四色，避免叠加白色后发粉发灰；
+// 公式库 3D 缩略图继续沿用 sq1Thumb.js 的深色常量，互不影响。
+const FLAT_SIDE_COLORS = {
+    red: "#FF3B30",
+    green: "#00E676",
+    orange: "#FF9100",
+    blue: "#2979FF",
+};
 
 // 两层面板共用 100×50 视口：每个面板直径约 42，方形容复原态边长约 30。
 const VIEW_W = 100;
@@ -72,8 +80,8 @@ export function sq1ScrambleSVG(pieces, size = 220, options = {}) {
                 `${(cx + x * PANEL_SCALE).toFixed(2)},${(PANEL_CY + z * PANEL_SCALE).toFixed(2)}`
             ).join(" ");
             // 外圈：该块的固定侧面颜色（块身份）。
-            const rimFill = SIDE_COLORS[WEDGE_META[ids[0]].sideColor]
-                || SIDE_COLORS.blue;
+            const rimFill = FLAT_SIDE_COLORS[WEDGE_META[ids[0]].sideColor]
+                || FLAT_SIDE_COLORS.blue;
             body += `<polygon points="${outer}" fill="${rimFill}"`
                 + ` stroke="${OUTLINE}" stroke-width="${OUTLINE_WIDTH}"`
                 + ` stroke-linejoin="round"/>`;

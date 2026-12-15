@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-15",
     "srcCount": 128,
-    "srcLoc": 26049,
+    "srcLoc": 26057,
     "testCount": 80,
     "guardCount": 21,
     "lockDeps": 138
@@ -2561,7 +2561,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/sq1FlatView.js",
-      "size": 5841,
+      "size": 6129,
       "out": [
         "src/algNotation.js",
         "src/sq1Thumb.js"

@@ -97,6 +97,7 @@ src/
   sq1FlatView.js      SQ1 打乱平面图：上下两层俯视双色面板
   skewbFlatView.js    Skewb 打乱平面图：贴纸级几何模拟 + 六面展开
   pyraFlatView.js     Pyraminx 打乱平面图：四面展开（角尖/棱/菱形格）
+  minxFlatView.js     Megaminx 打乱平面图：贴纸级几何模拟 + 十二面展开
   puzzleIcons.js      WCA 项目图标
   scramble/wca/       本地 WCA 打乱引擎
   solver/             求解器：公式候选生成 + 任意起止完整解

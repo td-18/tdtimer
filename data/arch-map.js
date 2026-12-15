@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-15",
-    "srcCount": 130,
-    "srcLoc": 26507,
-    "testCount": 82,
+    "srcCount": 131,
+    "srcLoc": 26939,
+    "testCount": 83,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 130 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 131 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -935,6 +935,15 @@ export const ARCH_MAP_DATA = {
                 }
               },
               {
+                "label": "minxFlatView.js",
+                "note": "Megaminx 打乱平面图（十二面展开）",
+                "kind": "formula",
+                "children": null,
+                "meta": {
+                  "file": "src/minxFlatView.js"
+                }
+              },
+              {
                 "label": "puzzleIcons.js",
                 "note": "WCA 项目图标",
                 "kind": "formula",
@@ -1699,12 +1708,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/flatCubeView.js",
-      "size": 2962,
+      "size": 3397,
       "out": [
         "src/cubeThumb.js",
         "src/sq1FlatView.js",
         "src/skewbFlatView.js",
-        "src/pyraFlatView.js"
+        "src/pyraFlatView.js",
+        "src/minxFlatView.js"
       ],
       "inDegree": 5
     },
@@ -1862,6 +1872,12 @@ export const ARCH_MAP_DATA = {
       "size": 116,
       "out": [],
       "inDegree": 0
+    },
+    {
+      "file": "src/minxFlatView.js",
+      "size": 15995,
+      "out": [],
+      "inDegree": 1
     },
     {
       "file": "src/puzzleIcons.js",

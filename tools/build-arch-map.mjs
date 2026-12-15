@@ -134,6 +134,7 @@ function buildTree(srcFiles) {
                     node("sq1FlatView.js", "SQ1 打乱平面图（上下两层俯视）", "formula", null, { file: "src/sq1FlatView.js" }),
                     node("skewbFlatView.js", "Skewb 打乱平面图（贴纸级几何模拟）", "formula", null, { file: "src/skewbFlatView.js" }),
                     node("pyraFlatView.js", "Pyraminx 打乱平面图（四面展开）", "formula", null, { file: "src/pyraFlatView.js" }),
+                    node("minxFlatView.js", "Megaminx 打乱平面图（十二面展开）", "formula", null, { file: "src/minxFlatView.js" }),
                     node("puzzleIcons.js", "WCA 项目图标", "formula", null, { file: "src/puzzleIcons.js" }),
                 ]),
             ]),

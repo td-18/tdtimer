@@ -2,10 +2,12 @@ import { applyAlgToFaceletsForPuzzle, cubeNetSVG, WCA_NET_COLORS } from "./cubeT
 import { renderSq1ScrambleInto } from "./sq1FlatView.js";
 import { skewbScrambleSVG } from "./skewbFlatView.js";
 import { pyraminxScrambleSVG } from "./pyraFlatView.js";
+import { megaminxScrambleSVG } from "./minxFlatView.js";
 
 const SQ1_KEYS = new Set(["sq1", "square1"]);
 const SKEWB_KEYS = new Set(["skewb"]);
 const PYRAMINX_KEYS = new Set(["pyraminx", "pyram"]);
+const MINX_KEYS = new Set(["minx", "megaminx"]);
 
 const CUBE_KEY_BY_PUZZLE = {
     "2x2": "2x2",
@@ -51,6 +53,15 @@ export function flatCubeSVG(puzzle, alg, size = 220, options = {}) {
             return pyraminxScrambleSVG(alg || "", size, {
                 label: options.label || "Pyraminx 当前打乱的四面平面展开图",
                 colors: options.whiteTop ? WCA_NET_COLORS : null,
+            });
+        } catch {
+            // 记法无法解析或状态异常时降级为占位，不影响计时。
+        }
+    }
+    if (MINX_KEYS.has(puzzle)) {
+        try {
+            return megaminxScrambleSVG(alg || "", size, {
+                label: options.label || "Megaminx 当前打乱的十二面展开图",
             });
         } catch {
             // 记法无法解析或状态异常时降级为占位，不影响计时。

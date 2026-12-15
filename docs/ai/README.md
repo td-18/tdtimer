@@ -39,6 +39,16 @@
 下一阶段的分片、联合表与搜索增强方案见
 [`../superpowers/specs/2026-12-13-333-optimal-next-phases.md`](../superpowers/specs/2026-12-13-333-optimal-next-phases.md)。
 
+### 参考资料（已迁出主仓）
+
+调研档案、里程碑代码归档等**仅供查阅**的材料不在本目录，统一在私有知识库：
+
+- 仓库：<https://gitee.com/td-18/tdtimer-zhishi-cankao>（显示名 `tdtimer知识参考`）
+- 目录：`references/`（如 `cuberoot-333opt-reference.md`、`cuberoot-cfop-std-solver/`、
+  `wca-m0-code.md`、`wca-m1-code.md`）
+
+本仓的 `docs/superpowers/` 仍是项目规格与实验产物，不是上述参考库。
+
 ## 权威顺序
 
 1. 用户当前指令

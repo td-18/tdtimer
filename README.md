@@ -106,10 +106,18 @@ node --test tests/wca-333-analyze.test.mjs
 
 ## 归档与参考资料
 
-M0 / M1 代码归档、CubeRoot 调研档案等**仅供查阅的参考材料**已迁到私有知识库
+**仅供查阅**的参考材料不在本仓，统一放在私有知识库
 [`tdtimer知识参考`](https://gitee.com/td-18/tdtimer-zhishi-cankao)
-（路径如 `references/wca-m0-code.md`）。主仓不再保留副本。对应的 `wca-m0.zip`、
-`wca-m1.zip` 只存在于 Windows 机器的历史提交中，内容可由 Git 历史还原。
+（`td-18/tdtimer-zhishi-cankao`）的 `references/`：
+
+| 材料 | 知识库路径 |
+| --- | --- |
+| CubeRoot 三阶最优解调研档案 | `references/cuberoot-333opt-reference.md` |
+| CubeRoot CFOP 多阶段求解器存档 | `references/cuberoot-cfop-std-solver/` |
+| WCA M0 / M1 里程碑代码归档 | `references/wca-m0-code.md`、`references/wca-m1-code.md` |
+
+对应的 `wca-m0.zip`、`wca-m1.zip` 只存在于 Windows 机器的历史提交中，
+内容可由 Git 历史还原。
 
 ## 目录
 

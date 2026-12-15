@@ -18,6 +18,9 @@
 - GitHub Pages：https://td-18.github.io/tdtimer/
 - Cloudflare Worker 生产服务名：`tdtimer-gitee`
 - 两个 Git 远端名分别为 `gitee`、`github`，默认分支为 `main`。
+- **参考资料（私有知识库）**：https://gitee.com/td-18/tdtimer-zhishi-cankao
+  （显示名 `tdtimer知识参考`）。调研档案、里程碑代码归档等仅供查阅的材料在该库
+  `references/`，本仓不保留副本。
 
 ## 本项目硬性约束
 
@@ -83,6 +86,7 @@
 | 项目决策记录 | `docs/ai/decisions.md` |
 | 公式缩略图细节 | `docs/formula-thumbnails.md` |
 | 文档索引 | `docs/ai/README.md` |
+| 调研档案 / 代码归档等参考材料 | 私有知识库 `tdtimer知识参考`（见上文链接，`references/`） |
 
 通用规则不在本仓库复制，项目里只写本项目的事实和约束。
 

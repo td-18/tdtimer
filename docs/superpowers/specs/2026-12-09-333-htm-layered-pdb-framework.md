@@ -10,7 +10,8 @@ HTM 动作集合固定为 URFDLB 六个面各自的顺时针、半转、逆时�
 
 - `src/scramble/wca/puzzles/333/search.js` 以 twist/flip/slice 和 corner/edge/slice permutation 坐标做二阶段 IDA*；阶段一候选数、总长、节点数、时间均有限制，因此只提供短解，不构成全局最优证明。
 - `src/solver/complete.js` 将任意起止状态归约为一个相对状态后调用上述二阶段求解器；保留现有入口与行为，最优求解应作为显式的新模式或独立入口。
-- CubeRoot H48 系列的全局 IDA* + PDB 路线与表规模见知识参考库
+- CubeRoot H48 系列的全局 IDA* + PDB 路线与表规模见私有知识库
+  [`tdtimer知识参考`](https://gitee.com/td-18/tdtimer-zhishi-cankao) 的
   `references/cuberoot-333opt-reference.md`（已从主仓迁出）。Opt10 主表约 29 GB，不能作为 TDtimer 浏览器端的常驻数据。
 - 浏览器端必须无构建、无新增运行时依赖；昂贵搜索不应阻塞主线程。表数据必须有来源、版本、坐标定义、动作顺序、字节序、分片哈希和许可记录。
 

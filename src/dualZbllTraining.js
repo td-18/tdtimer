@@ -12,7 +12,7 @@
 import { applyAlgToFacelets, cubeNetSVG, cubeThumbSVG, SOLVED_FACELETS } from "./cubeThumb.js";
 import { invertAlg } from "./algInverse.js";
 import { settleWithin } from "./loadGuard.js";
-import { safeLS } from "./storage.js";
+import { safeLS, saveWithRetry } from "./storage.js";
 import { safeRandom, shuffle } from "./state.js";
 import { HOLD_MS, effectiveTimeMs, PENALTY_DNF, PENALTY_PLUS2 } from "./stats.js";
 
@@ -424,6 +424,8 @@ export function initDualZbllTrainingUI() {
         document.querySelector(".timer-layout"),
     ].filter(Boolean);
 
+    const snapshot = safeLS.snapshot(Object.values(DUAL_ZBLL_KEYS));
+    const read = key => snapshot?.values[key] ?? [];
     const state = {
         db: null,
         solver: null,
@@ -431,18 +433,18 @@ export function initDualZbllTrainingUI() {
         current: null,
         slot: "top",
         mode: (() => {
-            const saved = safeLS.get(DUAL_ZBLL_KEYS.timing)[0];
+            const saved = read(DUAL_ZBLL_KEYS.timing)[0];
             return TIMING_MODES.includes(saved) ? saved : TIMING_FORMULA;
         })(),
         scope: (() => {
-            const saved = safeLS.get(DUAL_ZBLL_KEYS.scope)
+            const saved = read(DUAL_ZBLL_KEYS.scope)
                 .filter((cls) => DUAL_ZBLL_CLASSES.includes(cls));
             return saved.length ? saved : DUAL_ZBLL_CLASSES.slice();
         })(),
-        queue: safeLS.get(DUAL_ZBLL_KEYS.queue),
-        seen: seenFromList(safeLS.get(DUAL_ZBLL_KEYS.seen)),
-        count: Number(safeLS.get(DUAL_ZBLL_KEYS.count)[0]) || 0,
-        times: normalizeRecords(safeLS.get(DUAL_ZBLL_KEYS.times)),
+        queue: read(DUAL_ZBLL_KEYS.queue),
+        seen: seenFromList(read(DUAL_ZBLL_KEYS.seen)),
+        count: Number(read(DUAL_ZBLL_KEYS.count)[0]) || 0,
+        times: normalizeRecords(read(DUAL_ZBLL_KEYS.times)),
     };
 
     let running = null;
@@ -456,16 +458,24 @@ export function initDualZbllTrainingUI() {
     // idle（待命）→ ready（按住）→ go（可松开开始）→ running
     let phase = "idle";
 
+    let dirty = {};
+    const flush = saveWithRetry("双 ZBLL 训练数据", () => {
+        if (!snapshot?.save(dirty)) return false;
+        dirty = {};
+        return true;
+    });
     const persistMeta = () => {
-        safeLS.set(DUAL_ZBLL_KEYS.scope, state.scope);
-        safeLS.set(DUAL_ZBLL_KEYS.timing, [state.mode]);
-        safeLS.set(DUAL_ZBLL_KEYS.queue, state.queue);
-        safeLS.set(DUAL_ZBLL_KEYS.seen, seenToList(state.seen));
-        safeLS.set(DUAL_ZBLL_KEYS.count, [state.count]);
+        dirty[DUAL_ZBLL_KEYS.scope] = state.scope;
+        dirty[DUAL_ZBLL_KEYS.timing] = [state.mode];
+        dirty[DUAL_ZBLL_KEYS.queue] = state.queue;
+        dirty[DUAL_ZBLL_KEYS.seen] = seenToList(state.seen);
+        dirty[DUAL_ZBLL_KEYS.count] = [state.count];
+        flush();
     };
 
     const persistTimes = () => {
-        safeLS.set(DUAL_ZBLL_KEYS.times, state.times);
+        dirty[DUAL_ZBLL_KEYS.times] = state.times;
+        flush();
     };
 
     const refreshScope = () => {
@@ -831,6 +841,7 @@ export function initDualZbllTrainingUI() {
     };
 
     const showSpecial = () => {
+        if (!snapshot) return alert("无法读取双 ZBLL 训练数据，请检查浏览器存储后刷新页面。");
         closeModal();
         normalBlocks.forEach((block) => { block.hidden = true; });
         panel.hidden = false;

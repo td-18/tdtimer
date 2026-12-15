@@ -1,11 +1,10 @@
 // 模拟比赛打乱：一次生成 5 条三阶 WCA 随机状态打乱。
 // 正常走本地 worker；本地失败才回退 cubing.js，不使用非 WCA 的短打乱兜底。
-import { settleWithin } from "./loadGuard.js";
+import { loadLegacyScrambleModule } from "./scramble/wca/legacy.js";
 import { getScrambleService } from "./scramble/wca/index.js";
 
 const EVENT_ID = "333";
 const COUNT = 5;
-let cubingScramblePromise = null;
 
 export function preloadCompetitionScrambler() {
     return getScrambleService()
@@ -17,29 +16,8 @@ export function preloadCompetitionScrambler() {
         });
 }
 
-function loadCubingScramble() {
-    if (!cubingScramblePromise) {
-        cubingScramblePromise = settleWithin(
-            import("https://cdn.cubing.net/v0/js/cubing/scramble"),
-            5000,
-            "cubing.js 打乱器"
-        )
-            .then((module) => {
-                if (!module.randomScrambleForEvent) {
-                    throw new Error("cubing.js 未导出 randomScrambleForEvent");
-                }
-                return module.randomScrambleForEvent;
-            })
-            .catch((error) => {
-                cubingScramblePromise = null;
-                throw error;
-            });
-    }
-    return cubingScramblePromise;
-}
-
 async function generateWithCubing(onProgress) {
-    const randomScrambleForEvent = await loadCubingScramble();
+    const { randomScrambleForEvent } = await loadLegacyScrambleModule();
     const scrambles = [];
     const seen = new Set();
     for (let attempt = 0; attempt < COUNT * 8 && scrambles.length < COUNT; attempt += 1) {

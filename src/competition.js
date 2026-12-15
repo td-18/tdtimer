@@ -1,6 +1,6 @@
 // 模拟比赛：三阶固定 5 次，线下计时器 / 网站在线计时两套流程。
 import { isFormControl, pList } from "./state.js";
-import { safeLS } from "./storage.js";
+import { safeLS, saveWithRetry } from "./storage.js";
 import { renderFlatCube } from "./flatCubeView.js";
 import { generateCompetitionScrambles, preloadCompetitionScrambler } from "./competitionScramble.js";
 import {
@@ -28,6 +28,24 @@ const PUZZLE = pList.find((item) => item.key === "3x3x3") || pList[0];
 const PUZZLE_KEY = PUZZLE.puzzle || PUZZLE.key;
 
 const $ = (id) => document.getElementById(id);
+
+export function createRoundSaver(renderHistory) {
+    const pending = [];
+    const flush = saveWithRetry("比赛成绩", () => {
+        const history = safeLS.get(HISTORY_KEY, null);
+        if (!history) return false;
+        const rounds = normalizeCompetitionHistory([...pending, ...history]);
+        if (!safeLS.set(HISTORY_KEY, rounds)) return false;
+        pending.length = 0;
+        renderHistory();
+        return true;
+    });
+    return round => {
+        pending.unshift(round);
+        if (pending.length > COMPETITION_HISTORY_LIMIT) pending.pop();
+        flush();
+    };
+}
 
 export function initCompetition() {
     const setup = $("competitionSetup");
@@ -333,22 +351,14 @@ export function initCompetition() {
         dom.nextBtn.textContent = count >= COMPETITION_ATTEMPTS ? "完成本轮" : "下一打乱";
     }
 
+    const enqueueRound = createRoundSaver(renderHistory);
+
     function saveRound() {
         const attempts = state.attempts.map((attempt) => ({
             time: attempt.time,
             penalty: attempt.penalty,
         }));
-        const history = normalizeCompetitionHistory(safeLS.get(HISTORY_KEY));
-        const rounds = normalizeCompetitionHistory([
-            {
-                date: new Date().toLocaleString(),
-                mode: state.mode,
-                attempts,
-            },
-            ...history,
-        ]);
-        safeLS.set(HISTORY_KEY, rounds.slice(0, COMPETITION_HISTORY_LIMIT));
-        renderHistory();
+        enqueueRound({ date: new Date().toLocaleString(), mode: state.mode, attempts });
     }
 
     function recordAttempt(attempt) {

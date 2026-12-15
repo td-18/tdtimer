@@ -3,7 +3,7 @@ import { state } from "./state.js";
 import { safeLS } from "./storage.js";
 import { effectiveTimeMs, renderStats } from "./stats.js";
 
-let activeHistoryIdx = null;
+let activeRecord = null;
 
 export function recordsKey() {
     // 整个分组：[puzzle, group]；单套：[puzzle, group, cat]
@@ -30,7 +30,7 @@ function flushRecords(key) {
     if (!records || !safeLS.set(key, records)) return;
     pending.delete(key);
     if (key !== recordsKey()) return;
-    if (isHistVisible()) renderHist();
+    if (isHistVisible()) renderHist(records);
     else renderStats(records);
 }
 
@@ -65,23 +65,28 @@ export function addRecord(time, scramble, penalty, key = recordsKey()) {
     }
 }
 
-export function setPenalty(index, penalty) {
-    const r = safeLS.get(recordsKey(), null);
-    index -= pending.get(recordsKey())?.length || 0;
-    if (!r?.[index]) return alert("无法修改，请先重试保存。");
-    r[index].penalty = penalty;
-    if (!safeLS.set(recordsKey(), r)) return alert("判罚未保存，请检查浏览器存储。");
-    renderHist();
+function editRecord(target, change) {
+    const { key, index, row } = target;
+    const records = safeLS.get(key, null);
+    if (!records || index < 0) return alert("请先重试保存成绩。");
+    if (key !== recordsKey() || JSON.stringify(records[index]) !== JSON.stringify(row)) {
+        document.getElementById("closeDetailBtn").click();
+        renderHist();
+        return alert("成绩已变化，请从更新后的历史中重新选择。");
+    }
+    change(records, index);
+    if (!safeLS.set(key, records)) return alert("更改未保存，请检查浏览器存储。");
+    target.row = records[index];
+    renderHist((pending.get(key) || []).concat(records));
+    return true;
 }
 
-export function deleteRecord(index) {
-    const r = safeLS.get(recordsKey(), null);
-    index -= pending.get(recordsKey())?.length || 0;
-    if (!r?.[index]) return alert("无法删除，请先重试保存。");
-    r.splice(index, 1);
-    if (!safeLS.set(recordsKey(), r)) return alert("删除失败，请检查浏览器存储。");
-    activeHistoryIdx = null;
-    renderHist();
+export function setPenalty(target, penalty) {
+    return editRecord(target, (rows, i) => { rows[i].penalty = penalty; });
+}
+
+export function deleteRecord(target) {
+    return editRecord(target, (rows, i) => rows.splice(i, 1));
 }
 
 export function clearRecords() {
@@ -89,19 +94,20 @@ export function clearRecords() {
     if (!safeLS.remove(key)) return alert("清空失败，请检查浏览器存储。");
     pending.delete(key);
     updateRetry();
-    activeHistoryIdx = null;
+    activeRecord = null;
     renderHist();
 }
 
-export function renderHist() {
-    const r = loadRecords();
+export function renderHist(r = loadRecords()) {
     renderStats(r);
 
     const box = document.getElementById("historyList");
     while (box.firstChild) box.removeChild(box.firstChild);
 
-    const unsavedCount = (pending.get(recordsKey()) || []).length;
+    const key = recordsKey();
+    const unsavedCount = (pending.get(key) || []).length;
     r.forEach((x, i) => {
+        if (!x || typeof x !== "object") return;
         const row = document.createElement("div");
         row.className = "history-item";
         row.tabIndex = 0;
@@ -127,7 +133,7 @@ export function renderHist() {
             tag.textContent = x.penalty;
             time.appendChild(tag);
             // 只有 +2 才需要显示原始时间；DNF 没有有效原始时间
-            if (x.penalty === "+2") {
+            if (x.penalty === "+2" && effective !== null) {
                 const raw = document.createElement("span");
                 raw.className = "raw-time";
                 raw.textContent = `(${(x.time / 1000).toFixed(2)})`;
@@ -146,7 +152,7 @@ export function renderHist() {
         row.appendChild(date);
 
         const openDetail = () => {
-            activeHistoryIdx = i;
+            activeRecord = { key, index: i - unsavedCount, row: x };
             document.getElementById("detailScramble").textContent = x.scramble;
             document.getElementById("detailDate").textContent = "记录时间: " + x.date;
             document.getElementById("detailModal").classList.add("show");
@@ -182,28 +188,21 @@ export function initRecordsUI() {
 
     document.getElementById("closeDetailBtn").onclick = () => {
         modal.classList.remove("show");
-        activeHistoryIdx = null;
+        activeRecord = null;
     };
 
     document.getElementById("detailPenaltyBtns").onclick = (e) => {
         const btn = e.target.closest("button");
-        if (!btn || activeHistoryIdx === null) return;
+        if (!btn || !activeRecord) return;
 
         const act = btn.dataset.act;
         if (act === "del") {
-            deleteRecord(activeHistoryIdx);
-            document.getElementById("closeDetailBtn").click();
+            if (deleteRecord(activeRecord)) document.getElementById("closeDetailBtn").click();
             return;
         }
-        if (act === "p2") setPenalty(activeHistoryIdx, "+2");
-        else if (act === "dnf") setPenalty(activeHistoryIdx, "DNF");
-        else if (act === "clear") setPenalty(activeHistoryIdx, "");
-
-        const r = loadRecords();
-        if (r[activeHistoryIdx]) {
-            document.getElementById("detailScramble").textContent = r[activeHistoryIdx].scramble;
-            document.getElementById("detailDate").textContent = "记录时间: " + r[activeHistoryIdx].date;
-        }
+        if (act === "p2") setPenalty(activeRecord, "+2");
+        else if (act === "dnf") setPenalty(activeRecord, "DNF");
+        else if (act === "clear") setPenalty(activeRecord, "");
     };
 
     document.getElementById("clearRecordsBtn").onclick = () => {

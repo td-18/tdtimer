@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-15",
     "srcCount": 127,
-    "srcLoc": 25851,
+    "srcLoc": 25913,
     "testCount": 79,
     "guardCount": 21,
     "lockDeps": 138
@@ -1614,7 +1614,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition.js",
-      "size": 25842,
+      "size": 26189,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -1635,9 +1635,9 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competitionScramble.js",
-      "size": 2750,
+      "size": 2084,
       "out": [
-        "src/loadGuard.js",
+        "src/scramble/wca/legacy.js",
         "src/scramble/wca/index.js"
       ],
       "inDegree": 1
@@ -1659,7 +1659,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 37926,
+      "size": 38340,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
@@ -1819,7 +1819,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/loadGuard.js",
       "size": 1003,
       "out": [],
-      "inDegree": 4
+      "inDegree": 3
     },
     {
       "file": "src/lsllLoader.js",
@@ -1841,7 +1841,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/records.js",
-      "size": 7668,
+      "size": 7626,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -1851,11 +1851,11 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble.js",
-      "size": 9940,
+      "size": 9801,
       "out": [
         "src/state.js",
         "src/scramble/wca/index.js",
-        "src/loadGuard.js",
+        "src/scramble/wca/legacy.js",
         "src/flatCubeView.js"
       ],
       "inDegree": 1
@@ -1892,11 +1892,12 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/legacy.js",
-      "size": 1491,
+      "size": 1601,
       "out": [
-        "src/scramble/wca/protocol.js"
+        "src/scramble/wca/protocol.js",
+        "src/loadGuard.js"
       ],
-      "inDegree": 2
+      "inDegree": 4
     },
     {
       "file": "src/scramble/wca/notation.js",
@@ -2562,13 +2563,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/stats.js",
-      "size": 2948,
+      "size": 3683,
       "out": [],
       "inDegree": 5
     },
     {
       "file": "src/storage.js",
-      "size": 725,
+      "size": 3010,
       "out": [],
       "inDegree": 4
     },

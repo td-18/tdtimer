@@ -1,7 +1,7 @@
 // 打乱：cubing.js 动态加载 + 本地降级
 import { state, fData, randomOf } from "./state.js";
 import { getScrambleService } from "./scramble/wca/index.js";
-import { settleWithin } from "./loadGuard.js";
+import { loadLegacyScrambleModule } from "./scramble/wca/legacy.js";
 import { renderFlatCube } from "./flatCubeView.js";
 
 let randomScrambleForEvent = null;
@@ -28,13 +28,9 @@ export function loadCubing() {
     if (loading) return loading;
     loading = (async () => {
         try {
-            const scrambleMod = await settleWithin(
-                import("https://cdn.cubing.net/v0/js/cubing/scramble"),
-                5000,
-                "cubing.js 打乱器"
-            );
+            const scrambleMod = await loadLegacyScrambleModule();
             randomScrambleForEvent = scrambleMod.randomScrambleForEvent;
-            if (!randomScrambleForEvent) libFailed = true;
+            libFailed = false;
         } catch (e) {
             console.log("cubing.js 加载失败，使用本地打乱", e);
             libFailed = true;

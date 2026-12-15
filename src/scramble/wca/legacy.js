@@ -4,12 +4,20 @@
 // 4x4 在 M0 明确走这里：不改变现有 4x4 实现。
 
 import { ERROR_CODES, createCodedError } from "./protocol.js";
+import { settleWithin } from "../../loadGuard.js";
 
 let modulePromise = null;
 
 export function loadLegacyScrambleModule() {
     if (!modulePromise) {
-        modulePromise = import("https://cdn.cubing.net/v0/js/cubing/scramble").catch((error) => {
+        modulePromise = settleWithin(
+            import("https://cdn.cubing.net/v0/js/cubing/scramble"), 5000, "cubing.js 打乱器"
+        ).then(module => {
+            if (typeof module.randomScrambleForEvent !== "function") {
+                throw new Error("cubing.js 没有 randomScrambleForEvent");
+            }
+            return module;
+        }).catch((error) => {
             modulePromise = null;
             throw error;
         });
@@ -26,13 +34,6 @@ export async function generateLegacy(legacyEventId) {
             ERROR_CODES.LEGACY_UNAVAILABLE,
             "cubing.js 加载失败，legacy 兜底不可用",
             { cause: String(error) }
-        );
-    }
-
-    if (!module || typeof module.randomScrambleForEvent !== "function") {
-        throw createCodedError(
-            ERROR_CODES.LEGACY_UNAVAILABLE,
-            "cubing.js 没有 randomScrambleForEvent"
         );
     }
 

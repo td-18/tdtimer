@@ -1,9 +1,115 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calcA, bestA } from "../src/stats.js";
+import { calcA, bestA, effectiveTimeMs, renderStats } from "../src/stats.js";
+import { safeLS } from "../src/storage.js";
+import { createRoundSaver } from "../src/competition.js";
 import { initTimer } from "../src/timer.js";
 import { state } from "../src/state.js";
-import { recordsKey, loadRecords } from "../src/records.js";
+import { recordsKey, loadRecords, deleteRecord, setPenalty } from "../src/records.js";
+
+function install(t, globals) {
+    for (const [key, value] of Object.entries(globals)) {
+        const old = Object.getOwnPropertyDescriptor(globalThis, key);
+        Object.defineProperty(globalThis, key, { configurable: true, value });
+        t.after(() => old ? Object.defineProperty(globalThis, key, old) : delete globalThis[key]);
+    }
+}
+
+test("比赛历史读取异常时禁止覆盖，写满后重试合并最新历史且不重复", t => {
+    let button;
+    const round = date => ({ date, mode: "offline", attempts: Array(5).fill({ time: 10000, penalty: "" }) });
+    let raw = "broken";
+    let writes = 0;
+    let renders = 0;
+    install(t, { document: {
+        createElement: () => ({ style: {}, remove() { button = null; } }),
+        body: { append(el) { button = el; } },
+    }, localStorage: {
+        getItem: () => raw,
+        setItem(key, value) {
+            if (++writes === 1) throw Error("quota");
+            raw = value;
+        },
+    } });
+    const save = createRoundSaver(() => renders++);
+    save(round("第一轮"));
+    assert.equal(writes, 0);
+    raw = "[]";
+    save(round("第二轮"));
+    assert.equal(renders, 0);
+    raw = JSON.stringify([round("其他页")]);
+    button.onclick();
+    assert.equal(button, null);
+    assert.equal(renders, 1);
+    assert.deepEqual(JSON.parse(raw).map(r => r.date), ["第二轮", "第一轮", "其他页"]);
+});
+
+test("训练数据部分写入失败恢复旧值，重试成功，其他标签页修改后拒绝覆盖", t => {
+    const store = new Map([["count", "[1]"]]);
+    let full = true;
+    install(t, { localStorage: {
+        getItem: key => store.get(key) ?? null,
+        removeItem: key => store.delete(key),
+        setItem(key, value) {
+            if (key === "seen" && full) throw Error("quota");
+            store.set(key, value);
+        },
+    } });
+    const batch = safeLS.snapshot(["count", "queue", "seen"]);
+    const changes = { count: [2], queue: ["B"], seen: [["A", 1]] };
+    assert.equal(batch.save(changes), false);
+    assert.deepEqual([...store], [["count", "[1]"]]);
+    full = false;
+    assert.equal(batch.save(changes), true);
+    store.set("queue", "[9]");
+    assert.equal(batch.save({ count: [3], queue: [] }), false);
+    assert.equal(store.get("queue"), "[9]");
+    assert.equal(store.get("count"), "[2]");
+    store.set("seen", "broken");
+    assert.equal(safeLS.snapshot(["seen"]), null);
+});
+
+test("另一页新增成绩后旧详情不能误删或修改新成绩", t => {
+    const target = { key: recordsKey(), index: 0, row: { time: 10000 } };
+    const rows = [{ time: 9000 }, target.row];
+    const node = { click() {}, appendChild() {}, setAttribute() {} };
+    let warnings = 0;
+    install(t, { document: { getElementById: () => node, createElement: () => ({ ...node }) },
+        alert() { warnings++; } });
+    t.mock.method(safeLS, "get", () => structuredClone(rows));
+    const write = t.mock.method(safeLS, "set", () => true);
+    deleteRecord(target);
+    setPenalty(target, "+2");
+    assert.equal(warnings, 2);
+    assert.equal(write.mock.callCount(), 0);
+});
+
+test("异常成绩不计为零，新增、改判、删除和换组后最佳平均与全量一致", t => {
+    for (const v of [null, "", "  ", false, [], -1]) assert.equal(effectiveTimeMs(v), null);
+    assert.equal(effectiveTimeMs("10000", "+2"), 12000);
+    const nodes = {};
+    install(t, { document: { getElementById: id => nodes[id] ??= {} } });
+    const rows = Array.from({ length: 120 }, (_, i) => ({ time: 10000 + i * 37 }));
+    function check() {
+        renderStats(rows);
+        for (const n of [3, 5, 12, 50, 100]) {
+            const result = bestA(rows, n);
+            const id = n === 3 ? "bestMo3" : `bestAo${n}`;
+            assert.equal(nodes[id].textContent, result === null ? "-" : (result / 1000).toFixed(2));
+        }
+    }
+    check();
+    rows.unshift({ time: 8000 }, { time: 9000 });
+    check();
+    rows[1].penalty = "DNF";
+    check();
+    rows.splice(3, 2);
+    check();
+    rows.splice(0, rows.length, { time: null }, { time: 12000 });
+    check();
+    assert.equal(nodes.bestSingle.textContent, "12.00");
+    assert.equal(nodes.curSingle.textContent, "-");
+});
 
 test("mo3 包含全部三次和罚时，历史最佳跳过 DNF 窗口", () => {
     const rows = [10000, 11000, 28000].map(time => ({ time }));
@@ -30,11 +136,7 @@ test("观察误触、跨阈值松手、快照和存储重试", t => {
             getItem: key => store.get(key) ?? null,
             setItem(key, value) { if (full) throw Error("quota"); store.set(key, value); },
         } };
-    for (const [key, value] of Object.entries(globals)) {
-        const old = Object.getOwnPropertyDescriptor(globalThis, key);
-        Object.defineProperty(globalThis, key, { configurable: true, value });
-        t.after(() => old ? Object.defineProperty(globalThis, key, old) : delete globalThis[key]);
-    }
+    install(t, globals);
     t.mock.method(performance, "now", () => now);
     let ready;
     t.mock.method(globalThis, "setTimeout", fn => { ready = fn; return 1; });

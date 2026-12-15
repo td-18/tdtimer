@@ -447,8 +447,11 @@ src/zbll/ (2)
   cs0x7f cubeopt-wasm 离线生成；`nativeH48Pdb.js` 做 2-bit 解码、坐标与 Cubie 映射。
   两个 `.dat` 体积大且不入库，按 `data/333-native-opt/README.md` 本地生成或拷贝；
   缺表时测试自动跳过、页面加载失败只降级该层。
-  浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20 量级；仍不承诺任意硬状态
-  可证最优。Opt3+ 不进站。
+  浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20 量级。目标与设备预算
+  （任意状态可证最优、实验 20/20@≤10s、容量按 Opt4≈464 MiB、含手机、失败报区间）
+  见 `decisions.md`「任意状态最优：目标与设备预算」；**Opt4 数据与解码尚未落地**，
+  Opt5+ 仍不进站。硬状态实测见
+  [`../superpowers/data/2026-12-13-hard-state/`](../superpowers/data/2026-12-13-hard-state/)。
 - 联合表：`data/333-joint-pdb/cperm-slice.bin` 是 cperm × slice 投影的 19,958,400 状态
   距离表（1 字节/状态，19.0 MiB，最大距离 9），由 `tools/build-333-joint-pdbs.mjs` 全量
   BFS 生成，默认逐状态 × 18 动作做 3.59 亿次转移的可采纳性检查（0 超界）。`jointPdb.js`
@@ -461,7 +464,8 @@ src/zbll/ (2)
   `tools/benchmark-333-joint-symmetry-shards.mjs`。
 - 定位与生命周期：这套最优求解器是离线实验工具，用来产出最优解和核对下界；
   所需结果落盘后可以删除求解器与建表工具，产品侧只保留 `data/` 数据文件。
-  参照 CubeRoot：离线预计算、线上按需发数据；原生 Opt 仅实验勾选，不引入其求解器代码。
+  参照 CubeRoot：离线预计算、线上按需发数据；原生表可实验默认加载，不在计时首屏拉取；
+  不默认引入上游 WASM 求解器本体。
 
 ### 蓝牙设备（M1）
 

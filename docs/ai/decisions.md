@@ -1007,14 +1007,14 @@
 
 ## 2026-12-13 原生 Opt1 / Opt2 进入 solver 实验勾选
 
-- 状态：已采纳
+- 状态：已采纳（容量上限随后一条预算决策上调，见「任意状态最优：目标与设备预算」）
 - 背景：用户确认 CubeRoot H48 / cube48opt 表可用于本项目分发；Opt1≈29 MiB、Opt2≈116 MiB
-  纯 JS 可解码，收益实测显著；Opt3+ 因体积/RSS 仍不进站。
+  纯 JS 可解码，收益实测显著；当时 Opt3+ 因体积/RSS 仍不进站。
 - 决定：
   - `data/333-native-opt/` vendoring Opt1/Opt2（`.dat` 走 Git LFS）+ small-memory + manifest；
   - `solver.html` 最优模式独立勾选，默认关，Opt1/Opt2 互斥；Worker 按需加载，失败降级；
   - `deviceMemory` 门禁 + XOR/长度校验；`THIRD_PARTY_NOTICES.md` 登记 MIT 生成器来源；
-  - 不引入上游 WASM 求解器或 Opt6+。
+  - 不引入上游 WASM 求解器本体（只用其 MIT 生成器产出的表）。
 - 影响：实验搜索可叠加原生可采纳下界；浅层抽样相对基础节点可降一个数量级以上。
 - 相关文件：`nativeH48Pdb.js`、`worker.js`、`solver.html`、`tools/generate-333-native-opt.mjs`、
   `tests/solver-native-h48.test.mjs`、`THIRD_PARTY_NOTICES.md`。
@@ -1232,3 +1232,36 @@
   不改写。
 - 相关文件：`README.md`、知识库 `references/*`、
   `docs/superpowers/specs/2026-12-09-333-htm-layered-pdb-framework.md`。
+## 2026-12-13 任意状态最优：目标（9）与设备预算（6）
+
+- 状态：已采纳（拍板；实现与验收未完成）
+- 背景：硬状态下界统计（2000 例 `randomCube`）显示 Opt2 均值约 10.19、参考三表约 8.88、
+  Opt2+参考仅再 +0.03；试探搜索（2 例 × 500 万节点）全部未证最优，完成层最高约 14。
+  用户确认要走「任意状态可证最优」，并给出成功率与设备约束。
+- 决定（9 · 目标）：
+  - 交付目标：**任意合法三阶状态的 HTM 可证最优**（不是仅离线题库）。
+  - 实验验收口径：固定 seed 抽 **20** 个 `randomCube()` 状态；**20/20 必须
+    `provenOptimal`**；**单次搜索墙钟 ≤ 10 s**（表已加载后起算）。
+  - 未达预算时不得报最优；返回已证明区间 `[provenLowerBound, upperBound]`（失败语义 = 区间）。
+- 决定（6 · 设备预算）：
+  - 目标环境：桌面浏览器 **+ 手机浏览器**（Chrome / Safari 常见机型）。
+  - 表容量：**Opt2 必须整表常驻可用**；路线上保留加到「全原生」更高档的空间；
+    **当前容量按 Opt4 走**——剪枝表 **486,420,480 B（≈464 MiB / 标称 486 MB）**，
+    另加 small-memory LUT（~0.8 MiB）与基础 F2B 小表。
+  - 首载：进入最优求解路径时 **默认加载** 目标档表；**不在计时首页 / 首屏**拉取。
+  - 节点上限：验收以 **10 s 墙钟** 为主闸；节点只作防失控软顶（实现时默认
+    `nodeLimit = 1e8`，不作为成功标准）。用户侧文案不强调节点。
+  - 失败语义：超时 / 触顶 → 保留上界解（若有）+ 区间，不宣称最优。
+- 与前序决策的关系：
+  - 推翻「Opt3+ 不进站」的容量冻结；改为 **预算上限 Opt4**，Opt5+ 仍不进站，除非另拍板。
+  - 参考三表叠 Opt2 收益极薄，**不占用 Opt4 预算**；手机路径优先原生档，不默认叠加 166 MiB 自研三表。
+- 已知缺口（验收前必须闭合，否则 20/20@10s 无法承诺）：
+  1. 仓库目前只有 Opt1/Opt2 解码与数据；**Opt3/Opt4 生成、解码、门禁、LFS 分发**未做。
+  2. 上游 WASM 求解器 Opt4 标称约 **4.8 s/例**（其完整搜索）；本仓库是纯 JS IDA*，
+     **同等表下墙钟可能明显更慢**——若 Opt4 表 + 现搜索仍达不到 10 s，需要搜索侧加速
+     （转置 / 对称 / 多 Worker）或评估引入上游 WASM 搜索（许可与包体另议）。
+  3. 手机整表 ~464 MiB：中低端可能 OOM；需 `deviceMemory` / 实机门禁，不达标机型降到
+     Opt2 并仍走区间语义。
+- 相关文件（待改）：`nativeH48Pdb.js`、`tools/generate-333-native-opt.mjs`、
+  `data/333-native-opt/`、`solver.html`、`worker.js`、硬状态基准
+  `tools/benchmark-333-hard-state.mjs`、`docs/ai/architecture.md`。

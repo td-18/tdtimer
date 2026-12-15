@@ -130,6 +130,61 @@ tools/                本地静态服务器、数据抓取、浏览器冒烟页
 docs/                 项目文档与 AI 文档库
 ```
 
+### 源码目录索引
+
+`npm run docs:sync` 同步源码目录、页面标题和架构快照。`npm run docs:check` 检查漂移与模块归属。
+
+<!-- modules:start -->
+```text
+src/ (37)
+  algInverse.js  algNotation.js  archMap.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  training-entry.js  training.js  twistyView.js  ui.js
+src/bld/ (3)
+  commFormulas.js  formulas.js  letterScheme.js
+src/hardware/ (8)
+  aes.js  mac.js  profiles.js  registry.js  replay.js  session.js  transport.js  ui.js
+src/hardware/codec/ (2)
+  bit-reader.js  crc.js
+src/hardware/protocols/ (2)
+  gan-timer.js  gan.js
+src/scramble/wca/ (10)
+  client.js  events.js  index.js  legacy.js  notation.js  protocol.js  providers.js  rng.js  rules.js  worker.js
+src/scramble/wca/puzzles/222/ (3)
+  cubie.js  provider.js  tables.js
+src/scramble/wca/puzzles/333/ (5)
+  analyze.js  cubie.js  provider.js  search.js  tables.js
+src/scramble/wca/puzzles/444/ (10)
+  alphabet.js  first-pool-data.js  first-pool.js  pool-format.js  pool.js  provider.js  three-phase-client.js  three-phase-solver.js  three-phase-worker.js  verify.js
+src/scramble/wca/puzzles/555/ (1)
+  provider.js
+src/scramble/wca/puzzles/666/ (1)
+  provider.js
+src/scramble/wca/puzzles/777/ (1)
+  provider.js
+src/scramble/wca/puzzles/bigcube/ (2)
+  provider.js  random.js
+src/scramble/wca/puzzles/clock/ (2)
+  clock.js  provider.js
+src/scramble/wca/puzzles/ (2)
+  index.js  scaffold.js
+src/scramble/wca/puzzles/lib/ (1)
+  perm.js
+src/scramble/wca/puzzles/minx/ (2)
+  provider.js  random.js
+src/scramble/wca/puzzles/pyra/ (3)
+  cubie.js  provider.js  tables.js
+src/scramble/wca/puzzles/skewb/ (3)
+  cubie.js  provider.js  tables.js
+src/scramble/wca/puzzles/sq1/ (2)
+  provider.js  sq1.js
+src/solver/ (10)
+  bidirectional.js  capacity.js  cases.js  complete.js  dr.js  filter.js  index.js  llcases.js  moveset.js  selftest.js
+src/solver/optimal/ (19)
+  cornerPermutationOrientationPdb.js  cornerPermutationPdb.js  cornerThreePositionEoPdb.js  jointPdb.js  jointPdbShards.js  layeredBound.js  lowerBound.js  nativeH48Pdb.js  referencePdbData.js  referencePdbShards.js  search.js  searchBudget.js  shardedTable.js  sixEdgePermutationOrientationPdb.js  sixEdgePermutationPdb.js  symmetryCornerPdb.js  symmetryCornerShards.js  upperBound.js  worker.js
+src/zbll/ (2)
+  code.js  main.js
+```
+<!-- modules:end -->
+
 ### 页面加载边界
 
 - 首页不加载 `data/`、应用模块或 cubing.js；六面展开图是内联 SVG。

@@ -21,6 +21,7 @@ import {
 } from "./protocols/gan.js";
 import {
     GAN_TIMER_SERVICE,
+    GAN_TIMER_STATE,
     GAN_TIMER_STATE_CHARACTERISTIC,
     GAN_TIMER_TIME_CHARACTERISTIC,
     parseRecordedTimes,
@@ -36,6 +37,7 @@ function normalizeUUID(uuid) {
 export const GAN_CUBE_PROFILES = [
     {
         id: "gan-2",
+        type: "cube",
         kind: "gan-cube",
         gen: 2,
         label: "GAN 智能魔方 Gen2",
@@ -50,6 +52,7 @@ export const GAN_CUBE_PROFILES = [
     },
     {
         id: "gan-3",
+        type: "cube",
         kind: "gan-cube",
         gen: 3,
         label: "GAN 智能魔方 Gen3",
@@ -64,6 +67,7 @@ export const GAN_CUBE_PROFILES = [
     },
     {
         id: "gan-4",
+        type: "cube",
         kind: "gan-cube",
         gen: 4,
         label: "GAN 智能魔方 Gen4",
@@ -80,6 +84,16 @@ export const GAN_CUBE_PROFILES = [
 
 export const GAN_TIMER_PROFILE = {
     id: "gan-timer",
+    type: "timer",
+    states: {
+        [GAN_TIMER_STATE.HANDS_ON]: "arm",
+        [GAN_TIMER_STATE.HANDS_OFF]: "cancelReady",
+        [GAN_TIMER_STATE.RUNNING]: "start",
+        [GAN_TIMER_STATE.STOPPED]: "stop",
+        [GAN_TIMER_STATE.GAN_RESET]: "cancelReady",
+        [GAN_TIMER_STATE.DISCONNECT]: "cancelReady",
+        [GAN_TIMER_STATE.IDLE]: "reset",
+    },
     kind: "gan-timer",
     label: "GAN 智能计时器",
     services: [GAN_TIMER_SERVICE],
@@ -105,7 +119,7 @@ export function findProfile(serviceUUIDs) {
 export function profileSummary(profile) {
     if (!profile) return null;
     const summary = { kind: profile.kind, label: profile.label };
-    if (profile.kind === "gan-cube") summary.gen = profile.gen;
+    if (profile.gen != null) summary.gen = profile.gen;
     return summary;
 }
 

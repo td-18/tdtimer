@@ -4,8 +4,8 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-15",
     "srcCount": 131,
-    "srcLoc": 27232,
-    "testCount": 83,
+    "srcLoc": 27259,
+    "testCount": 84,
     "guardCount": 21,
     "lockDeps": 138
   },
@@ -1782,7 +1782,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/profiles.js",
-      "size": 3838,
+      "size": 4285,
       "out": [
         "src/hardware/protocols/gan.js",
         "src/hardware/protocols/gan-timer.js"
@@ -1795,7 +1795,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/hardware/codec/crc.js"
       ],
-      "inDegree": 3
+      "inDegree": 2
     },
     {
       "file": "src/hardware/protocols/gan.js",
@@ -1830,7 +1830,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/session.js",
-      "size": 14644,
+      "size": 14687,
       "out": [
         "src/hardware/transport.js",
         "src/hardware/registry.js",
@@ -1840,18 +1840,17 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/hardware/transport.js",
-      "size": 8583,
+      "size": 8941,
       "out": [],
       "inDegree": 4
     },
     {
       "file": "src/hardware/ui.js",
-      "size": 7682,
+      "size": 6626,
       "out": [
         "src/hardware/session.js",
         "src/hardware/transport.js",
-        "src/hardware/mac.js",
-        "src/hardware/protocols/gan-timer.js"
+        "src/hardware/mac.js"
       ],
       "inDegree": 1
     },
@@ -2528,7 +2527,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/shardedTable.js",
-      "size": 23728,
+      "size": 23735,
       "out": [],
       "inDegree": 4
     },
@@ -2578,7 +2577,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/worker.js",
-      "size": 25659,
+      "size": 27097,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/tables.js",

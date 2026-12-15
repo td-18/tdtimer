@@ -1,12 +1,11 @@
 // 蓝牙弹窗交互
 //
-// 只做三件事：连接 / 断开、展示设备状态、把 GAN 计时器状态接到计时器钩子。
+// 只做三件事：连接 / 断开、展示设备状态、把画像动作接到计时器钩子。
 // 其余协议细节都在 session / protocols 里，这里不解析字节。
 
 import { HardwareSession } from "./session.js";
 import { isBluetoothSupported } from "./transport.js";
 import { clearMacCache, getCachedMac, normalizeMac, saveMac } from "./mac.js";
-import { GAN_TIMER_STATE } from "./protocols/gan-timer.js";
 
 const LOG_LIMIT = 40;
 
@@ -80,7 +79,7 @@ export function initHardwareUI(timer) {
         addInfoRow("类型", session.profile.label);
         addInfoRow("MAC", session.mac);
         addInfoRow("MAC 来源", MAC_SOURCE_LABEL[session.macSource]);
-        if (session.profile.kind === "gan-cube") {
+        if (session.profile.type === "cube") {
             addInfoRow("型号", session.cube.hardwareName);
             addInfoRow("固件", session.cube.softwareVersion);
             addInfoRow("硬件", session.cube.hardwareVersion);
@@ -99,33 +98,7 @@ export function initHardwareUI(timer) {
         if (detail.recordedTime) timerTimeEl.textContent = detail.recordedTime.text;
         if (!timer || !timer.external || detail.type !== "state") return;
 
-        // 连上即接管：手放上 → 就绪，手离开 → 开始，停止帧 → 停表
-        switch (detail.state) {
-            case GAN_TIMER_STATE.HANDS_ON:
-                timer.external.arm();
-                break;
-            case GAN_TIMER_STATE.HANDS_OFF:
-                timer.external.cancelReady();
-                break;
-            case GAN_TIMER_STATE.RUNNING:
-                timer.external.start();
-                break;
-            case GAN_TIMER_STATE.STOPPED:
-                timer.external.stop();
-                break;
-            case GAN_TIMER_STATE.GAN_RESET:
-                // 设备复位是硬件动作，不能当成 IDLE 去清计时界面
-                timer.external.cancelReady();
-                break;
-            case GAN_TIMER_STATE.DISCONNECT:
-                timer.external.cancelReady();
-                break;
-            case GAN_TIMER_STATE.IDLE:
-                timer.external.reset();
-                break;
-            default:
-                break;
-        }
+        if (detail.action) timer.external[detail.action]?.();
     }
 
     session.addEventListener("status", (event) => {
@@ -142,7 +115,7 @@ export function initHardwareUI(timer) {
         const connected = detail.phase === "connected";
         connectBtn.hidden = connected;
         disconnectBtn.hidden = !connected;
-        timerBox.hidden = !connected || !session.profile || session.profile.kind !== "gan-timer";
+        timerBox.hidden = !connected || session.profile?.type !== "timer";
         if (detail.mac) macInput.value = detail.mac;
         renderInfo();
         if (detail.phase === "disconnected" && timer && timer.external) {

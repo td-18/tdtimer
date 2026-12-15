@@ -34,7 +34,7 @@ function asUint8Array(bytes) {
     throw new TypeError("分片数据必须是 Uint8Array 或 ArrayBuffer");
 }
 
-async function sha256Hex(bytes) {
+export async function sha256Hex(bytes) {
     const digest = await crypto.subtle.digest("SHA-256", bytes);
     return Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join("");
 }

@@ -23,7 +23,7 @@ import {
     createShardedReferencePdbTables,
     REFERENCE_PDB_SHARD_MANIFEST_FILE,
 } from "./referencePdbShards.js";
-import { parseShardManifest } from "./shardedTable.js";
+import { parseShardManifest, sha256Hex } from "./shardedTable.js";
 import { searchHtmOptimal, searchHtmOptimalAsync } from "./search.js";
 import { createBudgetProjection } from "./searchBudget.js";
 import { sixEdgePermutationOrientationBoundLayer } from "./sixEdgePermutationOrientationPdb.js";
@@ -53,15 +53,38 @@ const REFERENCE_PDB_BASE = new URL("../../../data/333-reference-pdb/", import.me
 const JOINT_PDB_BASE = new URL("../../../data/333-joint-pdb/", import.meta.url);
 const NATIVE_H48_BASE = new URL("../../../data/333-native-opt/", import.meta.url);
 
-function fetchPdbFile(baseUrl, label) {
-    return (fileName) => fetch(new URL(fileName, baseUrl))
-        .then((response) => {
-            if (!response.ok) {
-                throw new Error(`加载${label} ${fileName} 失败：HTTP ${response.status}`);
+// 可选的独立静态 data/ 目录。清单始终随应用发布；只将表体请求发给镜像。
+const PDB_MIRROR = "";
+function mirrorURL(base, name) {
+    return new URL(`${base.pathname.split("/").at(-2)}/${name}`, PDB_MIRROR);
+}
+
+async function fetchTable(base, name, options, check) {
+    const local = new URL(name, base);
+    if (PDB_MIRROR && base !== SYMMETRY_PDB_BASE && /\.(bin|dat)$/.test(name)) {
+        try {
+            const response = await fetch(mirrorURL(base, name), { ...options, credentials: "omit" });
+            if (response.status !== (options ? 206 : 200)) throw Error("镜像响应异常");
+            const bytes = new Uint8Array(await response.arrayBuffer());
+            let entry = check;
+            if (!entry) {
+                const manifest = await (await fetch(new URL("manifest.json", local))).json();
+                entry = (manifest.tables ?? [manifest.table, manifest.smallMemory]).find(t => t.file === name.split("/").at(-1));
             }
-            return response.arrayBuffer();
-        })
-        .then((buffer) => new Uint8Array(buffer));
+            if (bytes.length === entry.bytes && await sha256Hex(bytes) === entry.sha256) return bytes;
+        } catch (error) {
+            if (options?.signal?.aborted) throw error;
+        }
+    }
+    const response = await fetch(local, options);
+    if (!response.ok || (options && response.status !== 206)) throw Error(`${name} HTTP ${response.status}`);
+    return new Uint8Array(await response.arrayBuffer());
+}
+
+function fetchPdbFile(baseUrl, label) {
+    return (fileName) => fetchTable(baseUrl, fileName).catch(error => {
+        throw new Error(`加载${label} ${fileName} 失败：${error.message}`, { cause: error });
+    });
 }
 
 const fetchSymmetryPdbFile = fetchPdbFile(SYMMETRY_PDB_BASE, "对称角表");
@@ -71,14 +94,10 @@ const fetchNativeH48File = fetchPdbFile(NATIVE_H48_BASE, "原生 Opt 表");
 
 // 分片：只取字节区间，单片 1 MiB；静态托管必须支持 HTTP Range。
 async function fetchPdbShard(baseUrl, shard, { signal } = {}) {
-    const response = await fetch(new URL(shard.file, baseUrl), {
+    return fetchTable(baseUrl, shard.file, {
         headers: { Range: `bytes=${shard.offset}-${shard.offset + shard.bytes - 1}` },
         signal,
-    });
-    if (response.status !== 206) {
-        throw new Error(`分片 ${shard.file}#${shard.index} 未返回 206（HTTP ${response.status}）`);
-    }
-    return new Uint8Array(await response.arrayBuffer());
+    }, shard);
 }
 
 const fetchSymmetryPdbShard = (shard, options) => fetchPdbShard(SYMMETRY_PDB_BASE, shard, options);
@@ -92,6 +111,15 @@ function shardLoadLimit(request) {
 }
 
 async function probeRangeSupport(baseUrl, fileName) {
+    if (PDB_MIRROR && baseUrl !== SYMMETRY_PDB_BASE) {
+        try {
+            const response = await fetch(mirrorURL(baseUrl, fileName), {
+                headers: { Range: "bytes=0-0" }, credentials: "omit",
+            });
+            await response.body?.cancel();
+            if (response.status === 206) return true;
+        } catch { /* 镜像不可用时探测本站 */ }
+    }
     try {
         const response = await fetch(new URL(fileName, baseUrl), {
             headers: { Range: "bytes=0-0" },

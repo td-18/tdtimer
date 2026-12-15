@@ -144,7 +144,7 @@ export class HardwareSession extends EventTarget {
         this.profile = profile;
 
         try {
-            if (profile.kind === "gan-timer") {
+            if (profile.type === "timer") {
                 macWatch.stop();
                 await this._attachTimer(services, profile);
             } else {
@@ -180,8 +180,8 @@ export class HardwareSession extends EventTarget {
     }
 
     async _attachTimer(services, profile) {
-        const service = findService(services, profile.service);
-        if (!service) throw new Error("找不到 GAN 计时器服务");
+        const service = findService(services, profile.services);
+        if (!service) throw new Error(`找不到${profile.label}服务`);
         const stateChar = await getCharacteristic(service, profile.state);
         this._unsubscribe = await subscribe(stateChar, (bytes) => this._onTimerBytes(bytes));
 
@@ -201,8 +201,8 @@ export class HardwareSession extends EventTarget {
     }
 
     async _attachCube(services, profile, ctx) {
-        const service = findService(services, profile.service);
-        if (!service) throw new Error(`找不到 GAN Gen${profile.gen} 服务`);
+        const service = findService(services, profile.services);
+        if (!service) throw new Error(`找不到${profile.label}服务`);
 
         const resolved = resolveMac({
             typed: ctx.typed,
@@ -213,7 +213,7 @@ export class HardwareSession extends EventTarget {
         if (!resolved.mac) {
             const err = new Error("missing-mac");
             err.code = "MAC_REQUIRED";
-            err.displayMessage = "GAN 魔方需要 MAC：浏览器没提供广播地址，请手输 12 位十六进制（见魔方卡片或官方 App）";
+            err.displayMessage = `${profile.label}需要 MAC：浏览器没提供广播地址，请手输 12 位十六进制（见魔方卡片或官方 App）`;
             this._emit("status", { phase: "error", message: err.displayMessage });
             throw err;
         }
@@ -250,7 +250,7 @@ export class HardwareSession extends EventTarget {
             this.timer.previousTimes = [frame.recordedTime, ...this.timer.previousTimes].slice(0, 3);
         }
         this._emit("log", { direction: "←", text: `计时器 ${frame.stateName} ${bytesToHex(bytes)}` });
-        this._emit("timer", { ...this.timer, type: "state" });
+        this._emit("timer", { ...this.timer, type: "state", action: this.profile.states?.[frame.state] });
     }
 
     _onCubeBytes(bytes) {

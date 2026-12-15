@@ -26,7 +26,7 @@ M1 = GAN 智能计时器打通闭环 + GAN 智能魔方连通探测（MAC 自动
 ```text
 src/hardware/
   transport.js          Web Bluetooth 封装：请求 / 连接 / 订阅 / 写队列 / 广播 MAC
-  profiles.js           设备画像：服务、特征、编解码器工厂、初始命令
+  profiles.js           设备画像：设备类型、服务数组、特征、状态动作、编解码器工厂、初始命令
   registry.js           名称前缀 + 服务 UUID → 画像匹配与请求参数
   session.js            连接流程、事件流、设备状态汇总
   replay.js             fixture → 与真机相同的解码路径
@@ -38,6 +38,9 @@ src/hardware/
     gan.js              三代 GAN 魔方：密钥、命令、事件解码
   ui.js                 蓝牙弹窗交互与计时联动
 ```
+
+`tests/hardware-session.test.mjs` 用模拟 GATT 覆盖四种画像、订阅失败、未知设备与断连清理。
+计时器状态在画像中转换为通用动作，设备复位只取消就绪。真机联调前保留提示弹窗。
 
 测试：`tests/hardware-aes.test.mjs`、`hardware-gan-timer.test.mjs`、
 `hardware-mac.test.mjs`、`hardware-gan-cube.test.mjs`、

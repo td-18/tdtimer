@@ -22,6 +22,13 @@ export async function listPrimaryServices(server) {
 }
 
 export function findService(services, uuid) {
+    if (Array.isArray(uuid)) {
+        for (const candidate of uuid) {
+            const matched = findService(services, candidate);
+            if (matched) return matched;
+        }
+        return null;
+    }
     const target = String(uuid).toLowerCase();
     return services.find((service) => String(service.uuid).toLowerCase() === target) || null;
 }
@@ -192,7 +199,12 @@ export async function subscribe(characteristic, handler) {
         handler(dataViewToBytes(target.value));
     };
     characteristic.addEventListener("characteristicvaluechanged", listener);
-    await characteristic.startNotifications();
+    try {
+        await characteristic.startNotifications();
+    } catch (error) {
+        characteristic.removeEventListener("characteristicvaluechanged", listener);
+        throw error;
+    }
     return () => {
         characteristic.removeEventListener("characteristicvaluechanged", listener);
         return characteristic.stopNotifications().catch(() => {});

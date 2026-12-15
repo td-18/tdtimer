@@ -17,7 +17,7 @@
 1. 本地生成（需能访问 GitHub raw 下载固定提交的 `cube48opt*.mjs/.wasm`）：
 
    ```bash
-   node tools/generate-333-native-opt.mjs --variant all
+   npm run data:prepare
    ```
 
 2. 从其他已生成数据的机器拷贝 `opt1/h48prun01.dat` 与 `opt2/h48prun31h2.dat`
@@ -26,3 +26,12 @@
 `data/333-native-opt/**/*.dat` 已在 `.gitignore` 中，放置后不会被误提交。
 缺表时 `tests/solver-native-h48.test.mjs` 自动跳过依赖表体的用例；`solver.html`
 勾选原生 Opt 时若加载失败，会提示错误并降级到其余可用下界。
+
+`data:prepare` 优先复用当前文件和跨工作树共享的 `~/.cache/tdtimer/h48`（可用
+`TDTIMER_DATA_CACHE` 覆盖）。缺表时调用现有生成器，按仓库清单校验后安装。
+`npm run data:verify` 校验参考表、联合表和两个 Opt 档位的长度及 SHA-256。
+`npm run test:full` 先执行校验，缺少任意必需表会失败。`npm run data:stage`
+将本地已具备的表和清单导出至 `.tmp/solver-release/data/` 供独立静态分发。
+在 `src/solver/optimal/worker.js` 将 `PDB_MIRROR` 配置成以 `/` 结束的 HTTPS 数据目录即可启用。
+托管端需要允许站点跨域读取并支持 HTTP Range。清单始终从站点加载，镜像表体或分片
+按本地清单校验，不匹配时回退本站。当前默认空地址，继续使用本站数据。

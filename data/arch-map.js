@@ -2,9 +2,9 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-14",
+    "generated": "2026-12-15",
     "srcCount": 127,
-    "srcLoc": 25843,
+    "srcLoc": 25842,
     "testCount": 79,
     "guardCount": 21,
     "lockDeps": 138
@@ -2425,7 +2425,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/nativeH48Pdb.js",
-      "size": 14452,
+      "size": 14357,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],

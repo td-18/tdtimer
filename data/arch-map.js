@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-15",
-    "srcCount": 127,
-    "srcLoc": 25913,
-    "testCount": 79,
+    "srcCount": 128,
+    "srcLoc": 26049,
+    "testCount": 80,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 127 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 128 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -908,6 +908,15 @@ export const ARCH_MAP_DATA = {
                 }
               },
               {
+                "label": "sq1FlatView.js",
+                "note": "SQ1 打乱平面图（上下两层俯视）",
+                "kind": "formula",
+                "children": null,
+                "meta": {
+                  "file": "src/sq1FlatView.js"
+                }
+              },
+              {
                 "label": "puzzleIcons.js",
                 "note": "WCA 项目图标",
                 "kind": "formula",
@@ -1565,7 +1574,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/algNotation.js",
       "size": 4870,
       "out": [],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/archMap.js",
@@ -1672,9 +1681,10 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/flatCubeView.js",
-      "size": 1557,
+      "size": 1962,
       "out": [
-        "src/cubeThumb.js"
+        "src/cubeThumb.js",
+        "src/sq1FlatView.js"
       ],
       "inDegree": 5
     },
@@ -2550,10 +2560,19 @@ export const ARCH_MAP_DATA = {
       "inDegree": 0
     },
     {
-      "file": "src/sq1Thumb.js",
-      "size": 21198,
-      "out": [],
+      "file": "src/sq1FlatView.js",
+      "size": 5841,
+      "out": [
+        "src/algNotation.js",
+        "src/sq1Thumb.js"
+      ],
       "inDegree": 1
+    },
+    {
+      "file": "src/sq1Thumb.js",
+      "size": 21379,
+      "out": [],
+      "inDegree": 2
     },
     {
       "file": "src/state.js",
@@ -2708,7 +2727,7 @@ export const ARCH_MAP_DATA = {
       5
     ],
     [
-      "src/hardware/mac.js",
+      "src/algNotation.js",
       4
     ]
   ]

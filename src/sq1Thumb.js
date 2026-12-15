@@ -11,11 +11,11 @@
 // 这样外层套上 .sq1BlackTop 时只覆盖顶面，侧面颜色仍然保留。
 
 const DEG = Math.PI / 180;
-const SLOT_DEG = 30;
+export const SLOT_DEG = 30;
 // 解好的 Square-1 正方形，中心到边的距离是 1，角块顶点到中心是 √2。
 const APOTHEM = 1;
 const EDGE_R = APOTHEM / Math.cos(15 * DEG);
-const TIP_R = Math.SQRT2;
+export const TIP_R = Math.SQRT2;
 // 方形面边长仍是 2（x/z ∈ [-1,1]），上下层厚度比原来薄 20%（0.8 → 0.64），
 // 中层保持 0.4 不变；整体高度再 +10%、宽度 −5%，由下面的宽高比系数统一处理。
 const Y_TOP = 0.84;
@@ -33,14 +33,14 @@ const WIDTH_RATIO = 0.95;
 const HEIGHT_RATIO = 1.1;
 
 // 侧面四色取自参考图：红 #E2231A / 绿 #00A651 / 橙 #F58220 / 蓝 #1E3F94。
-const SIDE_COLORS = {
+export const SIDE_COLORS = {
     red: "#E2231A",
     green: "#00A651",
     orange: "#F58220",
     blue: "#1E3F94",
 };
-const TOP_COLOR = "#FFD500";
-const BOTTOM_COLOR = "#F4F4F4";
+export const TOP_COLOR = "#FFD500";
+export const BOTTOM_COLOR = "#F4F4F4";
 const INNER_COLOR = "#1B1B1B";
 const SHAPE_TOP = "#B9B9B9";
 const SHAPE_SIDE = "#8A8A8A";
@@ -114,7 +114,7 @@ const WEDGE_SIDE = [
 ];
 
 // 每个 wedge 的固定信息。棱块/角块分组见 EDGE_IDS 与 CORNER_PAIRS。
-const WEDGE_META = Array.from({ length: 24 }, (_, id) => {
+export const WEDGE_META = Array.from({ length: 24 }, (_, id) => {
     const layer = id < 12 ? 0 : 1;
     const isEdge = EDGE_IDS.has(id);
     return {
@@ -137,7 +137,7 @@ function radial(angleDeg, radius) {
 // cubing.js 的底层位置顺序是从上往下看反向的，而且整体错开 30°：
 //   top:    a = start*30 - 15
 //   bottom: a = -(start + span - 1)*30 - 45
-function wedgeShape(start, span, layer = 0) {
+export function wedgeShape(start, span, layer = 0) {
     const a0 = layer === 0
         ? start * SLOT_DEG - SLOT_DEG / 2
         : -(start + span - 1) * SLOT_DEG - SLOT_DEG * 1.5;
@@ -152,7 +152,7 @@ function wedgeShape(start, span, layer = 0) {
 }
 
 // 按物理块把一层 12 个槽位分组：一个 wedge = 棱块，两个相邻 wedge = 角块。
-function layerGroups(pieces, layer) {
+export function layerGroups(pieces, layer) {
     const base = layer === 0 ? 0 : 12;
     const groups = new Map();
     for (let pos = 0; pos < 12; pos++) {
@@ -423,6 +423,19 @@ const FLAT_PANEL = 42;
 const FLAT_SCALE = FLAT_PANEL / (2 * TIP_R);
 const FLAT_CENTERS = [24, 76];
 
+// 按顶层的角块把平面图转正：让方块的四角落在 45° 方向，
+// 两层共用同一个转角，保留上下层之间的相对朝向。
+// 返回 { cos, sin }；没有角块（非法状态）时返回单位旋转。
+export function sq1UprightRotation(data) {
+    const corner = layerGroups(data, 0).find((group) => group.span > 1);
+    if (!corner) return { cos: 1, sin: 0 };
+    let rotate = (45 - (corner.start * SLOT_DEG + SLOT_DEG / 2)) * DEG;
+    rotate = ((rotate / DEG) % 90 + 90) % 90;
+    if (rotate > 45) rotate -= 90;
+    rotate *= DEG;
+    return { cos: Math.cos(rotate), sin: Math.sin(rotate) };
+}
+
 export function sq1OrientationSVG(pieces, size = 150, options = {}) {
     // CO 只看角块朝向，棱块不画，避免干扰。
     const showEdges = options.showEdges !== false;
@@ -430,19 +443,7 @@ export function sq1OrientationSVG(pieces, size = 150, options = {}) {
     const data = Array.isArray(list) && list.length === 24
         ? list
         : Array.from({ length: 24 }, (_, i) => i);
-    // 按顶层的角块把整个平面图转正：让方块的四角落在 45° 方向，
-    // 两层共用同一个转角，保留上下层之间的相对朝向。
-    const corner = layerGroups(data, 0).find((group) => group.span > 1);
-    let rotate = 0;
-    if (corner) {
-        const tipDeg = corner.start * SLOT_DEG + SLOT_DEG / 2;
-        rotate = (45 - tipDeg) * DEG;
-        rotate = ((rotate / DEG) % 90 + 90) % 90;
-        if (rotate > 45) rotate -= 90;
-        rotate *= DEG;
-    }
-    const rotCos = Math.cos(rotate);
-    const rotSin = Math.sin(rotate);
+    const { cos: rotCos, sin: rotSin } = sq1UprightRotation(data);
     const upright = ([x, z]) => [x * rotCos - z * rotSin, x * rotSin + z * rotCos];
     const cy = FLAT_VIEW_H / 2;
     let body = "";

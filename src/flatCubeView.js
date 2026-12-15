@@ -1,4 +1,7 @@
 import { applyAlgToFaceletsForPuzzle, cubeNetSVG, WCA_NET_COLORS } from "./cubeThumb.js";
+import { renderSq1ScrambleInto } from "./sq1FlatView.js";
+
+const SQ1_KEYS = new Set(["sq1", "square1"]);
 
 const CUBE_KEY_BY_PUZZLE = {
     "2x2": "2x2",
@@ -36,6 +39,12 @@ export function flatCubeSVG(puzzle, alg, size = 220, options = {}) {
 
 export function renderFlatCube(element, options = {}) {
     if (!element) return;
+    // SQ1 走专用平面图（上下两层俯视面板），状态计算依赖 cubing.js，
+    // 由 renderSq1ScrambleInto 异步完成并自带防竞态与降级占位。
+    if (SQ1_KEYS.has(options.puzzle)) {
+        renderSq1ScrambleInto(element, options.alg, options);
+        return;
+    }
     element.dataset.flatState = "ready";
     element.innerHTML = flatCubeSVG(
         options.puzzle,

@@ -52,7 +52,7 @@ function ensureHardwareUI() {
 }
 
 document.getElementById("navBluetooth").addEventListener("click", () => {
-    ensureHardwareUI();
+    if (document.getElementById("btConnectBtn")) ensureHardwareUI();
 });
 
 const cube = document.getElementById("scrambleCube");

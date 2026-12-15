@@ -16,7 +16,7 @@
     <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · 计时</span></span>
     <div class="module-header-actions">
         <div class="timer-tools" aria-label="计时工具">
-            <button id="navBluetooth" hidden title="蓝牙" aria-label="蓝牙" aria-haspopup="dialog" aria-expanded="false">
+            <button id="navBluetooth" title="蓝牙" aria-label="蓝牙" aria-haspopup="dialog" aria-expanded="false">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--color-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M7 7l10 10-5 5V2l5 5L7 17"></path>
             </svg>
@@ -107,6 +107,8 @@
         <div class="modal-card">
             <button type="button" class="modal-card-close" id="closeBluetoothBtn" aria-label="关闭蓝牙">×</button>
             <h3 id="bluetoothTitle">蓝牙</h3>
+            <p>未接入测试，暂无法使用。</p>
+            <template>
             <div class="bt-panel">
                 <p id="btSupportHint" class="bt-hint" hidden>
                     当前浏览器不支持 Web Bluetooth。请使用桌面 Chrome / Edge 或 Android Chrome；iOS Safari 暂不支持。
@@ -135,6 +137,7 @@
                     <pre id="btLog" class="bt-log"></pre>
                 </details>
             </div>
+            </template>
         </div>
     </div>
 

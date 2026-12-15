@@ -2574,7 +2574,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer-entry.js",
-      "size": 2981,
+      "size": 3026,
       "out": [
         "src/state.js",
         "src/ui.js",

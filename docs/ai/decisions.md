@@ -1202,3 +1202,19 @@
   `docs/ai/architecture.md`、`docs/ai/guards.md`、`docs/ai/README.md`、
   `tests/data-ledger-drift.test.mjs`、`tests/arch-map-drift.test.mjs`、
   `tools/build-arch-map.mjs`。
+
+## 2026-12-15 明确参考/归档材料迁出主仓
+- 状态：已采纳
+- 背景：主仓混入了仅供查阅的调研档案与里程碑代码快照，与产品代码无关，且后续还
+  会继续积累参考材料。
+- 决定：在 Gitee 新建私有知识库 `td-18/tdtimer-zhishi-cankao`（显示名
+  `tdtimer知识参考`），把明确「仅参考 / 资料存档 / 里程碑归档」的文件迁入该库的
+  `references/`，主仓删除副本。本次迁出：
+  `docs/cuberoot-333opt-reference.md`、`docs/cuberoot-cfop-std-solver/`、
+  `wca-m0-code.md`、`wca-m1-code.md`。不迁：`docs/zb-encoding.md`、
+  `docs/formula-thumbnails.md`、`docs/superpowers/`（项目规格与实验产物）、
+  以及运行时数据如 `data/333-reference-pdb/`。
+- 影响：主仓体积与噪音下降；查阅参考材料改走知识库。历史决策日志中的旧路径保留
+  不改写。
+- 相关文件：`README.md`、知识库 `references/*`、
+  `docs/superpowers/specs/2026-12-09-333-htm-layered-pdb-framework.md`。

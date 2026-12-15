@@ -104,10 +104,11 @@ node --test tests/wca-333-analyze.test.mjs
 （表为平台无关二进制，可直接读），但 .exe 需要 wine，并用
 `--bin "wine <路径>"` 或 `CUBE48OPT_BIN` 指定，详见脚本头部注释。
 
-## 归档
+## 归档与参考资料
 
-`wca-m0-code.md`、`wca-m1-code.md` 是 M0 / M1 里程碑的代码交付归档
-（单文件快照，便于回溯当时的打乱框架形态）。对应的 `wca-m0.zip`、
+M0 / M1 代码归档、CubeRoot 调研档案等**仅供查阅的参考材料**已迁到私有知识库
+[`tdtimer知识参考`](https://gitee.com/td-18/tdtimer-zhishi-cankao)
+（路径如 `references/wca-m0-code.md`）。主仓不再保留副本。对应的 `wca-m0.zip`、
 `wca-m1.zip` 只存在于 Windows 机器的历史提交中，内容可由 Git 历史还原。
 
 ## 目录

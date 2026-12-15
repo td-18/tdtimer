@@ -72,7 +72,7 @@ test("训练数据部分写入失败恢复旧值，重试成功，其他标签�
 test("另一页新增成绩后旧详情不能误删或修改新成绩", t => {
     const target = { key: recordsKey(), index: 0, row: { time: 10000 } };
     const rows = [{ time: 9000 }, target.row];
-    const node = { click() {}, appendChild() {}, setAttribute() {} };
+    const node = { click() {}, appendChild() {}, setAttribute() {}, remove() {} };
     let warnings = 0;
     install(t, { document: { getElementById: () => node, createElement: () => ({ ...node }) },
         alert() { warnings++; } });

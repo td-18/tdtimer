@@ -3,8 +3,6 @@ import assert from "node:assert/strict";
 
 import { pyraminxScrambleSVG } from "../src/pyraFlatView.js";
 import {
-    solvedState,
-    applyMoves,
     stringToMoves,
     movesToString,
     invertMoves,

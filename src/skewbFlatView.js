@@ -182,7 +182,7 @@ function normalOf(poly) {
 }
 
 function polygonPoints(poly, faceKey) {
-    const { n, r, u } = FACES[faceKey];
+    const { r, u } = FACES[faceKey];
     const [ox, oy] = NET_POSITIONS[faceKey];
     return poly.map((p) => {
         // 世界坐标 → 面局部坐标（0..3）→ 展开图坐标。

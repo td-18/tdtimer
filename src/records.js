@@ -106,7 +106,7 @@ export function renderHist(r = loadRecords()) {
 
     const key = recordsKey();
     const unsavedCount = (pending.get(key) || []).length;
-    r.forEach((x, i) => {
+    const appendRow = (x, i) => {
         if (!x || typeof x !== "object") return;
         const row = document.createElement("div");
         row.className = "history-item";
@@ -165,7 +165,28 @@ export function renderHist(r = loadRecords()) {
         };
 
         box.appendChild(row);
-    });
+    };
+    const panel = document.getElementById("historyPanel");
+    let cursor = 0;
+    const more = document.createElement("button");
+    more.type = "button";
+    const appendPage = () => {
+        const end = Math.min(cursor + 50, r.length);
+        more.remove();
+        while (cursor < end) {
+            appendRow(r[cursor], cursor);
+            cursor++;
+        }
+        if (cursor < r.length) {
+            more.textContent = `加载更多（还剩 ${r.length - cursor} 条）`;
+            box.appendChild(more);
+        }
+    };
+    more.onclick = appendPage;
+    panel.onscroll = () => {
+        if (cursor < r.length && panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 60) appendPage();
+    };
+    appendPage();
 }
 
 export function initRecordsUI() {

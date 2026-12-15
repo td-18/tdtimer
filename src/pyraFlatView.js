@@ -139,7 +139,6 @@ export function pyraminxScrambleSVG(alg, size = 220, options = {}) {
     let body = "";
     for (const entry of FACES) {
         const f = entry.face;
-        const [vA, vB, vC] = entry.v;
         let shapes = "";
         // 三个角尖：角格 + 指向中心的相邻格，同属角尖块、同色。
         const tips = [

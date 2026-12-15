@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-15",
     "srcCount": 131,
-    "srcLoc": 26939,
+    "srcLoc": 26958,
     "testCount": 83,
     "guardCount": 21,
     "lockDeps": 138
@@ -1875,7 +1875,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/minxFlatView.js",
-      "size": 15995,
+      "size": 15990,
       "out": [],
       "inDegree": 1
     },
@@ -1887,7 +1887,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/pyraFlatView.js",
-      "size": 7930,
+      "size": 7892,
       "out": [
         "src/scramble/wca/puzzles/pyra/cubie.js",
         "src/cubeThumb.js"
@@ -1896,7 +1896,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/records.js",
-      "size": 7626,
+      "size": 8367,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -2335,7 +2335,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/skewbFlatView.js",
-      "size": 8591,
+      "size": 8588,
       "out": [
         "src/scramble/wca/puzzles/skewb/cubie.js",
         "src/cubeThumb.js"

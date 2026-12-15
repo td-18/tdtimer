@@ -284,8 +284,7 @@ const RIGHT_HINT = normalize([1, 0, 0]);
 const R_FACE = NORMALS
     .map((n, i) => ({ i, dot: dot(n, NORMALS[U_FACE]) }))
     .filter(({ i, dot: d }) => i !== U_FACE && i !== D_FACE && d > 0.2 && d < 0.9)
-    .sort((a, b) => dot(NORMALS[b.i], RIGHT_HINT) - dot(NORMALS[a.i], RIGHT_HINT))
-    [0].i;
+    .sort((a, b) => dot(NORMALS[b.i], RIGHT_HINT) - dot(NORMALS[a.i], RIGHT_HINT))[0].i;
 
 // 单个动作 token → { face, angle }。++ = 顺时针 144°，-- = 逆时针 144°，
 // U/U' = 72°。方向约定：从面外侧看顺时针 = 绕外法线的负角。

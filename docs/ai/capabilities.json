@@ -84,6 +84,10 @@
       "modules": [
         "src/cubeThumb.js",
         "src/flatCubeView.js",
+        "src/minxFlatView.js",
+        "src/pyraFlatView.js",
+        "src/skewbFlatView.js",
+        "src/sq1FlatView.js",
         "src/twistyView.js",
         "src/sq1Thumb.js",
         "src/puzzleIcons.js"

@@ -1,12 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { skewbScrambleSVG } from "../src/skewbFlatView.js";
+import { skewbScrambleSVG, skewbInverseAlg } from "../src/skewbFlatView.js";
 import { solvedState, applyMoves, stringToMoves } from "../src/scramble/wca/puzzles/skewb/cubie.js";
 import { WCA_NET_COLORS } from "../src/cubeThumb.js";
 
-const SOLVED = Array.from({ length: 24 }, (_, i) => i);
 const SCRAMBLE = "R U R' U' L B'";
+
+test("Skewb 打乱与逆序列恢复全部贴纸", () => {
+    const restored = `${SCRAMBLE} ${skewbInverseAlg(SCRAMBLE)}`;
+    assert.equal(skewbScrambleSVG(restored, 220), skewbScrambleSVG("", 220));
+});
 
 test("复原态 Skewb 展开图有六个面、30 张贴纸", () => {
     const svg = skewbScrambleSVG("", 220);

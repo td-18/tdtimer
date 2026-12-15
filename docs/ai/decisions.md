@@ -1142,7 +1142,7 @@
   `tools/benchmark-333-frontier-prefetch.mjs`、`tests/solver-joint-pdb-shards.test.mjs`、
   `tests/solver-symmetry-shards.test.mjs`、`docs/superpowers/data/2026-12-13-frontier-prefetch/`。
 
-## 2026-12-14 数据资产复用闸门（方案，未实现）
+## 2026-12-14 数据资产复用闸门（已实现）
 
 - 状态：三层均已实现（2026-12-14）：`docs/ai/data-assets.json` +
   `tests/data-asset-guard.test.mjs`、`docs/ai/capabilities.json` +

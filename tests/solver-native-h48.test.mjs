@@ -153,14 +153,19 @@ test("Opt2 表 XOR / 复原态 / 短打乱可采纳", { skip: OPT2_SKIP }, async
     }
 });
 
-test("loadNativeH48Pdb 校验长度；篡改 XOR 被拒；内存门禁生效", { skip: OPT1_SKIP }, async () => {
+test("Opt1 / Opt2 拒绝截断表，内存不足时在读取前拒绝加载", async () => {
+    for (const variant of [1, 2]) {
+        assert.throws(() => verifyNativeH48Table(new Uint8Array(4), variant), /表长/);
+        await assert.rejects(
+            () => loadNativeH48Pdb(() => assert.fail("不应读取表"), variant, { deviceMemoryGiB: 0.25 }),
+            /deviceMemory|GiB/,
+        );
+    }
+});
+
+test("Opt1 加载后复原态下界为零，篡改 XOR 被拒", { skip: OPT1_SKIP }, async () => {
     const ok = await loadNativeH48Pdb(readData, 1, { deviceMemoryGiB: 4 });
     assert.equal(ok.query(new CubieCube()), 0);
-
-    await assert.rejects(
-        () => loadNativeH48Pdb(readData, 1, { deviceMemoryGiB: 0.25 }),
-        /deviceMemory|GiB/,
-    );
 
     const meta = NATIVE_H48_VARIANTS[1];
     const table = await readData(`${meta.directory}/${meta.tableFile}`);

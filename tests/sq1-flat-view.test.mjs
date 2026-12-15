@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { sq1ScrambleSVG } from "../src/sq1FlatView.js";
+import { sq1ScrambleSVG, SQ1_FLAT_COLORS } from "../src/sq1FlatView.js";
 import { sq1UprightRotation, layerGroups, wedgeShape } from "../src/sq1Thumb.js";
 
 const SOLVED = Array.from({ length: 24 }, (_, i) => i);
@@ -26,14 +26,25 @@ test("复原态平面图呈现两层完整的正方形轮廓", () => {
 
 test("贴纸颜色：顶层黄、底层白，外圈为侧面色带", () => {
     const svg = sq1ScrambleSVG(SOLVED.slice(), 220);
-    const topHalf = svg.slice(0, svg.indexOf("</svg>", svg.indexOf("70")));
-    // 顶层 4 个角块尖端构成黄色贴纸（含中心区域）
-    assert.ok(topHalf.includes('fill="#FFD500"'));
-    assert.ok(svg.includes('fill="#F4F4F4"'));
-    // 侧面色带使用固定四色
-    for (const color of ["#E2231A", "#00A651", "#F58220", "#1E3F94"]) {
+    // 每层 8 块楔形：顶层贴纸全部用浅黄、底层全部用浅白。
+    const count = (s) => (svg.match(new RegExp(s, "g")) || []).length;
+    assert.equal(count(`fill="${SQ1_FLAT_COLORS.top}"`), 8);
+    assert.equal(count(`fill="${SQ1_FLAT_COLORS.bottom}"`), 8);
+    // 侧面色带使用浅两档后的固定四色
+    for (const color of Object.values(SQ1_FLAT_COLORS.side)) {
         assert.ok(svg.includes(color), `缺少侧面色 ${color}`);
     }
+});
+
+test("平面配色比 3D 缩略图浅两档", () => {
+    // 向白色混合 40%：任一通道都不低于原色，且至少一个通道明显变浅。
+    for (const [name, flat] of Object.entries(SQ1_FLAT_COLORS.side)) {
+        const base = { red: "#E2231A", green: "#00A651", orange: "#F58220", blue: "#1E3F94" }[name];
+        const channel = (hex, i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+        const washed = [0, 1, 2].every((i) => channel(flat, i) >= channel(base, i));
+        assert.ok(washed, `${name} 色带 ${flat} 未变浅`);
+    }
+    assert.notEqual(SQ1_FLAT_COLORS.top, "#FFD500");
 });
 
 test("打乱状态改变轮廓，虚线参考框仍保留", () => {

@@ -22,6 +22,27 @@ import {
     TIP_R,
 } from "./sq1Thumb.js";
 
+// 打乱平面图专用配色：比 3D 缩略图浅两档。所有饱和色向白色混合，
+// 描边也相应减淡，与计时页的留白风格保持一致；公式库 3D 不受影响。
+function lighten(hex, amount) {
+    const mix = (channel) => Math.round(channel + (255 - channel) * amount);
+    const r = mix(parseInt(hex.slice(1, 3), 16));
+    const g = mix(parseInt(hex.slice(3, 5), 16));
+    const b = mix(parseInt(hex.slice(5, 7), 16));
+    return `#${r.toString(16).padStart(2, "0")}`
+        + `${g.toString(16).padStart(2, "0")}`
+        + `${b.toString(16).padStart(2, "0")}`;
+}
+
+const FLAT_WASH = 0.4;
+export const SQ1_FLAT_COLORS = {
+    top: lighten(TOP_COLOR, FLAT_WASH),
+    bottom: lighten(BOTTOM_COLOR, 0.2),
+    side: Object.fromEntries(Object.entries(SIDE_COLORS)
+        .map(([name, hex]) => [name, lighten(hex, FLAT_WASH)])),
+};
+const OUTLINE = "#3F3F3F";
+
 // 两层面板共用 100×50 视口：每个面板直径约 42，方形容复原态边长约 30。
 const VIEW_W = 100;
 const VIEW_H = 50;
@@ -31,7 +52,6 @@ const PANEL_CY = 25;
 // 外圈侧面色带宽度：贴纸多边形按面板中心径向内缩，中心顶点不动，
 // 色带在外缘最宽、向中心自然收窄，接近真实俯视的边缘透視感。
 const STICKER_INSET = 0.78;
-const OUTLINE = "#111111";
 const OUTLINE_WIDTH = 0.9;
 const GUIDE_COLOR = "#C0C0C0";
 
@@ -71,9 +91,9 @@ export function sq1ScrambleSVG(pieces, size = 220, options = {}) {
             const outer = poly.map(([x, z]) =>
                 `${(cx + x * PANEL_SCALE).toFixed(2)},${(PANEL_CY + z * PANEL_SCALE).toFixed(2)}`
             ).join(" ");
-            // 外圈：该块的固定侧面颜色（块身份）。
-            const rimFill = SIDE_COLORS[WEDGE_META[ids[0]].sideColor]
-                || SIDE_COLORS.blue;
+            // 外圈：该块的固定侧面颜色（块身份），浅两档色带。
+            const rimFill = SQ1_FLAT_COLORS.side[WEDGE_META[ids[0]].sideColor]
+                || SQ1_FLAT_COLORS.side.blue;
             body += `<polygon points="${outer}" fill="${rimFill}"`
                 + ` stroke="${OUTLINE}" stroke-width="${OUTLINE_WIDTH}"`
                 + ` stroke-linejoin="round"/>`;
@@ -83,7 +103,7 @@ export function sq1ScrambleSVG(pieces, size = 220, options = {}) {
                 + `${(PANEL_CY + z * PANEL_SCALE * STICKER_INSET).toFixed(2)}`
             ).join(" ");
             body += `<polygon points="${inner}"`
-                + ` fill="${layer === 0 ? TOP_COLOR : BOTTOM_COLOR}"`
+                + ` fill="${layer === 0 ? SQ1_FLAT_COLORS.top : SQ1_FLAT_COLORS.bottom}"`
                 + ` stroke="${OUTLINE}" stroke-width="0.45"`
                 + ` stroke-linejoin="round"/>`;
         });

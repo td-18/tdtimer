@@ -18,6 +18,7 @@
     "data:prepare": "node tools/solver-assets.mjs prepare",
     "data:verify": "node tools/solver-assets.mjs verify",
     "data:stage": "node tools/solver-assets.mjs stage",
+    "data:opt-budget": "node tools/generate-333-native-opt.mjs --variant budget",
     "test:full": "npm run data:verify && npm test",
     "test:444": "node --test tests/wca-444-*.test.mjs tests/wca-m3-444.test.mjs",
     "pool:generate": "node tools/generate-444-pool.mjs",

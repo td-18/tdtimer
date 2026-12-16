@@ -78,20 +78,21 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
 - 说明：该图标集与 WCA 官网使用的项目图标一致。MIT 许可允许随项目分发；
   如果后续改为离线内置，需要保留上述版权与许可声明。
 
-## cube48opt / CubeRoot H48 原生剪枝表（实验用 Opt1 / Opt2）
+## cube48opt / CubeRoot H48 原生剪枝表（实验用 Opt1–Opt5）
 
 - 表生成器来源：https://github.com/cs0x7f/cubeopt-wasm（提交 `1733d1f1…`）
 - 作者：Chen Shuang（cs0x7f）
 - 许可：MIT（见上游 `LICENSE`；版权声明 Copyright (c) 2026 Chen Shuang）
-- 数据位置：`data/333-native-opt/opt1/`、`data/333-native-opt/opt2/`
+- 数据位置：`data/333-native-opt/opt1/` … `opt5/`
   （`h48prun*.dat` 剪枝表 + `small-memory.bin` 坐标快照 + `manifest.json`）
 - 使用位置：`src/solver/optimal/nativeH48Pdb.js`；仅 `solver.html` 最优模式实验勾选按需加载
+  （页面当前接 Opt1 / Opt2；Opt3–Opt5 可本地生成）
 - 说明：
-  - 表体由上述 MIT WASM 生成器离线 `init` 产出，本仓库以纯 JS 解码/坐标查询接入，
+  - 表体由上述 MIT WASM 生成器**本机**离线 `init` 产出，本仓库以纯 JS 解码/坐标查询接入，
     **不**嵌入或运行上游 WASM / cube48opt-rust 求解器。
-  - Opt1 ≈ 29 MiB、Opt2 ≈ 116 MiB；大 `.dat` 不入库、不走 Git LFS，按
+  - 容量预算上限 Opt5（≈928 MiB）；大 `.dat` 不入库、不走 Git LFS，按
     `data/333-native-opt/README.md` 本地生成或拷贝。重新生成见
-    `tools/generate-333-native-opt.mjs`。
+    `tools/generate-333-native-opt.mjs` / `npm run data:opt-budget`。
   - 坐标/格式还原亦参考公开仓库 `2017YANR02/cuberoot.me` 中 GPL 研究移植的文档与
     校验数字（XOR、分布）；本站未 vendoring 其 Rust 源码。
   - 项目作者确认可将本表用于本项目分发；引用时保留 MIT 版权与许可声明。

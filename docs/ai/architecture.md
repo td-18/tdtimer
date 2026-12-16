@@ -53,7 +53,7 @@ data/
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
   333-reference-pdb/  参考口径三张投影表（角排列+朝向 88,179,840；双六棱+朝向各 42,577,920）
   333-symmetry-pdb/   对称压缩角表（位图 + 4-bit 距离 + manifest / SHA-256）
-  333-native-opt/     cube48opt H48 Opt1/Opt2 剪枝表（实验勾选；`.dat` 可选、不入库）
+  333-native-opt/     cube48opt H48 Opt1–Opt5（本地生成；`.dat` 不入库；页面已接 Opt1/Opt2）
   333-joint-pdb/      cperm × slice 联合投影表（19,958,400 状态，1 字节/状态 + manifest）
   scramble-pools/     四阶 200 条首把池与 10,000 条故障兜底池
 src/
@@ -443,14 +443,13 @@ src/zbll/ (2)
   与 [`../superpowers/data/2026-12-13-corner-symmetry-60/`](../superpowers/data/2026-12-13-corner-symmetry-60/)，
   六棱分组测量见
   [`../superpowers/data/2026-12-13-six-edge-symmetry/`](../superpowers/data/2026-12-13-six-edge-symmetry/)。
-- 原生 Opt1/Opt2：`data/333-native-opt/` 由 `tools/generate-333-native-opt.mjs` 调用
-  cs0x7f cubeopt-wasm 离线生成；`nativeH48Pdb.js` 做 2-bit 解码、坐标与 Cubie 映射。
-  两个 `.dat` 体积大且不入库，按 `data/333-native-opt/README.md` 本地生成或拷贝；
-  缺表时测试自动跳过、页面加载失败只降级该层。
-  浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20 量级。目标与设备预算
-  （任意状态可证最优、实验 20/20@≤10s、容量按 Opt5≈928 MiB、桌面目标 / 手机门禁降级、
-  失败报区间）见 `decisions.md`「任意状态最优：目标与设备预算」及
-  「容量预算上调至 Opt5」；**Opt3–Opt5 数据与解码尚未落地**，Opt6+ 仍不进站。
+- 原生 Opt：`data/333-native-opt/` 由 `tools/generate-333-native-opt.mjs` 调用
+  cs0x7f cubeopt-wasm **本机离线生成**（`npm run data:opt-budget` → Opt1–Opt5）；
+  `.dat` 不入库，只提交 manifest 与 `small-memory.bin`。`nativeH48Pdb.js` 目前解码
+  Opt1 / Opt2；Opt3–Opt5 表可本地生成，求解器解码 / UI 尚未接。缺表时测试自动跳过、
+  页面加载失败只降级该层。浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20
+  量级。目标与设备预算（任意状态可证最优、实验 20/20@≤10s、容量按 Opt5≈928 MiB、
+  桌面目标 / 手机门禁降级、失败报区间）见 `decisions.md`；Opt6+ 仍不进站。
   Opt8 仅有硬件规划清单（≈7.25 GiB 表 / 推荐 32 GiB 内存），不进默认路径。硬状态实测见
   [`../superpowers/data/2026-12-13-hard-state/`](../superpowers/data/2026-12-13-hard-state/)。
 - 联合表：`data/333-joint-pdb/cperm-slice.bin` 是 cperm × slice 投影的 19,958,400 状态

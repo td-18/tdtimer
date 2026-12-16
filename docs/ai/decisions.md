@@ -1321,3 +1321,7 @@
     续跑或落盘复用 `.dat`，不要每次冷启动重建。
 - 相关文件（待改）：同前条，外加本决策同步的 `docs/ai/architecture.md`、
   `docs/ai/data-assets.json`、硬状态 README。
+- 补充（同日 · 本地建表）：用户确认 **Opt 表体在本地生成**，不入库、不默认走镜像
+  首载。`tools/generate-333-native-opt.mjs` 支持 `--variant budget`（Opt1–Opt5）；
+  `npm run data:opt-budget` 为入口。仓内只提交各档 `manifest.json` 与
+  `small-memory.bin`；`.dat` 仍 gitignore。

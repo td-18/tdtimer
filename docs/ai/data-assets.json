@@ -143,10 +143,10 @@
         },
         {
           "path": "data/333-native-opt/**",
-          "purpose": "CubeRoot cube48opt H48 原生剪枝表：现已落地 Opt1 / Opt2；容量预算扩至 Opt5（Opt3–Opt5 生成/解码待做；.dat 不入库）",
+          "purpose": "CubeRoot cube48opt H48 原生剪枝表：本地可生成 Opt1–Opt5；页面解码已接 Opt1 / Opt2（.dat 不入库）",
           "source": "vendored",
           "generator": "tools/generate-333-native-opt.mjs",
-          "note": "上游 MIT 生成器，来源与许可登记在 THIRD_PARTY_NOTICES.md；.dat 见 unmanaged。"
+          "note": "上游 MIT 生成器，来源与许可登记在 THIRD_PARTY_NOTICES.md；.dat 见 unmanaged；npm run data:opt-budget。"
         }
       ]
     },

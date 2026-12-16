@@ -19,7 +19,7 @@
 
 | 方向 | 状态 | 依据 |
 | --- | --- | --- |
-| 1. 更强下界层（H48 / Opt 档） | 已接入 Opt1 / Opt2，更高等档未接入 | `data/333-native-opt/`、`nativeH48Pdb.js`;Opt3+ 明确不进站 |
+| 1. 更强下界层（H48 / Opt 档） | 已接入 Opt1 / Opt2；容量预算已扩至 Opt5，Opt3–Opt5 未落地；Opt6+ 不进站 | `data/333-native-opt/`、`nativeH48Pdb.js`；见 `docs/ai/decisions.md`「容量预算上调至 Opt5」 |
 | 2. 互补联合表 | `cperm × slice` 已入库；另两张未入库 | `data/333-joint-pdb/`、`tools/build-333-joint-pdbs.mjs` |
 | 3. 许可与引用 | 已完成 | `THIRD_PARTY_NOTICES.md` 已有 cs0x7f cubeopt-wasm（MIT）条目 |
 | 4. 分片按需加载 | 参考三表、联合表、对称角表均已接入；节点等待与前沿预取已实现；真机预算未测 | `shardedTable.js` / `referencePdbShards.js` / `jointPdbShards.js` / `symmetryCornerShards.js`、各表 `shards.json` |

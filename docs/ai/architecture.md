@@ -448,9 +448,10 @@ src/zbll/ (2)
   两个 `.dat` 体积大且不入库，按 `data/333-native-opt/README.md` 本地生成或拷贝；
   缺表时测试自动跳过、页面加载失败只降级该层。
   浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20 量级。目标与设备预算
-  （任意状态可证最优、实验 20/20@≤10s、容量按 Opt4≈464 MiB、含手机、失败报区间）
-  见 `decisions.md`「任意状态最优：目标与设备预算」；**Opt4 数据与解码尚未落地**，
-  Opt5+ 仍不进站。硬状态实测见
+  （任意状态可证最优、实验 20/20@≤10s、容量按 Opt5≈928 MiB、桌面目标 / 手机门禁降级、
+  失败报区间）见 `decisions.md`「任意状态最优：目标与设备预算」及
+  「容量预算上调至 Opt5」；**Opt3–Opt5 数据与解码尚未落地**，Opt6+ 仍不进站。
+  Opt8 仅有硬件规划清单（≈7.25 GiB 表 / 推荐 32 GiB 内存），不进默认路径。硬状态实测见
   [`../superpowers/data/2026-12-13-hard-state/`](../superpowers/data/2026-12-13-hard-state/)。
 - 联合表：`data/333-joint-pdb/cperm-slice.bin` 是 cperm × slice 投影的 19,958,400 状态
   距离表（1 字节/状态，19.0 MiB，最大距离 9），由 `tools/build-333-joint-pdbs.mjs` 全量

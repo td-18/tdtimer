@@ -47,8 +47,8 @@ async function loadVariant(variant) {
     return createNativeH48Pdb({ tableBytes, smallBytes, variant });
 }
 
-// Opt1 / Opt2 的 `.dat` 体积大，不入库也不走 Git LFS；缺表或只有旧指针时跳过依赖真实
-// 表体的用例，解码 / 坐标 / 门禁等纯逻辑用例照常运行。
+// Opt1–Opt5 的 `.dat` 体积大，不入库也不走 Git LFS；缺表时跳过依赖真实表体的用例，
+// 解码 / 坐标 / 门禁等纯逻辑用例照常运行。
 async function tableReady(variant) {
     const meta = NATIVE_H48_VARIANTS[variant];
     try {
@@ -62,18 +62,33 @@ async function tableReady(variant) {
     }
 }
 
-const OPT1_SKIP = (await tableReady(1))
-    ? false
-    : "Opt1 剪枝表未就绪；按 data/333-native-opt/README.md 本地生成后重跑";
-const OPT2_SKIP = (await tableReady(2))
-    ? false
-    : "Opt2 剪枝表未就绪；按 data/333-native-opt/README.md 本地生成后重跑";
+async function skipUnlessTable(variant) {
+    return (await tableReady(variant))
+        ? false
+        : `Opt${variant} 剪枝表未就绪；按 data/333-native-opt/README.md 本地生成后重跑`;
+}
+
+const OPT1_SKIP = await skipUnlessTable(1);
+const OPT2_SKIP = await skipUnlessTable(2);
+const OPT3_SKIP = await skipUnlessTable(3);
+const OPT4_SKIP = await skipUnlessTable(4);
+const OPT5_SKIP = await skipUnlessTable(5);
 
 test("原生 Opt 变体元数据与体积一致", () => {
     assert.equal(NATIVE_H48_VARIANTS[1].tableBytes, 30_401_280);
     assert.equal(NATIVE_H48_VARIANTS[2].tableBytes, 121_605_120);
+    assert.equal(NATIVE_H48_VARIANTS[3].tableBytes, 243_210_240);
+    assert.equal(NATIVE_H48_VARIANTS[4].tableBytes, 486_420_480);
+    assert.equal(NATIVE_H48_VARIANTS[5].tableBytes, 972_840_960);
     assert.equal(NATIVE_H48_VARIANTS[1].xorChecksum, 0x780e1cba);
     assert.equal(NATIVE_H48_VARIANTS[2].xorChecksum, 0xb3cd3a38);
+    assert.equal(NATIVE_H48_VARIANTS[3].xorChecksum, 0x8185c3b4);
+    assert.equal(NATIVE_H48_VARIANTS[4].xorChecksum, 0xe03723c6);
+    assert.equal(NATIVE_H48_VARIANTS[5].xorChecksum, 0x456aa3c7);
+    assert.equal(NATIVE_H48_VARIANTS[3].orientationBits, 3);
+    assert.equal(NATIVE_H48_VARIANTS[5].orientationBits, 5);
+    assert.equal(NATIVE_H48_VARIANTS[3].maxBound, 11);
+    assert.equal(NATIVE_H48_VARIANTS[5].maxBound, 12);
 });
 
 test("内存门禁：不足时拒绝，未知时放行", () => {
@@ -81,6 +96,8 @@ test("内存门禁：不足时拒绝，未知时放行", () => {
     assert.equal(nativeH48MemoryGate(1, { deviceMemoryGiB: 2 }).ok, true);
     assert.equal(nativeH48MemoryGate(2, { deviceMemoryGiB: 1 }).ok, false);
     assert.equal(nativeH48MemoryGate(2, { deviceMemoryGiB: null }).ok, true);
+    assert.equal(nativeH48MemoryGate(5, { deviceMemoryGiB: 4 }).ok, false);
+    assert.equal(nativeH48MemoryGate(5, { deviceMemoryGiB: 8 }).ok, true);
 });
 
 test("Opt1 表 XOR / 复原态 / 短打乱可采纳", { skip: OPT1_SKIP }, async () => {
@@ -153,13 +170,46 @@ test("Opt2 表 XOR / 复原态 / 短打乱可采纳", { skip: OPT2_SKIP }, async
     }
 });
 
-test("Opt1 / Opt2 拒绝截断表，内存不足时在读取前拒绝加载", async () => {
-    for (const variant of [1, 2]) {
+test("Opt1–Opt5 拒绝截断表，内存不足时在读取前拒绝加载", async () => {
+    for (const variant of [1, 2, 3, 4, 5]) {
         assert.throws(() => verifyNativeH48Table(new Uint8Array(4), variant), /表长/);
         await assert.rejects(
             () => loadNativeH48Pdb(() => assert.fail("不应读取表"), variant, { deviceMemoryGiB: 0.25 }),
             /deviceMemory|GiB/,
         );
+    }
+});
+
+test("Opt3 表 XOR / 复原态 / 短打乱可采纳", { skip: OPT3_SKIP }, async () => {
+    const pdb = await loadVariant(3);
+    assert.equal(pdb.checksum, 0x8185c3b4);
+    assert.equal(pdb.query(new CubieCube()), 0);
+    for (const scramble of ["R", "R U", "F R U R' U' F'"]) {
+        const cube = applyMoves(new CubieCube(), stringToMoves(scramble));
+        const length = scramble.split(/\s+/).length;
+        assert.ok(pdb.query(cube) <= length);
+    }
+});
+
+test("Opt4 表 XOR / 复原态 / 短打乱可采纳", { skip: OPT4_SKIP }, async () => {
+    const pdb = await loadVariant(4);
+    assert.equal(pdb.checksum, 0xe03723c6);
+    assert.equal(pdb.query(new CubieCube()), 0);
+    for (const scramble of ["R", "R U", "F R U R' U' F'"]) {
+        const cube = applyMoves(new CubieCube(), stringToMoves(scramble));
+        const length = scramble.split(/\s+/).length;
+        assert.ok(pdb.query(cube) <= length);
+    }
+});
+
+test("Opt5 表 XOR / 复原态 / 短打乱可采纳", { skip: OPT5_SKIP }, async () => {
+    const pdb = await loadVariant(5);
+    assert.equal(pdb.checksum, 0x456aa3c7);
+    assert.equal(pdb.query(new CubieCube()), 0);
+    for (const scramble of ["R", "R U", "F R U R' U' F'"]) {
+        const cube = applyMoves(new CubieCube(), stringToMoves(scramble));
+        const length = scramble.split(/\s+/).length;
+        assert.ok(pdb.query(cube) <= length);
     }
 });
 

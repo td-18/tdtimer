@@ -19,7 +19,7 @@
 
 | 方向 | 状态 | 依据 |
 | --- | --- | --- |
-| 1. 更强下界层（H48 / Opt 档） | 已接入 Opt1 / Opt2；Opt1–Opt5 可本地生成；解码/UI 仍仅 Opt1/Opt2；Opt6+ 不进站 | `data/333-native-opt/`、`generate-333-native-opt.mjs`、`nativeH48Pdb.js` |
+| 1. 更强下界层（H48 / Opt 档） | Opt1–Opt5 本地生成 + 解码/UI 已接；Opt6+ 不进站 | `data/333-native-opt/`、`generate-333-native-opt.mjs`、`nativeH48Pdb.js`、`solver.html` |
 | 2. 互补联合表 | `cperm × slice` 已入库；另两张未入库 | `data/333-joint-pdb/`、`tools/build-333-joint-pdbs.mjs` |
 | 3. 许可与引用 | 已完成 | `THIRD_PARTY_NOTICES.md` 已有 cs0x7f cubeopt-wasm（MIT）条目 |
 | 4. 分片按需加载 | 参考三表、联合表、对称角表均已接入；节点等待与前沿预取已实现；真机预算未测 | `shardedTable.js` / `referencePdbShards.js` / `jointPdbShards.js` / `symmetryCornerShards.js`、各表 `shards.json` |

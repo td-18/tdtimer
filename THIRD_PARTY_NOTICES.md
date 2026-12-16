@@ -86,7 +86,7 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
 - 数据位置：`data/333-native-opt/opt1/` … `opt5/`
   （`h48prun*.dat` 剪枝表 + `small-memory.bin` 坐标快照 + `manifest.json`）
 - 使用位置：`src/solver/optimal/nativeH48Pdb.js`；仅 `solver.html` 最优模式实验勾选按需加载
-  （页面当前接 Opt1 / Opt2；Opt3–Opt5 可本地生成）
+  （Opt1–Opt5）
 - 说明：
   - 表体由上述 MIT WASM 生成器**本机**离线 `init` 产出，本仓库以纯 JS 解码/坐标查询接入，
     **不**嵌入或运行上游 WASM / cube48opt-rust 求解器。

@@ -374,7 +374,7 @@ src/zbll/ (2)
   U 本身始终是一条可用解；只有真正穷尽上界以下的全部深度时，上界才参与最优性判定。
   页面据此显示“已证明最优 / 已证明至少 N 步，已知一条 M 步解”。
   页面默认使用基础三阶下界；最优模式可独立勾选「对称压缩角表」（~13 MiB）、「参考三表」
-  （~166 MiB）与「原生 Opt1 / Opt2」（~29 / ~116 MiB，互斥，含体积警示，默认不勾选）。
+  （~166 MiB）与「原生 Opt1–Opt5」（~29 / ~116 / ~232 / ~464 / ~928 MiB，互斥，含体积警示，默认不勾选）。
   Worker 按需 fetch + 校验，经 `layeredBound` 取 `max(基础, 已加载增强层)`；增强可叠加，
   任一层加载失败只降级该层并继续搜索。原生表解码见 `nativeH48Pdb.js`，数据在
   `data/333-native-opt/`（MIT 生成器产出，见 `THIRD_PARTY_NOTICES.md`）。明确的初始公式
@@ -445,12 +445,13 @@ src/zbll/ (2)
   [`../superpowers/data/2026-12-13-six-edge-symmetry/`](../superpowers/data/2026-12-13-six-edge-symmetry/)。
 - 原生 Opt：`data/333-native-opt/` 由 `tools/generate-333-native-opt.mjs` 调用
   cs0x7f cubeopt-wasm **本机离线生成**（`npm run data:opt-budget` → Opt1–Opt5）；
-  `.dat` 不入库，只提交 manifest 与 `small-memory.bin`。`nativeH48Pdb.js` 目前解码
-  Opt1 / Opt2；Opt3–Opt5 表可本地生成，求解器解码 / UI 尚未接。缺表时测试自动跳过、
-  页面加载失败只降级该层。浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20
-  量级。目标与设备预算（任意状态可证最优、实验 20/20@≤10s、容量按 Opt5≈928 MiB、
-  桌面目标 / 手机门禁降级、失败报区间）见 `decisions.md`；Opt6+ 仍不进站。
-  Opt8 仅有硬件规划清单（≈7.25 GiB 表 / 推荐 32 GiB 内存），不进默认路径。硬状态实测见
+  `.dat` 不入库，只提交 manifest 与 `small-memory.bin`。`nativeH48Pdb.js` 解码
+  Opt1–Opt5（OptN≥2 的 `orientationBits=N`，坐标偏移同 Opt2 的 96；Opt3/4/5 的
+  `maxBound` 为 11/12/12），`solver.html` 实验勾选互斥。缺表时测试自动跳过、页面加载
+  失败只降级该层。浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20 量级。
+  目标与设备预算（任意状态可证最优、实验 20/20@≤10s、容量按 Opt5≈928 MiB、桌面目标 /
+  手机门禁降级、失败报区间）见 `decisions.md`；Opt6+ 仍不进站。Opt8 仅有硬件规划清单
+  （≈7.25 GiB 表 / 推荐 32 GiB 内存），不进默认路径。硬状态实测见
   [`../superpowers/data/2026-12-13-hard-state/`](../superpowers/data/2026-12-13-hard-state/)。
 - 联合表：`data/333-joint-pdb/cperm-slice.bin` 是 cperm × slice 投影的 19,958,400 状态
   距离表（1 字节/状态，19.0 MiB，最大距离 9），由 `tools/build-333-joint-pdbs.mjs` 全量

@@ -1,9 +1,8 @@
 # cube48opt H48 Opt1–Opt5（本地生成）
 
 由 [cs0x7f/cubeopt-wasm](https://github.com/cs0x7f/cubeopt-wasm)（MIT）**在本机离线生成**的
-剪枝表。解码见 `src/solver/optimal/nativeH48Pdb.js`（当前页面已接 Opt1 / Opt2；
-Opt3–Opt5 表可生成，求解器解码 / UI 尚未落地）。许可声明见根目录
-`THIRD_PARTY_NOTICES.md`。
+剪枝表。解码与 `solver.html` 实验勾选见 `src/solver/optimal/nativeH48Pdb.js`
+（Opt1–Opt5）。许可声明见根目录 `THIRD_PARTY_NOTICES.md`。
 
 | 档位 | 表文件 | 字节 | XOR |
 | --- | --- | ---: | --- |

@@ -1325,3 +1325,6 @@
   首载。`tools/generate-333-native-opt.mjs` 支持 `--variant budget`（Opt1–Opt5）；
   `npm run data:opt-budget` 为入口。仓内只提交各档 `manifest.json` 与
   `small-memory.bin`；`.dat` 仍 gitignore。
+- 补充（同日 · 解码连接）：`nativeH48Pdb.js` / Worker / `solver.html` 已接 Opt3–Opt5。
+  参数：`orientationBits = 档位`（≥2），坐标偏移同 Opt2（96），`maxBound` 为
+  Opt3=11、Opt4/Opt5=12（由表内 exact 码最大值 + 3 标定）。

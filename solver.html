@@ -163,8 +163,17 @@
                 <label><input type="checkbox" id="optimalNativeOpt1"> 原生 Opt1（按需约 29 MiB）</label>
             </div>
             <div>
-                <label><input type="checkbox" id="optimalNativeOpt2"> 原生 Opt2（按需约 116 MiB，内存占用大）</label>
-                <p class="dim" style="margin:0.25rem 0 0;font-size:0.85em">实验增强下界；可叠加取 max。原生 Opt1/Opt2 互斥（勾选 Opt2 时优先 Opt2）。勿在低内存设备默认勾选。</p>
+                <label><input type="checkbox" id="optimalNativeOpt2"> 原生 Opt2（按需约 116 MiB）</label>
+            </div>
+            <div>
+                <label><input type="checkbox" id="optimalNativeOpt3"> 原生 Opt3（按需约 232 MiB）</label>
+            </div>
+            <div>
+                <label><input type="checkbox" id="optimalNativeOpt4"> 原生 Opt4（按需约 464 MiB）</label>
+            </div>
+            <div>
+                <label><input type="checkbox" id="optimalNativeOpt5"> 原生 Opt5（按需约 928 MiB，内存占用大）</label>
+                <p class="dim" style="margin:0.25rem 0 0;font-size:0.85em">实验增强下界；可叠加取 max。原生 Opt1–Opt5 互斥（只保留最后勾选的一档）。表体需本机生成，勿在低内存设备默认勾选。</p>
             </div>
         </div>
 
@@ -251,14 +260,15 @@ const optimalTimeEl = document.getElementById("optimalTime");
 const optimalSymmetryEl = document.getElementById("optimalSymmetry");
 const optimalReferenceEl = document.getElementById("optimalReference");
 const optimalJointEl = document.getElementById("optimalJoint");
-const optimalNativeOpt1El = document.getElementById("optimalNativeOpt1");
-const optimalNativeOpt2El = document.getElementById("optimalNativeOpt2");
-optimalNativeOpt1El.addEventListener("change", () => {
-    if (optimalNativeOpt1El.checked) optimalNativeOpt2El.checked = false;
-});
-optimalNativeOpt2El.addEventListener("change", () => {
-    if (optimalNativeOpt2El.checked) optimalNativeOpt1El.checked = false;
-});
+const optimalNativeOptEls = [1, 2, 3, 4, 5].map((id) => document.getElementById(`optimalNativeOpt${id}`));
+for (const el of optimalNativeOptEls) {
+    el.addEventListener("change", () => {
+        if (!el.checked) return;
+        for (const other of optimalNativeOptEls) {
+            if (other !== el) other.checked = false;
+        }
+    });
+}
 const cancelEl = document.getElementById("cancel");
 
 let optimalWorker = null;
@@ -572,7 +582,7 @@ function runOptimal() {
                                         : data.phase === "joint-pdb-failed"
                                             ? `联合表加载失败（${data.error}），退回其余可用下界继续…`
                                             : data.phase === "native-h48"
-                                    ? `加载原生 Opt${data.variant}（首次约 ${data.variant === 2 ? "116" : "29"} MiB，之后走缓存）…`
+                                    ? `加载原生 Opt${data.variant}（首次约 ${({ 1: "29", 2: "116", 3: "232", 4: "464", 5: "928" })[data.variant] || "?"} MiB，之后走缓存）…`
                                     : data.phase === "native-h48-failed"
                                         ? `原生 Opt${data.variant} 加载失败（${data.error}），退回其余可用下界继续…`
                                         : `搜索中：已完成深度 ${data.completedDepth}，节点 ${data.nodes.toLocaleString()}…`;
@@ -640,7 +650,12 @@ function runOptimal() {
         optimalWorker = null;
         setOptimalBusy(false);
     };
-    const nativeH48Opt = optimalNativeOpt2El.checked ? 2 : optimalNativeOpt1El.checked ? 1 : 0;
+    const nativeH48Opt = (() => {
+        for (let id = 5; id >= 1; id -= 1) {
+            if (optimalNativeOptEls[id - 1].checked) return id;
+        }
+        return 0;
+    })();
     optimalWorker.postMessage({
         id,
         type: "search",

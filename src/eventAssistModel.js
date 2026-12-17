@@ -97,8 +97,7 @@ export function validateInterchangePack(pack, options = {}) {
     const results = pack.rows.map((row) => validateInterchangeRow(row, { deepState }));
     const packWarnings = Array.isArray(pack.warnings) ? [...pack.warnings] : [];
     const failed = results.filter((item) => !item.ok).length;
-    const rowWarned = results.filter((item) => item.ok && item.warnings.length > 0).length;
-    const warned = rowWarned + packWarnings.length;
+    const warned = results.filter((item) => item.ok && item.warnings.length > 0).length;
     return {
         ok: failed === 0,
         total: results.length,
@@ -272,10 +271,15 @@ export function summarizeValidation(report) {
                 : "无版本信息";
 
     const packWarningCount = Array.isArray(report.packWarnings) ? report.packWarnings.length : 0;
-    const packNote = packWarningCount > 0 ? `，包级警告 ${packWarningCount}` : "";
+    const parts = [
+        `${report.total} 条：通过 ${report.total - report.failed}`,
+        `失败 ${report.failed}`,
+        `行警告 ${report.warned}`,
+    ];
+    if (packWarningCount > 0) parts.push(`包级警告 ${packWarningCount}`);
     return {
         programLabel,
-        summary: `${report.total} 条：通过 ${report.total - report.failed}，失败 ${report.failed}，带警告 ${report.warned}${packNote}`,
+        summary: parts.join("，"),
     };
 }
 
@@ -397,7 +401,7 @@ function describeStateCheck(eventId, deepState) {
 
 function guessFormat(attemptCount) {
     if (attemptCount === 5) return "a";
-    if (attemptCount === 3) return "3";
+    if (attemptCount === 3) return "m";
     if (attemptCount === 2) return "2";
     if (attemptCount === 1) return "1";
     throw new Error(`无法推断 WCIF format：每组 ${attemptCount} 次不是 1/2/3/5`);

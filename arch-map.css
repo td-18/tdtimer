@@ -774,6 +774,73 @@ body.arch-page {
     grid-column: 1 / -1;
 }
 
+.arch-card.arch-fold {
+    padding: 0;
+}
+
+.arch-fold-head {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 18px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.arch-fold-head::-webkit-details-marker {
+    display: none;
+}
+
+.arch-fold-head h3 {
+    margin: 0;
+}
+
+.arch-fold-head:hover h3 {
+    color: var(--color-accent);
+}
+
+.arch-fold-head:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 12px;
+}
+
+.arch-fold-meta {
+    flex: none;
+    color: var(--color-muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.arch-fold-meta::after {
+    content: "+";
+    margin-left: 8px;
+    color: var(--color-muted);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.arch-fold[open] .arch-fold-meta::after {
+    content: "−";
+}
+
+.arch-fold-body {
+    padding: 0 18px 16px;
+}
+
+.arch-fold[open] > .arch-fold-head {
+    border-bottom: 1px dashed var(--color-border);
+    margin-bottom: 10px;
+}
+
+.arch-fold-body > .arch-note:first-child {
+    margin-top: 0;
+}
+
 .arch-card h3 {
     margin: 0 0 8px;
     color: var(--color-ink);

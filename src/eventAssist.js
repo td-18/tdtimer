@@ -41,6 +41,7 @@ export function initEventAssist(root = document) {
     /** @type {{ pack: object, report: object, index: number } | null} */
     let session = null;
     let lastPackageJson = "";
+    let stageToken = 0;
 
     function setHint(text) {
         if (els.hint) els.hint.textContent = text || "";
@@ -91,8 +92,9 @@ export function initEventAssist(root = document) {
 
     function formatNavLabel(row, index, total) {
         const eventLabel = eventNames.get(row.eventId) || row.eventId;
+        const roundPart = row.roundId ? ` · ${row.roundId}` : "";
         const extra = row.extra ? " · 加赛" : "";
-        return `${index + 1} / ${total} · ${eventLabel} · 第 ${row.setIndex} 组 · 第 ${row.attemptIndex} 次${extra}`;
+        return `${index + 1} / ${total} · ${eventLabel}${roundPart} · 第 ${row.setIndex} 组 · 第 ${row.attemptIndex} 次${extra}`;
     }
 
     function renderCurrent() {
@@ -160,7 +162,8 @@ export function initEventAssist(root = document) {
             }
         }
         if (els.details) {
-            els.details.open = !result.ok || result.warnings.length > 0;
+            const hasPackWarnings = (report.packWarnings || []).length > 0;
+            els.details.open = !result.ok || result.warnings.length > 0 || hasPackWarnings;
         }
         if (els.prev) els.prev.disabled = index <= 0;
         if (els.next) els.next.disabled = index >= pack.rows.length - 1;
@@ -190,16 +193,20 @@ export function initEventAssist(root = document) {
     els.file?.addEventListener("change", async () => {
         const file = els.file.files?.[0];
         if (!file) return;
+        const token = ++stageToken;
         const text = await file.text();
+        if (token !== stageToken) return;
         if (els.textarea) els.textarea.value = text;
         loadPackFromText(text);
     });
 
     els.parseBtn?.addEventListener("click", () => {
+        stageToken += 1;
         loadPackFromText(els.textarea?.value || "");
     });
 
     els.clearBtn?.addEventListener("click", () => {
+        stageToken += 1;
         if (els.textarea) els.textarea.value = "";
         if (els.file) els.file.value = "";
         resetView("已清空");
@@ -220,6 +227,7 @@ export function initEventAssist(root = document) {
 
     els.genBtn?.addEventListener("click", async () => {
         if (!els.genBtn) return;
+        const token = ++stageToken;
         els.genBtn.disabled = true;
         setHint("生成中…");
         try {
@@ -230,19 +238,26 @@ export function initEventAssist(root = document) {
                 format: els.genFormat?.value,
                 extraCount: els.genExtras?.value,
             });
+            if (token !== stageToken) return;
             const json = interchangeToPrettyJson(pack.interchange);
             const parsed = parseInterchangeJson(pack.interchange);
             if (!parsed.ok) {
-                resetView(parsed.error);
+                if (!session) {
+                    resetView(parsed.error);
+                    if (els.status) els.status.dataset.tone = "bad";
+                }
                 setHint(parsed.error);
                 return;
             }
             adoptPack(parsed.pack, json);
             setHint(pack.disclaimer || NEAR_OFFICIAL_DISCLAIMER);
         } catch (error) {
+            if (token !== stageToken) return;
             const message = error.message || String(error);
-            resetView(message);
-            if (els.status) els.status.dataset.tone = "bad";
+            if (!session) {
+                resetView(message);
+                if (els.status) els.status.dataset.tone = "bad";
+            }
             setHint(message);
         } finally {
             els.genBtn.disabled = false;

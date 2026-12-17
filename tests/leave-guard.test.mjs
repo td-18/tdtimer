@@ -147,3 +147,89 @@ test("leaveGuard：取消确认会调用 onConfirmStart 返回的恢复函数", 
         resetLeaveGuardsForTests();
     }
 });
+
+test("leaveGuard：confirmLeaveWhen 确认后不会绕过后续 beforeunload", () => {
+    resetLeaveGuardsForTests();
+    const originalWindow = globalThis.window;
+    const originalDocument = globalThis.document;
+    const exit = {};
+    globalThis.window = {
+        confirm() {
+            return true;
+        },
+        addEventListener(type, handler) {
+            if (type === "beforeunload") exit.beforeunload = handler;
+        },
+    };
+    globalThis.document = {
+        querySelector(selector) {
+            if (selector !== ".module-exit") return null;
+            return {
+                addEventListener(type, handler) {
+                    if (type === "click") exit.click = handler;
+                },
+            };
+        },
+    };
+    try {
+        registerLeaveGuard(() => true);
+        installLeaveShell();
+        assert.equal(confirmLeaveWhen(() => true), true);
+
+        const event = { preventDefault() { exit.prevented = true; }, returnValue: "init" };
+        exit.beforeunload(event);
+        assert.equal(exit.prevented, true);
+        assert.equal(event.returnValue, "");
+    } finally {
+        if (originalWindow === undefined) delete globalThis.window;
+        else globalThis.window = originalWindow;
+        if (originalDocument === undefined) delete globalThis.document;
+        else globalThis.document = originalDocument;
+        resetLeaveGuardsForTests();
+    }
+});
+
+test("leaveGuard：顶栏退出取消确认会清除已挂载的 beforeunload 绕过", () => {
+    resetLeaveGuardsForTests();
+    const originalWindow = globalThis.window;
+    const originalDocument = globalThis.document;
+    const responses = [true, false];
+    const exit = {};
+    globalThis.window = {
+        confirm() {
+            return responses.shift();
+        },
+        addEventListener(type, handler) {
+            if (type === "beforeunload") exit.beforeunload = handler;
+        },
+    };
+    globalThis.document = {
+        querySelector(selector) {
+            if (selector !== ".module-exit") return null;
+            return {
+                addEventListener(type, handler) {
+                    if (type === "click") exit.click = handler;
+                },
+            };
+        },
+    };
+    try {
+        registerLeaveGuard(() => true);
+        installLeaveShell();
+        exit.click({ preventDefault() {} });
+        let cancelled = false;
+        exit.click({ preventDefault() { cancelled = true; } });
+        assert.equal(cancelled, true);
+
+        const event = { preventDefault() { exit.prevented = true; }, returnValue: "init" };
+        exit.beforeunload(event);
+        assert.equal(exit.prevented, true);
+        assert.equal(event.returnValue, "");
+    } finally {
+        if (originalWindow === undefined) delete globalThis.window;
+        else globalThis.window = originalWindow;
+        if (originalDocument === undefined) delete globalThis.document;
+        else globalThis.document = originalDocument;
+        resetLeaveGuardsForTests();
+    }
+});

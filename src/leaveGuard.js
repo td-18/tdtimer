@@ -35,6 +35,10 @@ function armUnloadBypass() {
     unloadBypass = true;
 }
 
+function clearUnloadBypass() {
+    unloadBypass = false;
+}
+
 function consumeUnloadBypass() {
     if (!unloadBypass) return false;
     unloadBypass = false;
@@ -57,8 +61,7 @@ function collectResumes(predicate) {
 
 function askConfirm(message, resumeAll) {
     const ok = window.confirm(message);
-    if (ok) armUnloadBypass();
-    else resumeAll();
+    if (!ok) resumeAll();
     return ok;
 }
 
@@ -90,7 +93,13 @@ export function installLeaveShell(options = {}) {
     shellInstalled = true;
     const message = options.message || DEFAULT_LEAVE_CONFIRM_MESSAGE;
     document.querySelector(".module-exit")?.addEventListener("click", (event) => {
-        if (!confirmLeaveIfNeeded(message)) event.preventDefault();
+        const active = isLeaveGuardActive();
+        if (!confirmLeaveIfNeeded(message)) {
+            clearUnloadBypass();
+            event.preventDefault();
+            return;
+        }
+        if (active) armUnloadBypass();
     });
     window.addEventListener("beforeunload", (event) => {
         // 顶栏退出已确认后放行本次导航，避免二次弹窗。

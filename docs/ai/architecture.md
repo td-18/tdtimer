@@ -33,6 +33,7 @@ timer.html            计时入口：计时、蓝牙、设置
 formula.html          公式入口：公式库浏览
 training.html         训练入口：现有分组 / 套训练 + 计时记录
 competition.html      模拟比赛：全 WCA（除 FTO），线下 / 线上计时；多盲 bo1
+event-assist.html     赛事辅助：Interchange JSON 核对与近官方生成
 zbll.html             ZB 编码页：状态出码 + 全量编码表
 zbll-guide.html       ZB 编码逻辑说明页（静态）
 arch.html             架构与依赖：板块级连线导图、依赖清单与技术栈分工
@@ -60,8 +61,12 @@ src/
   timer-entry.js      计时页装配
   competition-entry.js 模拟比赛页装配
   competition.js      模拟比赛状态机、观察、计时与成绩卡
-  competitionModel.js 比赛赛制 / 时间与步数解析 / ao5·mo3·bo3 / 历史归一化
+  competitionModel.js 比赛赛制 / 时间与步数解析 / ao5·mo3·bo3·bo1 / 历史归一化
   competitionScramble.js 模拟比赛按项目生成一轮打乱
+  eventAssist-entry.js 赛事辅助页装配
+  eventAssist.js      赛事辅助 UI：导入核对 / 近官方生成
+  eventAssistModel.js Interchange 解析、版本判定与记法校验
+  eventAssistGenerate.js 近官方打乱包生成（只读调用 scramble/wca）
   formula-entry.js    公式页装配
   training-entry.js   训练页装配
   main.js             旧入口兼容，转发到 timer-entry
@@ -192,6 +197,8 @@ src/zbll/ (2)
   在首次点击蓝牙按钮、卡片打开时按需加载，不进入首屏主链路。
 - 模拟比赛页只加载三阶打乱、比赛状态机与平面展开图，不加载公式、训练、
   普通成绩或蓝牙；线上计时使用独立状态机，不复用计时页的全局计时器。
+- 赛事辅助页独立加载 Interchange 解析 / 校验与近官方生成；只读复用
+  `scramble/wca`，不改计时主路径；页内明确非 WCA 官方 scramble program。
 - 计时页在 HTML 中低优先级 `modulepreload` 打乱 worker 启动包，首把打乱
   直接复用缓存；各项目 provider 仍在选中项目时按需加载。首屏后 600 ms
   额外预加载四阶 provider 模块和 200 条首把池，不加载 vendor 或建表。
@@ -227,6 +234,16 @@ src/zbll/ (2)
 - 统计以有效时间序列校验上次历史，只有旧序列完整保留在尾部时才增量更新最佳平均。
 - 模拟比赛保存失败时整轮保留在内存并可重试。双 ZBLL 使用事务保存多个数组，检测到
   其他页面修改时拒绝覆盖。重试前须保留当前页面。
+
+### 赛事辅助
+
+- 页面：`event-assist.html`，首页第 6 个入口（在「模拟比赛」之后、「盲拧」之前）。
+- 能力 A：导入 TNoodle Interchange `.json`（或粘贴），大字翻页展示打乱，并对
+  每条做记法 / 结构校验；识别程序版本是否为官网当前官方版
+  （`OFFICIAL_TNOODLE_VERSION`）或本页近官方标记。
+- 能力 B：页内生成近官方打乱包（复用本地 WCA worker），导出可再导入核对的
+  JSON；文案固定为非 WCA 官方。盲拧随机朝向项目首版不生成。
+- 首版不支持 ZIP / PDF；不做全项目状态模型深度证明。
 
 ### 模拟比赛
 
@@ -328,7 +345,7 @@ src/zbll/ (2)
 
 ### 盲拧
 
-- 页面：`bld.html`，首页第 6 个入口；页内分「编码块」和「公式块」。
+- 页面：`bld.html`，首页第 7 个入口；页内分「编码块」和「公式块」。
 - 编码方案：彳亍编码（黄顶红前），角块缓冲 URF、棱块缓冲 UF（与 CubeRoot
   三盲公式库一致）；角块与棱块各自独立使用 A–Z（去掉 U、V）的 24 个字母。
 - `src/bld/letterScheme.js` 保存位置 → 字母表与缓冲贴纸，负责把排列状态转成

@@ -1129,7 +1129,9 @@ twisty-player[data-td-fallback] {
     resize: vertical;
 }
 .ea-meta, .ea-status, .ea-hint, .ea-nav-label { color: var(--color-muted); font-size: 13px; line-height: 1.6; }
+.ea-status { white-space: pre-wrap; }
 .ea-status[data-tone="ok"] { color: var(--color-accent); font-weight: 800; }
+.ea-status[data-tone="warn"] { color: #b54708; font-weight: 800; }
 .ea-status[data-tone="bad"] { color: #b42318; font-weight: 800; }
 .ea-stage {
     margin-top: 6px; padding: 16px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface);
@@ -1139,7 +1141,7 @@ twisty-player[data-td-fallback] {
 .ea-scramble {
     min-height: 120px; padding: 18px 8px; text-align: center;
     font-size: clamp(22px, 5.2vw, 34px); line-height: 1.45; font-weight: 800; letter-spacing: 0.02em;
-    color: var(--color-ink); word-break: break-word;
+    color: var(--color-ink); word-break: break-word; white-space: pre-wrap;
 }
 .ea-check { display: flex; flex-direction: column; gap: 6px; }
 .ea-badge { display: inline-flex; width: fit-content; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; }

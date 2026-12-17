@@ -4,11 +4,13 @@ import { generateScrambleGroup } from "./scramble/wca/index.js";
 import { getEvent, normalizeEventId } from "./scramble/wca/events.js";
 import { buildNearOfficialInterchange, NEAR_OFFICIAL_DISCLAIMER } from "./eventAssistModel.js";
 
-/** 首版近官方可生成的项目（排除盲拧随机朝向与未上线 FTO）。 */
+/**
+ * 首版近官方可生成的项目。
+ * 排除：盲拧随机朝向、未上线 FTO、444（公开池 / personalUseOnly，不适近官方包）。
+ */
 export const NEAR_OFFICIAL_EVENT_IDS = Object.freeze([
     "333",
     "222",
-    "444",
     "555",
     "666",
     "777",
@@ -21,8 +23,28 @@ export const NEAR_OFFICIAL_EVENT_IDS = Object.freeze([
     "sq1",
 ]);
 
+/** 与 WCIF 常见赛制对齐的每组次数：Bo1 / Bo2 / Bo3 / Ao5。 */
+export const NEAR_OFFICIAL_ATTEMPT_COUNTS = Object.freeze([1, 2, 3, 5]);
+
+const FMC_WRAPPER = "R' U' F";
+
 export function listNearOfficialEvents() {
     return NEAR_OFFICIAL_EVENT_IDS.map((id) => getEvent(id)).filter(Boolean);
+}
+
+/** FMC 官方打乱前后各包一层 R' U' F。 */
+export function wrapFmcScramble(scramble) {
+    const body = String(scramble || "").trim();
+    if (!body) return `${FMC_WRAPPER}  ${FMC_WRAPPER}`;
+    if (body.startsWith(`${FMC_WRAPPER} `) && body.endsWith(` ${FMC_WRAPPER}`)) {
+        return body;
+    }
+    return `${FMC_WRAPPER} ${body} ${FMC_WRAPPER}`;
+}
+
+function formatGeneratedScramble(eventId, scramble) {
+    if (eventId === "333fm") return wrapFmcScramble(scramble);
+    return String(scramble);
 }
 
 /**
@@ -46,8 +68,8 @@ export async function generateNearOfficialPack(options) {
     if (!event) throw new Error(`未知项目: ${options.eventId}`);
 
     const groupCount = clampInt(options.groupCount, 1, 16, 1);
-    const attemptCount = clampInt(options.attemptCount, 1, 7, 5);
-    const extraCount = clampInt(options.extraCount, 0, 7, 2);
+    const attemptCount = normalizeAttemptCount(options.attemptCount);
+    const extraCount = clampInt(options.extraCount, 0, 5, 2);
     const roundNumber = clampInt(options.roundNumber, 1, 9, 1);
     const timeoutMs = options.timeoutMs ?? 60000;
 
@@ -59,14 +81,14 @@ export async function generateNearOfficialPack(options) {
             timeoutMs,
             signal: options.signal,
         });
-        scrambleSets.push(main.scrambles.map(String));
+        scrambleSets.push(main.scrambles.map((text) => formatGeneratedScramble(eventId, text)));
 
         if (extraCount > 0) {
             const extras = await generateScrambleGroup(eventId, extraCount, {
                 timeoutMs,
                 signal: options.signal,
             });
-            extraScrambles.push(extras.scrambles.map(String));
+            extraScrambles.push(extras.scrambles.map((text) => formatGeneratedScramble(eventId, text)));
         } else {
             extraScrambles.push([]);
         }
@@ -78,6 +100,7 @@ export async function generateNearOfficialPack(options) {
         roundNumber,
         scrambleSets,
         extraScrambles,
+        format: formatForAttemptCount(attemptCount),
     });
 
     return {
@@ -88,9 +111,23 @@ export async function generateNearOfficialPack(options) {
             groupCount,
             attemptCount,
             extraCount,
-            sources: "worker/local-or-legacy-fallback",
+            format: formatForAttemptCount(attemptCount),
+            sources: "worker/local-no-444-pool",
         },
     };
+}
+
+function normalizeAttemptCount(value) {
+    const number = Number(value);
+    if (NEAR_OFFICIAL_ATTEMPT_COUNTS.includes(number)) return number;
+    return 5;
+}
+
+function formatForAttemptCount(attemptCount) {
+    if (attemptCount === 5) return "a";
+    if (attemptCount === 3) return "3";
+    if (attemptCount === 2) return "2";
+    return "1";
 }
 
 export function interchangeToPrettyJson(interchange) {

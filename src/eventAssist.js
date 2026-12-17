@@ -84,8 +84,13 @@ export function initEventAssist(root = document) {
             ].join(" · ");
         }
         if (els.status) {
-            els.status.textContent = summary.summary;
-            els.status.dataset.tone = report.ok ? "ok" : "bad";
+            const packNotes = (report.packWarnings || [])
+                .map((item) => item.message || item.code)
+                .filter(Boolean);
+            els.status.textContent = packNotes.length
+                ? `${summary.summary}\n包级：${packNotes.join("；")}`
+                : summary.summary;
+            els.status.dataset.tone = report.ok ? (report.warned ? "warn" : "ok") : "bad";
         }
         if (els.nav) {
             const extra = row.extra ? " · 加赛" : "";

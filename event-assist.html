@@ -67,10 +67,15 @@
                 <input id="eaGenGroups" type="number" min="1" max="16" value="1">
             </label>
             <label class="ea-field">每组次数
-                <input id="eaGenAttempts" type="number" min="1" max="7" value="5">
+                <select id="eaGenAttempts">
+                    <option value="1">1（Bo1）</option>
+                    <option value="2">2（Bo2）</option>
+                    <option value="3">3（Bo3）</option>
+                    <option value="5" selected>5（Ao5）</option>
+                </select>
             </label>
             <label class="ea-field">每组加赛
-                <input id="eaGenExtras" type="number" min="0" max="7" value="2">
+                <input id="eaGenExtras" type="number" min="0" max="5" value="2">
             </label>
         </div>
         <div class="ea-import-bar">

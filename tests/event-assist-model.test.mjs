@@ -8,6 +8,7 @@ import {
     summarizeValidation,
     validateInterchangePack,
 } from "../src/eventAssistModel.js";
+import { wrapFmcScramble } from "../src/eventAssistGenerate.js";
 
 const SAMPLE = {
     competitionName: "Sample Open 2026",
@@ -81,4 +82,44 @@ test("近官方导出可再导入并识别为 near-official", () => {
 test("缺少 wcif/sheets 时失败", () => {
     const parsed = parseInterchangeJson({ version: "x" });
     assert.equal(parsed.ok, false);
+});
+
+test("空打乱条目保留并校验失败", () => {
+    const sample = structuredClone(SAMPLE);
+    sample.wcif.events[0].rounds[0].scrambleSets[0].scrambles = ["", "R U R' U'"];
+    const parsed = parseInterchangeJson(sample);
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.pack.rows.length, 3);
+    const report = validateInterchangePack(parsed.pack);
+    assert.equal(report.ok, false);
+    assert.ok(report.results.some((item) => item.errors.some((error) => error.code === "EMPTY_SCRAMBLE")));
+});
+
+test("空轮次警告进入校验报告", () => {
+    const sample = structuredClone(SAMPLE);
+    sample.wcif.events[0].rounds.push({ id: "333-r2", scrambleSets: [] });
+    const parsed = parseInterchangeJson(sample);
+    assert.equal(parsed.ok, true);
+    assert.ok(parsed.pack.warnings.some((item) => item.code === "EMPTY_ROUND"));
+    const report = validateInterchangePack(parsed.pack);
+    assert.equal(report.packWarnings.length >= 1, true);
+    assert.match(summarizeValidation(report).summary, /包级警告/);
+});
+
+test("近官方 format 与 FMC 包装", () => {
+    const built = buildNearOfficialInterchange({
+        competitionName: "练习赛",
+        eventId: "333",
+        scrambleSets: [["R U R' U' R' F R2 U' R' U' R U R' F'"]],
+        format: "a",
+    });
+    assert.equal(built.wcif.events[0].rounds[0].format, "a");
+    assert.throws(() => buildNearOfficialInterchange({
+        eventId: "444",
+        scrambleSets: [["Rw U"]],
+    }));
+    assert.equal(
+        wrapFmcScramble("R U R' U'"),
+        "R' U' F R U R' U' R' U' F"
+    );
 });

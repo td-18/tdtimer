@@ -95,13 +95,16 @@ export function parseInterchangeJson(input) {
 export function validateInterchangePack(pack, options = {}) {
     const deepState = options.deepState === true;
     const results = pack.rows.map((row) => validateInterchangeRow(row, { deepState }));
+    const packWarnings = Array.isArray(pack.warnings) ? [...pack.warnings] : [];
     const failed = results.filter((item) => !item.ok).length;
-    const warned = results.filter((item) => item.ok && item.warnings.length > 0).length;
+    const rowWarned = results.filter((item) => item.ok && item.warnings.length > 0).length;
+    const warned = rowWarned + packWarnings.length;
     return {
         ok: failed === 0,
         total: results.length,
         failed,
         warned,
+        packWarnings,
         programKind: pack.programKind,
         isCurrentOfficial: pack.isCurrentOfficial,
         officialVersion: pack.officialVersion,
@@ -124,6 +127,19 @@ export function validateInterchangeRow(row, options = {}) {
     const lineResults = [];
     for (let index = 0; index < lines.length; index += 1) {
         const line = lines[index];
+        if (!String(line || "").trim()) {
+            const emptyError = { code: "EMPTY_SCRAMBLE", message: "打乱字符串为空" };
+            errors.push(emptyError);
+            lineResults.push({
+                index,
+                scramble: line,
+                ok: false,
+                errors: [emptyError],
+                warnings: [],
+                stateCheck: "skipped",
+            });
+            continue;
+        }
         if (!event) {
             lineResults.push({
                 index,
@@ -180,6 +196,7 @@ export function validateInterchangeRow(row, options = {}) {
  *   roundNumber?: number,
  *   scrambleSets: string[][],
  *   extraScrambles?: string[][],
+ *   format?: string,
  * }} spec
  */
 export function buildNearOfficialInterchange(spec) {
@@ -191,6 +208,9 @@ export function buildNearOfficialInterchange(spec) {
     if (event.randomOrientation) {
         throw new Error("盲拧项目首版不提供近官方生成（需随机朝向）");
     }
+    if (eventId === "444") {
+        throw new Error("四阶近官方生成已禁用（公开池 / 仅供个人计时）");
+    }
 
     const roundNumber = Number.isFinite(spec.roundNumber) ? spec.roundNumber : 1;
     const scrambleSets = Array.isArray(spec.scrambleSets) ? spec.scrambleSets : [];
@@ -201,6 +221,7 @@ export function buildNearOfficialInterchange(spec) {
     const name = String(spec.competitionName || "TDtimer 近官方练习").trim() || "TDtimer 近官方练习";
     const now = new Date();
     const generationDate = formatTnoodleDate(now);
+    const format = spec.format || guessFormat(scrambleSets[0].length);
 
     return {
         competitionName: name,
@@ -223,7 +244,7 @@ export function buildNearOfficialInterchange(spec) {
                     rounds: [
                         {
                             id: `${event.id}-r${roundNumber}`,
-                            format: guessFormat(scrambleSets[0].length),
+                            format,
                             scrambleSetCount: scrambleSets.length,
                             scrambleSets: scrambleSets.map((scrambles, index) => ({
                                 id: index + 1,
@@ -250,9 +271,11 @@ export function summarizeValidation(report) {
                 ? "未知程序版本"
                 : "无版本信息";
 
+    const packWarningCount = Array.isArray(report.packWarnings) ? report.packWarnings.length : 0;
+    const packNote = packWarningCount > 0 ? `，包级警告 ${packWarningCount}` : "";
     return {
         programLabel,
-        summary: `${report.total} 条：通过 ${report.total - report.failed}，失败 ${report.failed}，带警告 ${report.warned}`,
+        summary: `${report.total} 条：通过 ${report.total - report.failed}，失败 ${report.failed}，带警告 ${report.warned}${packNote}`,
     };
 }
 
@@ -339,9 +362,15 @@ function flattenLegacySheets(sheets) {
 function pushScrambleList(rows, { eventId, roundId, setId, setIndex, list, extra }) {
     if (!Array.isArray(list)) return;
     list.forEach((item, attemptIndex) => {
-        const scramble = typeof item === "string" ? item : pickString(item?.scrambleString) || pickString(item?.scramble) || "";
-        if (!scramble) return;
-        const lines = scramble.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+        const scramble = typeof item === "string"
+            ? item
+            : (typeof item?.scrambleString === "string"
+                ? item.scrambleString
+                : (typeof item?.scramble === "string" ? item.scramble : ""));
+        const trimmed = scramble.trim();
+        const lines = trimmed
+            ? trimmed.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+            : [""];
         rows.push({
             eventId: String(eventId || ""),
             roundId: String(roundId || ""),
@@ -349,8 +378,8 @@ function pushScrambleList(rows, { eventId, roundId, setId, setIndex, list, extra
             setIndex,
             attemptIndex: attemptIndex + 1,
             extra: Boolean(extra),
-            scramble,
-            lines: lines.length ? lines : [scramble],
+            scramble: trimmed,
+            lines: lines.length ? lines : [""],
             warnings: [],
         });
     });
@@ -367,9 +396,11 @@ function describeStateCheck(eventId, deepState) {
 }
 
 function guessFormat(attemptCount) {
-    if (attemptCount >= 5) return "a";
-    if (attemptCount === 3) return "m";
-    return "1";
+    if (attemptCount === 5) return "a";
+    if (attemptCount === 3) return "3";
+    if (attemptCount === 2) return "2";
+    if (attemptCount === 1) return "1";
+    throw new Error(`无法推断 WCIF format：每组 ${attemptCount} 次不是 1/2/3/5`);
 }
 
 function pickString(value) {

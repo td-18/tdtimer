@@ -33,7 +33,7 @@ timer.html            计时入口：计时、蓝牙、设置
 formula.html          公式入口：公式库浏览
 training.html         训练入口：现有分组 / 套训练 + 计时记录
 competition.html      模拟比赛：全 WCA（除 FTO），线下 / 线上计时；多盲 bo1
-event-assist.html     赛事辅助：Interchange JSON 核对与近官方生成
+event-assist.html     赛事辅助：近官方生成大字展示与导出核对
 zbll.html             ZB 编码页：状态出码 + 全量编码表
 zbll-guide.html       ZB 编码逻辑说明页（静态）
 arch.html             架构与依赖：板块级连线导图、依赖清单与技术栈分工
@@ -64,7 +64,7 @@ src/
   competitionModel.js 比赛赛制 / 时间与步数解析 / ao5·mo3·bo3·bo1 / 历史归一化
   competitionScramble.js 模拟比赛按项目生成一轮打乱
   eventAssist-entry.js 赛事辅助页装配
-  eventAssist.js      赛事辅助 UI：导入核对 / 近官方生成
+  eventAssist.js      赛事辅助 UI：近官方生成主路径 + 导出核对
   eventAssistModel.js Interchange 解析、版本判定与记法校验
   eventAssistGenerate.js 近官方打乱包生成（只读调用 scramble/wca）
   formula-entry.js    公式页装配
@@ -238,11 +238,13 @@ src/zbll/ (2)
 ### 赛事辅助
 
 - 页面：`event-assist.html`，首页第 6 个入口（在「模拟比赛」之后、「盲拧」之前）。
+- 交互：客户端向——默认「生成打乱」直达大字舞台；「打开导出文件」为次要入口；
+  JSON 粘贴 / 复制整包收在「高级」。状态用人话（近官方 / 官方 · 记号正常或有问题）。
 - 能力 A：导入 TNoodle Interchange `.json`（或粘贴），大字翻页展示打乱，并对
   每条做记法 / 结构校验；识别程序版本是否为官网当前官方版
   （`OFFICIAL_TNOODLE_VERSION`）或本页近官方标记。
-- 能力 B：页内生成近官方打乱包（复用本地 WCA worker），导出可再导入核对的
-  JSON；文案固定为非 WCA 官方。盲拧随机朝向项目首版不生成。
+- 能力 B：页内生成近官方打乱包（复用本地 WCA worker）；底层仍为 Interchange
+  结构，默认可复制但不在主界面展示源码。盲拧随机朝向项目首版不生成。
 - 首版不支持 ZIP / PDF；不做全项目状态模型深度证明。
 
 ### 模拟比赛

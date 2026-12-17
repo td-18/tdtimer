@@ -17,54 +17,14 @@
 
 <main class="page ea-page">
     <section class="ea-hero" aria-labelledby="eaTitle">
-        <p class="ea-eyebrow">赛事辅助 · 打乱核对</p>
-        <h1 id="eaTitle">导入核对与近官方生成</h1>
-        <p class="ea-lead">正式 WCA 比赛必须使用官网当前 TNoodle JAR。本页只做 Interchange JSON 大字核对 / 校验，以及<strong>非官方</strong>近官方打乱源。</p>
-        <p class="ea-banner" role="note">非 WCA 官方 scramble program</p>
+        <h1 id="eaTitle">赛事辅助</h1>
+        <p class="ea-lead">生成近官方练习打乱，或打开 TNoodle 导出核对。非正式 WCA scramble program。</p>
     </section>
 
-    <div class="ea-tabs" role="tablist" aria-label="赛事辅助功能">
-        <button type="button" class="ea-tab is-active" id="eaTabImport" role="tab" aria-selected="true">导入核对</button>
-        <button type="button" class="ea-tab" id="eaTabGenerate" role="tab" aria-selected="false">近官方生成</button>
-    </div>
-
-    <section id="eaPanelImport" class="ea-panel" role="tabpanel" aria-labelledby="eaTabImport">
-        <div class="ea-import-bar">
-            <label class="ea-file">
-                <span>选择 .json</span>
-                <input id="eaFile" type="file" accept="application/json,.json,text/plain">
-            </label>
-            <button type="button" id="eaParseBtn" class="ea-primary">解析并校验</button>
-            <button type="button" id="eaClearBtn" class="ea-ghost">清空</button>
-        </div>
-        <label class="ea-label" for="eaJson">或粘贴 TNoodle Interchange JSON</label>
-        <textarea id="eaJson" class="ea-json" rows="8" spellcheck="false" placeholder='{"version":"TNoodle-WCA-1.2.3","wcif":{...}}'></textarea>
-
-        <div id="eaMeta" class="ea-meta" aria-live="polite"></div>
-        <div id="eaStatus" class="ea-status" aria-live="polite"></div>
-
-        <div class="ea-stage">
-            <div class="ea-stage-nav">
-                <button type="button" id="eaPrev" class="ea-ghost" disabled>上一条</button>
-                <span id="eaNav" class="ea-nav-label"></span>
-                <button type="button" id="eaNext" class="ea-ghost" disabled>下一条</button>
-            </div>
-            <div id="eaScramble" class="ea-scramble" aria-live="polite">导入 JSON 后在此大字显示打乱</div>
-            <div id="eaCheck" class="ea-check" aria-live="polite"></div>
-        </div>
-    </section>
-
-    <section id="eaPanelGenerate" class="ea-panel" role="tabpanel" aria-labelledby="eaTabGenerate" hidden>
-        <p id="eaGenHint" class="ea-hint"></p>
+    <section class="ea-controls" aria-label="生成打乱">
         <div class="ea-form">
-            <label class="ea-field">比赛名
-                <input id="eaGenName" type="text" value="TDtimer 近官方练习" autocomplete="off">
-            </label>
             <label class="ea-field">项目
                 <select id="eaGenEvent"></select>
-            </label>
-            <label class="ea-field">组数
-                <input id="eaGenGroups" type="number" min="1" max="16" value="1">
             </label>
             <label class="ea-field">赛制
                 <select id="eaGenFormat">
@@ -75,18 +35,52 @@
                     <option value="a" selected>Ao5</option>
                 </select>
             </label>
+            <label class="ea-field">组数
+                <input id="eaGenGroups" type="number" min="1" max="16" value="1">
+            </label>
             <label class="ea-field">每组加赛
                 <input id="eaGenExtras" type="number" min="0" max="5" value="2">
             </label>
         </div>
-        <div class="ea-import-bar">
-            <button type="button" id="eaGenBtn" class="ea-primary">生成近官方 JSON</button>
-            <button type="button" id="eaGenUseBtn" class="ea-secondary" disabled>送去核对</button>
-            <button type="button" id="eaGenCopyBtn" class="ea-ghost" disabled>复制 JSON</button>
+        <div class="ea-actions">
+            <button type="button" id="eaGenBtn" class="ea-primary">生成打乱</button>
+            <label class="ea-file-btn">
+                打开导出文件
+                <input id="eaFile" type="file" accept="application/json,.json,text/plain">
+            </label>
+            <button type="button" id="eaClearBtn" class="ea-ghost">清空</button>
         </div>
-        <label class="ea-label" for="eaGenOut">生成结果（可再导入核对）</label>
-        <textarea id="eaGenOut" class="ea-json" rows="12" spellcheck="false" readonly></textarea>
+        <p id="eaHint" class="ea-hint" role="status"></p>
     </section>
+
+    <section class="ea-stage" aria-label="打乱展示">
+        <div class="ea-status-row">
+            <span id="eaStatus" class="ea-status" aria-live="polite">选好项目后点「生成打乱」</span>
+            <span id="eaMeta" class="ea-meta" aria-live="polite"></span>
+        </div>
+        <div class="ea-stage-nav">
+            <button type="button" id="eaPrev" class="ea-ghost" disabled>上一条</button>
+            <span id="eaNav" class="ea-nav-label"></span>
+            <button type="button" id="eaNext" class="ea-ghost" disabled>下一条</button>
+        </div>
+        <div id="eaScramble" class="ea-scramble" aria-live="polite">生成或打开文件后，打乱会显示在这里</div>
+        <details id="eaDetails" class="ea-details">
+            <summary>本条说明</summary>
+            <div id="eaCheck" class="ea-check"></div>
+        </details>
+    </section>
+
+    <details class="ea-advanced">
+        <summary>高级：粘贴导出 / 复制当前包</summary>
+        <p class="ea-hint">一般不用打开。正式赛导出或需要复制整包时再使用。</p>
+        <label class="ea-label" for="eaJson">粘贴 TNoodle 导出内容</label>
+        <textarea id="eaJson" class="ea-json" rows="6" spellcheck="false" placeholder="粘贴导出内容后点「读取」"></textarea>
+        <div class="ea-actions">
+            <button type="button" id="eaParseBtn" class="ea-secondary">读取</button>
+            <button type="button" id="eaCopyBtn" class="ea-ghost" disabled>复制当前包</button>
+        </div>
+        <input id="eaGenName" type="hidden" value="TDtimer 近官方练习">
+    </details>
 </main>
 
 <script type="module" src="src/eventAssist-entry.js"></script>

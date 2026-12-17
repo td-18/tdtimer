@@ -43,7 +43,7 @@
     {
       "id": "event-assist",
       "title": "赛事辅助",
-      "summary": "TNoodle Interchange JSON 导入、大字打乱核对、记法校验，以及非官方近官方打乱包生成；不改计时主路径打乱。",
+      "summary": "近官方练习打乱生成与大字翻页为主；可打开 TNoodle 导出核对与记法校验；不改计时主路径打乱。",
       "modules": [
         "src/eventAssist-entry.js",
         "src/eventAssist.js",

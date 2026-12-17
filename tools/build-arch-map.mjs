@@ -85,9 +85,9 @@ function buildTree(srcFiles) {
                 node("competitionModel.js", "时间解析 / ao5 / 历史归一化", "timer", null, { file: "src/competitionModel.js" }),
                 node("competitionScramble.js", "5 条三阶 WCA 打乱生成", "timer", null, { file: "src/competitionScramble.js" }),
             ]),
-            node("赛事辅助", "Interchange JSON 核对与近官方生成", "timer", [
+            node("赛事辅助", "近官方生成大字展示与导出核对", "timer", [
                 node("eventAssist-entry.js", "赛事辅助页装配", "timer", null, { file: "src/eventAssist-entry.js" }),
-                node("eventAssist.js", "导入核对 / 近官方生成 UI", "timer", null, { file: "src/eventAssist.js" }),
+                node("eventAssist.js", "近官方生成主路径 + 导出核对 UI", "timer", null, { file: "src/eventAssist.js" }),
                 node("eventAssistModel.js", "Interchange 解析与记法校验", "timer", null, { file: "src/eventAssistModel.js" }),
                 node("eventAssistGenerate.js", "近官方打乱包生成", "timer", null, { file: "src/eventAssistGenerate.js" }),
             ]),

@@ -85,10 +85,10 @@
                 </div>
 
                 <div class="arch-card">
-                    <h3>外部能力：CDN、浏览器 API</h3>
+                    <h3>外部能力：cubing.js（CDN）与浏览器 API</h3>
                     <details class="arch-detail">
-                        <summary>3D / 状态计算（CDN）</summary>
-                        <p>盲拧随机朝向打乱、部分项目打乱兜底、公式与编码的 3D 演示、SQ1 状态计算；统一约 5 秒超时，失败降级成本地平面图。</p>
+                        <summary>cubing.js（CDN）</summary>
+                        <p>通过 CDN 提供盲拧随机朝向打乱、部分项目打乱兜底、公式与编码的 3D 演示、SQ1 状态计算；统一约 5 秒超时，失败降级成本地平面图。</p>
                     </details>
                     <details class="arch-detail">
                         <summary>Web Worker</summary>
@@ -125,10 +125,14 @@
                 </div>
 
                 <div class="arch-card">
-                    <h3>开发期工具链</h3>
+                    <h3>开发期工具链：Node.js / npm / 检查</h3>
                     <details class="arch-detail">
                         <summary>Node.js</summary>
-                        <p>只用于跑脚本与测试，不参与前端运行时。</p>
+                        <p>开发期运行时：跑测试、本地服务与数据脚本，不参与前端运行时。</p>
+                    </details>
+                    <details class="arch-detail">
+                        <summary>npm</summary>
+                        <p>开发期包管理与命令入口：安装 ESLint / Knip 等开发依赖并执行检查、测试与数据脚本；线上页面不加载任何 npm 运行时包，也没有构建步骤。</p>
                     </details>
                     <details class="arch-detail">
                         <summary>内置测试</summary>
@@ -149,113 +153,123 @@
                 </div>
 
                 <div class="arch-card arch-card-wide">
+                    <h3>关键技术在网站里的作用</h3>
+                    <p class="arch-note">只说明各技术在网站里的角色，不展开源码位置。</p>
+                    <div class="arch-role-grid">
+                        <div class="arch-role">
+                            <b>cubing.js（CDN）</b>
+                            <span>网站运行时的外部魔方能力：提供部分项目打乱兜底、公式与编码的 3D 演示、SQ1 状态计算；约 5 秒超时或加载失败时降级为本地打乱与本地平面图。</span>
+                        </div>
+                        <div class="arch-role">
+                            <b>npm</b>
+                            <span>开发期包管理与命令入口：安装 ESLint / Knip 等开发依赖，统一执行代码检查、测试与数据脚本；不参与网页运行，线上不加载任何 npm 运行时包，也没有构建步骤。</span>
+                        </div>
+                        <div class="arch-role">
+                            <b>Node.js</b>
+                            <span>开发期运行时：跑测试、本地静态服务、数据生成与校验脚本；不进入浏览器，网站本身不依赖 Node.js 运行。</span>
+                        </div>
+                        <div class="arch-role">
+                            <b>ESLint / Knip</b>
+                            <span>开发期质量检查：ESLint 查代码正确性，Knip 查未引用文件、依赖和漏声明；两者都不参与前端构建。</span>
+                        </div>
+                        <div class="arch-role">
+                            <b>浏览器原生能力</b>
+                            <span>页面的实际运行环境：原生 ES Module 装配模块与样式，Web Worker 跑打乱 / 求解器 / 搜索，本地存储保存成绩、设置与蓝牙缓存，Web Bluetooth 连接 GAN 设备。</span>
+                        </div>
+                        <div class="arch-role">
+                            <b>Node 内置测试</b>
+                            <span>用 Node 自带测试跑纯逻辑与守卫，不额外安装测试框架；与 ESLint / Knip 一样只在开发期运行。</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-card arch-card-wide">
                     <h3>守卫：把「会悄悄漂移」的东西钉住</h3>
                     <p class="arch-note">共 21 项，登记表与代码标记双向校验。</p>
                     <ol class="arch-guard-list">
                         <li>
                             <b>守卫登记表</b>
                             <span>登记表与 <code>@guard-registry</code> 标记双向一致。</span>
-                            <code>tests/guards-registry.test.mjs</code>
                         </li>
                         <li>
                             <b>外部资源超时降级</b>
                             <span>外部资源超时后必须降级，不能无限等待。</span>
-                            <code>tests/load-guard.test.mjs</code>
                         </li>
                         <li>
                             <b>打乱实现按需加载</b>
                             <span>注册 provider 时不得顺带加载实现体。</span>
-                            <code>tests/wca-lazy-providers.test.mjs</code>
                         </li>
                         <li>
                             <b>设计令牌与样式</b>
                             <span>令牌与文档双向一致；禁止硬编码令牌回流与未定义变量；页面必须引入令牌；候选缓存单次出现、命中即升级。</span>
-                            <code>tests/tokens-drift.test.mjs</code>
                         </li>
                         <li>
                             <b>页面标题与登记</b>
                             <span>页面标题唯一，并与页面登记表双向一致。</span>
-                            <code>tests/pages-metadata.test.mjs</code>
                         </li>
                         <li>
                             <b>引用完整性</b>
                             <span>HTML 本地引用必须存在；模块从入口可达或写入白名单并说明原因。</span>
-                            <code>tests/module-references.test.mjs</code>
                         </li>
                         <li>
                             <b>架构目录树</b>
                             <span>架构文档目录树与实际文件双向一致（暂缓项除外）。</span>
-                            <code>tests/architecture-tree.test.mjs</code>
                         </li>
                         <li>
                             <b>数据台账对账</b>
                             <span>四阶池清单、分片与哈希双向一致；LSLL 家族与一步文件集合双向一致。</span>
-                            <code>tests/data-ledger-drift.test.mjs</code>
                         </li>
                         <li>
                             <b>菜单命名</b>
                             <span>菜单名不含「魔方」（五魔方豁免不得过期）；菜单名与分组不写乘号。</span>
-                            <code>tests/menu-label-guard.test.mjs</code>
                         </li>
                         <li>
                             <b>裸勾选框</b>
                             <span>布尔开关不得用裸 checkbox；求解器多选网格按文件豁免。</span>
-                            <code>tests/raw-checkbox-guard.test.mjs</code>
                         </li>
                         <li>
                             <b>弹窗点外关闭</b>
                             <span>每个遮罩弹窗都必须绑定外部点击关闭。</span>
-                            <code>tests/modal-dismiss-guard.test.mjs</code>
                         </li>
                         <li>
                             <b>下拉越界</b>
                             <span>项目下拉的越界钳制、绝对定位与最大宽度兜底、缩放后重新钳制。</span>
-                            <code>tests/dropdown-viewport-guard.test.mjs</code>
                         </li>
                         <li>
                             <b>本地存储直写</b>
                             <span>除 <code>safeLS</code> 外，源码不得直接 <code>localStorage.setItem</code>。</span>
-                            <code>tests/storage-write-guard.test.mjs</code>
                         </li>
                         <li>
                             <b>旧浏览器正则</b>
                             <span>浏览器执行代码禁用正则后行断言，避免旧 WebKit 整页解析失败。</span>
-                            <code>tests/browser-regexp-guard.test.mjs</code>
                         </li>
                         <li>
                             <b>嵌套链接</b>
                             <span>页面不得出现 <code>&lt;a&gt;</code> 嵌套 <code>&lt;a&gt;</code>。</span>
-                            <code>tests/nested-links-guard.test.mjs</code>
                         </li>
                         <li>
                             <b>假按钮</b>
                             <span>静态元素挂 <code>onclick</code> 时必须同时有角色、键盘焦点与 <code>keydown</code>。</span>
-                            <code>tests/fake-button-guard.test.mjs</code>
                         </li>
                         <li>
                             <b>降级图</b>
                             <span>2–7 阶降级图必须反映公式；其它项目或解析失败时有公式就不生成静态图。</span>
-                            <code>tests/puzzle-image-fallback-guard.test.mjs</code>
                         </li>
                         <li>
                             <b>首页板块顺序</b>
                             <span>首页「架构与依赖」始终最后，板块序号连续一致。</span>
-                            <code>tests/home-order-guard.test.mjs</code>
                         </li>
                         <li>
                             <b>架构快照同步</b>
                             <span>架构快照与当前源码的 import 关系和模块清单一致。</span>
-                            <code>tests/arch-map-drift.test.mjs</code>
                         </li>
                         <li>
                             <b>数据资产台账</b>
                             <span>数据文件唯一领域覆盖；大小与哈希对账；大文件有生成器与清单；防止重复产物。</span>
-                            <code>tests/data-asset-guard.test.mjs</code>
                         </li>
                         <li>
                             <b>能力索引</b>
                             <span>每个前端模块恰好归属一个能力或进豁免表；数据领域有代码归属；同名导出只允许存量豁免。</span>
-                            <code>tests/capability-index-guard.test.mjs</code>
                         </li>
                     </ol>
                 </div>
@@ -267,44 +281,44 @@
                 <div class="arch-card">
                     <h3>运行时依赖</h3>
                     <div class="arch-big">0 个 npm 包</div>
-                    <p>前端无框架、无打包器、无构建步骤，<code>index.html</code> 直接可跑。</p>
+                    <p>前端无框架、无打包器、无构建步骤，页面入口直接可跑。</p>
                     <p>cubing.js 通过 CDN 提供打乱兜底、公式 3D 和 SQ1 状态计算；5 秒超时后降级为本地平面图。</p>
                 </div>
                 <div class="arch-card">
-                    <h3>开发依赖（package.json）</h3>
+                    <h3>开发依赖（仅开发期）</h3>
                     <div class="arch-kv"><span>eslint</span><b>^10.15.0</b></div>
                     <div class="arch-kv"><span>@eslint/js</span><b>^10.0.1</b></div>
                     <div class="arch-kv"><span>globals</span><b>^17.14.0</b></div>
                     <div class="arch-kv"><span>锁定包数</span><b id="archLockDeps">138</b></div>
-                    <p class="arch-note">仅用于 <code>npm run lint</code>，不参与前端构建；测试用 Node 内置 <code>node --test</code>。</p>
+                    <p class="arch-note">仅用于开发期静态检查，不参与前端构建；测试用 Node 内置测试运行。</p>
                 </div>
                 <div class="arch-card">
-                    <h3>脚本命令</h3>
-                    <p><code>npm test</code> → <code>node --test tests/*.test.mjs</code></p>
-                    <p><code>npm run test:444</code> → 四阶相关测试</p>
-                    <p><code>npm run lint</code> → ESLint</p>
-                    <p><code>npm run pool:generate / verify / bench</code> → 四阶池</p>
-                    <p><code>node tools/build-arch-map.mjs</code> → 刷新本页数据</p>
+                    <h3>开发期命令</h3>
+                    <p><code>npm test</code> → 运行全部自动化测试</p>
+                    <p><code>npm run test:444</code> → 运行四阶相关测试</p>
+                    <p><code>npm run lint</code> → 静态检查</p>
+                    <p><code>npm run pool:generate / verify / bench</code> → 四阶池生成 / 校验 / 基准</p>
+                    <p><code>npm run arch:map</code> → 刷新本页架构快照</p>
                 </div>
                 <div class="arch-card">
                     <h3>模块依赖分层</h3>
-                    <p><b>入口层</b>：timer-entry / formula-entry / training-entry / bld-entry / zbll/main / archMap</p>
-                    <p><b>领域层</b>：timer / records / training / formula / hardware / solver</p>
-                    <p><b>基础层</b>：state / storage / stats / cubeThumb / loadGuard / algInverse</p>
-                    <p><b>引擎层</b>：scramble/wca（worker 内按需加载 provider）</p>
+                    <p><b>入口层</b>：各页面装配与架构页渲染，只负责把能力接起来。</p>
+                    <p><b>领域层</b>：计时、成绩、训练、公式、蓝牙与求解器，承载业务规则。</p>
+                    <p><b>基础层</b>：状态、存储、统计、缩略图与平面图、超时保护、公式求逆。</p>
+                    <p><b>引擎层</b>：本地打乱引擎，worker 内按需加载各项目 provider。</p>
                 </div>
                 <div class="arch-card">
                     <h3>部署与数据</h3>
-                    <p>Gitee 主仓；GitHub 只部署 <code>main</code>（Pages）。点名同步时直接部署，不在 GitHub 建开发分支；未点名分支不同步。Cloudflare Worker <code>tdtimer-gitee</code> 备用。</p>
+                    <p>Gitee 主仓；GitHub 只部署主分支（Pages）。点名同步时直接部署，不在 GitHub 建开发分支；未点名分支不同步。Cloudflare Worker <code>tdtimer-gitee</code> 备用。</p>
                     <p>数据按页面边界拆分：公式页加载公式，计时页不加载公式；四阶池 10 个分片按需下载。</p>
-                    <p class="arch-note">tools/worker 为云端 API 草稿，暂缓，不参与前端构建。</p>
+                    <p class="arch-note">云端 API 仍是草稿，暂缓，不参与前端构建。</p>
                 </div>
                 <div class="arch-card">
                     <h3>最优求解器（实验 · 可下线）</h3>
-                    <p>定位：<code>src/solver/optimal/</code> 只用于离线产出最优解、核对下界，未接入计时、训练或公式页面。</p>
-                    <p>参照：CubeRoot 的做法是离线预计算、线上只发数据；<code>data/333-reference-pdb/</code> 只沿用这一处理方式，没有引入 CubeRoot / cube48opt 的代码。</p>
+                    <p>定位：只用于离线产出最优解、核对下界，未接入计时、训练或公式页面。</p>
+                    <p>参照：CubeRoot 的做法是离线预计算、线上只发数据；参考表只沿用这一处理方式，没有引入 CubeRoot / cube48opt 的代码。</p>
                     <p>生命周期：所需最优解落盘后，求解器与建表工具可以删除，产品只保留数据文件。</p>
-                    <p class="arch-note">三张参考表 165.3 MiB，不进页面首屏；solver.html 最优模式可独立勾选按需加载，失败降级到其余可用下界。</p>
+                    <p class="arch-note">三张参考表 165.3 MiB，不进页面首屏；开发工具的最优模式可独立勾选按需加载，失败降级到其余可用下界。</p>
                 </div>
                 <div class="arch-card">
                     <h3>硬性边界</h3>

@@ -13,19 +13,18 @@ import {
 
 export function initEventAssist(root = document) {
     const els = {
-        tabImport: root.getElementById("eaTabImport"),
-        tabGenerate: root.getElementById("eaTabGenerate"),
-        panelImport: root.getElementById("eaPanelImport"),
-        panelGenerate: root.getElementById("eaPanelGenerate"),
         file: root.getElementById("eaFile"),
         textarea: root.getElementById("eaJson"),
         parseBtn: root.getElementById("eaParseBtn"),
         clearBtn: root.getElementById("eaClearBtn"),
+        copyBtn: root.getElementById("eaCopyBtn"),
         meta: root.getElementById("eaMeta"),
         status: root.getElementById("eaStatus"),
+        hint: root.getElementById("eaHint"),
         nav: root.getElementById("eaNav"),
         scramble: root.getElementById("eaScramble"),
         check: root.getElementById("eaCheck"),
+        details: root.getElementById("eaDetails"),
         prev: root.getElementById("eaPrev"),
         next: root.getElementById("eaNext"),
         genName: root.getElementById("eaGenName"),
@@ -34,38 +33,66 @@ export function initEventAssist(root = document) {
         genFormat: root.getElementById("eaGenFormat"),
         genExtras: root.getElementById("eaGenExtras"),
         genBtn: root.getElementById("eaGenBtn"),
-        genOut: root.getElementById("eaGenOut"),
-        genUseBtn: root.getElementById("eaGenUseBtn"),
-        genCopyBtn: root.getElementById("eaGenCopyBtn"),
-        genHint: root.getElementById("eaGenHint"),
     };
 
-    fillEventSelect(els.genEvent);
-    if (els.genHint) els.genHint.textContent = NEAR_OFFICIAL_DISCLAIMER;
+    const eventNames = fillEventSelect(els.genEvent);
+    setHint(NEAR_OFFICIAL_DISCLAIMER);
 
     /** @type {{ pack: object, report: object, index: number } | null} */
     let session = null;
-    let lastGeneratedJson = "";
+    let lastPackageJson = "";
 
-    function setTab(which) {
-        const importOn = which === "import";
-        els.tabImport?.classList.toggle("is-active", importOn);
-        els.tabGenerate?.classList.toggle("is-active", !importOn);
-        els.tabImport?.setAttribute("aria-selected", importOn ? "true" : "false");
-        els.tabGenerate?.setAttribute("aria-selected", importOn ? "false" : "true");
-        if (els.panelImport) els.panelImport.hidden = !importOn;
-        if (els.panelGenerate) els.panelGenerate.hidden = importOn;
+    function setHint(text) {
+        if (els.hint) els.hint.textContent = text || "";
+    }
+
+    function setCopyEnabled(enabled) {
+        if (els.copyBtn) els.copyBtn.disabled = !enabled;
     }
 
     function resetView(message) {
         session = null;
+        lastPackageJson = "";
+        setCopyEnabled(false);
         if (els.meta) els.meta.textContent = "";
-        if (els.status) els.status.textContent = message || "";
+        if (els.status) {
+            els.status.textContent = message || "选好项目后点「生成打乱」";
+            delete els.status.dataset.tone;
+        }
         if (els.nav) els.nav.textContent = "";
-        if (els.scramble) els.scramble.textContent = "导入 JSON 后在此大字显示打乱";
-        if (els.check) els.check.textContent = "";
+        if (els.scramble) els.scramble.textContent = "生成或打开文件后，打乱会显示在这里";
+        if (els.check) els.check.replaceChildren();
+        if (els.details) els.details.open = false;
         if (els.prev) els.prev.disabled = true;
         if (els.next) els.next.disabled = true;
+    }
+
+    function humanStatus(report) {
+        const kind =
+            report.programKind === "near-official"
+                ? "近官方"
+                : report.programKind === "official"
+                  ? report.isCurrentOfficial
+                      ? "官方程序"
+                      : "官方程序（版本非当前）"
+                  : report.programKind === "unknown"
+                    ? "来源未标明"
+                    : "无版本信息";
+
+        const hasPackWarnings = (report.packWarnings || []).length > 0;
+        if (!report.ok) {
+            return { text: `${kind} · 记号有问题`, tone: "bad" };
+        }
+        if (report.warned || hasPackWarnings) {
+            return { text: `${kind} · 记号基本正常（有提示）`, tone: "warn" };
+        }
+        return { text: `${kind} · 记号正常`, tone: "ok" };
+    }
+
+    function formatNavLabel(row, index, total) {
+        const eventLabel = eventNames.get(row.eventId) || row.eventId;
+        const extra = row.extra ? " · 加赛" : "";
+        return `${index + 1} / ${total} · ${eventLabel} · 第 ${row.setIndex} 组 · 第 ${row.attemptIndex} 次${extra}`;
     }
 
     function renderCurrent() {
@@ -74,39 +101,43 @@ export function initEventAssist(root = document) {
         const row = pack.rows[index];
         const result = report.results[index];
         const summary = summarizeValidation(report);
+        const status = humanStatus(report);
 
-        if (els.meta) {
-            els.meta.textContent = [
-                pack.competitionName || "（未命名比赛）",
-                `程序：${pack.version || "（无）"}`,
-                summary.programLabel,
-                `官网当前官方版：${OFFICIAL_TNOODLE_VERSION}`,
-            ].join(" · ");
-        }
         if (els.status) {
-            const packNotes = (report.packWarnings || [])
-                .map((item) => item.message || item.code)
-                .filter(Boolean);
-            els.status.textContent = packNotes.length
-                ? `${summary.summary}\n包级：${packNotes.join("；")}`
-                : summary.summary;
-            const hasPackWarnings = (report.packWarnings || []).length > 0;
-            els.status.dataset.tone = report.ok
-                ? (report.warned || hasPackWarnings ? "warn" : "ok")
-                : "bad";
+            els.status.textContent = status.text;
+            els.status.dataset.tone = status.tone;
+        }
+        if (els.meta) {
+            els.meta.textContent = `${pack.competitionName || "练习打乱"} · 共 ${pack.rows.length} 条`;
         }
         if (els.nav) {
-            const extra = row.extra ? " · 加赛" : "";
-            els.nav.textContent = `${index + 1} / ${pack.rows.length} · ${row.eventId} · ${row.roundId || "轮次?"} · 组 ${row.setIndex} · 第 ${row.attemptIndex} 次${extra}`;
+            els.nav.textContent = formatNavLabel(row, index, pack.rows.length);
         }
         if (els.scramble) {
             els.scramble.textContent = row.scramble || "（空）";
         }
         if (els.check) {
             els.check.replaceChildren();
+
+            const overview = document.createElement("p");
+            overview.className = "ea-msg";
+            overview.textContent = [
+                summary.programLabel,
+                summary.summary,
+                `官网当前官方版：${OFFICIAL_TNOODLE_VERSION}`,
+            ].join(" · ");
+            els.check.appendChild(overview);
+
+            for (const note of report.packWarnings || []) {
+                const p = document.createElement("p");
+                p.className = "ea-msg ea-msg-warn";
+                p.textContent = note.message || note.code;
+                els.check.appendChild(p);
+            }
+
             const badge = document.createElement("div");
             badge.className = `ea-badge ${result.ok ? "ea-badge-ok" : "ea-badge-bad"}`;
-            badge.textContent = result.ok ? "校验通过" : "校验失败";
+            badge.textContent = result.ok ? "本条记号正常" : "本条记号有问题";
             els.check.appendChild(badge);
 
             for (const error of result.errors) {
@@ -124,27 +155,37 @@ export function initEventAssist(root = document) {
             if (result.ok && result.warnings.length === 0) {
                 const p = document.createElement("p");
                 p.className = "ea-msg";
-                p.textContent = "记法 / 结构校验通过。大阶与五魔不做状态模型还原；深度状态证明未在首版启用。";
+                p.textContent = "记法校验通过。大阶与五魔不做状态模型还原；深度状态证明未启用。";
                 els.check.appendChild(p);
             }
         }
+        if (els.details) {
+            els.details.open = !result.ok || result.warnings.length > 0;
+        }
         if (els.prev) els.prev.disabled = index <= 0;
         if (els.next) els.next.disabled = index >= pack.rows.length - 1;
+    }
+
+    function adoptPack(pack, packageJson = "") {
+        const report = validateInterchangePack(pack);
+        session = { pack, report, index: 0 };
+        lastPackageJson = packageJson || interchangeToPrettyJson(pack.raw || pack);
+        if (els.textarea && packageJson) els.textarea.value = packageJson;
+        setCopyEnabled(Boolean(lastPackageJson));
+        renderCurrent();
     }
 
     function loadPackFromText(text) {
         const parsed = parseInterchangeJson(text);
         if (!parsed.ok) {
             resetView(parsed.error);
+            if (els.status) els.status.dataset.tone = "bad";
+            setHint(parsed.error);
             return;
         }
-        const report = validateInterchangePack(parsed.pack);
-        session = { pack: parsed.pack, report, index: 0 };
-        renderCurrent();
+        adoptPack(parsed.pack, typeof text === "string" ? text : interchangeToPrettyJson(text));
+        setHint(NEAR_OFFICIAL_DISCLAIMER);
     }
-
-    els.tabImport?.addEventListener("click", () => setTab("import"));
-    els.tabGenerate?.addEventListener("click", () => setTab("generate"));
 
     els.file?.addEventListener("change", async () => {
         const file = els.file.files?.[0];
@@ -162,6 +203,7 @@ export function initEventAssist(root = document) {
         if (els.textarea) els.textarea.value = "";
         if (els.file) els.file.value = "";
         resetView("已清空");
+        setHint(NEAR_OFFICIAL_DISCLAIMER);
     });
 
     els.prev?.addEventListener("click", () => {
@@ -179,7 +221,7 @@ export function initEventAssist(root = document) {
     els.genBtn?.addEventListener("click", async () => {
         if (!els.genBtn) return;
         els.genBtn.disabled = true;
-        if (els.genHint) els.genHint.textContent = "生成中…";
+        setHint("生成中…");
         try {
             const pack = await generateNearOfficialPack({
                 competitionName: els.genName?.value,
@@ -188,46 +230,50 @@ export function initEventAssist(root = document) {
                 format: els.genFormat?.value,
                 extraCount: els.genExtras?.value,
             });
-            lastGeneratedJson = interchangeToPrettyJson(pack.interchange);
-            if (els.genOut) els.genOut.value = lastGeneratedJson;
-            if (els.genHint) els.genHint.textContent = pack.disclaimer;
-            if (els.genUseBtn) els.genUseBtn.disabled = false;
-            if (els.genCopyBtn) els.genCopyBtn.disabled = false;
+            const json = interchangeToPrettyJson(pack.interchange);
+            const parsed = parseInterchangeJson(pack.interchange);
+            if (!parsed.ok) {
+                resetView(parsed.error);
+                setHint(parsed.error);
+                return;
+            }
+            adoptPack(parsed.pack, json);
+            setHint(pack.disclaimer || NEAR_OFFICIAL_DISCLAIMER);
         } catch (error) {
-            if (els.genHint) els.genHint.textContent = error.message || String(error);
+            const message = error.message || String(error);
+            resetView(message);
+            if (els.status) els.status.dataset.tone = "bad";
+            setHint(message);
         } finally {
             els.genBtn.disabled = false;
         }
     });
 
-    els.genUseBtn?.addEventListener("click", () => {
-        if (!lastGeneratedJson) return;
-        if (els.textarea) els.textarea.value = lastGeneratedJson;
-        setTab("import");
-        loadPackFromText(lastGeneratedJson);
-    });
-
-    els.genCopyBtn?.addEventListener("click", async () => {
-        if (!lastGeneratedJson) return;
+    els.copyBtn?.addEventListener("click", async () => {
+        if (!lastPackageJson) return;
         try {
-            await navigator.clipboard.writeText(lastGeneratedJson);
-            if (els.genHint) els.genHint.textContent = "已复制 JSON";
+            await navigator.clipboard.writeText(lastPackageJson);
+            setHint("已复制当前打乱包");
         } catch {
-            if (els.genHint) els.genHint.textContent = "复制失败，请手动全选输出框";
+            if (els.textarea) els.textarea.value = lastPackageJson;
+            setHint("复制失败，已填入下方文本框，请手动全选复制");
         }
     });
 
-    resetView("等待导入");
-    setTab("import");
+    resetView();
 }
 
 function fillEventSelect(select) {
-    if (!select) return;
+    const names = new Map();
+    if (!select) return names;
     for (const event of listNearOfficialEvents()) {
+        const label = event.nameZh || event.id;
+        names.set(event.id, label);
         const option = document.createElement("option");
         option.value = event.id;
-        option.textContent = `${event.nameZh || event.id} (${event.id})`;
+        option.textContent = label;
         select.appendChild(option);
     }
     select.value = "333";
+    return names;
 }

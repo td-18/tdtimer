@@ -18,6 +18,17 @@
 - 相关文件：
 ```
 
+## 2026-12-17 赛事辅助页改为客户端向交互
+
+- 状态：已采纳
+- 背景：首版页面突出 JSON 文本框与文件导入，观感像组委会后台，不像客户端用品。
+- 决定：默认以「生成打乱 → 大字翻页」为主路径；打开 TNoodle 导出为次要按钮；
+  粘贴 / 复制 JSON 收进「高级」；状态条用人话概括校验，细节折叠在「本条说明」。
+  底层模型与能力 A+B 不变。
+- 影响：仅 UI / 文案与首页卡片描述；解析 / 生成逻辑复用原模块。
+- 相关文件：`event-assist.html`、`src/eventAssist.js`、`styles.css`、`index.html`、
+  `README.md`、`docs/ai/pages.md`、`docs/ai/architecture.md`。
+
 ## 2026-12-17 新增赛事辅助页：Interchange JSON 核对 + 近官方生成
 
 - 状态：已采纳

@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-17",
     "srcCount": 135,
-    "srcLoc": 28156,
+    "srcLoc": 28204,
     "testCount": 85,
     "guardCount": 21,
     "lockDeps": 138
@@ -220,7 +220,7 @@ export const ARCH_MAP_DATA = {
       },
       {
         "label": "赛事辅助",
-        "note": "Interchange JSON 核对与近官方生成",
+        "note": "近官方生成大字展示与导出核对",
         "kind": "timer",
         "children": [
           {
@@ -234,7 +234,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "eventAssist.js",
-            "note": "导入核对 / 近官方生成 UI",
+            "note": "近官方生成主路径 + 导出核对 UI",
             "kind": "timer",
             "children": null,
             "meta": {
@@ -1766,7 +1766,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssist.js",
-      "size": 9296,
+      "size": 10428,
       "out": [
         "src/eventAssistModel.js",
         "src/eventAssistGenerate.js"

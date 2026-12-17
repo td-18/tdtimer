@@ -29,6 +29,11 @@ const PUZZLE_KEY = PUZZLE.puzzle || PUZZLE.key;
 
 const $ = (id) => document.getElementById(id);
 
+/** 保留 competition-clock 基类，避免颜色 / 字号样式被 className 整段覆盖冲掉。 */
+export function competitionClockClassName(phase = "") {
+    return phase ? `competition-clock ${phase}` : "competition-clock";
+}
+
 export function createRoundSaver(renderHistory) {
     const pending = [];
     const flush = saveWithRetry("比赛成绩", () => {
@@ -123,6 +128,10 @@ export function initCompetition() {
         return state.scrambles[state.attemptIndex] || "";
     }
 
+    function setClockPhase(phase = "") {
+        dom.clock.className = competitionClockClassName(phase);
+    }
+
     function clearTimers() {
         if (state.raf) {
             cancelAnimationFrame(state.raf);
@@ -156,7 +165,7 @@ export function initCompetition() {
     function paintInspectionClock() {
         if (state.phase !== "inspect" || state.pressing) return;
         const elapsed = performance.now() - state.obsAt;
-        dom.clock.className = "observe";
+        setClockPhase("observe");
         if (state.inspectionPenalty === "+2") {
             dom.clock.textContent = "+2";
             return;
@@ -178,7 +187,7 @@ export function initCompetition() {
                 dom.timerHint.textContent = "观察已满 15 秒：+2；满 17 秒判 DNF。";
             }
             if (!state.pressing) {
-                dom.clock.className = "observe";
+                setClockPhase("observe");
                 dom.clock.textContent = "+2";
             }
             return;
@@ -201,7 +210,7 @@ export function initCompetition() {
         dom.scrambleView.hidden = true;
         dom.checkBtn.hidden = false;
         dom.checkBtn.setAttribute("aria-expanded", "false");
-        dom.clock.className = "";
+        setClockPhase();
         dom.clock.textContent = "0.00";
         dom.timerHint.textContent = "先核对打乱，准备好后点击「打乱完成」进入观察。";
         dom.scrambleDoneBtn.hidden = false;
@@ -241,7 +250,7 @@ export function initCompetition() {
         dom.entryError.hidden = true;
         dom.manualEntryBtn.hidden = true;
         dom.retryBtn.hidden = true;
-        dom.clock.className = "observe";
+        setClockPhase("observe");
         dom.clock.textContent = "15";
         if (state.mode === MODE_OFFLINE) {
             dom.endInspectionBtn.hidden = false;
@@ -267,7 +276,7 @@ export function initCompetition() {
         state.inspectionPenalty = elapsed >= OBSERVE_MS ? "+2" : "";
         clearTimers();
         state.phase = "manual";
-        dom.clock.className = "";
+        setClockPhase();
         dom.clock.textContent = "—";
         dom.endInspectionBtn.hidden = true;
         dom.manualEntryBtn.hidden = false;
@@ -418,7 +427,7 @@ export function initCompetition() {
         clearTimers();
         state.phase = "running";
         state.runningAt = performance.now();
-        dom.clock.className = "";
+        setClockPhase();
         dom.clock.textContent = "0.00";
         dom.timerHint.textContent = "计时中：按空格或点击计时区停表。";
         const loop = () => {
@@ -442,14 +451,14 @@ export function initCompetition() {
         if (state.pressing || state.holdPhase !== "idle") return;
         state.pressing = true;
         state.holdPhase = "ready";
-        dom.clock.className = "ready";
+        setClockPhase("ready");
         dom.clock.textContent = "0.00";
         dom.timerHint.textContent = "别松手，变绿后松开开始。";
         state.holdTimer = setTimeout(() => {
             state.holdTimer = null;
             if (state.phase === "inspect" && state.pressing && state.holdPhase === "ready") {
                 state.holdPhase = "go";
-                dom.clock.className = "go";
+                setClockPhase("go");
                 dom.timerHint.textContent = "松开开始计时。";
             }
         }, HOLD_MS);
@@ -550,7 +559,7 @@ export function initCompetition() {
         dom.retryBtn.hidden = true;
         dom.entryForm.hidden = true;
         dom.entryError.hidden = true;
-        dom.clock.className = "";
+        setClockPhase();
         dom.clock.textContent = "0.00";
         dom.timerHint.textContent = "打乱生成中…";
 

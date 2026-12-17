@@ -39,29 +39,57 @@ const MODE_LABELS = {
 const $ = (id) => document.getElementById(id);
 
 export function createRoundSaver(renderHistory, getHistoryKey = () => competitionHistoryKey("3x3x3")) {
+    // 每条待写入记录在入队时钉死 historyKey，避免失败重试前切项目写错库。
     const pending = [];
     const flush = saveWithRetry("比赛成绩", () => {
-        const historyKey = getHistoryKey();
+        const batch = pending.slice();
+        if (!batch.length) return true;
+
+        const byKey = new Map();
+        for (const item of batch) {
+            const list = byKey.get(item.historyKey) || [];
+            list.push(item.round);
+            byKey.set(item.historyKey, list);
+        }
+        const keys = [...byKey.keys()];
+
         if (useDatabase) {
-            const batch = pending.slice();
-            return updateArrays([historyKey], current => ({
-                [historyKey]: normalizeCompetitionHistory([...batch, ...current[historyKey]]),
-            })).then(() => {
-                pending.splice(0, pending.length, ...pending.filter(round => !batch.includes(round)));
+            return updateArrays(keys, current => {
+                const next = {};
+                for (const key of keys) {
+                    next[key] = normalizeCompetitionHistory([
+                        ...byKey.get(key),
+                        ...current[key],
+                    ]);
+                }
+                return next;
+            }).then(() => {
+                const done = new Set(batch);
+                pending.splice(0, pending.length, ...pending.filter((item) => !done.has(item)));
                 renderHistory();
                 return true;
             });
         }
-        const history = safeLS.get(historyKey, null);
-        if (!history) return false;
-        const rounds = normalizeCompetitionHistory([...pending, ...history]);
-        if (!safeLS.set(historyKey, rounds)) return false;
+
+        const snap = safeLS.snapshot(keys);
+        if (!snap) return false;
+        const entries = {};
+        for (const key of keys) {
+            entries[key] = normalizeCompetitionHistory([
+                ...byKey.get(key),
+                ...snap.values[key],
+            ]);
+        }
+        if (!snap.save(entries)) return false;
         pending.length = 0;
         renderHistory();
         return true;
     });
     return round => {
-        pending.unshift(round);
+        pending.unshift({
+            round,
+            historyKey: typeof getHistoryKey === "function" ? getHistoryKey() : getHistoryKey,
+        });
         if (pending.length > COMPETITION_HISTORY_LIMIT) pending.pop();
         flush();
     };

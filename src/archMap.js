@@ -1,33 +1,35 @@
-// 「架构与依赖」板块：把 data/arch-map.js 的快照渲染成可折叠导图与依赖清单。
+// 「架构与依赖」板块：把 data/arch-map.js 的快照渲染成板块级架构导图与依赖清单。
 // 纯前端、无外部依赖；数据由 tools/build-arch-map.mjs 生成。
 
 import { ARCH_MAP_DATA } from "../data/arch-map.js";
 
 const DATA = ARCH_MAP_DATA;
 const SVG_NS = "http://www.w3.org/2000/svg";
-const KIND_LABELS = {
-    root: "根",
-    pages: "页面入口",
-    timer: "计时·成绩",
-    scramble: "打乱引擎",
-    formula: "公式·训练",
-    bld: "盲拧",
+const KIND_TAGS = {
+    pages: "PAGE",
+    timer: "TIMER",
+    scramble: "SCRAMBLE",
+    formula: "FORMULA",
+    bld: "BLD",
     zbll: "ZBLL",
-    solver: "求解器",
-    hardware: "蓝牙硬件",
-    data: "数据",
-    tests: "测试·守卫",
-    tools: "工具链",
-    external: "外部依赖",
+    solver: "SOLVER",
+    hardware: "HARDWARE",
+    data: "DATA",
+    tests: "TESTS",
+    tools: "TOOLS",
+    external: "EXTERNAL",
 };
-
-const H_GAP = 300;
-const V_GAP = 42;
+const LAYERS = [
+    { title: "访问入口", kinds: ["pages"] },
+    { title: "产品功能", kinds: ["timer", "formula", "bld", "zbll", "hardware"] },
+    { title: "引擎与数据", kinds: ["scramble", "solver", "data"] },
+    { title: "工程与外部", kinds: ["tests", "tools", "external"] },
+];
 
 function svgNode(tag, attrs) {
-    const el = document.createElementNS(SVG_NS, tag);
-    for (const key of Object.keys(attrs || {})) el.setAttribute(key, attrs[key]);
-    return el;
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const key of Object.keys(attrs || {})) node.setAttribute(key, attrs[key]);
+    return node;
 }
 
 function el(tag, className, text) {
@@ -37,162 +39,308 @@ function el(tag, className, text) {
     return node;
 }
 
-function escapeHtml(value) {
-    return String(value).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+function collectLeaves(node, out = []) {
+    if (node.children && node.children.length) {
+        for (const child of node.children) collectLeaves(child, out);
+    } else {
+        out.push(node);
+    }
+    return out;
 }
 
-const measureCanvas = document.createElement("canvas");
-const measureCtx = measureCanvas.getContext("2d");
-measureCtx.font = '600 13px "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-function measure(label) {
-    return Math.max(64, Math.ceil(measureCtx.measureText(label).width) + 26);
+// 板块级卡片：每个 root 子节点就是一张卡，叶子节点是右侧详情里的模块清单。
+const boards = (DATA.tree.children || []).map((node, index) => {
+    const leaves = collectLeaves(node);
+    const files = leaves.map((leaf) => leaf.meta && leaf.meta.file).filter(Boolean);
+    let layerIndex = LAYERS.findIndex((layer) => layer.kinds.includes(node.kind));
+    if (layerIndex === -1) layerIndex = LAYERS.length - 1;
+    return {
+        id: "b" + index,
+        label: node.label,
+        note: node.note || "",
+        kind: node.kind,
+        layerIndex,
+        leaves,
+        files,
+    };
+});
+const boardById = new Map(boards.map((board) => [board.id, board]));
+const boardByFile = new Map();
+for (const board of boards) {
+    for (const file of board.files) boardByFile.set(file, board);
 }
 
-let idSeq = 0;
-const allTreeNodes = [];
-
-function prepare(node, parent, depth) {
-    node.id = "n" + (idSeq += 1);
-    node.parent = parent;
-    node.depth = depth;
-    node.w = measure(node.label);
-    node.h = 30;
-    node.collapsed = Boolean(node.children && depth >= 1);
-    allTreeNodes.push(node);
-    if (node.children) for (const child of node.children) prepare(child, node, depth + 1);
+// 跨板块依赖：统计 src 模块 import，再补上页面挂载的入口模块。
+const edgeMap = new Map();
+function addEdge(from, to) {
+    if (!from || !to || from === to) return;
+    const key = from.id + "->" + to.id;
+    const edge = edgeMap.get(key) || { from, to, count: 0 };
+    edge.count += 1;
+    edgeMap.set(key, edge);
 }
-
-prepare(DATA.tree, null, 0);
-
-const scene = document.getElementById("archScene");
-const svg = document.getElementById("archSvg");
-const tip = document.getElementById("archTip");
-const view = { k: 1, tx: 40, ty: 40 };
-let nodeEls = [];
-
-function walkVisible(node, fn) {
-    fn(node);
-    if (!node.collapsed && node.children) for (const child of node.children) walkVisible(child, fn);
+for (const mod of DATA.modules) {
+    const from = boardByFile.get(mod.file);
+    for (const target of mod.out) addEdge(from, boardByFile.get(target));
 }
+const pageBoard = boards.find((board) => board.kind === "pages");
+if (pageBoard) {
+    for (const leaf of pageBoard.leaves) {
+        const match = String(leaf.note || "").match(/→\s*(src\/[^\s]+?\.js)/);
+        if (match) addEdge(pageBoard, boardByFile.get(match[1]));
+    }
+}
+const edges = [...edgeMap.values()];
+const outgoing = new Map(boards.map((board) => [board.id, []]));
+const incoming = new Map(boards.map((board) => [board.id, []]));
+for (const edge of edges) {
+    outgoing.get(edge.from.id).push(edge);
+    incoming.get(edge.to.id).push(edge);
+}
+for (const list of outgoing.values()) list.sort((a, b) => b.count - a.count || a.to.label.localeCompare(b.to.label));
+for (const list of incoming.values()) list.sort((a, b) => b.count - a.count || a.from.label.localeCompare(b.from.label));
 
-function layout() {
-    let cursor = 0;
-    (function place(node) {
-        if (node.collapsed || !node.children) {
-            node.y = cursor;
-            cursor += V_GAP;
-        } else {
-            for (const child of node.children) place(child);
-            node.y = (node.children[0].y + node.children[node.children.length - 1].y) / 2;
+const boardEl = document.getElementById("archBoard");
+const canvasEl = document.getElementById("archCanvas");
+const columnsEl = document.getElementById("archColumns");
+const edgesSvg = document.getElementById("archEdges");
+const detailEl = document.getElementById("archDetail");
+const legend = document.getElementById("archLegend");
+const searchInput = document.getElementById("archSearch");
+
+const DEFAULT_BOARD_ID = boards.length ? boards[0].id : "";
+let selectedId = DEFAULT_BOARD_ID;
+let hoverId = null;
+let currentQuery = "";
+const cardEls = new Map();
+let edgeEls = [];
+
+function renderBoard() {
+    columnsEl.textContent = "";
+    cardEls.clear();
+    LAYERS.forEach((layer, layerIndex) => {
+        const list = boards.filter((board) => board.layerIndex === layerIndex);
+        if (!list.length) return;
+        const column = el("section", "arch-column");
+        const head = el("div", "arch-column-head");
+        head.append(el("span", "", layer.title), el("span", "arch-column-count", String(list.length)));
+        column.appendChild(head);
+        const cards = el("div", "arch-column-cards");
+        for (const board of list) {
+            const card = el("button", "arch-board-card arch-kind-" + board.kind);
+            card.type = "button";
+            card.dataset.board = board.id;
+            card.setAttribute("aria-pressed", board.id === selectedId ? "true" : "false");
+            const top = el("span", "arch-card-top");
+            top.append(
+                el("span", "arch-card-tag", KIND_TAGS[board.kind] || String(board.kind).toUpperCase()),
+                el("span", "arch-card-num", board.leaves.length + " 项")
+            );
+            card.append(top, el("span", "arch-card-title", board.label), el("span", "arch-card-note", board.note));
+            card.addEventListener("click", () => selectBoard(board.id, true));
+            card.addEventListener("mouseenter", () => setHover(board.id));
+            card.addEventListener("mouseleave", () => clearHover(board.id));
+            card.addEventListener("focus", () => setHover(board.id));
+            card.addEventListener("blur", () => clearHover(board.id));
+            cards.appendChild(card);
+            cardEls.set(board.id, card);
         }
-        node.x = node.depth * H_GAP + 20;
-    })(DATA.tree);
-    return cursor;
-}
-
-function applyTransform() {
-    scene.setAttribute("transform", "translate(" + view.tx + "," + view.ty + ") scale(" + view.k + ")");
-}
-
-function fitView() {
-    const width = svg.clientWidth || 1000;
-    const height = svg.clientHeight || 600;
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minY = Infinity;
-    let maxY = -Infinity;
-    walkVisible(DATA.tree, (node) => {
-        minX = Math.min(minX, node.x);
-        maxX = Math.max(maxX, node.x + node.w);
-        minY = Math.min(minY, node.y);
-        maxY = Math.max(maxY, node.y);
+        column.appendChild(cards);
+        columnsEl.appendChild(column);
     });
-    const cw = Math.max(1, maxX - minX);
-    const ch = Math.max(1, maxY - minY + 30);
-    view.k = Math.max(0.28, Math.min(1, (width - 90) / cw, (height - 70) / ch));
-    view.tx = 30 - minX * view.k + Math.max(0, (width - 60 - cw * view.k) / 2);
-    view.ty = (height - ch * view.k) / 2 - (minY - 15) * view.k;
-    applyTransform();
 }
 
-function render() {
-    layout();
-    scene.textContent = "";
-    nodeEls = [];
-    const edges = svgNode("g");
-    const nodes = svgNode("g");
-    scene.append(edges, nodes);
+function setHover(id) {
+    hoverId = id;
+    updateEmphasis();
+}
 
-    walkVisible(DATA.tree, (node) => {
-        const parent = node.parent;
-        if (parent) {
-            const x1 = parent.x + parent.w;
-            const y1 = parent.y;
-            const x2 = node.x;
-            const y2 = node.y;
-            const mx = (x1 + x2) / 2;
-            edges.appendChild(svgNode("path", {
-                d: "M" + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2,
-                class: "arch-edge",
-            }));
-        }
+function clearHover(id) {
+    if (hoverId !== id) return;
+    hoverId = null;
+    updateEmphasis();
+}
 
-        const group = svgNode("g", {
-            class: "arch-node arch-kind-" + node.kind,
-            transform: "translate(" + node.x + "," + node.y + ")",
-        });
-        group.dataset.id = node.id;
-        group.appendChild(svgNode("rect", {
-            x: 0,
-            y: -node.h / 2,
-            width: node.w,
-            height: node.h,
-            rx: 9,
-        }));
-        const text = svgNode("text", { x: 13, y: 4.5 });
-        text.textContent = node.label;
-        group.appendChild(text);
-        if (node.children) {
-            const badge = svgNode("text", { x: node.w - 13, y: 4.5, "text-anchor": "end", class: "arch-badge" });
-            badge.textContent = node.collapsed ? "+" : "−";
-            group.appendChild(badge);
+function selectBoard(id, shouldScroll) {
+    const board = boardById.get(id);
+    if (!board) return;
+    selectedId = id;
+    hoverId = null;
+    for (const [boardId, card] of cardEls) {
+        const active = boardId === id;
+        card.classList.toggle("is-selected", active);
+        card.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    renderDetail(board);
+    updateEmphasis();
+    if (shouldScroll && cardEls.has(id)) cardEls.get(id).scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+}
+
+function relationList(edgeList, direction) {
+    if (!edgeList.length) {
+        return el("p", "arch-detail-empty", direction === "out" ? "不依赖其他板块" : "没有其他板块依赖它");
+    }
+    const wrap = el("div", "arch-relation-list");
+    for (const edge of edgeList) {
+        const target = direction === "out" ? edge.to : edge.from;
+        const button = el("button", "arch-relation");
+        button.type = "button";
+        button.title = direction === "out"
+            ? "依赖 " + target.label + " · " + edge.count + " 条"
+            : "被 " + target.label + " 依赖 · " + edge.count + " 条";
+        button.append(el("span", "arch-relation-name", target.label), el("span", "arch-relation-count", String(edge.count)));
+        button.addEventListener("click", () => selectBoard(target.id, true));
+        wrap.appendChild(button);
+    }
+    return wrap;
+}
+
+function renderDetail(board) {
+    detailEl.textContent = "";
+    const layer = LAYERS[board.layerIndex];
+    const eyebrow = el("div", "arch-detail-eyebrow");
+    eyebrow.append(
+        el("i", "arch-detail-dot arch-kind-" + board.kind),
+        el("span", "", (KIND_TAGS[board.kind] || String(board.kind).toUpperCase()) + " · " + layer.title)
+    );
+    detailEl.appendChild(eyebrow);
+    detailEl.appendChild(el("h2", "arch-detail-title", board.label));
+    if (board.note) detailEl.appendChild(el("p", "arch-detail-desc", board.note));
+
+    const outEdges = outgoing.get(board.id) || [];
+    const inEdges = incoming.get(board.id) || [];
+    const outSection = el("section", "arch-detail-section");
+    outSection.append(el("h3", "arch-detail-sub", "依赖板块（" + outEdges.length + "）"), relationList(outEdges, "out"));
+    detailEl.appendChild(outSection);
+
+    const inSection = el("section", "arch-detail-section");
+    inSection.append(el("h3", "arch-detail-sub", "被依赖（" + inEdges.length + "）"), relationList(inEdges, "in"));
+    detailEl.appendChild(inSection);
+
+    const modSection = el("section", "arch-detail-section");
+    modSection.append(el("h3", "arch-detail-sub", "包含模块（" + board.leaves.length + "）"));
+    const list = el("ul", "arch-detail-mods");
+    for (const leaf of board.leaves) {
+        const item = el("li", "arch-detail-mod");
+        item.appendChild(el("span", "arch-detail-mod-name", leaf.label));
+        if (leaf.note) item.appendChild(el("span", "arch-detail-mod-note", leaf.note));
+        if (leaf.meta && leaf.meta.file) item.appendChild(el("code", "arch-detail-mod-file", leaf.meta.file));
+        list.appendChild(item);
+    }
+    modSection.appendChild(list);
+    detailEl.appendChild(modSection);
+}
+
+function buildPath(from, to, index) {
+    if (to.x > from.x + from.w * 0.5) {
+        const x1 = from.x + from.w;
+        const y1 = from.y + from.h / 2;
+        const x2 = to.x;
+        const y2 = to.y + to.h / 2;
+        const bend = Math.max(12, (x2 - x1) * 0.45);
+        return "M" + x1 + "," + y1 + " C" + (x1 + bend) + "," + y1 + " " + (x2 - bend) + "," + y2 + " " + x2 + "," + y2;
+    }
+    if (Math.abs(to.x - from.x) < 2) {
+        const x1 = from.x + from.w;
+        const y1 = from.y + from.h / 2;
+        const x2 = to.x + to.w;
+        const y2 = to.y + to.h / 2;
+        const bulge = 10 + (index % 3) * 5;
+        return "M" + x1 + "," + y1 + " C" + (x1 + bulge) + "," + y1 + " " + (x2 + bulge) + "," + y2 + " " + x2 + "," + y2;
+    }
+    const x1 = from.x;
+    const y1 = from.y + from.h / 2;
+    const x2 = to.x + to.w;
+    const y2 = to.y + to.h / 2;
+    const bend = Math.max(12, (x1 - x2) * 0.45);
+    return "M" + x1 + "," + y1 + " C" + (x1 - bend) + "," + y1 + " " + (x2 + bend) + "," + y2 + " " + x2 + "," + y2;
+}
+
+function cardRect(boardId) {
+    const card = cardEls.get(boardId);
+    if (!card) return null;
+    const rect = card.getBoundingClientRect();
+    const base = boardEl.getBoundingClientRect();
+    return { x: rect.left - base.left, y: rect.top - base.top, w: rect.width, h: rect.height };
+}
+
+function updateEmphasis() {
+    const focus = hoverId || selectedId;
+    const linked = new Set();
+    if (focus) {
+        for (const edge of edges) {
+            if (edge.from.id === focus) linked.add(edge.to.id);
+            if (edge.to.id === focus) linked.add(edge.from.id);
         }
-        group.addEventListener("click", (event) => {
-            event.stopPropagation();
-            if (!node.children) return;
-            const sx = node.x * view.k + view.tx;
-            const sy = node.y * view.k + view.ty;
-            node.collapsed = !node.collapsed;
-            render();
-            view.tx = sx - node.x * view.k;
-            view.ty = sy - node.y * view.k;
-            applyTransform();
-        });
-        group.addEventListener("mousemove", (event) => showTip(event, node));
-        group.addEventListener("mouseleave", hideTip);
-        nodes.appendChild(group);
-        nodeEls.push(group);
+    }
+    for (const [id, card] of cardEls) {
+        const matchesQuery = !currentQuery || card.classList.contains("is-match");
+        card.classList.toggle("is-focus", id === focus);
+        card.classList.toggle("is-linked", Boolean(focus && linked.has(id) && matchesQuery));
+    }
+    for (const { el: path, edge } of edgeEls) {
+        const matchesQuery = !currentQuery
+            || (cardEls.get(edge.from.id).classList.contains("is-match") && cardEls.get(edge.to.id).classList.contains("is-match"));
+        const active = Boolean(focus && (edge.from.id === focus || edge.to.id === focus));
+        path.classList.toggle("is-active", Boolean(active && matchesQuery));
+        path.classList.toggle("is-dim", Boolean((focus && !active) || (currentQuery && !matchesQuery)));
+    }
+}
+
+function drawEdges() {
+    edgesSvg.textContent = "";
+    edgeEls = [];
+    if (!edges.length) return;
+    const rects = new Map();
+    for (const board of boards) rects.set(board.id, cardRect(board.id));
+    const width = Math.max(1, boardEl.scrollWidth);
+    const height = Math.max(1, boardEl.scrollHeight);
+    edgesSvg.setAttribute("width", String(width));
+    edgesSvg.setAttribute("height", String(height));
+    edgesSvg.setAttribute("viewBox", "0 0 " + width + " " + height);
+    edges.forEach((edge, index) => {
+        const from = rects.get(edge.from.id);
+        const to = rects.get(edge.to.id);
+        if (!from || !to) return;
+        const path = svgNode("path", { d: buildPath(from, to, index), class: "arch-edge" });
+        edgesSvg.appendChild(path);
+        edgeEls.push({ el: path, edge });
     });
-
-    applyTransform();
+    updateEmphasis();
 }
 
-function showTip(event, node) {
-    const note = node.note ? escapeHtml(node.note) : "<em>" + escapeHtml(KIND_LABELS[node.kind] || "") + "</em>";
-    const file = node.meta && node.meta.file ? '<div class="arch-tip-file">' + escapeHtml(node.meta.file) + "</div>" : "";
-    tip.innerHTML = "<b>" + escapeHtml(node.label) + "</b>" + note + file;
-    const rect = svg.getBoundingClientRect();
-    let x = event.clientX - rect.left + 14;
-    let y = event.clientY - rect.top + 14;
-    if (x + 330 > rect.width) x = Math.max(8, rect.width - 340);
-    if (y + 90 > rect.height) y = Math.max(8, event.clientY - rect.top - 80);
-    tip.style.left = x + "px";
-    tip.style.top = y + "px";
-    tip.style.opacity = "1";
+let drawFrame = 0;
+function scheduleDrawEdges() {
+    if (drawFrame) cancelAnimationFrame(drawFrame);
+    drawFrame = requestAnimationFrame(() => {
+        drawFrame = 0;
+        drawEdges();
+    });
 }
 
-function hideTip() {
-    tip.style.opacity = "0";
+function renderLegend() {
+    legend.textContent = "";
+    const sample = el("i", "arch-edge-sample");
+    legend.append(sample, el("span", "", "连线 = 页面挂载 / 模块 import 依赖"));
+}
+
+function applySearch() {
+    currentQuery = searchInput.value.trim().toLowerCase();
+    let firstMatch = null;
+    for (const board of boards) {
+        const card = cardEls.get(board.id);
+        const haystack = [
+            board.label,
+            board.note,
+            ...board.leaves.map((leaf) => [leaf.label, leaf.note || "", leaf.meta && leaf.meta.file ? leaf.meta.file : ""].join(" ")),
+        ].join(" ").toLowerCase();
+        const match = !currentQuery || haystack.includes(currentQuery);
+        card.classList.toggle("is-match", Boolean(currentQuery && match));
+        card.classList.toggle("is-dim", Boolean(currentQuery && !match));
+        if (currentQuery && match && !firstMatch) firstMatch = board;
+    }
+    updateEmphasis();
+    return firstMatch;
 }
 
 // 视图切换
@@ -202,18 +350,8 @@ for (const tab of document.querySelectorAll(".arch-tab")) {
         for (const viewEl of document.querySelectorAll(".arch-view")) viewEl.classList.remove("active");
         tab.classList.add("active");
         document.getElementById("arch-view-" + tab.dataset.view).classList.add("active");
-        if (tab.dataset.view === "map") fitView();
+        if (tab.dataset.view === "map") scheduleDrawEdges();
     });
-}
-
-// 图例
-const legend = document.getElementById("archLegend");
-for (const kind of Object.keys(KIND_LABELS)) {
-    if (kind === "root") continue;
-    const item = el("span");
-    const swatch = el("i", "arch-swatch arch-kind-" + kind);
-    item.append(swatch, document.createTextNode(KIND_LABELS[kind]));
-    legend.appendChild(item);
 }
 
 // 统计：默认只显示笼统标签，点开看说明（说明不带具体文件名）
@@ -242,83 +380,33 @@ stats.addEventListener("toggle", (event) => {
 }, true);
 
 // 搜索
-const search = document.getElementById("archSearch");
-search.addEventListener("input", () => {
-    const query = search.value.trim().toLowerCase();
-    for (const group of nodeEls) group.classList.remove("arch-match", "arch-dim");
-    if (!query) {
-        fitView();
-        return;
-    }
-    const hits = allTreeNodes.filter((node) => {
-        const file = node.meta && node.meta.file ? node.meta.file : "";
-        return node.label.toLowerCase().includes(query) || (node.note || "").toLowerCase().includes(query) || file.toLowerCase().includes(query);
-    });
-    for (const hit of hits) {
-        let parent = hit.parent;
-        while (parent) {
-            parent.collapsed = false;
-            parent = parent.parent;
-        }
-    }
-    render();
-    const hitIds = new Set(hits.map((hit) => hit.id));
-    for (const group of nodeEls) group.classList.add(hitIds.has(group.dataset.id) ? "arch-match" : "arch-dim");
-    if (hits.length) {
-        const first = hits[0];
-        view.k = Math.max(0.75, Math.min(1.2, view.k));
-        view.tx = 70 - first.x * view.k;
-        view.ty = (svg.clientHeight || 400) / 2 - first.y * view.k;
-        applyTransform();
-    }
+searchInput.addEventListener("input", applySearch);
+searchInput.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    const first = applySearch();
+    if (first) selectBoard(first.id, true);
 });
 
-document.getElementById("archReset").addEventListener("click", fitView);
-document.getElementById("archExpand").addEventListener("click", () => {
-    for (const node of allTreeNodes) node.collapsed = false;
-    render();
-    fitView();
-});
-document.getElementById("archCollapse").addEventListener("click", () => {
-    for (const node of allTreeNodes) if (node.children && node.depth >= 1) node.collapsed = true;
-    render();
-    fitView();
+document.getElementById("archReset").addEventListener("click", () => {
+    searchInput.value = "";
+    currentQuery = "";
+    applySearch();
+    selectBoard(DEFAULT_BOARD_ID, false);
+    canvasEl.scrollTo({ top: 0, left: 0, behavior: "smooth" });
 });
 document.getElementById("archFullscreen").addEventListener("click", () => {
     if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen().then(() => setTimeout(fitView, 120)).catch(() => {});
+    else document.documentElement.requestFullscreen().then(() => setTimeout(drawEdges, 120)).catch(() => {});
 });
-
-// 缩放与平移
-svg.addEventListener("wheel", (event) => {
-    event.preventDefault();
-    const rect = svg.getBoundingClientRect();
-    const mx = event.clientX - rect.left;
-    const my = event.clientY - rect.top;
-    const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
-    const next = Math.max(0.35, Math.min(2.2, view.k * factor));
-    view.tx = mx - (mx - view.tx) * (next / view.k);
-    view.ty = my - (my - view.ty) * (next / view.k);
-    view.k = next;
-    applyTransform();
-}, { passive: false });
-
-let drag = null;
-svg.addEventListener("mousedown", (event) => {
-    drag = { x: event.clientX, y: event.clientY, tx: view.tx, ty: view.ty };
-    svg.classList.add("arch-drag");
-});
-window.addEventListener("mousemove", (event) => {
-    if (!drag) return;
-    view.tx = drag.tx + (event.clientX - drag.x);
-    view.ty = drag.ty + (event.clientY - drag.y);
-    applyTransform();
-});
-window.addEventListener("mouseup", () => {
-    drag = null;
-    svg.classList.remove("arch-drag");
-});
-window.addEventListener("resize", fitView);
+document.addEventListener("fullscreenchange", () => setTimeout(drawEdges, 60));
+window.addEventListener("resize", scheduleDrawEdges);
+if (typeof ResizeObserver !== "undefined") {
+    const observer = new ResizeObserver(scheduleDrawEdges);
+    observer.observe(boardEl);
+    observer.observe(canvasEl);
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleDrawEdges);
 
 // 模块依赖
 const depList = document.getElementById("archDepList");
@@ -377,6 +465,9 @@ for (const [file, count] of DATA.topDepended) {
     topDep.appendChild(row);
 }
 
-render();
-fitView();
+renderBoard();
+renderLegend();
+selectBoard(DEFAULT_BOARD_ID, false);
 renderDeps();
+drawEdges();
+scheduleDrawEdges();

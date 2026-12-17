@@ -35,7 +35,7 @@ training.html         训练入口：现有分组 / 套训练 + 计时记录
 competition.html      模拟比赛：三阶 5 次平均，线下 / 线上计时
 zbll.html             ZB 编码页：状态出码 + 全量编码表
 zbll-guide.html       ZB 编码逻辑说明页（静态）
-arch.html             架构与依赖：交互式架构导图、依赖清单与技术栈分工
+arch.html             架构与依赖：板块级连线导图、依赖清单与技术栈分工
 bld.html              盲拧页：编码块（编码表 / 编码练习）+ 公式块
 solver.html           开发工具：公式候选生成与自检
 sq1-preview.html      开发工具：SQ1 3D 缩略图调试预览
@@ -91,7 +91,7 @@ src/
   bld/formulas.js     盲拧基础公式数据
   bld/commFormulas.js 三循环公式库：CubeRoot 角 378 / 棱 440 条目转换
   bld-entry.js        盲拧页装配：编码表、编码练习与公式块
-  archMap.js          架构与依赖页装配：导图、模块依赖与统计
+  archMap.js          架构与依赖页装配：板块导图、详情面板、模块依赖与统计
   cubeThumb.js        平面缩略图、六面展开图与贴纸模拟
   sq1Thumb.js         SQ1 自绘缩略图与黑白平面图
   sq1FlatView.js      SQ1 打乱平面图：上下两层俯视双色面板

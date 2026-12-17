@@ -1265,3 +1265,21 @@
 - 相关文件（待改）：`nativeH48Pdb.js`、`tools/generate-333-native-opt.mjs`、
   `data/333-native-opt/`、`solver.html`、`worker.js`、硬状态基准
   `tools/benchmark-333-hard-state.mjs`、`docs/ai/architecture.md`。
+
+## 2026-12-17 架构与依赖导图改为板块级连线画布
+
+- 状态：已采纳。
+- 背景：原「架构导图」是可折叠树，131 个模块节点只能逐级展开，
+  看不出板块之间的依赖关系，也不便于快速查看某个板块包含什么。
+- 决定：
+  - 架构导图改为 4 列分栏画布（访问入口 / 产品功能 / 引擎与数据 /
+    工程与外部），按 root 分支渲染 13 张板块级卡片，不在画布上铺开 131 个模块。
+  - 卡片间连线由 `DATA.modules` 的 import 关系统计跨板块依赖，并补充页面节点
+    说明中指向入口模块的挂载关系；选中或悬停板块时只强调相关连线。
+  - 右侧详情栏显示板块说明、依赖 / 被依赖板块与包含模块；点击关联板块直接
+    切换选中；搜索匹配板块名、说明、模块名与文件路径，回车定位首个命中。
+  - 页面仍只加载现有 `data/arch-map.js` 快照，不改快照字段；原树的展开 / 收起、
+    缩放平移与悬浮提示移除，保留重置视图、全屏与其他三个页签。
+- 影响：只影响 `arch.html` 的「架构导图」视图；移动端画布横向滚动，详情落到下方。
+- 相关文件：`arch.html`、`arch-map.css`、`src/archMap.js`、`data/arch-map.js`、
+  `README.md`、`docs/ai/architecture.md`、`docs/ai/pages.md`。

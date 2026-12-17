@@ -29,17 +29,20 @@
 
         <section class="arch-view active" id="arch-view-map">
             <div class="arch-toolbar">
-                <input id="archSearch" type="search" placeholder="搜索模块 / 功能，回车定位…" aria-label="搜索模块">
-                <button class="arch-btn" id="archExpand" type="button">展开全部</button>
-                <button class="arch-btn" id="archCollapse" type="button">收起分支</button>
+                <input id="archSearch" type="search" placeholder="搜索板块 / 模块，回车定位…" aria-label="搜索模块">
                 <button class="arch-btn" id="archReset" type="button">重置视图</button>
                 <button class="arch-btn" id="archFullscreen" type="button">全屏</button>
                 <div class="arch-legend" id="archLegend"></div>
             </div>
             <div class="arch-map-wrap">
-                <svg id="archSvg" role="img" aria-label="TDtimer 架构导图"><g id="archScene"></g></svg>
-                <div class="arch-tip" id="archTip"></div>
-                <div class="arch-hint">滚轮缩放 · 拖拽平移 · 点击节点折叠/展开</div>
+                <div class="arch-canvas" id="archCanvas">
+                    <div class="arch-board" id="archBoard">
+                        <svg class="arch-edges" id="archEdges" aria-hidden="true"></svg>
+                        <div class="arch-columns" id="archColumns"></div>
+                    </div>
+                    <div class="arch-hint">点击板块查看详情 · 连线为页面挂载与模块 import 依赖</div>
+                </div>
+                <aside class="arch-detail" id="archDetail" aria-label="板块详情" aria-live="polite"></aside>
             </div>
         </section>
 

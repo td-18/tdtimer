@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-17",
     "srcCount": 132,
-    "srcLoc": 27657,
+    "srcLoc": 27661,
     "testCount": 86,
     "guardCount": 21,
     "lockDeps": 138
@@ -1868,7 +1868,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/leaveGuard.js",
-      "size": 3653,
+      "size": 3888,
       "out": [],
       "inDegree": 6
     },

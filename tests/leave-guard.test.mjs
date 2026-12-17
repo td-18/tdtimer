@@ -112,6 +112,48 @@ test("leaveGuard：确认离开会绕过随后的 beforeunload", () => {
     }
 });
 
+test("leaveGuard：页内 confirmLeaveWhen 不会旁路后续 beforeunload", () => {
+    resetLeaveGuardsForTests();
+    const originalWindow = globalThis.window;
+    const originalDocument = globalThis.document;
+    let active = true;
+    globalThis.window = {
+        confirm() {
+            return true;
+        },
+        addEventListener(type, handler) {
+            if (type === "beforeunload") globalThis.window._beforeunload = handler;
+        },
+    };
+    globalThis.document = {
+        querySelector() {
+            return { addEventListener() {} };
+        },
+    };
+    try {
+        registerLeaveGuard(() => active);
+        installLeaveShell();
+        assert.equal(confirmLeaveWhen(() => true), true);
+        // 仍在进行中时刷新应继续提示。
+        const event = {
+            prevented: false,
+            returnValue: "",
+            preventDefault() {
+                this.prevented = true;
+            },
+        };
+        globalThis.window._beforeunload(event);
+        assert.equal(event.prevented, true);
+        assert.equal(event.returnValue, "");
+    } finally {
+        if (originalWindow === undefined) delete globalThis.window;
+        else globalThis.window = originalWindow;
+        if (originalDocument === undefined) delete globalThis.document;
+        else globalThis.document = originalDocument;
+        resetLeaveGuardsForTests();
+    }
+});
+
 test("leaveGuard：取消确认会调用 onConfirmStart 返回的恢复函数", () => {
     resetLeaveGuardsForTests();
     const original = globalThis.window;

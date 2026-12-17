@@ -55,17 +55,21 @@ function collectResumes(predicate) {
     };
 }
 
-function askConfirm(message, resumeAll) {
+function askConfirm(message, resumeAll, { bypassUnload = false } = {}) {
     const ok = window.confirm(message);
-    if (ok) armUnloadBypass();
-    else resumeAll();
+    if (ok) {
+        // 仅顶栏导航确认需要绕过随后的 beforeunload；页内退出不得留下旁路标记。
+        if (bypassUnload) armUnloadBypass();
+    } else {
+        resumeAll();
+    }
     return ok;
 }
 
 /** 有活跃守卫时弹出确认；返回 true 表示可以离开。 */
 export function confirmLeaveIfNeeded(message = DEFAULT_LEAVE_CONFIRM_MESSAGE) {
     if (!isLeaveGuardActive()) return true;
-    return askConfirm(message, collectResumes());
+    return askConfirm(message, collectResumes(), { bypassUnload: true });
 }
 
 /**
@@ -81,7 +85,7 @@ export function confirmLeaveWhen(isActive, message = DEFAULT_LEAVE_CONFIRM_MESSA
     const resumeAll = () => {
         if (typeof localResume === "function") localResume();
     };
-    return askConfirm(message, resumeAll);
+    return askConfirm(message, resumeAll, { bypassUnload: false });
 }
 
 /** 每个页面装一次：拦截顶栏退出链接，并在关闭标签页时提示。 */

@@ -572,8 +572,8 @@ export function initCompetition() {
             if (token !== state.roundToken) return;
             state.phase = "error";
             console.log("模拟比赛打乱生成失败", error);
-            dom.scrambleText.textContent = "打乱生成失败，请检查网络后重试。";
-            dom.timerHint.textContent = "本地三阶打乱和 cubing.js 都不可用。";
+            dom.scrambleText.textContent = "打乱生成失败，请重试。";
+            dom.timerHint.textContent = "近官方三阶打乱不可用（本地 worker 未就绪）。";
             dom.scrambleDoneBtn.hidden = true;
             dom.retryBtn.hidden = false;
         }

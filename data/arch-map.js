@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-17",
     "srcCount": 135,
-    "srcLoc": 28078,
+    "srcLoc": 28156,
     "testCount": 85,
     "guardCount": 21,
     "lockDeps": 138
@@ -1720,10 +1720,11 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competitionScramble.js",
-      "size": 2084,
+      "size": 1523,
       "out": [
-        "src/scramble/wca/legacy.js",
-        "src/scramble/wca/index.js"
+        "src/scramble/wca/index.js",
+        "src/eventAssistGenerate.js",
+        "src/eventAssistModel.js"
       ],
       "inDegree": 1
     },
@@ -1765,7 +1766,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssist.js",
-      "size": 8895,
+      "size": 9296,
       "out": [
         "src/eventAssistModel.js",
         "src/eventAssistGenerate.js"
@@ -1774,22 +1775,22 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssistGenerate.js",
-      "size": 3109,
+      "size": 4660,
       "out": [
         "src/scramble/wca/index.js",
         "src/scramble/wca/events.js",
         "src/eventAssistModel.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/eventAssistModel.js",
-      "size": 13600,
+      "size": 14899,
       "out": [
         "src/scramble/wca/events.js",
         "src/scramble/wca/rules.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/flatCubeView.js",
@@ -2036,7 +2037,7 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/protocol.js",
         "src/loadGuard.js"
       ],
-      "inDegree": 4
+      "inDegree": 3
     },
     {
       "file": "src/scramble/wca/notation.js",

@@ -64,6 +64,7 @@ function formatGeneratedScramble(eventId, scramble) {
  *   extraCount?: number,
  *   timeoutMs?: number,
  *   signal?: AbortSignal,
+ *   onProgress?: (info: object) => void,
  * }} options
  */
 export async function generateNearOfficialPack(options) {
@@ -80,6 +81,7 @@ export async function generateNearOfficialPack(options) {
     const extraCount = clampInt(options.extraCount, 0, 5, 2);
     const roundNumber = clampInt(options.roundNumber, 1, 9, 1);
     const timeoutMs = options.timeoutMs ?? 60000;
+    const onProgress = typeof options.onProgress === "function" ? options.onProgress : null;
 
     const scrambleSets = [];
     const extraScrambles = [];
@@ -88,6 +90,7 @@ export async function generateNearOfficialPack(options) {
         const main = await generateScrambleGroup(eventId, attemptCount, {
             timeoutMs,
             signal: options.signal,
+            onProgress,
         });
         scrambleSets.push(main.scrambles.map((text) => formatGeneratedScramble(eventId, text)));
 
@@ -95,6 +98,7 @@ export async function generateNearOfficialPack(options) {
             const extras = await generateScrambleGroup(eventId, extraCount, {
                 timeoutMs,
                 signal: options.signal,
+                onProgress,
             });
             extraScrambles.push(extras.scrambles.map((text) => formatGeneratedScramble(eventId, text)));
         } else {

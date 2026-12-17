@@ -28,7 +28,7 @@
     {
       "id": "competition",
       "title": "模拟比赛",
-      "summary": "三阶 5 次平均的赛制状态机、线下 / 线上计时与独立历史；不写普通成绩键。",
+      "summary": "三阶 5 次平均的赛制状态机、线下 / 线上计时与独立历史；打乱走赛事辅助近官方生成；不写普通成绩键。",
       "modules": [
         "src/competition-entry.js",
         "src/competition.js",
@@ -36,9 +36,9 @@
         "src/competitionScramble.js"
       ],
       "dataDomains": [],
-      "singleSource": "比赛时间解析、WCA ao5 与历史归一化只在 src/competitionModel.js；线上计时状态机在 competition.js，独立于计时页全局计时器。",
-      "reuseWhen": "改赛制、罚时显示或成绩卡时先改 competitionModel.js 的纯逻辑，UI 只消费结果。",
-      "doNotRebuild": "不要把比赛逻辑并回 timer.js，也不要在计时页加比赛模式分支。"
+      "singleSource": "比赛时间解析、WCA ao5 与历史归一化只在 src/competitionModel.js；线上计时状态机在 competition.js；打乱只经 competitionScramble.js 调用 eventAssistGenerate（近官方 Ao5）。",
+      "reuseWhen": "改赛制、罚时显示或成绩卡时先改 competitionModel.js 的纯逻辑；改出乱规则先改 event-assist 近官方生成。",
+      "doNotRebuild": "不要把比赛逻辑并回 timer.js；不要在计时页加比赛模式分支；不要在 competitionScramble 另写一套打乱生成。"
     },
     {
       "id": "event-assist",

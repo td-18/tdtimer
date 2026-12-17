@@ -249,9 +249,10 @@ src/zbll/ (2)
 
 - 页面：`competition.html`，首页第 5 个入口；固定三阶、每轮 5 次，先选择
   「线下计时器」或「网站在线计时」再开始。
-- 打乱：`competitionScramble.js` 一次向本地三阶 WCA provider 请求 5 条随机状态
-  打乱；本地失败才回退 cubing.js，不使用 `fData` 短打乱兜底。生成完成后才显示
-  第一把，页面不提供跳过或重新出乱。
+- 打乱：`competitionScramble.js` 调用赛事辅助 `generateNearOfficialPack`
+  （三阶 Ao5、与 `event-assist` 同一套近官方生成）；不再单独回退 cubing.js /
+  `fData`。生成完成后才显示第一把，页面不提供跳过或重新出乱。文案标明非
+  WCA 官方 scramble program。
 - 流程：`scramble → inspect → manual`（线下）或 `running`（线上）→ 成绩卡。
   点击「打乱完成」进入 15 秒观察；15 秒后 +2，17 秒判 DNF。
   - 线下：观察结束按空格或点「结束观察」，自己用线下计时器计时，再填写

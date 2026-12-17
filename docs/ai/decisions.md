@@ -31,8 +31,7 @@
     程序版本判定（官网当前官方版常量 vs 近官方标记）。
   - B：页内近官方生成，只读调用 `scramble/wca`，导出带 `TDtimer-near-*` /
     `tdtimer.nearOfficial` 的 JSON，可再送回 A 核对；盲拧朝向项目首版不做。
-  - 文案固定「非 WCA 官方 scramble program」；不改 `src/scramble.js` 与
-    `competition*`。
+  - 文案固定「非 WCA 官方 scramble program」；不改 `src/scramble.js`。
   - 复用检索关键词：`event-assist` / `interchange` / `赛事辅助` → 无命中，新建
     能力 `event-assist`。
 - 影响：首页板块 +1；新增能力与页面登记；ZIP / 深度状态证明 / 盲拧近官方生成
@@ -41,6 +40,18 @@
   `styles.css`、`knip-entry.mjs`、`docs/ai/pages.md`、`docs/ai/capabilities.json`、
   `docs/ai/architecture.md`、`tests/event-assist-model.test.mjs`、`README.md`、
   `data/arch-map.js`。
+
+## 2026-12-17 模拟比赛改用近官方打乱
+
+- 状态：已采纳
+- 背景：用户要求模拟比赛使用赛事辅助这套打乱（近官方生成）。
+- 决定：`competitionScramble.js` 改为调用 `generateNearOfficialPack`
+  （三阶、`format: "a"`、1 组、无加赛）；页面文案标明近官方 / 非 WCA 官方；
+  去掉本路径的 cubing.js 回退。计时主路径 `scramble.js` 不动。
+- 影响：模拟比赛与赛事辅助共享出乱实现；比赛页依赖 event-assist 能力模块。
+- 相关文件：`src/competitionScramble.js`、`src/eventAssistGenerate.js`、
+  `competition.html`、`src/competition.js`、`docs/ai/capabilities.json`、
+  `docs/ai/architecture.md`。
 
 ## 2026-11-26 蓝牙解码分层与 fixture 回放
 

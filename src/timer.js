@@ -269,8 +269,55 @@ export function initTimer(options = {}) {
         up("Space");
     });
 
+    /** 离开确认弹窗前暂停；取消时补回墙钟间隙，避免观察误判或成绩偏长。 */
+    function pauseForLeaveConfirm() {
+        if (tState !== "running" && tState !== "observe"
+            && tState !== "ready" && tState !== "readyCount") {
+            return null;
+        }
+        const pausedAt = performance.now();
+        const savedState = tState;
+        const remainingReady = readyTimer && (savedState === "readyCount")
+            ? Math.max(0, HOLD_MS - (pausedAt - pressAt))
+            : 0;
+        clearTimers();
+
+        return () => {
+            const delta = performance.now() - pausedAt;
+            if (savedState === "running" && tState === "running") {
+                startAt += delta;
+                const loop = () => {
+                    if (tState !== "running") return;
+                    tDom.textContent = ((performance.now() - startAt) / 1000).toFixed(2);
+                    raf = requestAnimationFrame(loop);
+                };
+                loop();
+                return;
+            }
+            if (savedState === "observe" && tState === "observe") {
+                obsAt += delta;
+                if (!updateObservation()) return;
+                if (!obsTimer) obsTimer = setInterval(updateObservation, 100);
+                return;
+            }
+            if ((savedState === "ready" || savedState === "readyCount")
+                && (tState === "ready" || tState === "readyCount")) {
+                pressAt += delta;
+                if (savedState === "readyCount" && tState === "readyCount") {
+                    readyTimer = setTimeout(() => {
+                        if (tState === "readyCount") {
+                            tState = "ready";
+                            tDom.className = "go";
+                        }
+                    }, remainingReady);
+                }
+            }
+        };
+    }
+
     return {
         isRunning: () => tState === "running",
+        pauseForLeaveConfirm,
         external: {
             arm: externalArm,
             start: externalStart,

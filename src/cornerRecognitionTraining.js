@@ -4,6 +4,7 @@
 
 import { loadTwisty } from "./twistyView.js";
 import { safeRandom, shuffle } from "./state.js";
+import { confirmLeaveWhen, registerLeaveGuard } from "./leaveGuard.js";
 
 // 与 cubing.js 3D 一致的 WCA 标准配色：U 白、D 黄、F 绿、B 蓝、R 红、L 橙。
 const COLORS = {
@@ -474,8 +475,16 @@ export function initCornerRecognitionTrainingUI() {
         normalBlocks.forEach((block) => { block.hidden = false; });
     };
 
+    const isCornerTrainingActive = () => !panel.hidden;
+    const leaveSpecialIfConfirmed = () => {
+        if (!confirmLeaveWhen(isCornerTrainingActive)) return;
+        hideSpecial();
+    };
+
+    registerLeaveGuard(isCornerTrainingActive);
+
     startBtn.onclick = showSpecial;
-    if (exitBtn) exitBtn.onclick = hideSpecial;
+    if (exitBtn) exitBtn.onclick = leaveSpecialIfConfirmed;
     nextBtn.onclick = renderQuestion;
     if (centersBtn) centersBtn.onclick = () => setCenters(!showCenters);
 

@@ -2,10 +2,12 @@
 // 规则：mo3 三次算术平均；aoN 去掉最好最差取平均。
 // DNF：mo3 有 DNF 即无效；aoN 允许 1 个 DNF（按最差剔除），2 个及以上无效。
 
-// 长按准备时间与观察窗口；计时页和模拟比赛共用同一组阈值。
+// 长按准备时间与观察窗口；计时页和模拟比赛共用同一组时长。
 export const HOLD_MS = 480;
 export const OBSERVE_MS = 15000;
 export const OBSERVE_DNF_MS = 17000;
+// 最少步单次作答时限（WCA：60 分钟）；打乱在开始计时后才显示。
+export const FMC_LIMIT_MS = 60 * 60 * 1000;
 
 export const PENALTY_PLUS2 = "+2";
 export const PENALTY_DNF = "DNF";

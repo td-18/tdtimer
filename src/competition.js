@@ -27,7 +27,7 @@ import {
     parseCompetitionMoves,
     parseCompetitionTime,
 } from "./competitionModel.js";
-import { HOLD_MS, OBSERVE_MS, OBSERVE_DNF_MS } from "./stats.js";
+import { HOLD_MS, OBSERVE_MS, OBSERVE_DNF_MS, FMC_LIMIT_MS } from "./stats.js";
 
 const MODE_OFFLINE = "offline";
 const MODE_ONLINE = "online";
@@ -189,7 +189,7 @@ export function initCompetition() {
         if (dom.setupTitle) dom.setupTitle.textContent = roundLabel;
         if (dom.setupDesc) {
             if (unit() === UNIT_MOVES) {
-                dom.setupDesc.textContent = "按 WCA 最少步赛制出 3 条打乱，填写每道题的步数后计算 mo3。";
+                dom.setupDesc.textContent = "按 WCA 最少步赛制出 3 条打乱；开始计时后才显示打乱，60 分钟内填写步数计算 mo3。";
             } else if (fmt === FORMAT_AO5) {
                 dom.setupDesc.textContent = "按 WCA 赛制出 5 条打乱，去掉最快和最慢计算 ao5。请先选择计时方式。";
             } else if (fmt === FORMAT_BO3) {
@@ -317,6 +317,29 @@ export function initCompetition() {
         paintInspectionClock();
     }
 
+    function formatFmcClock(remainingMs) {
+        const total = Math.max(0, Math.ceil(remainingMs / 1000));
+        const minutes = Math.floor(total / 60);
+        const seconds = total % 60;
+        return `${minutes}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    function revealFmcScramble() {
+        const scramble = currentScramble();
+        dom.scrambleText.textContent = scramble;
+        // 最少步一经放出就常显打乱与平面图，填写步数时也不收起。
+        dom.checkBtn.hidden = true;
+        dom.checkBtn.setAttribute("aria-expanded", "true");
+        dom.scrambleView.hidden = false;
+        renderFlatCube(dom.scrambleView, {
+            puzzle: puzzleFace(),
+            alg: scramble,
+            whiteTop: true,
+            puzzleLabel: state.puzzle.name,
+            label: "当前打乱状态的平面展开图",
+        });
+    }
+
     function showScramble() {
         state.phase = "scramble";
         state.inspectionPenalty = "";
@@ -329,32 +352,45 @@ export function initCompetition() {
         dom.exitBtn.hidden = false;
         dom.attemptTag.textContent = `第 ${state.attemptIndex + 1} / ${attemptCount()} 次`;
         if (dom.eventTag) dom.eventTag.textContent = state.puzzle.name;
-        dom.scrambleText.textContent = currentScramble();
         dom.scrambleView.hidden = true;
-        dom.checkBtn.hidden = false;
         dom.checkBtn.setAttribute("aria-expanded", "false");
         dom.clock.className = "";
-        dom.clock.textContent = unit() === UNIT_MOVES ? "—" : "0.00";
+        dom.endInspectionBtn.hidden = true;
+        dom.manualEntryBtn.hidden = true;
+        dom.manualEntryBtn.textContent = "填写成绩";
+        dom.retryBtn.hidden = true;
+        dom.entryForm.hidden = true;
+        dom.entryError.hidden = true;
+        dom.scrambleDoneBtn.hidden = false;
+        dom.scrambleDoneBtn.disabled = false;
+
         if (unit() === UNIT_MOVES) {
-            dom.timerHint.textContent = "先核对打乱，写完还原后点击「打乱完成」填写步数。";
-        } else if (!competitionHasInspection(state.puzzle)) {
+            // 最少步：计时前不提供打乱/平面图，开始计时后再常显。
+            dom.scrambleText.textContent = "打乱将在开始计时后显示";
+            dom.checkBtn.hidden = true;
+            dom.clock.textContent = formatFmcClock(FMC_LIMIT_MS);
+            dom.timerHint.textContent = "准备好后点击「开始计时」。打乱与平面图此时才会显示，作答限时 60 分钟。";
+            dom.scrambleDoneBtn.textContent = "开始计时";
+            if (dom.timerWrap) dom.timerWrap.hidden = false;
+            return;
+        }
+
+        dom.scrambleText.textContent = currentScramble();
+        dom.checkBtn.hidden = false;
+        dom.clock.textContent = "0.00";
+        dom.scrambleDoneBtn.textContent = "打乱完成";
+        if (!competitionHasInspection(state.puzzle)) {
             dom.timerHint.textContent = state.mode === MODE_OFFLINE
                 ? "先核对打乱，准备好后点击「打乱完成」填写成绩（无单独观察）。"
                 : "先核对打乱，准备好后点击「打乱完成」开始计时（记忆时间计入成绩）。";
         } else {
             dom.timerHint.textContent = "先核对打乱，准备好后点击「打乱完成」进入观察。";
         }
-        dom.scrambleDoneBtn.hidden = false;
-        dom.scrambleDoneBtn.disabled = false;
-        dom.endInspectionBtn.hidden = true;
-        dom.manualEntryBtn.hidden = true;
-        dom.retryBtn.hidden = true;
-        dom.entryForm.hidden = true;
-        dom.entryError.hidden = true;
-        if (dom.timerWrap) dom.timerWrap.hidden = unit() === UNIT_MOVES;
+        if (dom.timerWrap) dom.timerWrap.hidden = false;
     }
 
     function toggleScrambleView() {
+        if (unit() === UNIT_MOVES) return;
         if (state.phase !== "scramble") return;
         const open = dom.scrambleView.hidden;
         dom.scrambleView.hidden = !open;
@@ -373,23 +409,60 @@ export function initCompetition() {
         state.phase = "manual";
         clearTimers();
         dom.scrambleDoneBtn.hidden = true;
-        dom.checkBtn.hidden = true;
-        dom.scrambleView.hidden = true;
-        dom.checkBtn.setAttribute("aria-expanded", "false");
+        dom.scrambleDoneBtn.textContent = "打乱完成";
+        if (unit() === UNIT_MOVES) {
+            revealFmcScramble();
+            if (dom.timerWrap) dom.timerWrap.hidden = false;
+        } else {
+            dom.checkBtn.hidden = true;
+            dom.scrambleView.hidden = true;
+            dom.checkBtn.setAttribute("aria-expanded", "false");
+            if (dom.timerWrap) dom.timerWrap.hidden = false;
+            dom.clock.textContent = "—";
+        }
         dom.clock.className = "";
-        dom.clock.textContent = "—";
         dom.endInspectionBtn.hidden = true;
         dom.retryBtn.hidden = true;
         dom.manualEntryBtn.hidden = false;
+        if (unit() !== UNIT_MOVES) dom.manualEntryBtn.textContent = "填写成绩";
         dom.timerHint.textContent = hint;
-        if (dom.timerWrap) dom.timerWrap.hidden = unit() === UNIT_MOVES;
+    }
+
+    function startFmcAttempt() {
+        if (state.phase !== "scramble" || unit() !== UNIT_MOVES) return;
+        state.phase = "running";
+        state.runningAt = performance.now();
+        clearTimers();
+        revealFmcScramble();
+        dom.scrambleDoneBtn.hidden = true;
+        dom.manualEntryBtn.hidden = false;
+        dom.manualEntryBtn.textContent = "填写步数";
+        dom.clock.className = "";
+        dom.clock.textContent = formatFmcClock(FMC_LIMIT_MS);
+        dom.timerHint.textContent = "计时中：打乱与平面图保持显示。写完后点「填写步数」。满 60 分钟将自动进入填写。";
+        if (dom.timerWrap) dom.timerWrap.hidden = false;
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+            document.activeElement.blur();
+        }
+        const loop = () => {
+            if (state.phase !== "running" || unit() !== UNIT_MOVES) return;
+            const remaining = FMC_LIMIT_MS - (performance.now() - state.runningAt);
+            if (remaining <= 0) {
+                dom.clock.textContent = formatFmcClock(0);
+                beginManualEntry("60 分钟已到。请填写本题步数（1–80），或选 DNF。");
+                openEntryForm();
+                return;
+            }
+            dom.clock.textContent = formatFmcClock(remaining);
+            state.raf = requestAnimationFrame(loop);
+        };
+        loop();
     }
 
     function startAfterScramble() {
         if (state.phase !== "scramble") return;
         if (unit() === UNIT_MOVES) {
-            beginManualEntry("请填写本题步数（1–80）。");
-            openEntryForm();
+            startFmcAttempt();
             return;
         }
         if (!competitionHasInspection(state.puzzle)) {
@@ -492,6 +565,7 @@ export function initCompetition() {
         dom.penaltySelect.value = "";
         dom.inspectionNote.hidden = state.inspectionPenalty !== "+2";
         dom.inspectionNote.textContent = "观察 +2 已自动计入。只选其他判罚，再选 +2 即合计 +4。";
+        if (unit() === UNIT_MOVES) revealFmcScramble();
         const focusEl = unit() === UNIT_MOVES ? dom.movesInput : dom.timeInput;
         if (focusEl) focusEl.focus();
     }
@@ -683,6 +757,8 @@ export function initCompetition() {
 
     function stopOnlineTimer() {
         if (state.phase !== "running") return;
+        // 最少步用倒计时窗口，不靠点击停表记成绩。
+        if (unit() === UNIT_MOVES) return;
         recordAttempt({
             time: performance.now() - state.runningAt,
             penalty: state.inspectionPenalty,
@@ -731,6 +807,7 @@ export function initCompetition() {
     function onTimerPointerDown(event) {
         if (event.button !== undefined && event.button !== 0) return;
         if (state.phase === "running") {
+            if (unit() === UNIT_MOVES) return;
             event.preventDefault();
             stopOnlineTimer();
             return;
@@ -753,6 +830,7 @@ export function initCompetition() {
         if (event.code !== "Space") return;
         if (isResultOpen() || isFormControl(event.target)) return;
         if (state.phase !== "inspect" && state.phase !== "running") return;
+        if (state.phase === "running" && unit() === UNIT_MOVES) return;
         event.preventDefault();
         if (event.repeat) return;
         if (state.phase === "running") {
@@ -956,6 +1034,11 @@ export function initCompetition() {
     });
     dom.manualEntryBtn.addEventListener("click", (event) => {
         event.currentTarget.blur();
+        if (state.phase === "running" && unit() === UNIT_MOVES) {
+            beginManualEntry("请填写本题步数（1–80）。");
+            openEntryForm();
+            return;
+        }
         openEntryForm();
     });
     dom.retryBtn.addEventListener("click", startRound);

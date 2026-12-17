@@ -40,50 +40,74 @@ const $ = (id) => document.getElementById(id);
 
 export function createRoundSaver(renderHistory, getHistoryKey = () => competitionHistoryKey("3x3x3")) {
     // 每条待写入记录在入队时钉死 historyKey，避免失败重试前切项目写错库。
+    // 各项目 key 独立落盘：某个 key 不可读时，不拖死其他项目的待写入。
     const pending = [];
-    const flush = saveWithRetry("比赛成绩", () => {
-        const batch = pending.slice();
-        if (!batch.length) return true;
 
+    function groupPending(batch) {
         const byKey = new Map();
         for (const item of batch) {
             const list = byKey.get(item.historyKey) || [];
-            list.push(item.round);
+            list.push(item);
             byKey.set(item.historyKey, list);
         }
-        const keys = [...byKey.keys()];
+        return byKey;
+    }
+
+    function dropSaved(saved) {
+        if (!saved.size) return;
+        pending.splice(0, pending.length, ...pending.filter((item) => !saved.has(item)));
+        renderHistory();
+    }
+
+    const flush = saveWithRetry("比赛成绩", () => {
+        const batch = pending.slice();
+        if (!batch.length) return true;
+        const byKey = groupPending(batch);
 
         if (useDatabase) {
-            return updateArrays(keys, current => {
-                const next = {};
-                for (const key of keys) {
-                    next[key] = normalizeCompetitionHistory([
-                        ...byKey.get(key),
-                        ...current[key],
-                    ]);
+            return (async () => {
+                const saved = new Set();
+                let failed = false;
+                for (const [historyKey, items] of byKey) {
+                    try {
+                        await updateArrays([historyKey], (current) => ({
+                            [historyKey]: normalizeCompetitionHistory([
+                                ...items.map((item) => item.round),
+                                ...current[historyKey],
+                            ]),
+                        }));
+                        items.forEach((item) => saved.add(item));
+                    } catch {
+                        failed = true;
+                    }
                 }
-                return next;
-            }).then(() => {
-                const done = new Set(batch);
-                pending.splice(0, pending.length, ...pending.filter((item) => !done.has(item)));
-                renderHistory();
-                return true;
-            });
+                dropSaved(saved);
+                return !failed;
+            })();
         }
 
-        const snap = safeLS.snapshot(keys);
-        if (!snap) return false;
-        const entries = {};
-        for (const key of keys) {
-            entries[key] = normalizeCompetitionHistory([
-                ...byKey.get(key),
-                ...snap.values[key],
-            ]);
+        const saved = new Set();
+        let failed = false;
+        for (const [historyKey, items] of byKey) {
+            const snap = safeLS.snapshot([historyKey]);
+            if (!snap) {
+                failed = true;
+                continue;
+            }
+            const ok = snap.save({
+                [historyKey]: normalizeCompetitionHistory([
+                    ...items.map((item) => item.round),
+                    ...snap.values[historyKey],
+                ]),
+            });
+            if (!ok) {
+                failed = true;
+                continue;
+            }
+            items.forEach((item) => saved.add(item));
         }
-        if (!snap.save(entries)) return false;
-        pending.length = 0;
-        renderHistory();
-        return true;
+        dropSaved(saved);
+        return !failed;
     });
     return round => {
         pending.unshift({

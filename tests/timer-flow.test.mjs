@@ -87,6 +87,41 @@ test("比赛历史待写入按入队时的项目 key 落盘，切项目重试不
     assert.deepEqual(JSON.parse(store.get("td_competition_333fm")), []);
 });
 
+test("比赛历史某一项目不可读时，其他项目待写入仍可单独落盘", t => {
+    let button;
+    const store = new Map([
+        ["td_competition_3x3x3", "broken"],
+        ["td_competition_333fm", "[]"],
+    ]);
+    const round = (date, eventId) => ({
+        date,
+        mode: "offline",
+        eventId,
+        attempts: Array(eventId === "333fm" ? 3 : 5).fill(
+            eventId === "333fm" ? { moves: 28, penalty: "" } : { time: 10000, penalty: "" }
+        ),
+    });
+    install(t, { document: {
+        createElement: () => ({ style: {}, remove() { button = null; } }),
+        body: { append(el) { button = el; } },
+    }, localStorage: {
+        getItem: (key) => (store.has(key) ? store.get(key) : null),
+        setItem(key, value) { store.set(key, value); },
+    } });
+
+    let currentKey = "td_competition_3x3x3";
+    const save = createRoundSaver(() => {}, () => currentKey);
+    save(round("三阶坏库", "333"));
+    assert.equal(store.get("td_competition_3x3x3"), "broken");
+    assert.ok(button);
+
+    currentKey = "td_competition_333fm";
+    save(round("最少步轮", "333fm"));
+    assert.deepEqual(JSON.parse(store.get("td_competition_333fm")).map((r) => r.date), ["最少步轮"]);
+    assert.equal(store.get("td_competition_3x3x3"), "broken");
+    assert.ok(button);
+});
+
 test("训练数据部分写入失败恢复旧值，重试成功，其他标签页修改后拒绝覆盖", t => {
     const store = new Map([["count", "[1]"]]);
     let full = true;

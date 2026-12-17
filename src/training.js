@@ -261,7 +261,11 @@ export function stopTraining() {
     }
 }
 
-export function initTrainingUI() {
+export function initTrainingUI(options = {}) {
+    const pauseForLeaveConfirm = typeof options.pauseForLeaveConfirm === "function"
+        ? options.pauseForLeaveConfirm
+        : null;
+
     fillTrainGroups();
     syncTrainUI();
 
@@ -288,10 +292,14 @@ export function initTrainingUI() {
 
     const isFormulaTrainingActive = () => Boolean(state.trainMode);
     const leaveIfConfirmed = () => {
-        if (!confirmLeaveWhen(isFormulaTrainingActive)) return;
+        if (!confirmLeaveWhen(isFormulaTrainingActive, undefined, {
+            onConfirmStart: pauseForLeaveConfirm,
+        })) return;
         stopTraining();
     };
     document.getElementById("btnStopTrain").onclick = leaveIfConfirmed;
     document.getElementById("btnExitTrain").onclick = leaveIfConfirmed;
-    registerLeaveGuard(isFormulaTrainingActive);
+    registerLeaveGuard(isFormulaTrainingActive, {
+        onConfirmStart: pauseForLeaveConfirm,
+    });
 }

@@ -884,12 +884,33 @@ export async function initDualZbllTrainingUI() {
 
     // 已离开开始页（跑题 / 结算 / 成绩）时视为进行中。
     const isDualSessionActive = () => !panel.hidden && Boolean(startView?.hidden);
+
+    const pauseClockForConfirm = () => {
+        if (phase !== "running" || !running) return null;
+        const pausedAt = performance.now();
+        const start = running.start;
+        stopTicker();
+        return () => {
+            if (phase !== "running" || !running) return;
+            running.start = start + (performance.now() - pausedAt);
+            stopTicker();
+            ticker = setInterval(() => {
+                if (!running) return;
+                setClock(formatClock(performance.now() - running.start));
+            }, 50);
+        };
+    };
+
     const leaveSpecialIfConfirmed = () => {
-        if (!confirmLeaveWhen(isDualSessionActive)) return;
+        if (!confirmLeaveWhen(isDualSessionActive, undefined, {
+            onConfirmStart: pauseClockForConfirm,
+        })) return;
         hideSpecial();
     };
 
-    registerLeaveGuard(isDualSessionActive);
+    registerLeaveGuard(isDualSessionActive, {
+        onConfirmStart: pauseClockForConfirm,
+    });
 
     classButtons.forEach((button) => {
         const on = state.scope.includes(button.dataset.dualCls);

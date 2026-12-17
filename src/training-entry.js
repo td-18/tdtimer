@@ -9,12 +9,14 @@ import { state } from "./state.js";
 import { installLeaveShell } from "./leaveGuard.js";
 
 initRecordsUI();
-initTrainingUI();
+const timer = initTimer({ onStop: nextTrainingScramble });
+initTrainingUI({
+    pauseForLeaveConfirm: () => timer.pauseForLeaveConfirm(),
+});
 initSixStickerTrainingUI();
 initCornerRecognitionTrainingUI();
 initDualZbllTrainingUI();
 installLeaveShell();
-initTimer({ onStop: nextTrainingScramble });
 
 const cube = document.getElementById("scrambleCube");
 renderFlatCube(cube, {

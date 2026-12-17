@@ -673,15 +673,72 @@ export function initCompetition() {
         renderHistory();
     }
 
+    /** 弹确认前暂停观察 / 计时，取消时把墙钟间隙补回起点，避免误 +2 / DNF。 */
+    function pauseTimingForConfirm() {
+        const phase = state.phase;
+        if (phase !== "inspect" && phase !== "running") return null;
+
+        const pausedAt = performance.now();
+        const holdPhase = state.holdPhase;
+        const pressing = state.pressing;
+        if (state.raf) {
+            cancelAnimationFrame(state.raf);
+            state.raf = null;
+        }
+        if (state.obsTimer) {
+            clearInterval(state.obsTimer);
+            state.obsTimer = null;
+        }
+        if (state.holdTimer) {
+            clearTimeout(state.holdTimer);
+            state.holdTimer = null;
+        }
+
+        return () => {
+            const delta = performance.now() - pausedAt;
+            if (phase === "inspect" && state.phase === "inspect") {
+                state.obsAt += delta;
+                state.obsTimer = setInterval(updateInspection, 100);
+                if (pressing && holdPhase === "ready" && state.pressing && state.holdPhase === "ready") {
+                    state.holdTimer = setTimeout(() => {
+                        state.holdTimer = null;
+                        if (state.phase === "inspect" && state.pressing && state.holdPhase === "ready") {
+                            state.holdPhase = "go";
+                            setClockPhase("go");
+                            dom.timerHint.textContent = "松开开始计时。";
+                        }
+                    }, HOLD_MS);
+                }
+                if (!state.pressing) paintInspectionClock();
+                return;
+            }
+            if (phase === "running" && state.phase === "running") {
+                state.runningAt += delta;
+                const loop = () => {
+                    if (state.phase !== "running") return;
+                    dom.clock.textContent = ((performance.now() - state.runningAt) / 1000).toFixed(2);
+                    state.raf = requestAnimationFrame(loop);
+                };
+                loop();
+            }
+        };
+    }
+
     function exitRound() {
         if (state.phase === "setup") return;
-        if (!confirmLeaveWhen(() => isCompetitionRoundActive(state.phase), EXIT_CONFIRM_MESSAGE)) {
+        if (!confirmLeaveWhen(
+            () => isCompetitionRoundActive(state.phase),
+            EXIT_CONFIRM_MESSAGE,
+            { onConfirmStart: pauseTimingForConfirm },
+        )) {
             return;
         }
         showSetup();
     }
 
-    registerLeaveGuard(() => isCompetitionRoundActive(state.phase));
+    registerLeaveGuard(() => isCompetitionRoundActive(state.phase), {
+        onConfirmStart: pauseTimingForConfirm,
+    });
     installLeaveShell({ message: EXIT_CONFIRM_MESSAGE });
 
     dom.modeButtons.forEach((button) => {

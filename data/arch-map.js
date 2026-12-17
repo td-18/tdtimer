@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-17",
     "srcCount": 132,
-    "srcLoc": 27472,
+    "srcLoc": 27657,
     "testCount": 86,
     "guardCount": 21,
     "lockDeps": 138
@@ -1659,7 +1659,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition.js",
-      "size": 27755,
+      "size": 30004,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -1706,7 +1706,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 39037,
+      "size": 39735,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
@@ -1868,7 +1868,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/leaveGuard.js",
-      "size": 2171,
+      "size": 3653,
       "out": [],
       "inDegree": 6
     },
@@ -2680,7 +2680,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer.js",
-      "size": 9424,
+      "size": 11348,
       "out": [
         "src/state.js",
         "src/records.js",
@@ -2690,7 +2690,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training-entry.js",
-      "size": 1023,
+      "size": 1102,
       "out": [
         "src/timer.js",
         "src/records.js",
@@ -2706,7 +2706,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training.js",
-      "size": 10287,
+      "size": 10568,
       "out": [
         "src/state.js",
         "src/formulaSets.js",

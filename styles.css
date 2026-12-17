@@ -270,7 +270,29 @@ body:has(.modal-card-overlay.show) { overflow: hidden; }
 .competition-eyebrow { color: var(--color-accent); font-size: 12px; font-weight: 900; letter-spacing: 1px; }
 .competition-hero h1 { margin-top: 4px; color: var(--color-ink); font-size: 28px; letter-spacing: 0.5px; }
 .competition-hero p { margin-top: 8px; color: var(--color-muted); font-size: 14px; line-height: 1.7; }
+.competition-event-picker { margin-top: 18px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.competition-field-label { color: var(--color-muted); font-size: 13px; font-weight: 700; }
+.competition-event-btn {
+    padding: 6px 24px; border: 2px solid var(--color-border); background: var(--color-surface);
+    border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; color: var(--color-ink);
+}
+.competition-event-btn:hover { border-color: var(--color-blue-19); }
+.competition-event-list {
+    position: absolute; top: 110%; left: 0; width: max-content; min-width: 140px;
+    max-width: calc(100vw - 24px); max-height: min(70vh, 560px); overflow-y: auto;
+    overscroll-behavior: contain; border: 1px solid var(--color-border); background: var(--color-surface);
+    border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: none; z-index: 99; padding: 6px 0;
+}
+.competition-event-list.show { display: block; }
+.competition-event-tag {
+    padding: 5px 11px; border-radius: 999px; background: var(--color-blue-14);
+    color: var(--color-accent); font-size: 12px; font-weight: 800;
+}
 .competition-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.competition-mode-card:disabled,
+.competition-mode-card[aria-disabled="true"] {
+    opacity: 0.45; cursor: not-allowed; pointer-events: none;
+}
 .competition-mode-card {
     display: flex; flex-direction: column; gap: 6px; padding: 16px; text-align: left;
     border: 1px solid var(--color-blue-15); border-radius: 14px; background: rgba(255,255,255,0.9);

@@ -32,7 +32,7 @@ index.html            首页：上下两组功能入口，组间横线分隔
 timer.html            计时入口：计时、蓝牙、设置
 formula.html          公式入口：公式库浏览
 training.html         训练入口：现有分组 / 套训练 + 计时记录
-competition.html      模拟比赛：三阶 5 次平均，线下 / 线上计时
+competition.html      模拟比赛：全 WCA（除 FTO / 多盲），线下 / 线上计时
 zbll.html             ZB 编码页：状态出码 + 全量编码表
 zbll-guide.html       ZB 编码逻辑说明页（静态）
 arch.html             架构与依赖：板块级连线导图、依赖清单与技术栈分工
@@ -60,8 +60,8 @@ src/
   timer-entry.js      计时页装配
   competition-entry.js 模拟比赛页装配
   competition.js      模拟比赛状态机、观察、计时与成绩卡
-  competitionModel.js 比赛时间解析 / WCA ao5 / 历史归一化
-  competitionScramble.js 模拟比赛 5 条三阶打乱生成
+  competitionModel.js 比赛赛制 / 时间与步数解析 / ao5·mo3·bo3 / 历史归一化
+  competitionScramble.js 模拟比赛按项目生成一轮打乱
   formula-entry.js    公式页装配
   training-entry.js   训练页装配
   main.js             旧入口兼容，转发到 timer-entry
@@ -230,27 +230,29 @@ src/zbll/ (2)
 
 ### 模拟比赛
 
-- 页面：`competition.html`，首页第 5 个入口；固定三阶、每轮 5 次，先选择
-  「线下计时器」或「网站在线计时」再开始。
-- 打乱：`competitionScramble.js` 一次向本地三阶 WCA provider 请求 5 条随机状态
-  打乱；本地失败才回退 cubing.js，不使用 `fData` 短打乱兜底。生成完成后才显示
-  第一把，页面不提供跳过或重新出乱。
-- 流程：`scramble → inspect → manual`（线下）或 `running`（线上）→ 成绩卡。
-  点击「打乱完成」进入 15 秒观察；15 秒后 +2，17 秒判 DNF。
+- 页面：`competition.html`，首页第 5 个入口；可选全 WCA 官方项目（除 FTO、
+  多盲暂不开放），先选项目与计时方式再开始。
+- 赛制：速拧类 ao5；六阶 / 七阶 / 最少步 mo3；三 / 四 / 五阶盲拧 bo3。
+  最少步只填 HTM 步数（1–80），禁用线上计时；盲拧无单独 15 秒观察，记忆计入成绩。
+- 打乱：`competitionScramble.js` 按所选 `eventId` 一次请求整轮打乱；本地失败才
+  回退 cubing.js，不使用 `fData` 短打乱兜底。生成完成后才显示第一把，页面不提供
+  跳过或重新出乱。
+- 流程（有观察的项目）：`scramble → inspect → manual`（线下）或 `running`（线上）
+  → 成绩卡。点击「打乱完成」进入 15 秒观察；15 秒后 +2，17 秒判 DNF。
   - 线下：观察结束按空格或点「结束观察」，自己用线下计时器计时，再填写
     原始时间和额外判罚；观察罚时自动计入且不可改。按 WCA A7b4 累计独立罚时，
     `penalty` 保存总罚时字符串（如 `+2`、`+4`），无罚时为空，DNF 优先。
     成绩卡和历史显示原始时间 + 总罚时 = 最终时间，按最终时间排名和计算平均。
   - 线上：观察中长按计时区或空格 0.48 秒，变绿后松开开始；停表自动记录，
     +2 / DNF 由观察时间自动判定，成绩卡不允许修改。
-- 成绩显示：每次录入后弹出成绩卡，按 1–5 次列出，最快和最慢用括号标出，
-  下方按 WCA ao5 去掉一个最快和一个最慢；1 个 DNF 当最慢剔除，2 个及以上
-  DNF 时平均记为 DNF。第 5 次后按钮改为「完成本轮」。
-- 历史：完整 5 次轮次写入独立 key `td_competition_3x3x3`，最多保留 30 轮，
-  只含日期、计时方式、5 次 `{time, penalty}` 和重算后的平均；不写入
-  `td_records_*`，不影响计时页统计。比赛页历史区显示最近 10 轮。
-- 平面图：「核对打乱」是带下划线的文字按钮，默认隐藏六面展开图；点击后才
-  用 `flatCubeView` 渲染当前打乱。界面与纯逻辑分别在 `competition.js`、
+- 成绩显示：每次录入后弹出成绩卡；ao5 用括号标出剔除的最快 / 最慢，mo3 / bo3
+  不剔除。结果标签随赛制为 ao5 / mo3 / best。
+- 历史：完整轮次写入 `td_competition_<puzzle.key>`（三阶仍为
+  `td_competition_3x3x3`），最多 30 轮；含日期、计时方式、`eventId` / `format` /
+  `unit`、尝试列表和重算后的结果；不写入 `td_records_*`。历史区显示当前项目最近
+  10 轮。
+- 平面图：「核对打乱」是带下划线的文字按钮，默认隐藏展开图；点击后才用
+  `flatCubeView` 渲染当前打乱。界面与纯逻辑分别在 `competition.js`、
   `competitionModel.js`，后者由 `tests/competition-model.test.mjs` 覆盖。
 
 ### 打乱

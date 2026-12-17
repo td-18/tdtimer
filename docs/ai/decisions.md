@@ -1283,3 +1283,17 @@
 - 影响：只影响 `arch.html` 的「架构导图」视图；移动端画布横向滚动，详情落到下方。
 - 相关文件：`arch.html`、`arch-map.css`、`src/archMap.js`、`data/arch-map.js`、
   `README.md`、`docs/ai/architecture.md`、`docs/ai/pages.md`。
+
+## 2026-12-17 模拟比赛扩展到全 WCA（除 FTO / 多盲）
+
+- 背景：模拟比赛原先固定三阶 ao5；用户要求覆盖全 WCA，并先加入 FMC、暂不加多盲。
+- 决定：
+  - 设置页可选 `pList` 中除多盲外的 16 个官方项目（FTO 本就不在列表）。
+  - 赛制按 WCA 常规轮次：多数 ao5；666 / 777 / 333fm 为 mo3；333bf / 444bf / 555bf 为 bo3。
+  - FMC 仅手动填写 HTM 步数（1–80），禁用线上计时；盲拧无单独 15 秒观察。
+  - 历史按 `td_competition_<puzzle.key>` 分项目保存；三阶 key 保持 `td_competition_3x3x3`。
+  - 复用现有 competition* 模块与 `flatCubeView`，不新建平行实现（检索关键词 competition）。
+- 影响：模拟比赛页与相关测试 / 文档；不计时页成绩键，不改 WCA 打乱引擎规则。
+- 相关文件：`competition.html`、`src/competition.js`、`src/competitionModel.js`、
+  `src/competitionScramble.js`、`styles.css`、`tests/competition-model.test.mjs`、
+  `docs/ai/architecture.md`、`docs/ai/pages.md`、`docs/ai/capabilities.json`。

@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-17",
     "srcCount": 131,
-    "srcLoc": 27350,
+    "srcLoc": 27803,
     "testCount": 84,
     "guardCount": 21,
     "lockDeps": 138
@@ -1650,7 +1650,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition.js",
-      "size": 26977,
+      "size": 38445,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -1663,18 +1663,21 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competitionModel.js",
-      "size": 5327,
+      "size": 10409,
       "out": [
+        "src/state.js",
         "src/stats.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/competitionScramble.js",
-      "size": 2084,
+      "size": 3478,
       "out": [
         "src/scramble/wca/legacy.js",
-        "src/scramble/wca/index.js"
+        "src/scramble/wca/index.js",
+        "src/scramble/wca/events.js",
+        "src/competitionModel.js"
       ],
       "inDegree": 1
     },
@@ -1928,7 +1931,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/events.js",
       "size": 10419,
       "out": [],
-      "inDegree": 4
+      "inDegree": 5
     },
     {
       "file": "src/scramble/wca/index.js",
@@ -2631,7 +2634,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/state.js",
       "size": 4250,
       "out": [],
-      "inDegree": 11
+      "inDegree": 12
     },
     {
       "file": "src/stats.js",
@@ -2744,11 +2747,11 @@ export const ARCH_MAP_DATA = {
       14
     ],
     [
-      "src/scramble/wca/rng.js",
-      11
+      "src/state.js",
+      12
     ],
     [
-      "src/state.js",
+      "src/scramble/wca/rng.js",
       11
     ],
     [
@@ -2768,6 +2771,10 @@ export const ARCH_MAP_DATA = {
       5
     ],
     [
+      "src/scramble/wca/events.js",
+      5
+    ],
+    [
       "src/scramble/wca/puzzles/333/tables.js",
       5
     ],
@@ -2778,10 +2785,6 @@ export const ARCH_MAP_DATA = {
     [
       "src/stats.js",
       5
-    ],
-    [
-      "src/algNotation.js",
-      4
     ]
   ]
 };

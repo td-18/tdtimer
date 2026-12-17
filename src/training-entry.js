@@ -6,12 +6,14 @@ import { initCornerRecognitionTrainingUI } from "./cornerRecognitionTraining.js"
 import { initDualZbllTrainingUI } from "./dualZbllTraining.js";
 import { renderFlatCube } from "./flatCubeView.js";
 import { state } from "./state.js";
+import { installLeaveShell } from "./leaveGuard.js";
 
 initRecordsUI();
 initTrainingUI();
 initSixStickerTrainingUI();
 initCornerRecognitionTrainingUI();
 initDualZbllTrainingUI();
+installLeaveShell();
 initTimer({ onStop: nextTrainingScramble });
 
 const cube = document.getElementById("scrambleCube");

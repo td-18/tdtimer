@@ -15,6 +15,11 @@ import {
     parseCompetitionTime,
 } from "./competitionModel.js";
 import { HOLD_MS, OBSERVE_MS, OBSERVE_DNF_MS } from "./stats.js";
+import {
+    confirmLeaveWhen,
+    installLeaveShell,
+    registerLeaveGuard,
+} from "./leaveGuard.js";
 
 const HISTORY_KEY = "td_competition_3x3x3";
 const MODE_OFFLINE = "offline";
@@ -33,6 +38,13 @@ const $ = (id) => document.getElementById(id);
 export function competitionClockClassName(phase = "") {
     return phase ? `competition-clock ${phase}` : "competition-clock";
 }
+
+/** 本轮进行中（含打乱 / 观察 / 计时 / 成绩卡）；离开会清空未完成成绩。 */
+export function isCompetitionRoundActive(phase) {
+    return phase !== "setup" && phase !== "finished";
+}
+
+const EXIT_CONFIRM_MESSAGE = "本轮还未完成，退出后当前进度将丢失，确定退出吗？";
 
 export function createRoundSaver(renderHistory) {
     const pending = [];
@@ -663,11 +675,14 @@ export function initCompetition() {
 
     function exitRound() {
         if (state.phase === "setup") return;
-        if (state.attempts.length > 0 && state.attempts.length < COMPETITION_ATTEMPTS) {
-            if (!confirm("本轮还未完成，确定退出吗？")) return;
+        if (!confirmLeaveWhen(() => isCompetitionRoundActive(state.phase), EXIT_CONFIRM_MESSAGE)) {
+            return;
         }
         showSetup();
     }
+
+    registerLeaveGuard(() => isCompetitionRoundActive(state.phase));
+    installLeaveShell({ message: EXIT_CONFIRM_MESSAGE });
 
     dom.modeButtons.forEach((button) => {
         button.addEventListener("click", () => selectMode(button.dataset.competitionMode));

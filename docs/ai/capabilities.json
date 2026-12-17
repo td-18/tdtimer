@@ -161,12 +161,12 @@
     {
       "id": "pages-shell",
       "title": "页面装配与架构页",
-      "summary": "页面入口装配、旧入口兼容转发，以及「架构与依赖」页的快照渲染。",
-      "modules": ["src/main.js", "src/archMap.js"],
+      "summary": "页面入口装配、旧入口兼容转发、离开确认守卫，以及「架构与依赖」页的快照渲染。",
+      "modules": ["src/main.js", "src/archMap.js", "src/leaveGuard.js"],
       "dataDomains": ["arch-map-snapshot"],
-      "singleSource": "页面入口只做装配，业务逻辑放对应能力模块；旧入口 src/main.js 只转发 timer-entry；架构页只读 data/arch-map.js 快照。",
-      "reuseWhen": "新增页面时新建 entry 装配文件并引用现有能力模块，不要复制业务逻辑。",
-      "doNotRebuild": "不要在入口文件里写状态机或统计，也不要手写第二份依赖清单。"
+      "singleSource": "页面入口只做装配，业务逻辑放对应能力模块；旧入口 src/main.js 只转发 timer-entry；离开确认统一走 leaveGuard.js；架构页只读 data/arch-map.js 快照。",
+      "reuseWhen": "新增页面时新建 entry 装配文件并引用现有能力模块；训练 / 比赛进行中退出复用 leaveGuard，不要复制 confirm / beforeunload。",
+      "doNotRebuild": "不要在入口文件里写状态机或统计，也不要手写第二份依赖清单；不要在各训练模块各自再写一套离开确认。"
     }
   ]
 }

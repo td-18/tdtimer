@@ -148,33 +148,116 @@
                     </details>
                 </div>
 
-                <div class="arch-card">
+                <div class="arch-card arch-card-wide">
                     <h3>守卫：把「会悄悄漂移」的东西钉住</h3>
-                    <details class="arch-detail">
-                        <summary>引用完整性</summary>
-                        <p>页面引用必须存在、文档目录树与本页架构快照保持同步。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>样式令牌</summary>
-                        <p>设计令牌与文档一致；禁止硬编码色值回流与未定义变量。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>数据台账</summary>
-                        <p>四阶池清单与分片哈希、以及每个数据文件的领域归属都要对账。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>能力索引</summary>
-                        <p>每个前端模块恰好归属一个能力，避免同一能力再造一套。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>交互与可达性</summary>
-                        <p>菜单命名、裸勾选框、弹窗点外关闭、下拉越界、链接嵌套、假按钮等。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>运行稳健性</summary>
-                        <p>超时降级、打乱懒加载、本地存储直写、旧浏览器正则、降级图与首页顺序。</p>
-                    </details>
                     <p class="arch-note">共 21 项，登记表与代码标记双向校验。</p>
+                    <ol class="arch-guard-list">
+                        <li>
+                            <b>守卫登记表</b>
+                            <span>登记表与 <code>@guard-registry</code> 标记双向一致。</span>
+                            <code>tests/guards-registry.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>外部资源超时降级</b>
+                            <span>外部资源超时后必须降级，不能无限等待。</span>
+                            <code>tests/load-guard.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>打乱实现按需加载</b>
+                            <span>注册 provider 时不得顺带加载实现体。</span>
+                            <code>tests/wca-lazy-providers.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>设计令牌与样式</b>
+                            <span>令牌与文档双向一致；禁止硬编码令牌回流与未定义变量；页面必须引入令牌；候选缓存单次出现、命中即升级。</span>
+                            <code>tests/tokens-drift.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>页面标题与登记</b>
+                            <span>页面标题唯一，并与页面登记表双向一致。</span>
+                            <code>tests/pages-metadata.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>引用完整性</b>
+                            <span>HTML 本地引用必须存在；模块从入口可达或写入白名单并说明原因。</span>
+                            <code>tests/module-references.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>架构目录树</b>
+                            <span>架构文档目录树与实际文件双向一致（暂缓项除外）。</span>
+                            <code>tests/architecture-tree.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>数据台账对账</b>
+                            <span>四阶池清单、分片与哈希双向一致；LSLL 家族与一步文件集合双向一致。</span>
+                            <code>tests/data-ledger-drift.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>菜单命名</b>
+                            <span>菜单名不含「魔方」（五魔方豁免不得过期）；菜单名与分组不写乘号。</span>
+                            <code>tests/menu-label-guard.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>裸勾选框</b>
+                            <span>布尔开关不得用裸 checkbox；求解器多选网格按文件豁免。</span>
+                            <code>tests/raw-checkbox-guard.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>弹窗点外关闭</b>
+                            <span>每个遮罩弹窗都必须绑定外部点击关闭。</span>
+                            <code>tests/modal-dismiss-guard.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>下拉越界</b>
+                            <span>项目下拉的越界钳制、绝对定位与最大宽度兜底、缩放后重新钳制。</span>
+                            <code>tests/dropdown-viewport-guard.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>本地存储直写</b>
+                            <span>除 <code>safeLS</code> 外，源码不得直接 <code>localStorage.setItem</code>。</span>
+                            <code>tests/storage-write-guard.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>旧浏览器正则</b>
+                            <span>浏览器执行代码禁用正则后行断言，避免旧 WebKit 整页解析失败。</span>
+                            <code>tests/browser-regexp-guard.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>嵌套链接</b>
+                            <span>页面不得出现 <code>&lt;a&gt;</code> 嵌套 <code>&lt;a&gt;</code>。</span>
+                            <code>tests/nested-links-guard.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>假按钮</b>
+                            <span>静态元素挂 <code>onclick</code> 时必须同时有角色、键盘焦点与 <code>keydown</code>。</span>
+                            <code>tests/fake-button-guard.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>降级图</b>
+                            <span>2–7 阶降级图必须反映公式；其它项目或解析失败时有公式就不生成静态图。</span>
+                            <code>tests/puzzle-image-fallback-guard.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>首页板块顺序</b>
+                            <span>首页「架构与依赖」始终最后，板块序号连续一致。</span>
+                            <code>tests/home-order-guard.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>架构快照同步</b>
+                            <span>架构快照与当前源码的 import 关系和模块清单一致。</span>
+                            <code>tests/arch-map-drift.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>数据资产台账</b>
+                            <span>数据文件唯一领域覆盖；大小与哈希对账；大文件有生成器与清单；防止重复产物。</span>
+                            <code>tests/data-asset-guard.test.mjs</code>
+                        </li>
+                        <li>
+                            <b>能力索引</b>
+                            <span>每个前端模块恰好归属一个能力或进豁免表；数据领域有代码归属；同名导出只允许存量豁免。</span>
+                            <code>tests/capability-index-guard.test.mjs</code>
+                        </li>
+                    </ol>
                 </div>
             </div>
         </section>

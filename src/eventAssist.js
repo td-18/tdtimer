@@ -31,7 +31,7 @@ export function initEventAssist(root = document) {
         genName: root.getElementById("eaGenName"),
         genEvent: root.getElementById("eaGenEvent"),
         genGroups: root.getElementById("eaGenGroups"),
-        genAttempts: root.getElementById("eaGenAttempts"),
+        genFormat: root.getElementById("eaGenFormat"),
         genExtras: root.getElementById("eaGenExtras"),
         genBtn: root.getElementById("eaGenBtn"),
         genOut: root.getElementById("eaGenOut"),
@@ -90,7 +90,10 @@ export function initEventAssist(root = document) {
             els.status.textContent = packNotes.length
                 ? `${summary.summary}\n包级：${packNotes.join("；")}`
                 : summary.summary;
-            els.status.dataset.tone = report.ok ? (report.warned ? "warn" : "ok") : "bad";
+            const hasPackWarnings = (report.packWarnings || []).length > 0;
+            els.status.dataset.tone = report.ok
+                ? (report.warned || hasPackWarnings ? "warn" : "ok")
+                : "bad";
         }
         if (els.nav) {
             const extra = row.extra ? " · 加赛" : "";
@@ -182,7 +185,7 @@ export function initEventAssist(root = document) {
                 competitionName: els.genName?.value,
                 eventId: els.genEvent?.value,
                 groupCount: els.genGroups?.value,
-                attemptCount: els.genAttempts?.value,
+                format: els.genFormat?.value,
                 extraCount: els.genExtras?.value,
             });
             lastGeneratedJson = interchangeToPrettyJson(pack.interchange);

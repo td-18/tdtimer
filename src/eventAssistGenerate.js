@@ -23,8 +23,14 @@ export const NEAR_OFFICIAL_EVENT_IDS = Object.freeze([
     "sq1",
 ]);
 
-/** 与 WCIF 常见赛制对齐的每组次数：Bo1 / Bo2 / Bo3 / Ao5。 */
-export const NEAR_OFFICIAL_ATTEMPT_COUNTS = Object.freeze([1, 2, 3, 5]);
+/** WCIF 赛制 → 每组打乱条数。 */
+export const NEAR_OFFICIAL_FORMATS = Object.freeze({
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    m: 3,
+    a: 5,
+});
 
 const FMC_WRAPPER = "R' U' F";
 
@@ -53,6 +59,7 @@ function formatGeneratedScramble(eventId, scramble) {
  *   eventId: string,
  *   roundNumber?: number,
  *   groupCount?: number,
+ *   format?: string,
  *   attemptCount?: number,
  *   extraCount?: number,
  *   timeoutMs?: number,
@@ -68,7 +75,8 @@ export async function generateNearOfficialPack(options) {
     if (!event) throw new Error(`未知项目: ${options.eventId}`);
 
     const groupCount = clampInt(options.groupCount, 1, 16, 1);
-    const attemptCount = normalizeAttemptCount(options.attemptCount);
+    const format = normalizeRoundFormat(options.format, options.attemptCount);
+    const attemptCount = NEAR_OFFICIAL_FORMATS[format];
     const extraCount = clampInt(options.extraCount, 0, 5, 2);
     const roundNumber = clampInt(options.roundNumber, 1, 9, 1);
     const timeoutMs = options.timeoutMs ?? 60000;
@@ -100,7 +108,7 @@ export async function generateNearOfficialPack(options) {
         roundNumber,
         scrambleSets,
         extraScrambles,
-        format: formatForAttemptCount(attemptCount),
+        format,
     });
 
     return {
@@ -111,23 +119,21 @@ export async function generateNearOfficialPack(options) {
             groupCount,
             attemptCount,
             extraCount,
-            format: formatForAttemptCount(attemptCount),
+            format,
             sources: "worker/local-no-444-pool",
         },
     };
 }
 
-function normalizeAttemptCount(value) {
-    const number = Number(value);
-    if (NEAR_OFFICIAL_ATTEMPT_COUNTS.includes(number)) return number;
-    return 5;
-}
-
-function formatForAttemptCount(attemptCount) {
-    if (attemptCount === 5) return "a";
-    if (attemptCount === 3) return "3";
-    if (attemptCount === 2) return "2";
-    return "1";
+export function normalizeRoundFormat(format, attemptCount) {
+    const key = String(format || "").trim();
+    if (Object.prototype.hasOwnProperty.call(NEAR_OFFICIAL_FORMATS, key)) return key;
+    const attempts = Number(attemptCount);
+    if (attempts === 1) return "1";
+    if (attempts === 2) return "2";
+    if (attempts === 3) return "m";
+    if (attempts === 5) return "a";
+    return "a";
 }
 
 export function interchangeToPrettyJson(interchange) {

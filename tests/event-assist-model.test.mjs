@@ -103,7 +103,11 @@ test("空轮次警告进入校验报告", () => {
     assert.ok(parsed.pack.warnings.some((item) => item.code === "EMPTY_ROUND"));
     const report = validateInterchangePack(parsed.pack);
     assert.equal(report.packWarnings.length >= 1, true);
-    assert.match(summarizeValidation(report).summary, /包级警告/);
+    const summary = summarizeValidation(report);
+    assert.match(summary.summary, /包级警告/);
+    assert.match(summary.summary, /行警告 0/);
+    assert.equal(report.warned, 0);
+    assert.equal(report.packWarnings.length >= 1, true);
 });
 
 test("近官方 format 与 FMC 包装", () => {
@@ -114,6 +118,13 @@ test("近官方 format 与 FMC 包装", () => {
         format: "a",
     });
     assert.equal(built.wcif.events[0].rounds[0].format, "a");
+    const mo3 = buildNearOfficialInterchange({
+        competitionName: "练习赛",
+        eventId: "666",
+        scrambleSets: [["Rw U", "Rw U'", "Rw U2"]],
+        format: "m",
+    });
+    assert.equal(mo3.wcif.events[0].rounds[0].format, "m");
     assert.throws(() => buildNearOfficialInterchange({
         eventId: "444",
         scrambleSets: [["Rw U"]],

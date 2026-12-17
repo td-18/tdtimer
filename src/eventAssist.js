@@ -41,6 +41,12 @@ export function initEventAssist(root = document) {
     /** @type {{ pack: object, report: object, index: number } | null} */
     let session = null;
     let lastPackageJson = "";
+    let stageEpoch = 0;
+
+    function bumpStage() {
+        stageEpoch += 1;
+        return stageEpoch;
+    }
 
     function setHint(text) {
         if (els.hint) els.hint.textContent = text || "";
@@ -89,10 +95,20 @@ export function initEventAssist(root = document) {
         return { text: `${kind} · 记号正常`, tone: "ok" };
     }
 
+    function formatRoundLabel(roundId) {
+        const text = String(roundId || "").trim();
+        if (!text) return "";
+        const match = /(?:^|-)r(\d+)$/i.exec(text);
+        if (match) return `第 ${match[1]} 轮`;
+        return text;
+    }
+
     function formatNavLabel(row, index, total) {
         const eventLabel = eventNames.get(row.eventId) || row.eventId;
+        const round = formatRoundLabel(row.roundId);
+        const roundPart = round ? ` · ${round}` : "";
         const extra = row.extra ? " · 加赛" : "";
-        return `${index + 1} / ${total} · ${eventLabel} · 第 ${row.setIndex} 组 · 第 ${row.attemptIndex} 次${extra}`;
+        return `${index + 1} / ${total} · ${eventLabel}${roundPart} · 第 ${row.setIndex} 组 · 第 ${row.attemptIndex} 次${extra}`;
     }
 
     function renderCurrent() {
@@ -102,6 +118,7 @@ export function initEventAssist(root = document) {
         const result = report.results[index];
         const summary = summarizeValidation(report);
         const status = humanStatus(report);
+        const hasPackWarnings = (report.packWarnings || []).length > 0;
 
         if (els.status) {
             els.status.textContent = status.text;
@@ -152,7 +169,7 @@ export function initEventAssist(root = document) {
                 p.textContent = warning.message || warning.code;
                 els.check.appendChild(p);
             }
-            if (result.ok && result.warnings.length === 0) {
+            if (result.ok && result.warnings.length === 0 && !hasPackWarnings) {
                 const p = document.createElement("p");
                 p.className = "ea-msg";
                 p.textContent = "记法校验通过。大阶与五魔不做状态模型还原；深度状态证明未启用。";
@@ -160,7 +177,7 @@ export function initEventAssist(root = document) {
             }
         }
         if (els.details) {
-            els.details.open = !result.ok || result.warnings.length > 0;
+            els.details.open = !result.ok || result.warnings.length > 0 || hasPackWarnings;
         }
         if (els.prev) els.prev.disabled = index <= 0;
         if (els.next) els.next.disabled = index >= pack.rows.length - 1;
@@ -176,6 +193,7 @@ export function initEventAssist(root = document) {
     }
 
     function loadPackFromText(text) {
+        bumpStage();
         const parsed = parseInterchangeJson(text);
         if (!parsed.ok) {
             resetView(parsed.error);
@@ -200,6 +218,7 @@ export function initEventAssist(root = document) {
     });
 
     els.clearBtn?.addEventListener("click", () => {
+        bumpStage();
         if (els.textarea) els.textarea.value = "";
         if (els.file) els.file.value = "";
         resetView("已清空");
@@ -220,6 +239,7 @@ export function initEventAssist(root = document) {
 
     els.genBtn?.addEventListener("click", async () => {
         if (!els.genBtn) return;
+        const myEpoch = bumpStage();
         els.genBtn.disabled = true;
         setHint("生成中…");
         try {
@@ -230,19 +250,18 @@ export function initEventAssist(root = document) {
                 format: els.genFormat?.value,
                 extraCount: els.genExtras?.value,
             });
+            if (myEpoch !== stageEpoch) return;
             const json = interchangeToPrettyJson(pack.interchange);
             const parsed = parseInterchangeJson(pack.interchange);
             if (!parsed.ok) {
-                resetView(parsed.error);
                 setHint(parsed.error);
                 return;
             }
             adoptPack(parsed.pack, json);
             setHint(pack.disclaimer || NEAR_OFFICIAL_DISCLAIMER);
         } catch (error) {
+            if (myEpoch !== stageEpoch) return;
             const message = error.message || String(error);
-            resetView(message);
-            if (els.status) els.status.dataset.tone = "bad";
             setHint(message);
         } finally {
             els.genBtn.disabled = false;

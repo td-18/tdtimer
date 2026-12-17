@@ -41,6 +41,21 @@
       "doNotRebuild": "不要把比赛逻辑并回 timer.js，也不要在计时页加比赛模式分支。"
     },
     {
+      "id": "event-assist",
+      "title": "赛事辅助",
+      "summary": "TNoodle Interchange JSON 导入、大字打乱核对、记法校验，以及非官方近官方打乱包生成；不改计时主路径打乱。",
+      "modules": [
+        "src/eventAssist-entry.js",
+        "src/eventAssist.js",
+        "src/eventAssistModel.js",
+        "src/eventAssistGenerate.js"
+      ],
+      "dataDomains": [],
+      "singleSource": "Interchange 解析 / 版本判定 / 结构校验只在 src/eventAssistModel.js；近官方导出组装也在该文件；生成调度在 eventAssistGenerate.js，只读调用 scramble/wca。",
+      "reuseWhen": "改导入格式、官方版本常量或校验文案时先改 eventAssistModel.js；UI 只消费解析与校验结果。",
+      "doNotRebuild": "不要另写第二套记法校验；不要把近官方生成接到 scramble.js 计时主路径；不要声称本页为 WCA 官方 scramble program。"
+    },
+    {
       "id": "scramble-engine",
       "title": "打乱引擎",
       "summary": "WCA 各项目本地随机状态打乱、worker 协议、按需 provider 与 cubing.js 降级；四阶额外有离线池。",

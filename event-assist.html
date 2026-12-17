@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>TDtimer · 赛事辅助</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="modulepreload" href="src/scramble/wca/worker.js" fetchpriority="low">
+</head>
+<body>
+<header class="app-header">
+    <a class="module-exit" href="index.html" aria-label="退出赛事辅助并返回首页">← 退出</a>
+    <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · 赛事辅助</span></span>
+</header>
+
+<main class="page ea-page">
+    <section class="ea-hero" aria-labelledby="eaTitle">
+        <p class="ea-eyebrow">赛事辅助 · 打乱核对</p>
+        <h1 id="eaTitle">导入核对与近官方生成</h1>
+        <p class="ea-lead">正式 WCA 比赛必须使用官网当前 TNoodle JAR。本页只做 Interchange JSON 大字核对 / 校验，以及<strong>非官方</strong>近官方打乱源。</p>
+        <p class="ea-banner" role="note">非 WCA 官方 scramble program</p>
+    </section>
+
+    <div class="ea-tabs" role="tablist" aria-label="赛事辅助功能">
+        <button type="button" class="ea-tab is-active" id="eaTabImport" role="tab" aria-selected="true">导入核对</button>
+        <button type="button" class="ea-tab" id="eaTabGenerate" role="tab" aria-selected="false">近官方生成</button>
+    </div>
+
+    <section id="eaPanelImport" class="ea-panel" role="tabpanel" aria-labelledby="eaTabImport">
+        <div class="ea-import-bar">
+            <label class="ea-file">
+                <span>选择 .json</span>
+                <input id="eaFile" type="file" accept="application/json,.json,text/plain">
+            </label>
+            <button type="button" id="eaParseBtn" class="ea-primary">解析并校验</button>
+            <button type="button" id="eaClearBtn" class="ea-ghost">清空</button>
+        </div>
+        <label class="ea-label" for="eaJson">或粘贴 TNoodle Interchange JSON</label>
+        <textarea id="eaJson" class="ea-json" rows="8" spellcheck="false" placeholder='{"version":"TNoodle-WCA-1.2.3","wcif":{...}}'></textarea>
+
+        <div id="eaMeta" class="ea-meta" aria-live="polite"></div>
+        <div id="eaStatus" class="ea-status" aria-live="polite"></div>
+
+        <div class="ea-stage">
+            <div class="ea-stage-nav">
+                <button type="button" id="eaPrev" class="ea-ghost" disabled>上一条</button>
+                <span id="eaNav" class="ea-nav-label"></span>
+                <button type="button" id="eaNext" class="ea-ghost" disabled>下一条</button>
+            </div>
+            <div id="eaScramble" class="ea-scramble" aria-live="polite">导入 JSON 后在此大字显示打乱</div>
+            <div id="eaCheck" class="ea-check" aria-live="polite"></div>
+        </div>
+    </section>
+
+    <section id="eaPanelGenerate" class="ea-panel" role="tabpanel" aria-labelledby="eaTabGenerate" hidden>
+        <p id="eaGenHint" class="ea-hint"></p>
+        <div class="ea-form">
+            <label class="ea-field">比赛名
+                <input id="eaGenName" type="text" value="TDtimer 近官方练习" autocomplete="off">
+            </label>
+            <label class="ea-field">项目
+                <select id="eaGenEvent"></select>
+            </label>
+            <label class="ea-field">组数
+                <input id="eaGenGroups" type="number" min="1" max="16" value="1">
+            </label>
+            <label class="ea-field">每组次数
+                <input id="eaGenAttempts" type="number" min="1" max="7" value="5">
+            </label>
+            <label class="ea-field">每组加赛
+                <input id="eaGenExtras" type="number" min="0" max="7" value="2">
+            </label>
+        </div>
+        <div class="ea-import-bar">
+            <button type="button" id="eaGenBtn" class="ea-primary">生成近官方 JSON</button>
+            <button type="button" id="eaGenUseBtn" class="ea-secondary" disabled>送去核对</button>
+            <button type="button" id="eaGenCopyBtn" class="ea-ghost" disabled>复制 JSON</button>
+        </div>
+        <label class="ea-label" for="eaGenOut">生成结果（可再导入核对）</label>
+        <textarea id="eaGenOut" class="ea-json" rows="12" spellcheck="false" readonly></textarea>
+    </section>
+</main>
+
+<script type="module" src="src/eventAssist-entry.js"></script>
+</body>
+</html>

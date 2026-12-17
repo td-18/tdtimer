@@ -234,7 +234,7 @@ export function assembleExperimentHtmBound(tables, {
         ));
     }
     if (nativeH48Query) {
-        const name = nativeH48Variant === 2 ? "native-h48-opt2" : "native-h48-opt1";
+        const name = `native-h48-opt${nativeH48Variant}`;
         layers.push(nativeH48BoundLayer(nativeH48Query, name));
     }
     if (layers.length === 1) {
@@ -482,7 +482,7 @@ export async function runOptimalSearch(request, signal, postProgress) {
     let nativeH48Error = null;
     let nativeH48Variant = null;
     const requestedNative = Number(request.nativeH48Opt);
-    if (requestedNative === 1 || requestedNative === 2) {
+    if (Number.isInteger(requestedNative) && requestedNative >= 1 && requestedNative <= 5) {
         nativeH48Variant = requestedNative;
         postProgress?.({ phase: "native-h48", variant: nativeH48Variant });
         try {

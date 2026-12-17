@@ -18,6 +18,7 @@ import { HOLD_MS, OBSERVE_MS, OBSERVE_DNF_MS } from "./stats.js";
 import {
     confirmLeaveWhen,
     installLeaveShell,
+    registerLeaveClockShift,
     registerLeaveGuard,
 } from "./leaveGuard.js";
 
@@ -682,6 +683,10 @@ export function initCompetition() {
     }
 
     registerLeaveGuard(() => isCompetitionRoundActive(state.phase));
+    registerLeaveClockShift((pausedMs) => {
+        if (state.phase === "inspect") state.obsAt += pausedMs;
+        if (state.phase === "running") state.runningAt += pausedMs;
+    });
     installLeaveShell({ message: EXIT_CONFIRM_MESSAGE });
 
     dom.modeButtons.forEach((button) => {

@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-17",
     "srcCount": 132,
-    "srcLoc": 27472,
+    "srcLoc": 27536,
     "testCount": 86,
     "guardCount": 21,
     "lockDeps": 138
@@ -1659,7 +1659,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition.js",
-      "size": 27755,
+      "size": 27968,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -1706,7 +1706,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 39037,
+      "size": 39185,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
@@ -1868,9 +1868,9 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/leaveGuard.js",
-      "size": 2171,
+      "size": 3666,
       "out": [],
-      "inDegree": 6
+      "inDegree": 7
     },
     {
       "file": "src/loadGuard.js",
@@ -2680,11 +2680,12 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer.js",
-      "size": 9424,
+      "size": 9714,
       "out": [
         "src/state.js",
         "src/records.js",
-        "src/stats.js"
+        "src/stats.js",
+        "src/leaveGuard.js"
       ],
       "inDegree": 2
     },
@@ -2777,12 +2778,12 @@ export const ARCH_MAP_DATA = {
       9
     ],
     [
-      "src/scramble/wca/puzzles/lib/perm.js",
+      "src/leaveGuard.js",
       7
     ],
     [
-      "src/leaveGuard.js",
-      6
+      "src/scramble/wca/puzzles/lib/perm.js",
+      7
     ],
     [
       "src/algInverse.js",

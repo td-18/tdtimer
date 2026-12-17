@@ -2,6 +2,7 @@
 import { isFormControl, state } from "./state.js";
 import { addRecord, recordsKey } from "./records.js";
 import { effectiveTimeMs, HOLD_MS, OBSERVE_MS, OBSERVE_DNF_MS } from "./stats.js";
+import { registerLeaveClockShift } from "./leaveGuard.js";
 
 export function initTimer(options = {}) {
     const onStart = typeof options.onStart === "function" ? options.onStart : null;
@@ -267,6 +268,12 @@ export function initTimer(options = {}) {
         if (pressing !== "Space") return;
         e.preventDefault();
         up("Space");
+    });
+
+    registerLeaveClockShift((pausedMs) => {
+        if (obsTimer || tState === "observe") obsAt += pausedMs;
+        if (tState === "running") startAt += pausedMs;
+        if (tState === "readyCount") pressAt += pausedMs;
     });
 
     return {

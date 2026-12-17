@@ -15,7 +15,7 @@ import { settleWithin } from "./loadGuard.js";
 import { trainingSnapshot, saveWithRetry } from "./storage.js";
 import { safeRandom, shuffle } from "./state.js";
 import { HOLD_MS, effectiveTimeMs, PENALTY_DNF, PENALTY_PLUS2 } from "./stats.js";
-import { confirmLeaveWhen, registerLeaveGuard } from "./leaveGuard.js";
+import { confirmLeaveWhen, registerLeaveClockShift, registerLeaveGuard } from "./leaveGuard.js";
 
 // 54 贴纸（u r f d l b）中属于 U / D / E 层的位置。
 // 侧面上排属于 U 层，下排属于 D 层，中排是 E 层。
@@ -890,6 +890,9 @@ export async function initDualZbllTrainingUI() {
     };
 
     registerLeaveGuard(isDualSessionActive);
+    registerLeaveClockShift((pausedMs) => {
+        if (phase === "running" && running) running.start += pausedMs;
+    });
 
     classButtons.forEach((button) => {
         const on = state.scope.includes(button.dataset.dualCls);

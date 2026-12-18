@@ -57,6 +57,24 @@
                         <tr><td>ao50</td><td id="ao50">-</td><td id="bestAo50">-</td></tr>
                         <tr><td>ao100</td><td id="ao100">-</td><td id="bestAo100">-</td></tr>
                     </table>
+                    <div class="stat-extras">
+                        <div id="statSummary" class="stat-summary">共 0 次</div>
+                        <div class="stat-window">
+                            <span class="stat-window-label">近窗</span>
+                            <div class="stat-window-btns" role="group" aria-label="近窗长度">
+                                <button type="button" data-stat-window="12" class="active">12</button>
+                                <button type="button" data-stat-window="50">50</button>
+                                <button type="button" data-stat-window="100">100</button>
+                            </div>
+                            <span id="statWindowMean" class="stat-window-value">-</span>
+                        </div>
+                        <div id="statDispersion" class="stat-dispersion">σ - · 最佳 - · 最差 -</div>
+                        <svg id="statSparkline" class="stat-sparkline" role="img" aria-label="有效成绩趋势"></svg>
+                        <div class="stat-daily-title">近 100 把分布</div>
+                        <svg id="statHistogram" class="stat-histogram" role="img" aria-label="近一百把有效成绩分布"></svg>
+                        <div class="stat-daily-title">近几日</div>
+                        <div id="statDaily" class="stat-daily">暂无按日数据</div>
+                    </div>
                 </div>
 
                 <div id="historyPanel">
@@ -151,6 +169,16 @@
                 <button type="button" class="bool-switch" id="observeCheckbox" role="switch"
                     aria-checked="false" aria-labelledby="observeLabel">
                 </button>
+            </div>
+            <div class="setting-item setting-item-stack">
+                <span>成绩备份</span>
+                <p class="setting-hint">导出计时、训练、模拟比赛与双面 ZBLL；导入会覆盖本机同类数据。</p>
+                <div class="setting-actions">
+                    <button type="button" id="exportBackupBtn" class="setting-action-btn">导出备份</button>
+                    <button type="button" id="importBackupBtn" class="setting-action-btn">导入备份</button>
+                </div>
+                <input type="file" id="importBackupFile" accept="application/json,.json" hidden>
+                <p id="backupStatus" class="setting-status" hidden></p>
             </div>
         </div>
     </div>

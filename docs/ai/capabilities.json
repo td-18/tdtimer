@@ -17,13 +17,14 @@
         "src/records.js",
         "src/stats.js",
         "src/storage.js",
+        "src/backup.js",
         "src/state.js",
         "src/ui.js"
       ],
       "dataDomains": [],
-      "singleSource": "时间规则（+2 / DNF / mo3 / aoN / 长按与观察阈值）只在 src/stats.js；localStorage 只经 src/storage.js 的 safeLS；随机数与洗牌在 src/state.js。",
-      "reuseWhen": "新增计时模式、判罚或成绩视图时，复用 timer.js 状态机与 records.js；统计只调 stats.js。",
-      "doNotRebuild": "不要再写第二套 +2 / DNF 判定、平均算法或 localStorage 封装；不要复制 state.js 的随机数。"
+      "singleSource": "时间规则（+2 / DNF / mo3 / aoN / 长按与观察阈值）只在 src/stats.js；localStorage 只经 src/storage.js 的 safeLS；成绩备份格式在 src/backup.js，读写经 storage.js；随机数与洗牌在 src/state.js。",
+      "reuseWhen": "新增计时模式、判罚或成绩视图时，复用 timer.js 状态机与 records.js；统计只调 stats.js；导入导出走 backup.js。",
+      "doNotRebuild": "不要再写第二套 +2 / DNF 判定、平均算法、localStorage 封装或另一套备份格式；不要复制 state.js 的随机数。"
     },
     {
       "id": "competition",

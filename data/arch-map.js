@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-18",
-    "srcCount": 135,
-    "srcLoc": 29782,
-    "testCount": 86,
+    "srcCount": 136,
+    "srcLoc": 30793,
+    "testCount": 89,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 135 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 136 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -138,8 +138,17 @@ export const ARCH_MAP_DATA = {
             }
           },
           {
+            "label": "backup.js",
+            "note": "成绩备份 JSON 格式、校验与导入导出",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/backup.js"
+            }
+          },
+          {
             "label": "stats.js",
-            "note": "WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩与阈值",
+            "note": "WCA 时间规则：+2 / DNF、mo3 / aoN、近窗与按日汇总",
             "kind": "timer",
             "children": null,
             "meta": {
@@ -148,7 +157,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "storage.js",
-            "note": "IndexedDB 事务、旧数组迁移与保存重试",
+            "note": "IndexedDB 事务、旧数组迁移、保存重试与备份读写",
             "kind": "timer",
             "children": null,
             "meta": {
@@ -1659,6 +1668,14 @@ export const ARCH_MAP_DATA = {
       "inDegree": 0
     },
     {
+      "file": "src/backup.js",
+      "size": 5946,
+      "out": [
+        "src/storage.js"
+      ],
+      "inDegree": 1
+    },
+    {
       "file": "src/bld-entry.js",
       "size": 25342,
       "out": [
@@ -1989,7 +2006,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/records.js",
-      "size": 11812,
+      "size": 15236,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -2729,19 +2746,19 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/stats.js",
-      "size": 3818,
+      "size": 18331,
       "out": [],
       "inDegree": 5
     },
     {
       "file": "src/storage.js",
-      "size": 9321,
+      "size": 17628,
       "out": [],
-      "inDegree": 4
+      "inDegree": 6
     },
     {
       "file": "src/timer-entry.js",
-      "size": 3026,
+      "size": 7620,
       "out": [
         "src/state.js",
         "src/ui.js",
@@ -2749,6 +2766,8 @@ export const ARCH_MAP_DATA = {
         "src/records.js",
         "src/scramble.js",
         "src/flatCubeView.js",
+        "src/backup.js",
+        "src/storage.js",
         "src/hardware/ui.js"
       ],
       "inDegree": 0
@@ -2862,6 +2881,10 @@ export const ARCH_MAP_DATA = {
       6
     ],
     [
+      "src/storage.js",
+      6
+    ],
+    [
       "src/flatCubeView.js",
       5
     ],
@@ -2871,10 +2894,6 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/solver/moveset.js",
-      5
-    ],
-    [
-      "src/stats.js",
       5
     ]
   ]

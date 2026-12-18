@@ -31,6 +31,15 @@
             <div id="competitionEventList" class="competition-event-list" role="menu"></div>
         </div>
 
+        <div id="competitionMbfSetup" class="competition-mbf-setup" hidden>
+            <label class="competition-field" for="competitionCubeCount">
+                <span class="competition-field-label">魔方数量（2–66）</span>
+                <input id="competitionCubeCount" type="number" min="2" max="66" step="1" value="2"
+                    inputmode="numeric" autocomplete="off">
+            </label>
+            <p id="competitionMbfLimitHint" class="competition-hint">时限 20 分钟（每颗 10 分钟，上限 60 分钟）。</p>
+        </div>
+
         <div class="competition-mode-grid" role="radiogroup" aria-label="选择计时方式">
             <button type="button" class="competition-mode-card" data-competition-mode="offline"
                 role="radio" aria-checked="false">
@@ -71,6 +80,11 @@
 
         <div id="competitionPlay" class="competition-play">
             <div class="competition-scramble-wrap">
+                <div id="competitionScrambleNav" class="competition-scramble-nav" hidden>
+                    <button type="button" id="btnMbfPrevScramble" class="competition-secondary">上一颗</button>
+                    <span id="competitionScrambleIndex" class="competition-scramble-index">第 1 / 2 颗</span>
+                    <button type="button" id="btnMbfNextScramble" class="competition-secondary">下一颗</button>
+                </div>
                 <div id="competitionScrambleText" class="scramble competition-scramble">正在生成…</div>
                 <button type="button" id="btnCheckScramble" class="competition-text-link"
                     aria-expanded="false">核对打乱</button>
@@ -99,6 +113,11 @@
                     <span>步数（HTM）</span>
                     <input id="competitionMovesInput" type="text" inputmode="numeric" autocomplete="off"
                         spellcheck="false" placeholder="例如 28">
+                </label>
+                <label id="competitionSolvedField" class="competition-field" for="competitionSolvedInput" hidden>
+                    <span>复原成功数</span>
+                    <input id="competitionSolvedInput" type="text" inputmode="numeric" autocomplete="off"
+                        spellcheck="false" placeholder="例如 2">
                 </label>
                 <label class="competition-field" for="competitionPenaltySelect">
                     <span>额外判罚（不含观察）</span>

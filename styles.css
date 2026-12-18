@@ -271,6 +271,19 @@ body:has(.modal-card-overlay.show) { overflow: hidden; }
 .competition-hero h1 { margin-top: 4px; color: var(--color-ink); font-size: 28px; letter-spacing: 0.5px; }
 .competition-hero p { margin-top: 8px; color: var(--color-muted); font-size: 14px; line-height: 1.7; }
 .competition-event-picker { margin-top: 18px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.competition-mbf-setup {
+    margin-top: 14px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px;
+}
+.competition-mbf-setup .competition-field { min-width: 140px; }
+.competition-mbf-setup input[type="number"] {
+    width: 96px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 8px;
+    background: var(--color-surface); color: var(--color-ink); font: inherit; font-size: 14px;
+}
+.competition-scramble-nav {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 10px;
+}
+.competition-scramble-index { color: var(--color-muted); font-size: 13px; font-weight: 700; }
 .competition-field-label { color: var(--color-muted); font-size: 13px; font-weight: 700; }
 .competition-event-btn {
     padding: 6px 24px; border: 2px solid var(--color-border); background: var(--color-surface);

@@ -4,9 +4,12 @@ import { loadLegacyScrambleModule } from "./scramble/wca/legacy.js";
 import { getScrambleService } from "./scramble/wca/index.js";
 import { getEvent } from "./scramble/wca/events.js";
 import {
+    clampCompetitionMbfCubes,
     competitionAttemptCount,
     competitionFormatFor,
+    competitionUnitFor,
     getCompetitionPuzzle,
+    UNIT_MBF,
 } from "./competitionModel.js";
 
 function resolveEvent(puzzleOrEventId) {
@@ -19,6 +22,13 @@ function resolveEvent(puzzleOrEventId) {
         throw new Error(`模拟比赛不支持项目: ${eventId}`);
     }
     return { puzzle, eventId, event };
+}
+
+function resolveScrambleCount(puzzle, options = {}) {
+    if (competitionUnitFor(puzzle) === UNIT_MBF) {
+        return clampCompetitionMbfCubes(options.cubeCount);
+    }
+    return competitionAttemptCount(competitionFormatFor(puzzle));
 }
 
 export function preloadCompetitionScrambler(puzzleOrEventId = "333") {
@@ -52,15 +62,19 @@ async function generateWithCubing(eventId, count, onProgress) {
     return scrambles;
 }
 
-export async function generateCompetitionScrambles(puzzleOrEventId = "333", onProgress) {
-    // 兼容旧调用：generateCompetitionScrambles(onProgress)
+export async function generateCompetitionScrambles(puzzleOrEventId = "333", onProgress, options = {}) {
+    // 兼容：generateCompetitionScrambles(onProgress)
+    // 或 generateCompetitionScrambles(puzzle, { cubeCount, onProgress })
     if (typeof puzzleOrEventId === "function") {
         onProgress = puzzleOrEventId;
         puzzleOrEventId = "333";
+    } else if (onProgress && typeof onProgress === "object") {
+        options = onProgress;
+        onProgress = options.onProgress;
     }
 
     const { eventId, event, puzzle } = resolveEvent(puzzleOrEventId);
-    const count = competitionAttemptCount(competitionFormatFor(puzzle));
+    const count = resolveScrambleCount(puzzle, options);
     const generateOptions = {
         timeoutMs: 30000,
         count,

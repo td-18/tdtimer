@@ -147,14 +147,24 @@ export async function prepareBackupImport() {
     return snapshot;
 }
 
-export function finishBackupImport({ restoreSnapshot = null } = {}) {
+// restoreSnapshot 有值：失败回滚；缺省：导入成功，丢掉写入期间产生的 pending 并解锁。
+export function finishBackupImport({ restoreSnapshot } = {}) {
     writeGeneration += 1;
-    if (restoreSnapshot) {
+    if (restoreSnapshot !== undefined) {
+        const duringWrite = snapshotPendingQueues();
         pending.clear();
-        for (const [key, rows] of restoreSnapshot) {
+        for (const [key, rows] of restoreSnapshot || []) {
             if (!Array.isArray(rows) || !rows.length) continue;
             pending.set(key, rows.map((row) => ({ ...row })));
         }
+        // 写入过程中新产生的成绩叠在快照之上，避免失败回滚时丢掉。
+        for (const [key, rows] of duringWrite) {
+            if (!rows.length) continue;
+            const queue = pending.get(key) || [];
+            pending.set(key, rows.map((row) => ({ ...row })).concat(queue));
+        }
+    } else {
+        pending.clear();
     }
     importLocked = false;
     updateRetry();

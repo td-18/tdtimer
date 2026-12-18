@@ -177,6 +177,8 @@ importBackupFile?.addEventListener("change", async () => {
         const doc = parseBackupDocument(text);
         pendingSnapshot = await prepareBackupImport();
         await writeBackupPayload({ records: doc.records, arrays: doc.arrays });
+        // 成功也要解锁并清掉写入期间的 pending，否则 beforeunload 可能取消刷新并卡死导入锁。
+        finishBackupImport();
         const summary = summarizeBackup(doc);
         setBackupStatus(
             `导入成功：${summary.recordCount} 条成绩 · ${summary.competitionRounds} 轮比赛。页面即将刷新…`,

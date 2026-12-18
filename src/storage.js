@@ -306,24 +306,34 @@ function snapshotManagedLocalRaw() {
     const raw = new Map();
     for (const key of listLocalManagedKeys()) {
         try {
+            // getItem 读失败不登记，避免回滚时被当成「应删除」。
             raw.set(key, localStorage.getItem(key));
-        } catch {
-            raw.set(key, null);
-        }
+        } catch { /* 跳过该键 */ }
     }
     return raw;
 }
 
-function restoreManagedLocalRaw(raw) {
-    for (const key of listLocalManagedKeys()) {
-        if (!raw.has(key)) safeLS.remove(key);
-    }
+function writeManagedLocalRaw(raw) {
+    let failed = false;
     for (const [key, value] of raw) {
         try {
             if (value === null) localStorage.removeItem(key);
             else localStorage.setItem(key, value);
-        } catch { /* 尽力回滚 */ }
+        } catch {
+            failed = true;
+        }
     }
+    return !failed;
+}
+
+function restoreManagedLocalRaw(raw) {
+    // 先清空当前托管键腾出配额，再写回快照；失败再重试一次。
+    for (const key of listLocalManagedKeys()) {
+        try {
+            localStorage.removeItem(key);
+        } catch { /* 尽力腾空 */ }
+    }
+    if (!writeManagedLocalRaw(raw)) writeManagedLocalRaw(raw);
 }
 
 function writeLocalBackupPayload({ records, arrays }) {

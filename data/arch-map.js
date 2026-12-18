@@ -2,16 +2,16 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-17",
-    "srcCount": 131,
-    "srcLoc": 27940,
-    "testCount": 84,
+    "generated": "2026-12-18",
+    "srcCount": 132,
+    "srcLoc": 29035,
+    "testCount": 87,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 131 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 132 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -132,8 +132,17 @@ export const ARCH_MAP_DATA = {
             }
           },
           {
+            "label": "backup.js",
+            "note": "成绩备份 JSON 格式、校验与导入导出",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/backup.js"
+            }
+          },
+          {
             "label": "stats.js",
-            "note": "WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩与阈值",
+            "note": "WCA 时间规则：+2 / DNF、mo3 / aoN、近窗与按日汇总",
             "kind": "timer",
             "children": null,
             "meta": {
@@ -142,7 +151,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "storage.js",
-            "note": "IndexedDB 事务、旧数组迁移与保存重试",
+            "note": "IndexedDB 事务、旧数组迁移、保存重试与备份读写",
             "kind": "timer",
             "children": null,
             "meta": {
@@ -1610,6 +1619,14 @@ export const ARCH_MAP_DATA = {
       "inDegree": 0
     },
     {
+      "file": "src/backup.js",
+      "size": 5896,
+      "out": [
+        "src/storage.js"
+      ],
+      "inDegree": 1
+    },
+    {
       "file": "src/bld-entry.js",
       "size": 19219,
       "out": [
@@ -1650,7 +1667,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition.js",
-      "size": 43743,
+      "size": 57157,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -1663,7 +1680,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competitionModel.js",
-      "size": 10409,
+      "size": 16179,
       "out": [
         "src/state.js",
         "src/stats.js"
@@ -1672,7 +1689,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competitionScramble.js",
-      "size": 3478,
+      "size": 3984,
       "out": [
         "src/scramble/wca/legacy.js",
         "src/scramble/wca/index.js",
@@ -1898,7 +1915,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/records.js",
-      "size": 11812,
+      "size": 12191,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -2638,19 +2655,19 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/stats.js",
-      "size": 3818,
+      "size": 12125,
       "out": [],
       "inDegree": 5
     },
     {
       "file": "src/storage.js",
-      "size": 9321,
+      "size": 14238,
       "out": [],
-      "inDegree": 4
+      "inDegree": 5
     },
     {
       "file": "src/timer-entry.js",
-      "size": 3026,
+      "size": 5458,
       "out": [
         "src/state.js",
         "src/ui.js",
@@ -2658,6 +2675,7 @@ export const ARCH_MAP_DATA = {
         "src/records.js",
         "src/scramble.js",
         "src/flatCubeView.js",
+        "src/backup.js",
         "src/hardware/ui.js"
       ],
       "inDegree": 0

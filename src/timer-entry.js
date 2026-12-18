@@ -10,6 +10,13 @@ import {
     resetScrambleCache,
 } from "./scramble.js";
 import { renderFlatCube } from "./flatCubeView.js";
+import {
+    backupFilename,
+    downloadBackupDocument,
+    exportBackupDocument,
+    importBackupDocument,
+    summarizeBackup,
+} from "./backup.js";
 
 window.onerror = function (msg) {
     console.log("防崩捕获:", msg);
@@ -69,6 +76,66 @@ observeSwitch.onclick = () => {
     observeSwitch.setAttribute("aria-checked", String(state.observe));
     document.getElementById("observeBadge").hidden = !state.observe;
 };
+
+function setBackupStatus(text, { error = false } = {}) {
+    const status = document.getElementById("backupStatus");
+    if (!status) return;
+    if (!text) {
+        status.hidden = true;
+        status.textContent = "";
+        return;
+    }
+    status.hidden = false;
+    status.textContent = text;
+    status.style.color = error ? "var(--color-red-05)" : "var(--color-neutral-08)";
+}
+
+const exportBackupBtn = document.getElementById("exportBackupBtn");
+const importBackupBtn = document.getElementById("importBackupBtn");
+const importBackupFile = document.getElementById("importBackupFile");
+
+exportBackupBtn?.addEventListener("click", async () => {
+    exportBackupBtn.disabled = true;
+    setBackupStatus("正在导出…");
+    try {
+        const doc = await exportBackupDocument();
+        const name = downloadBackupDocument(doc, backupFilename());
+        const summary = summarizeBackup(doc);
+        setBackupStatus(
+            `已导出 ${name}：${summary.recordCount} 条成绩 · ${summary.competitionRounds} 轮比赛 · ${summary.dualKeys} 个双面 ZBLL 键`,
+        );
+    } catch (error) {
+        setBackupStatus(error?.message || "导出失败", { error: true });
+    } finally {
+        exportBackupBtn.disabled = false;
+    }
+});
+
+importBackupBtn?.addEventListener("click", () => importBackupFile?.click());
+
+importBackupFile?.addEventListener("change", async () => {
+    const file = importBackupFile.files?.[0];
+    importBackupFile.value = "";
+    if (!file) return;
+    const confirmed = confirm(
+        "导入会覆盖本机已有的计时 / 训练成绩、模拟比赛历史与双面 ZBLL 数据。确定继续？",
+    );
+    if (!confirmed) return;
+    importBackupBtn.disabled = true;
+    setBackupStatus("正在导入…");
+    try {
+        const text = await file.text();
+        const doc = await importBackupDocument(text);
+        const summary = summarizeBackup(doc);
+        setBackupStatus(
+            `导入成功：${summary.recordCount} 条成绩 · ${summary.competitionRounds} 轮比赛。页面即将刷新…`,
+        );
+        setTimeout(() => location.reload(), 400);
+    } catch (error) {
+        setBackupStatus(error?.message || "导入失败", { error: true });
+        importBackupBtn.disabled = false;
+    }
+});
 
 document.getElementById("newScrambleBtn").onclick = () => genScr();
 

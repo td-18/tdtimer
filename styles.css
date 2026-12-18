@@ -150,6 +150,16 @@ body:has(.modal-card-overlay.show) { overflow: hidden; }
 }
 .modal-card-close:hover { background: rgba(0, 0, 0, 0.05); color: var(--color-ink); }
 .setting-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 2px 6px; font-size: 15px; font-weight: bold; color:var(--color-ink); border-top: 1px solid rgba(0,0,0,0.06);}
+.setting-item-stack { flex-direction: column; align-items: stretch; gap: 8px; }
+.setting-hint { margin: 0; font-size: 12px; font-weight: normal; color: var(--color-neutral-06); line-height: 1.45; }
+.setting-actions { display: flex; gap: 8px; }
+.setting-action-btn {
+    flex: 1; border: 1px solid rgba(0,0,0,0.08); background: var(--color-surface);
+    color: var(--color-ink); border-radius: 8px; padding: 8px 10px; font-size: 13px; cursor: pointer;
+}
+.setting-action-btn:hover { background: rgba(0,0,0,0.03); }
+.setting-action-btn:disabled { opacity: 0.55; cursor: default; }
+.setting-status { margin: 0; font-size: 12px; font-weight: normal; color: var(--color-neutral-08); line-height: 1.4; }
 /* 布尔开关：文字在左、滑钮在右；用 button[role=switch] 避开裸 checkbox。 */
 .bool-switch {
     position: relative; flex: none;
@@ -195,11 +205,26 @@ body:has(.modal-card-overlay.show) { overflow: hidden; }
 .panel-toggle button { background: var(--color-surface); border: 1px solid var(--color-border); color:var(--color-ink); padding: 6px 18px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.2s;}
 .panel-toggle button.active { border-color: var(--color-accent); color: var(--color-accent); box-shadow: 0 0 0 2px rgba(27,94,181,0.1);}
 
-#statPanel { background: transparent; padding: 10px; font-size: 14px; color:var(--color-neutral-11); line-height: 1.8; display: block;}
+#statPanel { background: transparent; padding: 10px; font-size: 14px; color:var(--color-neutral-11); line-height: 1.8; display: block; max-height: 420px; overflow-y: auto;}
 #statPanel table { width: 100%; text-align: center; border-collapse: collapse;}
 #statPanel th { font-weight: normal; color:var(--color-neutral-09); padding-bottom: 8px; font-size: 13px;}
 #statPanel td { padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.04); font-variant-numeric: tabular-nums;}
 #statPanel td:first-child { text-align: left; padding-left: 10px; font-weight: bold; color: var(--color-neutral-10);}
+.stat-extras { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 8px; }
+.stat-summary { font-size: 12px; color: var(--color-neutral-08); line-height: 1.45; }
+.stat-window { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--color-neutral-09); }
+.stat-window-label { font-weight: bold; color: var(--color-neutral-10); }
+.stat-window-btns { display: inline-flex; gap: 4px; }
+.stat-window-btns button {
+    border: 1px solid rgba(0,0,0,0.08); background: transparent; color: var(--color-neutral-09);
+    border-radius: 6px; min-width: 36px; padding: 2px 6px; font-size: 12px; cursor: pointer;
+}
+.stat-window-btns button.active { border-color: var(--color-accent); color: var(--color-ink); background: rgba(0,0,0,0.03); }
+.stat-window-value { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: bold; color: var(--color-ink); }
+.stat-sparkline { color: var(--color-accent); display: block; }
+.stat-daily-title { font-size: 12px; font-weight: bold; color: var(--color-neutral-10); }
+.stat-daily { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--color-neutral-08); }
+.stat-daily-row { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
 
 #historyPanel { display: none; flex-direction: column; padding: 10px; max-height: 320px; overflow-y: auto;}
 .history-hint { color:var(--color-neutral-06); font-size:13px; }

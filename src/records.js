@@ -1,7 +1,7 @@
 // 成绩记录：存取、列表渲染、详情弹窗
 import { state } from "./state.js";
 import { safeLS, useDatabase, historyTransaction } from "./storage.js";
-import { effectiveTimeMs, renderStats } from "./stats.js";
+import { effectiveTimeMs, renderStats, setStatWindow } from "./stats.js";
 
 let activeRecord = null;
 
@@ -322,4 +322,13 @@ export function initRecordsUI() {
     document.getElementById("clearRecordsBtn").onclick = () => {
         if (confirm("清空当前记录？")) clearRecords();
     };
+
+    document.querySelector(".stat-window-btns")?.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-stat-window]");
+        if (!button) return;
+        const n = Number(button.getAttribute("data-stat-window"));
+        if (!Number.isInteger(n)) return;
+        setStatWindow(n);
+        renderStats(loadRecords());
+    });
 }

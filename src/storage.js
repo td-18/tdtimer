@@ -1,3 +1,31 @@
+// 成绩备份只动这些前缀；与 src/backup.js 保持一致。
+const RECORD_PREFIX = "td_records_";
+const COMPETITION_PREFIX = "td_competition_";
+const DUAL_ZBLL_PREFIX = "td_dualzbll_";
+
+function isRecordKey(key) {
+    return typeof key === "string" && key.startsWith(RECORD_PREFIX);
+}
+
+function isArrayBackupKey(key) {
+    return typeof key === "string"
+        && (key.startsWith(COMPETITION_PREFIX) || key.startsWith(DUAL_ZBLL_PREFIX));
+}
+
+function isManagedBackupKey(key) {
+    return isRecordKey(key) || isArrayBackupKey(key);
+}
+
+function cloneRecordRows(rows) {
+    if (!Array.isArray(rows)) throw new Error("成绩行无效");
+    return rows.map((row) => {
+        if (row === null || typeof row !== "object" || Array.isArray(row)) {
+            throw new Error("成绩行无效");
+        }
+        return { ...row };
+    });
+}
+
 // 默认读取失败返回空数组；成绩写入前须区分读取失败与空历史。
 export const safeLS = {
     get(key, fallback = []) {
@@ -234,4 +262,113 @@ export function saveWithRetry(label, save) {
             document.body.append(button);
         }
     };
+}
+
+function listLocalManagedKeys() {
+    const keys = [];
+    try {
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (isManagedBackupKey(key)) keys.push(key);
+        }
+    } catch { /* 读失败当作空 */ }
+    return keys.sort();
+}
+
+function readLocalBackupPayload() {
+    const records = {};
+    const arrays = {};
+    for (const key of listLocalManagedKeys()) {
+        const value = safeLS.get(key, null);
+        if (!Array.isArray(value)) continue;
+        if (isRecordKey(key)) records[key] = cloneRecordRows(value);
+        else arrays[key] = value.slice();
+    }
+    return { records, arrays };
+}
+
+function writeLocalBackupPayload({ records, arrays }) {
+    for (const key of listLocalManagedKeys()) safeLS.remove(key);
+    for (const [key, rows] of Object.entries(records)) {
+        if (!isRecordKey(key)) continue;
+        if (!safeLS.set(key, cloneRecordRows(rows))) {
+            throw new Error(`无法写入成绩键 ${key}`);
+        }
+    }
+    for (const [key, rows] of Object.entries(arrays)) {
+        if (!isArrayBackupKey(key)) continue;
+        if (!Array.isArray(rows) || !safeLS.set(key, rows.slice())) {
+            throw new Error(`无法写入数组键 ${key}`);
+        }
+    }
+}
+
+function isHistoryMeta(value) {
+    return value !== null
+        && typeof value === "object"
+        && !Array.isArray(value)
+        && Number.isFinite(value.last)
+        && Number.isFinite(value.revision);
+}
+
+// 导出当前本机托管成绩：普通计时 / 训练、模拟比赛、双面 ZBLL。
+export async function readBackupPayload() {
+    if (!useDatabase) return readLocalBackupPayload();
+    return transact(async (groups, rows) => {
+        const records = {};
+        const arrays = {};
+        const keys = await result(groups.getAllKeys());
+        for (const key of keys) {
+            if (!isManagedBackupKey(key)) continue;
+            const meta = await result(groups.get(key));
+            if (Array.isArray(meta)) {
+                if (isArrayBackupKey(key)) arrays[key] = meta.slice();
+                continue;
+            }
+            if (!isRecordKey(key) || !isHistoryMeta(meta)) continue;
+            const range = IDBKeyRange.bound([key, 0], [key, Infinity]);
+            const items = (await result(rows.getAll(range))).reverse();
+            records[key] = cloneRecordRows(items.map((item) => item.row));
+        }
+        return { records, arrays };
+    });
+}
+
+// 整包覆盖写入；只动托管前缀，不影响蓝牙 MAC 等其它 key。
+export async function writeBackupPayload({ records = {}, arrays = {} }) {
+    for (const key of Object.keys(records)) {
+        if (!isRecordKey(key)) throw new Error(`非法成绩键：${key}`);
+        cloneRecordRows(records[key]);
+    }
+    for (const [key, rows] of Object.entries(arrays)) {
+        if (!isArrayBackupKey(key)) throw new Error(`非法数组键：${key}`);
+        if (!Array.isArray(rows)) throw new Error(`数组键不是数组：${key}`);
+    }
+    if (!useDatabase) {
+        writeLocalBackupPayload({ records, arrays });
+        return;
+    }
+    await transact(async (groups, rows) => {
+        const keys = await result(groups.getAllKeys());
+        for (const key of keys) {
+            if (!isManagedBackupKey(key)) continue;
+            const meta = await result(groups.get(key));
+            if (isHistoryMeta(meta) || isRecordKey(key)) {
+                rows.delete(IDBKeyRange.bound([key, 0], [key, Infinity]));
+            }
+            groups.delete(key);
+        }
+        for (const [key, list] of Object.entries(records)) {
+            const rowsList = cloneRecordRows(list);
+            const meta = { last: rowsList.length, revision: 1 };
+            rowsList.forEach((row, index) => {
+                const id = rowsList.length - index;
+                rows.add({ id, row }, [key, id]);
+            });
+            groups.add(meta, key);
+        }
+        for (const [key, list] of Object.entries(arrays)) {
+            groups.add(list.slice(), key);
+        }
+    });
 }

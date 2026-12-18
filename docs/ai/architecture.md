@@ -71,8 +71,9 @@ src/
   algInverse.js       不依赖 CDN 的公式求逆
   lsllLoader.js       一步 LSLL 大类文件按需加载
   state.js            全局状态、17 个项目列表、常量、兜底公式
-  storage.js          IndexedDB 事务、旧数组迁移、存储冲突检查与失败重试提示
-  stats.js            WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩与计时阈值
+  storage.js          IndexedDB 事务、旧数组迁移、存储冲突检查、失败重试与备份读写
+  backup.js           成绩备份 JSON 格式、校验、下载与导入编排
+  stats.js            WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩、近窗与按日汇总
   records.js          成绩存取、列表、详情、+2 / DNF / 删除
   timer.js            计时状态机、观察、触控 / 键盘输入
   ui.js               页签与项目下拉
@@ -136,8 +137,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (37)
-  algInverse.js  algNotation.js  archMap.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  training-entry.js  training.js  twistyView.js  ui.js
+src/ (38)
+  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  training-entry.js  training.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/hardware/ (8)
@@ -225,6 +226,11 @@ src/zbll/ (2)
   无 IndexedDB 且未启用过数据库的环境继续使用原数组。历史每批显示 50 条，统计包含全部记录。
 - 成绩详情在修改前核对分组、序号与记录内容，发现冲突则刷新列表并要求重新选择。
 - 统计以有效时间序列校验上次历史，只有旧序列完整保留在尾部时才增量更新最佳平均。
+  统计面板额外展示次数 / DNF·+2 占比、近窗算术均值（12 / 50 / 100）、有效成绩折线
+  与近几日汇总；不改 mo3 / aoN 规则。
+- 成绩备份：`src/backup.js` 定义 `tdtimer-backup` v1 JSON；`storage.readBackupPayload` /
+  `writeBackupPayload` 只动 `td_records_*`、`td_competition_*`、`td_dualzbll_*`。
+  计时页设置提供导出下载与整包覆盖导入（导入前确认）；导入成功后刷新页面。
 - 模拟比赛保存失败时整轮保留在内存并可重试。双 ZBLL 使用事务保存多个数组，检测到
   其他页面修改时拒绝覆盖。重试前须保留当前页面。
 

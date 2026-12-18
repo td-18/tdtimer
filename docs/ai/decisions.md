@@ -1315,3 +1315,22 @@
 - 相关文件：`competition.html`、`src/competition.js`、`src/competitionModel.js`、
   `src/competitionScramble.js`、`styles.css`、`tests/competition-model.test.mjs`、
   `README.md`、`docs/ai/architecture.md`、`docs/ai/pages.md`、`docs/ai/capabilities.json`。
+
+## 2026-12-18 成绩备份与统计面板补全
+
+- 状态：已采纳
+- 背景：成绩只活在本机浏览器，清站点 / 换机即丢；统计面板仅有当前 / 最佳平均，
+  缺少次数、罚时占比与趋势。用户确认优先做「可带走」再补统计；导入冲突选整包覆盖，
+  备份含双面 ZBLL，统计含按日汇总。
+- 决定：
+  - 新增 `src/backup.js`（`tdtimer-backup` v1）与 `storage.readBackupPayload` /
+    `writeBackupPayload`；只动 `td_records_*` / `td_competition_*` / `td_dualzbll_*`。
+  - 计时页设置提供导出下载与导入；导入前确认，成功后刷新。不上云。
+  - `stats.js` 增加次数 / DNF·+2 占比、近窗均值（12 / 50 / 100）、折线点与按日汇总；
+    不改 mo3 / aoN 语义。UI 挂在统计面板下方。
+  - 检索关键词：导出 / 备份 / 统计；复用 timer-records 能力，不另起存储栈。
+- 影响：计时页设置与统计面板；新增测试；文档与能力索引认领 `backup.js`。
+- 相关文件：`src/backup.js`、`src/storage.js`、`src/stats.js`、`src/records.js`、
+  `src/timer-entry.js`、`timer.html`、`styles.css`、`tests/backup.test.mjs`、
+  `tests/stats-extras.test.mjs`、`README.md`、`docs/ai/architecture.md`、
+  `docs/ai/capabilities.json`。

@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+    dailySummary,
+    formatRate,
+    formatSeconds,
+    recentMean,
+    seriesPoints,
+    summarizeRecords,
+} from "../src/stats.js";
+
+test("次数与罚时占比", () => {
+    const summary = summarizeRecords([
+        { time: 10000 },
+        { time: 11000, penalty: "+2" },
+        { time: 12000, penalty: "DNF" },
+        { time: null },
+    ]);
+    assert.equal(summary.total, 4);
+    assert.equal(summary.valid, 2);
+    assert.equal(summary.dnf, 1);
+    assert.equal(summary.plus2, 1);
+    assert.equal(summary.invalid, 1);
+    assert.equal(summary.dnfRate, 1 / 3);
+    assert.equal(summary.plus2Rate, 1 / 3);
+    assert.equal(formatRate(summary.dnfRate), "33%");
+    assert.equal(formatSeconds(12345), "12.35");
+});
+
+test("近窗均值跳过 DNF", () => {
+    const rows = [
+        { time: 10000 },
+        { time: 0, penalty: "DNF" },
+        { time: 12000 },
+        { time: 14000 },
+    ];
+    assert.equal(recentMean(rows, 3), (10000 + 12000) / 2);
+    assert.equal(recentMean(rows, 2), 10000);
+    assert.equal(recentMean([], 12), null);
+    assert.equal(recentMean(rows, 0), null);
+});
+
+test("折线点从旧到新，DNF 为断点", () => {
+    const points = seriesPoints([
+        { time: 9000 },
+        { time: 0, penalty: "DNF" },
+        { time: 11000 },
+    ]);
+    assert.deepEqual(points, [
+        { index: 1, ms: 11000 },
+        { index: 2, ms: null },
+        { index: 3, ms: 9000 },
+    ]);
+});
+
+test("按日汇总取最近若干天", () => {
+    const rows = [
+        { time: 10000, date: "2026-12-18T10:00:00" },
+        { time: 9000, date: "2026-12-18T12:00:00" },
+        { time: 0, penalty: "DNF", date: "2026-12-17T09:00:00" },
+        { time: 8000, date: "not-a-date" },
+    ];
+    const days = dailySummary(rows, { limit: 7 });
+    assert.equal(days[0].day, "2026-12-18");
+    assert.equal(days[0].count, 2);
+    assert.equal(days[0].bestMs, 9000);
+    assert.equal(days[1].day, "2026-12-17");
+    assert.equal(days[1].dnf, 1);
+    assert.equal(days.at(-1).day, "unknown");
+    assert.equal(days.at(-1).count, 1);
+});

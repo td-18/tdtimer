@@ -313,27 +313,42 @@ function snapshotManagedLocalRaw() {
     return raw;
 }
 
-function writeManagedLocalRaw(raw) {
-    let failed = false;
-    for (const [key, value] of raw) {
-        try {
-            if (value === null) localStorage.removeItem(key);
-            else localStorage.setItem(key, value);
-        } catch {
-            failed = true;
-        }
-    }
-    return !failed;
-}
-
 function restoreManagedLocalRaw(raw) {
-    // 先清空当前托管键腾出配额，再写回快照；失败再重试一次。
+    // 就地回滚：绝不先全删。先去掉快照里没有的多余键腾空间，再按体积增量从小到大写回。
     for (const key of listLocalManagedKeys()) {
+        if (raw.has(key)) continue;
         try {
             localStorage.removeItem(key);
         } catch { /* 尽力腾空 */ }
     }
-    if (!writeManagedLocalRaw(raw)) writeManagedLocalRaw(raw);
+    const entries = [...raw.entries()].sort((a, b) => {
+        let curA = 0;
+        let curB = 0;
+        try {
+            curA = localStorage.getItem(a[0])?.length || 0;
+            curB = localStorage.getItem(b[0])?.length || 0;
+        } catch { /* 按 0 处理 */ }
+        const nextA = a[1]?.length || 0;
+        const nextB = b[1]?.length || 0;
+        return (nextA - curA) - (nextB - curB);
+    });
+    const failed = [];
+    for (const [key, value] of entries) {
+        try {
+            if (value === null) localStorage.removeItem(key);
+            else localStorage.setItem(key, value);
+        } catch {
+            failed.push([key, value]);
+        }
+    }
+    for (const [key, value] of failed) {
+        try {
+            if (value === null) localStorage.removeItem(key);
+            else localStorage.setItem(key, value);
+        } catch {
+            throw new Error(`导入失败且无法恢复本地键 ${key}`);
+        }
+    }
 }
 
 function writeLocalBackupPayload({ records, arrays }) {

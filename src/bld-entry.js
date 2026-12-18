@@ -17,11 +17,17 @@ import {
     randomPermutationState,
 } from "./bld/letterScheme.js";
 import { BLD_FORMULAS, BLD_BASIC_FORMULAS } from "./bld/formulas.js";
-import { BLD_COMM_FORMULAS } from "./bld/commFormulas.js";
+import {
+    BLD_COMM_FORMULAS,
+    findCommByPair,
+    formulasForSequence,
+} from "./bld/commFormulas.js";
 import { decorateTwistyElement, loadTwisty } from "./twistyView.js";
 
 // 公式查询完整列表 = 基础/彳亍条目 + CubeRoot 三循环公式库（角 378 / 棱 440）。
 const ALL_FORMULAS = [...BLD_FORMULAS, ...BLD_COMM_FORMULAS];
+
+const PRACTICE_MODES = new Set(["both", "corner", "edge"]);
 
 const NET_POSITIONS = {
     U: [1, 0],
@@ -34,6 +40,7 @@ const NET_POSITIONS = {
 
 const STATE = {
     schemeMode: "corner",
+    practiceMode: "both",
     practice: null,
     memo: null,
     answered: false,
@@ -149,16 +156,102 @@ function ensurePractice() {
     if (!STATE.practice) newQuestion();
 }
 
+function practiceOptions() {
+    if (STATE.practiceMode === "corner") return { corners: true, edges: false };
+    if (STATE.practiceMode === "edge") return { corners: false, edges: true };
+    return { corners: true, edges: true };
+}
+
+function syncPracticeFields() {
+    const cornerField = document.getElementById("bldCornerField");
+    const edgeField = document.getElementById("bldEdgeField");
+    const cornerOn = STATE.practiceMode !== "edge";
+    const edgeOn = STATE.practiceMode !== "corner";
+    if (cornerField) cornerField.hidden = !cornerOn;
+    if (edgeField) edgeField.hidden = !edgeOn;
+}
+
+function setPracticeMode(mode) {
+    const next = PRACTICE_MODES.has(mode) ? mode : "both";
+    if (next === STATE.practiceMode && STATE.practice) {
+        syncPracticeFields();
+        return;
+    }
+    STATE.practiceMode = next;
+    document.querySelectorAll("[data-practice-mode]").forEach((button) => {
+        const active = button.dataset.practiceMode === STATE.practiceMode;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+    });
+    syncPracticeFields();
+    newQuestion();
+}
+
+function escapeHtml(text) {
+    return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function viaLabel(via) {
+    if (via === "reverse") return "反向取逆";
+    if (via === "setup") return "setup";
+    if (via === "setup-reverse") return "setup + 反向";
+    return "";
+}
+
+function formulaHitHTML(hit) {
+    if (!hit.ok) {
+        return `<li class="bld-pair-miss"><code>${escapeHtml(hit.pair || "")}</code>`
+            + ` — ${escapeHtml(hit.reason || "无公式")}</li>`;
+    }
+    const tag = viaLabel(hit.via);
+    const setupNote = hit.setup
+        ? ` <span class="bld-pair-via">（${escapeHtml(hit.setup)} · … · ${escapeHtml(hit.undo)}）</span>`
+        : tag
+            ? ` <span class="bld-pair-via">（${escapeHtml(tag)}）</span>`
+            : "";
+    return `<li><code>${escapeHtml(hit.pair)}</code> →`
+        + ` <code class="bld-pair-alg">${escapeHtml(hit.alg)}</code>${setupNote}</li>`;
+}
+
+function sequenceFormulasHTML(label, type, letters) {
+    if (!letters) {
+        return `<div class="bld-pair-block"><strong>${label}</strong>：（空）</div>`;
+    }
+    const resolved = formulasForSequence(type, letters);
+    const leftover = resolved.leftover
+        ? `<p class="bld-pair-leftover">剩余字母 ${escapeHtml(resolved.leftover)}（奇数长度，需另处理奇偶）</p>`
+        : "";
+    const list = resolved.items.length
+        ? `<ul class="bld-pair-list">${resolved.items.map(formulaHitHTML).join("")}</ul>`
+        : `<p class="bld-hint">没有完整字母对。</p>`;
+    return `<div class="bld-pair-block"><strong>${label}三循环</strong>${list}${leftover}</div>`;
+}
+
 function newQuestion() {
-    STATE.practice = randomPermutationState();
+    STATE.practice = randomPermutationState(Math.random, practiceOptions());
     STATE.memo = computeMemo(STATE.practice);
     STATE.answered = false;
+    syncPracticeFields();
 
     const net = document.getElementById("bldPracticeNet");
     if (net) {
+        const mode = STATE.practiceMode === "corner"
+            ? "corner"
+            : STATE.practiceMode === "edge"
+                ? "edge"
+                : "none";
+        const buffers = STATE.practiceMode === "corner"
+            ? [CORNER_BUFFER_FACELET]
+            : STATE.practiceMode === "edge"
+                ? [EDGE_BUFFER_FACELET]
+                : [CORNER_BUFFER_FACELET, EDGE_BUFFER_FACELET];
         net.innerHTML = netSVG(cubieToFacelets(STATE.practice), {
-            mode: "none",
-            buffers: [CORNER_BUFFER_FACELET, EDGE_BUFFER_FACELET],
+            mode,
+            buffers,
             label: "编码练习的魔方状态",
         });
     }
@@ -197,17 +290,33 @@ function newQuestion() {
 function answerHTML() {
     const corner = STATE.memo.corner;
     const edge = STATE.memo.edge;
-    const cycles = [
-        `角块：${corner.letters || "（空）"}${corner.cycles.length > 1 ? `  ${formatCycles(corner.cycles)}` : ""}`,
-        `棱块：${edge.letters || "（空）"}${edge.cycles.length > 1 ? `  ${formatCycles(edge.cycles)}` : ""}`,
-    ];
-    return cycles.join("<br>");
+    const showCorner = STATE.practiceMode !== "edge";
+    const showEdge = STATE.practiceMode !== "corner";
+    const lines = [];
+    if (showCorner) {
+        lines.push(
+            `角块：${corner.letters || "（空）"}`
+            + `${corner.cycles.length > 1 ? `  ${formatCycles(corner.cycles)}` : ""}`,
+        );
+    }
+    if (showEdge) {
+        lines.push(
+            `棱块：${edge.letters || "（空）"}`
+            + `${edge.cycles.length > 1 ? `  ${formatCycles(edge.cycles)}` : ""}`,
+        );
+    }
+    const memo = `<p>${lines.join("<br>")}</p>`;
+    const formulas = [
+        showCorner ? sequenceFormulasHTML("角块", "corner", corner.letters) : "",
+        showEdge ? sequenceFormulasHTML("棱块", "edge", edge.letters) : "",
+    ].filter(Boolean).join("");
+    return `${memo}${formulas}`;
 }
 
 function showAnswer() {
     const answer = document.getElementById("bldAnswer");
     if (!answer || !STATE.memo) return;
-    answer.innerHTML = `<strong>参考答案</strong><br>${answerHTML()}`;
+    answer.innerHTML = `<strong>参考答案</strong>${answerHTML()}`;
     answer.hidden = false;
 }
 
@@ -218,26 +327,46 @@ function submitAnswer() {
     const feedback = document.getElementById("bldFeedback");
     const submit = document.getElementById("bldSubmit");
     const reveal = document.getElementById("bldReveal");
-    if (!cornerInput || !edgeInput || !feedback) return;
+    if (!feedback) return;
 
-    const corner = normalizeSequence(cornerInput.value);
-    const edge = normalizeSequence(edgeInput.value);
-    if (!corner && !edge) {
+    const needCorner = STATE.practiceMode !== "edge";
+    const needEdge = STATE.practiceMode !== "corner";
+    const corner = needCorner && cornerInput ? normalizeSequence(cornerInput.value) : "";
+    const edge = needEdge && edgeInput ? normalizeSequence(edgeInput.value) : "";
+
+    if (needCorner && needEdge && !corner && !edge) {
         feedback.textContent = "先填写角块或棱块编码。";
         feedback.className = "bld-feedback";
         return;
     }
+    if (needCorner && !needEdge && !corner) {
+        feedback.textContent = "先填写角块编码。";
+        feedback.className = "bld-feedback";
+        return;
+    }
+    if (needEdge && !needCorner && !edge) {
+        feedback.textContent = "先填写棱块编码。";
+        feedback.className = "bld-feedback";
+        return;
+    }
 
-    const cornerOk = corner === STATE.memo.corner.letters;
-    const edgeOk = edge === STATE.memo.edge.letters;
+    const cornerOk = !needCorner || corner === STATE.memo.corner.letters;
+    const edgeOk = !needEdge || edge === STATE.memo.edge.letters;
+    const allOk = cornerOk && edgeOk;
     STATE.answered = true;
     STATE.stats.total += 1;
-    if (cornerOk && edgeOk) STATE.stats.correct += 1;
+    if (allOk) STATE.stats.correct += 1;
 
-    feedback.textContent = cornerOk && edgeOk
-        ? "正确。"
-        : `需要再核对：角块${cornerOk ? "正确" : "不同"}，棱块${edgeOk ? "正确" : "不同"}。`;
-    feedback.className = `bld-feedback ${cornerOk && edgeOk ? "is-correct" : "is-wrong"}`;
+    if (allOk) {
+        feedback.textContent = "正确。";
+    } else if (needCorner && needEdge) {
+        feedback.textContent = `需要再核对：角块${cornerOk ? "正确" : "不同"}，棱块${edgeOk ? "正确" : "不同"}。`;
+    } else if (needCorner) {
+        feedback.textContent = "角块编码不同。";
+    } else {
+        feedback.textContent = "棱块编码不同。";
+    }
+    feedback.className = `bld-feedback ${allOk ? "is-correct" : "is-wrong"}`;
     showAnswer();
     renderStats();
     if (submit) submit.disabled = true;
@@ -368,6 +497,30 @@ function togglePreview(item) {
     showPreview(item);
 }
 
+function pairLookupBannerHTML(query) {
+    const q = String(query || "").toUpperCase().replace(/\s+/g, "");
+    if (!/^[A-Z]{2}$/.test(q)) return "";
+    const kinds = [];
+    if (STATE.filter === "all" || STATE.filter === "comm-corner") kinds.push(["corner", "角"]);
+    if (STATE.filter === "all" || STATE.filter === "comm-edge") kinds.push(["edge", "棱"]);
+    if (!kinds.length) return "";
+    const rows = kinds.map(([type, label]) => {
+        const hit = findCommByPair(type, q);
+        if (!hit.ok) {
+            return `<p class="bld-lookup-row"><strong>${label}</strong> ${escapeHtml(q)}：`
+                + `${escapeHtml(hit.reason)}</p>`;
+        }
+        const tag = viaLabel(hit.via);
+        const via = tag ? ` · ${escapeHtml(tag)}` : "";
+        const setup = hit.setup
+            ? ` · setup <code>${escapeHtml(hit.setup)}</code>`
+            : "";
+        return `<p class="bld-lookup-row"><strong>${label}</strong> ${escapeHtml(q)} →`
+            + ` <code>${escapeHtml(hit.alg)}</code>${via}${setup}</p>`;
+    }).join("");
+    return `<div class="bld-lookup-banner" id="bldPairLookup">${rows}</div>`;
+}
+
 function renderFormulaQuery() {
     const grid = document.getElementById("bldFormulaGrid");
     const count = document.getElementById("bldFormulaCount");
@@ -376,9 +529,10 @@ function renderFormulaQuery() {
     const items = ALL_FORMULAS.filter((item) =>
         (STATE.filter === "all" || item.kind === STATE.filter)
         && formulaMatches(item, STATE.query));
-    grid.innerHTML = items.map(formulaCardHTML).join("");
+    const banner = pairLookupBannerHTML(STATE.query);
+    grid.innerHTML = banner + items.map(formulaCardHTML).join("");
     if (count) count.textContent = `${items.length} / ${ALL_FORMULAS.length} 条`;
-    if (empty) empty.hidden = items.length > 0;
+    if (empty) empty.hidden = items.length > 0 || Boolean(banner);
 }
 
 function switchPage(page) {
@@ -419,6 +573,10 @@ function init() {
     const schemeButtons = document.querySelectorAll("[data-scheme]");
     schemeButtons.forEach((button) => {
         button.addEventListener("click", () => setSchemeMode(button.dataset.scheme));
+    });
+
+    document.querySelectorAll("[data-practice-mode]").forEach((button) => {
+        button.addEventListener("click", () => setPracticeMode(button.dataset.practiceMode));
     });
 
     const schemeTab = document.getElementById("tabScheme");

@@ -50,17 +50,22 @@
 
             <div id="practiceView" hidden>
                 <div class="bld-toolbar">
+                    <div class="bld-toggle" role="group" aria-label="练习块型">
+                        <button type="button" data-practice-mode="both" class="active" aria-pressed="true">角+棱</button>
+                        <button type="button" data-practice-mode="corner" aria-pressed="false">只练角</button>
+                        <button type="button" data-practice-mode="edge" aria-pressed="false">只练棱</button>
+                    </div>
                     <span id="bldParity" class="bld-badge">奇偶：无</span>
                     <span id="bldStats" class="bld-hint">已答 0 题 · 正确率 0%</span>
                 </div>
                 <div id="bldPracticeNet" class="bld-net"></div>
                 <div class="bld-practice-form">
-                    <label class="bld-field">
+                    <label class="bld-field" id="bldCornerField">
                         <span>角块编码</span>
                         <input id="bldCornerInput" type="text" inputmode="text" autocomplete="off"
                             autocapitalize="characters" spellcheck="false" placeholder="例如 AJ">
                     </label>
-                    <label class="bld-field">
+                    <label class="bld-field" id="bldEdgeField">
                         <span>棱块编码</span>
                         <input id="bldEdgeInput" type="text" inputmode="text" autocomplete="off"
                             autocapitalize="characters" spellcheck="false" placeholder="例如 GC">
@@ -105,8 +110,9 @@
         </div>
         <p class="bld-hint">
             字母为彳亍编码，按“缓冲 → 目标 → 目标”读三循环。缓冲块与 CubeRoot 同步：角块缓冲 J(URF)、
-            棱块缓冲 A(UF)。三循环公式库覆盖全部字母对，角块多带扭角、棱块部分带翻棱，均已逐条验证；
-            点公式卡片可在下方预览 3D 演示。表内未覆盖的字母对，先用 y2 / x 等 setup 转到已收录方向再插入。
+            棱块缓冲 A(UF)。合法目标对（异块、非缓冲块其他贴纸）已全部收录（角 378 / 棱 440），
+            角块多带扭角、棱块部分带翻棱，均已逐条验证。搜索两个字母时会按「直查 → 反向取逆 →
+            缓冲不变 setup 共轭」解析；同块或缓冲块其他贴纸不能作为目标对。点公式卡片可预览 3D。
         </p>
         <div id="bldFormulaGrid" class="bld-formula-grid"></div>
         <p id="bldFormulaEmpty" class="bld-hint" hidden>没有匹配的公式，换个关键词或分类试试。</p>

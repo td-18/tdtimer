@@ -302,25 +302,55 @@ function readLocalBackupPayload() {
     return { records, arrays };
 }
 
-function writeLocalBackupPayload({ records, arrays }) {
-    // 先写入再删多余键，避免配额失败时整包已被清空。
-    const keep = new Set();
-    for (const [key, rows] of Object.entries(records)) {
-        if (!isRecordKey(key)) continue;
-        if (!safeLS.set(key, cloneRecordRows(rows))) {
-            throw new Error(`无法写入成绩键 ${key}`);
-        }
-        keep.add(key);
-    }
-    for (const [key, rows] of Object.entries(arrays)) {
-        if (!isArrayBackupKey(key)) continue;
-        if (!Array.isArray(rows) || !safeLS.set(key, rows.slice())) {
-            throw new Error(`无法写入数组键 ${key}`);
-        }
-        keep.add(key);
-    }
+function snapshotManagedLocalRaw() {
+    const raw = new Map();
     for (const key of listLocalManagedKeys()) {
-        if (!keep.has(key)) safeLS.remove(key);
+        try {
+            raw.set(key, localStorage.getItem(key));
+        } catch {
+            raw.set(key, null);
+        }
+    }
+    return raw;
+}
+
+function restoreManagedLocalRaw(raw) {
+    for (const key of listLocalManagedKeys()) {
+        if (!raw.has(key)) safeLS.remove(key);
+    }
+    for (const [key, value] of raw) {
+        try {
+            if (value === null) localStorage.removeItem(key);
+            else localStorage.setItem(key, value);
+        } catch { /* 尽力回滚 */ }
+    }
+}
+
+function writeLocalBackupPayload({ records, arrays }) {
+    // 先写入再删多余键；失败时按 raw 快照整包回滚，避免半写入再叠回 pending。
+    const previous = snapshotManagedLocalRaw();
+    const keep = new Set();
+    try {
+        for (const [key, rows] of Object.entries(records)) {
+            if (!isRecordKey(key)) continue;
+            if (!safeLS.set(key, cloneRecordRows(rows))) {
+                throw new Error(`无法写入成绩键 ${key}`);
+            }
+            keep.add(key);
+        }
+        for (const [key, rows] of Object.entries(arrays)) {
+            if (!isArrayBackupKey(key)) continue;
+            if (!Array.isArray(rows) || !safeLS.set(key, rows.slice())) {
+                throw new Error(`无法写入数组键 ${key}`);
+            }
+            keep.add(key);
+        }
+        for (const key of listLocalManagedKeys()) {
+            if (!keep.has(key)) safeLS.remove(key);
+        }
+    } catch (error) {
+        restoreManagedLocalRaw(previous);
+        throw error;
     }
 }
 

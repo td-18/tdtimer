@@ -26,6 +26,8 @@ const cache = new Map();
 const saving = new Set();
 // 导入 / 丢弃时递增，使进行中的 commitPending 在 await 后放弃落盘结果。
 let writeGeneration = 0;
+// 导入进行中禁止 flush，避免等待期新成绩只进 pending 又被二次 clear 丢掉。
+let importLocked = false;
 
 function waitForSavingIdle() {
     if (!saving.size) return Promise.resolve();
@@ -67,21 +69,23 @@ async function refresh(key) {
 }
 
 async function commitPending(key) {
-    if (saving.has(key)) return;
+    if (saving.has(key) || importLocked) return;
     const generation = writeGeneration;
     saving.add(key);
     try {
         while (pending.has(key)) {
             if (generation !== writeGeneration) break;
             const queue = pending.get(key);
+            if (!queue) break;
             const batch = queue.slice();
             let data;
             try {
                 data = await historyTransaction(key, { append: batch, cache: cache.get(key) });
             } catch { break; }
-            if (generation !== writeGeneration) break;
+            // 世代变了，或 restore 已换掉队列引用：勿 splice / delete 掉恢复后的 pending。
+            if (generation !== writeGeneration || pending.get(key) !== queue) break;
             queue.splice(-batch.length);
-            if (!queue.length) pending.delete(key);
+            if (!queue.length && pending.get(key) === queue) pending.delete(key);
             display(key, data);
         }
     } finally {
@@ -91,12 +95,14 @@ async function commitPending(key) {
 }
 
 function flushRecords(key) {
+    if (importLocked) return;
     if (useDatabase) return commitPending(key);
     const queue = pending.get(key);
     if (!queue) return;
     const saved = safeLS.get(key, null);
     const records = saved && queue.concat(saved);
     if (!records || !safeLS.set(key, records)) return;
+    if (pending.get(key) !== queue) return;
     pending.delete(key);
     if (key !== recordsKey()) return;
     if (isHistVisible()) renderHist(records);
@@ -128,14 +134,12 @@ export function hasUnsavedRecords() {
     return pending.size > 0 || saving.size > 0;
 }
 
-// 导入前：作废进行中的写入、等其收尾，再清空缓存；返回可恢复的 pending 快照。
+// 导入前：锁住 flush、作废进行中的写入、等收尾后再快照并清空；失败用 finishBackupImport 恢复。
 export async function prepareBackupImport() {
-    const snapshot = snapshotPendingQueues();
+    importLocked = true;
     writeGeneration += 1;
-    pending.clear();
-    updateRetry();
     await waitForSavingIdle();
-    writeGeneration += 1;
+    const snapshot = snapshotPendingQueues();
     pending.clear();
     cache.clear();
     updateRetry();
@@ -143,12 +147,16 @@ export async function prepareBackupImport() {
     return snapshot;
 }
 
-export function restoreUnsavedRecords(snapshot) {
-    if (!Array.isArray(snapshot)) return;
-    for (const [key, rows] of snapshot) {
-        if (!Array.isArray(rows) || !rows.length) continue;
-        pending.set(key, rows.map((row) => ({ ...row })));
+export function finishBackupImport({ restoreSnapshot = null } = {}) {
+    writeGeneration += 1;
+    if (restoreSnapshot) {
+        pending.clear();
+        for (const [key, rows] of restoreSnapshot) {
+            if (!Array.isArray(rows) || !rows.length) continue;
+            pending.set(key, rows.map((row) => ({ ...row })));
+        }
     }
+    importLocked = false;
     updateRetry();
 }
 

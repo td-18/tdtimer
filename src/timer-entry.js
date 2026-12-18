@@ -2,11 +2,11 @@ import { pList, state } from "./state.js";
 import { initNav, initPuzzleDropdown } from "./ui.js";
 import { initTimer } from "./timer.js";
 import {
+    finishBackupImport,
     hasUnsavedRecords,
     initRecordsUI,
     prepareBackupImport,
     renderHist,
-    restoreUnsavedRecords,
 } from "./records.js";
 import {
     genScr,
@@ -183,7 +183,7 @@ importBackupFile?.addEventListener("change", async () => {
         );
         location.reload();
     } catch (error) {
-        if (pendingSnapshot) restoreUnsavedRecords(pendingSnapshot);
+        if (pendingSnapshot !== null) finishBackupImport({ restoreSnapshot: pendingSnapshot });
         setBackupStatus(error?.message || "导入失败", { error: true });
         importBackupBtn.disabled = false;
     }

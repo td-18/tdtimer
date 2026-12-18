@@ -83,3 +83,28 @@ test("导出跳过 localStorage 中的坏成绩行", async (t) => {
     assert.equal(doc.records.td_records_3x3x3[0].time, 1000);
     assert.equal(doc.records.td_records_3x3x3[1].time, 2000);
 });
+
+test("localStorage 导入中途失败整包回滚", async (t) => {
+    installLocalStorage(t);
+    safeLS.set("td_records_3x3x3", [{ time: 111 }]);
+    safeLS.set("td_records_2x2x2", [{ time: 222 }]);
+    const doc = {
+        format: "tdtimer-backup",
+        version: 1,
+        exportedAt: "2026-01-01T00:00:00.000Z",
+        records: {
+            td_records_2x2x2: [{ time: 888 }],
+            td_records_3x3x3: [{ time: 999 }],
+        },
+        arrays: {},
+    };
+    const realSet = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = (key, value) => {
+        // 模拟写入第二份成绩时配额失败；回滚路径仍走 realSet。
+        if (String(value).includes('"time":999')) throw new Error("quota");
+        return realSet(key, value);
+    };
+    await assert.rejects(() => importBackupDocument(doc), /无法写入|quota/);
+    assert.deepEqual(safeLS.get("td_records_3x3x3"), [{ time: 111 }]);
+    assert.deepEqual(safeLS.get("td_records_2x2x2"), [{ time: 222 }]);
+});

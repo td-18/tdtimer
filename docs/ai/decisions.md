@@ -564,7 +564,7 @@
 
 ## 2026-12-06 新增盲拧入口：编码块 + 公式块
 
-- 状态：已采纳
+- 状态：已采纳（2026-12-18 起「按编码生成公式」已接入，见下条）
 - 背景：训练页已有专项训练，但缺少独立的盲拧入口；用户需要集中查看编码表、
   练编码，并查阅盲拧常用公式。
 - 决定：
@@ -582,6 +582,24 @@
 - 相关文件：`bld.html`、`index.html`、`src/bld/letterScheme.js`、
   `src/bld/formulas.js`、`src/bld-entry.js`、`styles.css`、
   `tests/bld-letter-scheme.test.mjs`、`README.md`、`docs/ai/architecture.md`。
+
+## 2026-12-18 盲拧练习挂三循环公式与块型模式
+
+- 状态：已采纳
+- 背景：CubeRoot 三循环库已接入公式查询，但编码练习对完答案后不显示公式；
+  无法只练角 / 只练棱；架构里「按编码生成公式」仍写暂未接入。
+- 决定：
+  - 在 `commFormulas.js` 增加 `findCommByPair` / `formulasForSequence`：直查 →
+    反向取逆 → 缓冲位置不变的短 setup 共轭；合法异块目标对库内已齐全
+    （角 378 / 棱 440），同块或缓冲块其他贴纸直接拒绝。
+  - 编码练习增加「角+棱 / 只练角 / 只练棱」；只练时另一块型复原且保持偶排列。
+  - 显示答案时按双字母拆对挂接公式；公式查询两字母时展示解析横幅。
+  - 复用检索关键词：盲拧 / bld / setup / 三循环；复用 `commFormulas` 与
+    `algInverse`，不新建数据表。
+- 影响：只改盲拧页与 `commFormulas` / `letterScheme` 及文档测试，不改存储与计时。
+- 相关文件：`src/bld/commFormulas.js`、`src/bld/letterScheme.js`、`src/bld-entry.js`、
+  `bld.html`、`styles.css`、`tests/bld-comm-lookup.test.mjs`、
+  `docs/ai/architecture.md`。
 
 ## 2026-12-07 设计令牌与候选缓存策略
 

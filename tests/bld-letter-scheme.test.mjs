@@ -67,6 +67,20 @@ test("随机练习状态合法：角棱奇偶一致且不是复原态", () => {
     }
 });
 
+test("只练角 / 只练棱：另一块型复原且偶排列", () => {
+    for (let i = 0; i < 50; i++) {
+        const corners = randomPermutationState(Math.random, { corners: true, edges: false });
+        assert.equal(permutationParity(corners.cp), 0);
+        assert.equal(corners.ep.every((value, index) => value === index), true);
+        assert.equal(corners.cp.every((value, index) => value === index), false);
+
+        const edges = randomPermutationState(Math.random, { corners: false, edges: true });
+        assert.equal(permutationParity(edges.ep), 0);
+        assert.equal(edges.cp.every((value, index) => value === index), true);
+        assert.equal(edges.ep.every((value, index) => value === index), false);
+    }
+});
+
 test("缓冲区已复原时，破循环从新循环首字母开始", () => {
     const state = createSolvedState();
     // 角块 0 → 3 → 1 → 0，缓冲位 0（URF）保持复原。

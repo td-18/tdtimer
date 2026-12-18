@@ -131,15 +131,35 @@ function isIdentity(arr) {
     return arr.every((value, index) => value === index);
 }
 
-// 生成只含排列、不含翻角 / 翻棱的合法状态，专门用于编码练习。
-export function randomPermutationState(random = Math.random) {
-    for (let attempt = 0; attempt < 20; attempt++) {
-        const cp = shuffled([0, 1, 2, 3, 4, 5, 6, 7], random);
-        const ep = shuffled([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], random);
-        if (permutationParity(cp) !== permutationParity(ep)) {
-            [ep[0], ep[1]] = [ep[1], ep[0]];
+/**
+ * 生成只含排列、不含翻角 / 翻棱的合法状态，专门用于编码练习。
+ * @param {() => number} [random]
+ * @param {{ corners?: boolean, edges?: boolean }} [options]
+ *   corners/edges 默认 true；设为 false 时对应块型保持复原（只练另一块型）。
+ */
+export function randomPermutationState(random = Math.random, options = {}) {
+    const wantCorners = options.corners !== false;
+    const wantEdges = options.edges !== false;
+    for (let attempt = 0; attempt < 40; attempt++) {
+        let cp = wantCorners
+            ? shuffled([0, 1, 2, 3, 4, 5, 6, 7], random)
+            : [0, 1, 2, 3, 4, 5, 6, 7];
+        let ep = wantEdges
+            ? shuffled([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], random)
+            : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+        if (wantCorners && wantEdges) {
+            if (permutationParity(cp) !== permutationParity(ep)) {
+                [ep[0], ep[1]] = [ep[1], ep[0]];
+            }
+        } else if (wantCorners && !wantEdges) {
+            // 棱已复原（偶），角也须偶排列，否则整立方不合法。
+            if (permutationParity(cp) === 1) [cp[0], cp[1]] = [cp[1], cp[0]];
+        } else if (!wantCorners && wantEdges) {
+            if (permutationParity(ep) === 1) [ep[0], ep[1]] = [ep[1], ep[0]];
         }
         if (isIdentity(cp) && isIdentity(ep)) continue;
+        if (wantCorners && isIdentity(cp)) continue;
+        if (wantEdges && isIdentity(ep)) continue;
         return {
             cp,
             co: [0, 0, 0, 0, 0, 0, 0, 0],

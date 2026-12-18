@@ -292,7 +292,12 @@ export function initCompetition() {
 
     function shiftMbfScramble(delta) {
         if (unit() !== UNIT_MBF) return;
-        if (state.phase !== "scramble" && state.phase !== "running" && state.phase !== "manual") return;
+        if (
+            state.phase !== "scramble"
+            && state.phase !== "inspect"
+            && state.phase !== "running"
+            && state.phase !== "manual"
+        ) return;
         const total = state.scrambles.length;
         if (total < 2) return;
         const next = state.scrambleIndex + delta;
@@ -569,7 +574,12 @@ export function initCompetition() {
     function toggleScrambleView() {
         if (unit() === UNIT_MOVES) return;
         const mbfLive = unit() === UNIT_MBF
-            && (state.phase === "scramble" || state.phase === "inspect" || state.phase === "running");
+            && (
+                state.phase === "scramble"
+                || state.phase === "inspect"
+                || state.phase === "running"
+                || state.phase === "manual"
+            );
         if (state.phase !== "scramble" && !mbfLive) return;
         const open = dom.scrambleView.hidden;
         dom.scrambleView.hidden = !open;

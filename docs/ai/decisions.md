@@ -18,6 +18,52 @@
 - 相关文件：
 ```
 
+## 2026-12-17 赛事辅助页改为客户端向交互
+
+- 状态：已采纳
+- 背景：首版页面突出 JSON 文本框与文件导入，观感像组委会后台，不像客户端用品。
+- 决定：默认以「生成打乱 → 大字翻页」为主路径；打开 TNoodle 导出为次要按钮；
+  粘贴 / 复制 JSON 收进「高级」；状态条用人话概括校验，细节折叠在「本条说明」。
+  底层模型与能力 A+B 不变。
+- 影响：仅 UI / 文案与首页卡片描述；解析 / 生成逻辑复用原模块。
+- 相关文件：`event-assist.html`、`src/eventAssist.js`、`styles.css`、`index.html`、
+  `README.md`、`docs/ai/pages.md`、`docs/ai/architecture.md`。
+
+## 2026-12-17 新增赛事辅助页：Interchange JSON 核对 + 近官方生成
+
+- 状态：已采纳
+- 背景：需要打乱员 / 裁判侧工具导入 TNoodle 打乱包做大字核对与校验，并希望
+  页内有「近官方」生成源；不能覆盖计时主路径打乱，也不能把本站称为 WCA 官方
+  scramble program。内容曾先记入知识库 backlog，用户确认首版做 A+B、仅 JSON。
+- 决定：
+  - 新建 `event-assist.html`，首页插在「模拟比赛」与「盲拧」之间；`arch.html`
+    仍固定最后。
+  - A：导入 / 粘贴 Interchange JSON，展平 `wcif` 打乱，大字翻页 + 记法校验 +
+    程序版本判定（官网当前官方版常量 vs 近官方标记）。
+  - B：页内近官方生成，只读调用 `scramble/wca`，导出带 `TDtimer-near-*` /
+    `tdtimer.nearOfficial` 的 JSON，可再送回 A 核对；盲拧朝向项目首版不做。
+  - 文案固定「非 WCA 官方 scramble program」；不改 `src/scramble.js`。
+  - 复用检索关键词：`event-assist` / `interchange` / `赛事辅助` → 无命中，新建
+    能力 `event-assist`。
+- 影响：首页板块 +1；新增能力与页面登记；ZIP / 深度状态证明 / 盲拧近官方生成
+  留待后续。
+- 相关文件：`event-assist.html`、`src/eventAssist*.js`、`index.html`、
+  `styles.css`、`knip-entry.mjs`、`docs/ai/pages.md`、`docs/ai/capabilities.json`、
+  `docs/ai/architecture.md`、`tests/event-assist-model.test.mjs`、`README.md`、
+  `data/arch-map.js`。
+
+## 2026-12-17 模拟比赛改用近官方打乱
+
+- 状态：已采纳
+- 背景：用户要求模拟比赛使用赛事辅助这套打乱（近官方生成）。
+- 决定：`competitionScramble.js` 改为调用 `generateNearOfficialPack`
+  （三阶、`format: "a"`、1 组、无加赛）；页面文案标明近官方 / 非 WCA 官方；
+  去掉本路径的 cubing.js 回退。计时主路径 `scramble.js` 不动。
+- 影响：模拟比赛与赛事辅助共享出乱实现；比赛页依赖 event-assist 能力模块。
+- 相关文件：`src/competitionScramble.js`、`src/eventAssistGenerate.js`、
+  `competition.html`、`src/competition.js`、`docs/ai/capabilities.json`、
+  `docs/ai/architecture.md`。
+
 ## 2026-11-26 蓝牙解码分层与 fixture 回放
 
 - 状态：已采纳（P1）

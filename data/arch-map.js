@@ -3,20 +3,20 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-18",
-    "srcCount": 131,
-    "srcLoc": 28847,
-    "testCount": 85,
+    "srcCount": 135,
+    "srcLoc": 29782,
+    "testCount": 86,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 131 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 135 个 src 模块",
     "kind": "root",
     "children": [
       {
         "label": "页面入口",
-        "note": "11 个 HTML 页面、首页 7 个板块分上下两组，功能页用普通链接跳转",
+        "note": "12 个 HTML 页面、首页 8 个板块分上下两组，功能页用普通链接跳转",
         "kind": "pages",
         "children": [
           {
@@ -46,6 +46,12 @@ export const ARCH_MAP_DATA = {
           {
             "label": "competition.html",
             "note": "模拟比赛 → src/competition-entry.js",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "event-assist.html",
+            "note": "赛事辅助 → src/eventAssist-entry.js",
             "kind": "pages",
             "children": null
           },
@@ -208,6 +214,49 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/competitionScramble.js"
+            }
+          }
+        ]
+      },
+      {
+        "label": "赛事辅助",
+        "note": "近官方生成大字展示与导出核对",
+        "kind": "timer",
+        "children": [
+          {
+            "label": "eventAssist-entry.js",
+            "note": "赛事辅助页装配",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/eventAssist-entry.js"
+            }
+          },
+          {
+            "label": "eventAssist.js",
+            "note": "近官方生成主路径 + 导出核对 UI",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/eventAssist.js"
+            }
+          },
+          {
+            "label": "eventAssistModel.js",
+            "note": "Interchange 解析与记法校验",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/eventAssistModel.js"
+            }
+          },
+          {
+            "label": "eventAssistGenerate.js",
+            "note": "近官方打乱包生成",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/eventAssistGenerate.js"
             }
           }
         ]
@@ -1654,7 +1703,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition.js",
-      "size": 57157,
+      "size": 57169,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -1676,11 +1725,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competitionScramble.js",
-      "size": 3984,
+      "size": 5851,
       "out": [
         "src/scramble/wca/legacy.js",
         "src/scramble/wca/index.js",
         "src/scramble/wca/events.js",
+        "src/eventAssistGenerate.js",
+        "src/eventAssistModel.js",
         "src/competitionModel.js"
       ],
       "inDegree": 1
@@ -1712,6 +1763,42 @@ export const ARCH_MAP_DATA = {
         "src/stats.js"
       ],
       "inDegree": 1
+    },
+    {
+      "file": "src/eventAssist-entry.js",
+      "size": 72,
+      "out": [
+        "src/eventAssist.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/eventAssist.js",
+      "size": 11045,
+      "out": [
+        "src/eventAssistModel.js",
+        "src/eventAssistGenerate.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/eventAssistGenerate.js",
+      "size": 4660,
+      "out": [
+        "src/scramble/wca/index.js",
+        "src/scramble/wca/events.js",
+        "src/eventAssistModel.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/eventAssistModel.js",
+      "size": 14899,
+      "out": [
+        "src/scramble/wca/events.js",
+        "src/scramble/wca/rules.js"
+      ],
+      "inDegree": 3
     },
     {
       "file": "src/flatCubeView.js",
@@ -1935,7 +2022,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/events.js",
       "size": 10419,
       "out": [],
-      "inDegree": 5
+      "inDegree": 7
     },
     {
       "file": "src/scramble/wca/index.js",
@@ -1949,7 +2036,7 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/legacy.js",
         "src/scramble/wca/client.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/scramble/wca/legacy.js",
@@ -2314,7 +2401,7 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/events.js",
         "src/scramble/wca/notation.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/scramble/wca/worker.js",
@@ -2763,6 +2850,10 @@ export const ARCH_MAP_DATA = {
       10
     ],
     [
+      "src/scramble/wca/events.js",
+      7
+    ],
+    [
       "src/scramble/wca/puzzles/lib/perm.js",
       7
     ],
@@ -2772,10 +2863,6 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/flatCubeView.js",
-      5
-    ],
-    [
-      "src/scramble/wca/events.js",
       5
     ],
     [

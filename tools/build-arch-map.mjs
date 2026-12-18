@@ -55,12 +55,13 @@ function buildTree(srcFiles) {
         note: "纯静态 · 无构建 · 原生 ES Module · " + srcFiles.length + " 个 src 模块",
         kind: "root",
         children: [
-            node("页面入口", "11 个 HTML 页面、首页 7 个板块分上下两组，功能页用普通链接跳转", "pages", [
+            node("页面入口", "12 个 HTML 页面、首页 8 个板块分上下两组，功能页用普通链接跳转", "pages", [
                 node("index.html", "首页：上下两组功能入口", "pages", null),
                 node("timer.html", "计时页 → src/timer-entry.js", "pages", null),
                 node("formula.html", "公式页 → src/formula-entry.js", "pages", null),
                 node("training.html", "训练页 → src/training-entry.js", "pages", null),
                 node("competition.html", "模拟比赛 → src/competition-entry.js", "pages", null),
+                node("event-assist.html", "赛事辅助 → src/eventAssist-entry.js", "pages", null),
                 node("zbll.html", "ZB 编码 → src/zbll/main.js", "pages", null),
                 node("bld.html", "盲拧页 → src/bld-entry.js", "pages", null),
                 node("arch.html", "架构与依赖 → src/archMap.js", "pages", null),
@@ -83,6 +84,12 @@ function buildTree(srcFiles) {
                 node("competition.js", "比赛状态机、记录与成绩卡", "timer", null, { file: "src/competition.js" }),
                 node("competitionModel.js", "时间解析 / ao5 / 历史归一化", "timer", null, { file: "src/competitionModel.js" }),
                 node("competitionScramble.js", "5 条三阶 WCA 打乱生成", "timer", null, { file: "src/competitionScramble.js" }),
+            ]),
+            node("赛事辅助", "近官方生成大字展示与导出核对", "timer", [
+                node("eventAssist-entry.js", "赛事辅助页装配", "timer", null, { file: "src/eventAssist-entry.js" }),
+                node("eventAssist.js", "近官方生成主路径 + 导出核对 UI", "timer", null, { file: "src/eventAssist.js" }),
+                node("eventAssistModel.js", "Interchange 解析与记法校验", "timer", null, { file: "src/eventAssistModel.js" }),
+                node("eventAssistGenerate.js", "近官方打乱包生成", "timer", null, { file: "src/eventAssistGenerate.js" }),
             ]),
             node("打乱引擎", "本地 WCA 引擎 + cubing.js 兜底", "scramble", [
                 node("index.js", "统一 API：generateScramble / capabilities", "scramble", null, { file: "src/scramble/wca/index.js" }),

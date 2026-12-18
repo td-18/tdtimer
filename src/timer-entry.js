@@ -2,10 +2,11 @@ import { pList, state } from "./state.js";
 import { initNav, initPuzzleDropdown } from "./ui.js";
 import { initTimer } from "./timer.js";
 import {
-    discardUnsavedRecords,
     hasUnsavedRecords,
     initRecordsUI,
+    prepareBackupImport,
     renderHist,
+    restoreUnsavedRecords,
 } from "./records.js";
 import {
     genScr,
@@ -19,9 +20,10 @@ import {
     backupFilename,
     downloadBackupDocument,
     exportBackupDocument,
-    importBackupDocument,
+    parseBackupDocument,
     summarizeBackup,
 } from "./backup.js";
+import { writeBackupPayload } from "./storage.js";
 
 window.onerror = function (msg) {
     console.log("防崩捕获:", msg);
@@ -100,35 +102,50 @@ const importBackupBtn = document.getElementById("importBackupBtn");
 const importBackupFile = document.getElementById("importBackupFile");
 
 let lastBackupObjectUrl = null;
+let lastBackupFilename = null;
+
+function showBackupDownloadStatus(name, url, summary) {
+    const status = document.getElementById("backupStatus");
+    if (!status) return;
+    status.hidden = false;
+    status.style.color = "var(--color-neutral-08)";
+    status.replaceChildren();
+    status.append(
+        document.createTextNode(
+            `已准备 ${name}：${summary.recordCount} 条成绩 · ${summary.competitionRounds} 轮比赛 · ${summary.dualKeys} 个双面 ZBLL 键。若未自动下载，`,
+        ),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.textContent = "点此保存";
+    status.append(link);
+}
 
 exportBackupBtn?.addEventListener("click", async () => {
     exportBackupBtn.disabled = true;
-    setBackupStatus("正在导出…");
+    // 不先清空状态：保留上次「点此保存」，避免重试失败后旧包也丢了。
     try {
         const doc = await exportBackupDocument();
         const name = backupFilename();
-        if (lastBackupObjectUrl) URL.revokeObjectURL(lastBackupObjectUrl);
+        const previousUrl = lastBackupObjectUrl;
         const { url } = downloadBackupDocument(doc, name);
         lastBackupObjectUrl = url;
-        const summary = summarizeBackup(doc);
-        const status = document.getElementById("backupStatus");
-        if (status) {
-            status.hidden = false;
-            status.style.color = "var(--color-neutral-08)";
-            status.replaceChildren();
-            status.append(
-                document.createTextNode(
-                    `已准备 ${name}：${summary.recordCount} 条成绩 · ${summary.competitionRounds} 轮比赛 · ${summary.dualKeys} 个双面 ZBLL 键。若未自动下载，`,
-                ),
-            );
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = name;
-            link.textContent = "点此保存";
-            status.append(link);
-        }
+        lastBackupFilename = name;
+        showBackupDownloadStatus(name, url, summarizeBackup(doc));
+        if (previousUrl) URL.revokeObjectURL(previousUrl);
     } catch (error) {
-        setBackupStatus(error?.message || "导出失败", { error: true });
+        const status = document.getElementById("backupStatus");
+        const keepLink = lastBackupObjectUrl && status?.querySelector("a[download]");
+        if (keepLink) {
+            status.hidden = false;
+            const note = document.createElement("div");
+            note.style.color = "var(--color-red-05)";
+            note.textContent = error?.message || "导出失败；仍可点上方链接保存上次备份。";
+            status.prepend(note);
+        } else {
+            setBackupStatus(error?.message || "导出失败", { error: true });
+        }
     } finally {
         exportBackupBtn.disabled = false;
     }
@@ -153,16 +170,20 @@ importBackupFile?.addEventListener("change", async () => {
     }
     importBackupBtn.disabled = true;
     setBackupStatus("正在导入…");
+    let pendingSnapshot = null;
     try {
         const text = await file.text();
-        discardUnsavedRecords();
-        const doc = await importBackupDocument(text);
+        // 先校验文档，失败时不动 pending。
+        const doc = parseBackupDocument(text);
+        pendingSnapshot = await prepareBackupImport();
+        await writeBackupPayload({ records: doc.records, arrays: doc.arrays });
         const summary = summarizeBackup(doc);
         setBackupStatus(
             `导入成功：${summary.recordCount} 条成绩 · ${summary.competitionRounds} 轮比赛。页面即将刷新…`,
         );
         location.reload();
     } catch (error) {
+        if (pendingSnapshot) restoreUnsavedRecords(pendingSnapshot);
         setBackupStatus(error?.message || "导入失败", { error: true });
         importBackupBtn.disabled = false;
     }

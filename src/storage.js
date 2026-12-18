@@ -26,6 +26,17 @@ function cloneRecordRows(rows) {
     });
 }
 
+// 导出合并用：跳过坏行，避免陈旧 localStorage 脏数据拖垮整包导出。
+function cloneRecordRowsLenient(rows) {
+    if (!Array.isArray(rows)) return [];
+    const out = [];
+    for (const row of rows) {
+        if (row === null || typeof row !== "object" || Array.isArray(row)) continue;
+        out.push({ ...row });
+    }
+    return out;
+}
+
 // 默认读取失败返回空数组；成绩写入前须区分读取失败与空历史。
 export const safeLS = {
     get(key, fallback = []) {
@@ -281,8 +292,12 @@ function readLocalBackupPayload() {
     for (const key of listLocalManagedKeys()) {
         const value = safeLS.get(key, null);
         if (!Array.isArray(value)) continue;
-        if (isRecordKey(key)) records[key] = cloneRecordRows(value);
-        else arrays[key] = value.slice();
+        if (isRecordKey(key)) {
+            const rows = cloneRecordRowsLenient(value);
+            if (rows.length) records[key] = rows;
+            continue;
+        }
+        arrays[key] = value.slice();
     }
     return { records, arrays };
 }

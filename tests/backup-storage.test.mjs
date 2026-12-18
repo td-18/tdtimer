@@ -69,3 +69,17 @@ test("localStorage 导入先写后删，失败时不至于先清空", async (t) 
     // 第一次 set 失败时旧数据仍在（实现改为先写 keep 集）
     assert.equal(safeLS.get("td_records_3x3x3").length, 1);
 });
+
+test("导出跳过 localStorage 中的坏成绩行", async (t) => {
+    installLocalStorage(t);
+    safeLS.set("td_records_3x3x3", [
+        { time: 1000, scramble: "R", penalty: "", date: "2026-01-01" },
+        null,
+        "bad",
+        { time: 2000, scramble: "U", penalty: "", date: "2026-01-02" },
+    ]);
+    const doc = await exportBackupDocument();
+    assert.equal(doc.records.td_records_3x3x3.length, 2);
+    assert.equal(doc.records.td_records_3x3x3[0].time, 1000);
+    assert.equal(doc.records.td_records_3x3x3[1].time, 2000);
+});

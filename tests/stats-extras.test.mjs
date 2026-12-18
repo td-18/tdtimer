@@ -11,6 +11,7 @@ import {
     timeHistogram,
     validEffectiveTimes,
 } from "../src/stats.js";
+import { formatRecordDate } from "../src/records.js";
 
 test("次数与罚时占比", () => {
     const summary = summarizeRecords([
@@ -105,4 +106,13 @@ test("近 100 把有效成绩直方图", () => {
     assert.equal(hist.bins.length, 4);
     assert.equal(hist.bins.reduce((sum, bin) => sum + bin.count, 0), 4);
     assert.equal(timeHistogram([], { limit: 100 }).count, 0);
+});
+
+test("formatRecordDate：ISO 转本地，旧文案原样", () => {
+    assert.equal(formatRecordDate("2026/12/18 14:00:00"), "2026/12/18 14:00:00");
+    assert.equal(formatRecordDate(""), "");
+    const iso = "2026-12-18T06:00:00.000Z";
+    const formatted = formatRecordDate(iso);
+    assert.notEqual(formatted, iso);
+    assert.match(formatted, /2026/);
 });

@@ -24,6 +24,23 @@ function isHistVisible() {
 const pending = new Map();
 const cache = new Map();
 const saving = new Set();
+// 导入 / 丢弃时递增，使进行中的 commitPending 在 await 后放弃落盘结果。
+let writeGeneration = 0;
+
+function waitForSavingIdle() {
+    if (!saving.size) return Promise.resolve();
+    return new Promise((resolve) => {
+        const tick = () => {
+            if (!saving.size) resolve();
+            else setTimeout(tick, 0);
+        };
+        tick();
+    });
+}
+
+function snapshotPendingQueues() {
+    return [...pending.entries()].map(([key, rows]) => [key, rows.map((row) => ({ ...row }))]);
+}
 
 function display(key, data) {
     if (cache.get(key)?.revision > data.revision) return;
@@ -51,15 +68,18 @@ async function refresh(key) {
 
 async function commitPending(key) {
     if (saving.has(key)) return;
+    const generation = writeGeneration;
     saving.add(key);
     try {
         while (pending.has(key)) {
+            if (generation !== writeGeneration) break;
             const queue = pending.get(key);
             const batch = queue.slice();
             let data;
             try {
                 data = await historyTransaction(key, { append: batch, cache: cache.get(key) });
             } catch { break; }
+            if (generation !== writeGeneration) break;
             queue.splice(-batch.length);
             if (!queue.length) pending.delete(key);
             display(key, data);
@@ -105,16 +125,41 @@ function updateRetry() {
 }
 
 export function hasUnsavedRecords() {
-    return pending.size > 0;
+    return pending.size > 0 || saving.size > 0;
 }
 
-// 导入覆盖前丢弃未落盘队列，避免随后 commitPending 写回旧成绩。
-export function discardUnsavedRecords() {
+// 导入前：作废进行中的写入、等其收尾，再清空缓存；返回可恢复的 pending 快照。
+export async function prepareBackupImport() {
+    const snapshot = snapshotPendingQueues();
+    writeGeneration += 1;
     pending.clear();
-    saving.clear();
+    updateRetry();
+    await waitForSavingIdle();
+    writeGeneration += 1;
+    pending.clear();
     cache.clear();
     updateRetry();
     document.getElementById("retryLoadRecords")?.remove();
+    return snapshot;
+}
+
+export function restoreUnsavedRecords(snapshot) {
+    if (!Array.isArray(snapshot)) return;
+    for (const [key, rows] of snapshot) {
+        if (!Array.isArray(rows) || !rows.length) continue;
+        pending.set(key, rows.map((row) => ({ ...row })));
+    }
+    updateRetry();
+}
+
+// 展示用：ISO 转本地；旧 toLocaleString 原文原样。
+export function formatRecordDate(value) {
+    if (typeof value !== "string" || !value) return "";
+    if (/^\d{4}-\d{2}-\d{2}T/.test(value)) {
+        const ms = Date.parse(value);
+        if (Number.isFinite(ms)) return new Date(ms).toLocaleString();
+    }
+    return value;
 }
 
 export function addRecord(time, scramble, penalty, key = recordsKey()) {
@@ -243,7 +288,8 @@ export function renderHist(r) {
 
         const date = document.createElement("span");
         date.className = "date-text";
-        date.textContent = i < unsavedCount ? `未保存 · ${x.date}` : x.date;
+        const dateLabel = formatRecordDate(x.date);
+        date.textContent = i < unsavedCount ? `未保存 · ${dateLabel}` : dateLabel;
 
         row.appendChild(left);
         row.appendChild(date);
@@ -252,7 +298,7 @@ export function renderHist(r) {
             const index = i - unsavedCount;
             activeRecord = { key, index, id: items?.[index]?.id, row: x };
             document.getElementById("detailScramble").textContent = x.scramble;
-            document.getElementById("detailDate").textContent = "记录时间: " + x.date;
+            document.getElementById("detailDate").textContent = "记录时间: " + dateLabel;
             document.getElementById("detailModal").classList.add("show");
         };
         row.onclick = openDetail;

@@ -1,13 +1,22 @@
-// 模拟比赛打乱：按项目一次生成一整轮 WCA 打乱。
-// 正常走本地 worker；本地失败才回退 cubing.js，不使用非 WCA 的短打乱兜底。
+// 模拟比赛打乱：近官方可生成的项目走赛事辅助同一套；其余（多盲 / 盲拧 / 444 等）
+// 仍走本地 worker，失败再回退 cubing.js。不改计时主路径 scramble.js。
 import { loadLegacyScrambleModule } from "./scramble/wca/legacy.js";
 import { getScrambleService } from "./scramble/wca/index.js";
 import { getEvent } from "./scramble/wca/events.js";
+import {
+    generateNearOfficialPack,
+    NEAR_OFFICIAL_EVENT_IDS,
+} from "./eventAssistGenerate.js";
+import { NEAR_OFFICIAL_DISCLAIMER } from "./eventAssistModel.js";
 import {
     clampCompetitionMbfCubes,
     competitionAttemptCount,
     competitionFormatFor,
     competitionUnitFor,
+    FORMAT_AO5,
+    FORMAT_BO1,
+    FORMAT_BO3,
+    FORMAT_MO3,
     getCompetitionPuzzle,
     UNIT_MBF,
 } from "./competitionModel.js";
@@ -29,6 +38,17 @@ function resolveScrambleCount(puzzle, options = {}) {
         return clampCompetitionMbfCubes(options.cubeCount);
     }
     return competitionAttemptCount(competitionFormatFor(puzzle));
+}
+
+function nearOfficialFormat(puzzle) {
+    if (competitionUnitFor(puzzle) === UNIT_MBF) return null;
+    if (!NEAR_OFFICIAL_EVENT_IDS.includes(puzzle.eventId || "333")) return null;
+    const format = competitionFormatFor(puzzle);
+    if (format === FORMAT_AO5) return "a";
+    if (format === FORMAT_MO3) return "m";
+    if (format === FORMAT_BO3) return "3";
+    if (format === FORMAT_BO1) return "1";
+    return null;
 }
 
 export function preloadCompetitionScrambler(puzzleOrEventId = "333") {
@@ -62,6 +82,33 @@ async function generateWithCubing(eventId, count, onProgress) {
     return scrambles;
 }
 
+async function generateWithNearOfficial(puzzle, eventId, count, onProgress) {
+    const format = nearOfficialFormat(puzzle);
+    if (!format) return null;
+    const pack = await generateNearOfficialPack({
+        competitionName: "TDtimer 模拟比赛",
+        eventId,
+        format,
+        groupCount: 1,
+        extraCount: 0,
+        timeoutMs: 60000,
+        onProgress,
+    });
+    const scrambles = pack.interchange?.wcif?.events?.[0]?.rounds?.[0]?.scrambleSets?.[0]?.scrambles;
+    if (!Array.isArray(scrambles) || scrambles.length !== count) {
+        throw new Error(`近官方 ${eventId} 打乱数量不足`);
+    }
+    return {
+        scrambles: scrambles.map(String),
+        fallback: false,
+        nearOfficial: true,
+        disclaimer: pack.disclaimer || NEAR_OFFICIAL_DISCLAIMER,
+        interchange: pack.interchange,
+        eventId,
+        count,
+    };
+}
+
 export async function generateCompetitionScrambles(puzzleOrEventId = "333", onProgress, options = {}) {
     // 兼容：generateCompetitionScrambles(onProgress)
     // 或 generateCompetitionScrambles(puzzle, { cubeCount, onProgress })
@@ -75,6 +122,15 @@ export async function generateCompetitionScrambles(puzzleOrEventId = "333", onPr
 
     const { eventId, event, puzzle } = resolveEvent(puzzleOrEventId);
     const count = resolveScrambleCount(puzzle, options);
+
+    if (nearOfficialFormat(puzzle)) {
+        try {
+            return await generateWithNearOfficial(puzzle, eventId, count, onProgress);
+        } catch (error) {
+            console.log(`模拟比赛：近官方 ${eventId} 打乱失败，回退本地/cubing.js`, error);
+        }
+    }
+
     const generateOptions = {
         timeoutMs: 30000,
         count,

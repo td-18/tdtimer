@@ -33,6 +33,7 @@ timer.html            计时入口：计时、蓝牙、设置
 formula.html          公式入口：公式库浏览
 training.html         训练入口：现有分组 / 套训练 + 计时记录
 competition.html      模拟比赛：全 WCA（除 FTO），线下 / 线上计时；多盲 bo1
+event-assist.html     赛事辅助：近官方生成大字展示与导出核对
 zbll.html             ZB 编码页：状态出码 + 全量编码表
 zbll-guide.html       ZB 编码逻辑说明页（静态）
 arch.html             架构与依赖：板块级连线导图、依赖清单与技术栈分工
@@ -60,8 +61,12 @@ src/
   timer-entry.js      计时页装配
   competition-entry.js 模拟比赛页装配
   competition.js      模拟比赛状态机、观察、计时与成绩卡
-  competitionModel.js 比赛赛制 / 时间与步数解析 / ao5·mo3·bo3 / 历史归一化
+  competitionModel.js 比赛赛制 / 时间与步数解析 / ao5·mo3·bo3·bo1 / 历史归一化
   competitionScramble.js 模拟比赛按项目生成一轮打乱
+  eventAssist-entry.js 赛事辅助页装配
+  eventAssist.js      赛事辅助 UI：近官方生成主路径 + 导出核对
+  eventAssistModel.js Interchange 解析、版本判定与记法校验
+  eventAssistGenerate.js 近官方打乱包生成（只读调用 scramble/wca）
   formula-entry.js    公式页装配
   training-entry.js   训练页装配
   main.js             旧入口兼容，转发到 timer-entry
@@ -137,8 +142,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (38)
-  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  training-entry.js  training.js  twistyView.js  ui.js
+src/ (42)
+  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  training-entry.js  training.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/hardware/ (8)
@@ -193,6 +198,8 @@ src/zbll/ (2)
   在首次点击蓝牙按钮、卡片打开时按需加载，不进入首屏主链路。
 - 模拟比赛页只加载三阶打乱、比赛状态机与平面展开图，不加载公式、训练、
   普通成绩或蓝牙；线上计时使用独立状态机，不复用计时页的全局计时器。
+- 赛事辅助页独立加载 Interchange 解析 / 校验与近官方生成；只读复用
+  `scramble/wca`，不改计时主路径；页内明确非 WCA 官方 scramble program。
 - 计时页在 HTML 中低优先级 `modulepreload` 打乱 worker 启动包，首把打乱
   直接复用缓存；各项目 provider 仍在选中项目时按需加载。首屏后 600 ms
   额外预加载四阶 provider 模块和 200 条首把池，不加载 vendor 或建表。
@@ -234,6 +241,18 @@ src/zbll/ (2)
 - 模拟比赛保存失败时整轮保留在内存并可重试。双 ZBLL 使用事务保存多个数组，检测到
   其他页面修改时拒绝覆盖。重试前须保留当前页面。
 
+### 赛事辅助
+
+- 页面：`event-assist.html`，首页第 6 个入口（在「模拟比赛」之后、「盲拧」之前）。
+- 交互：客户端向——默认「生成打乱」直达大字舞台；「打开导出文件」为次要入口；
+  JSON 粘贴 / 复制整包收在「高级」。状态用人话（近官方 / 官方 · 记号正常或有问题）。
+- 能力 A：导入 TNoodle Interchange `.json`（或粘贴），大字翻页展示打乱，并对
+  每条做记法 / 结构校验；识别程序版本是否为官网当前官方版
+  （`OFFICIAL_TNOODLE_VERSION`）或本页近官方标记。
+- 能力 B：页内生成近官方打乱包（复用本地 WCA worker）；底层仍为 Interchange
+  结构，默认可复制但不在主界面展示源码。盲拧随机朝向项目首版不生成。
+- 首版不支持 ZIP / PDF；不做全项目状态模型深度证明。
+
 ### 模拟比赛
 
 - 页面：`competition.html`，首页第 5 个入口；可选全 WCA 官方项目（除 FTO），
@@ -243,9 +262,11 @@ src/zbll/ (2)
   开始后打乱与平面图常显，作答限时 60 分钟。盲拧 / 多盲无单独 15 秒观察，记忆
   计入成绩。多盲一次尝试生成全部打乱（可翻页核对），成绩填时间与复原数；分 =
   复原 − 未复原，分 ≤ 0 或超时（每颗 10 分钟、上限 60 分钟）为 DNF；同分比时间。
-- 打乱：`competitionScramble.js` 按所选 `eventId` 一次请求整轮打乱；多盲按颗数
-  生成且同组去重。本地失败才回退 cubing.js，不使用 `fData` 短打乱兜底。生成
-  完成后才显示第一把，页面不提供跳过或重新出乱。
+- 打乱：`competitionScramble.js` 对近官方可生成项目调用赛事辅助
+  `generateNearOfficialPack`（与 `event-assist` 同一套）；多盲 / 盲拧 / 444 等
+  仍走本地 worker，失败再回退 cubing.js，不使用 `fData` 短打乱兜底。生成
+  完成后才显示第一把，页面不提供跳过或重新出乱。文案标明非 WCA 官方
+  scramble program。
 - 流程（有观察的项目）：`scramble → inspect → manual`（线下）或 `running`（线上）
   → 成绩卡。点击「打乱完成」进入 15 秒观察；15 秒后 +2，17 秒判 DNF。
   - 线下：观察结束按空格或点「结束观察」，自己用线下计时器计时，再填写
@@ -334,7 +355,7 @@ src/zbll/ (2)
 
 ### 盲拧
 
-- 页面：`bld.html`，首页第 6 个入口；页内分「编码块」和「公式块」。
+- 页面：`bld.html`，首页第 7 个入口；页内分「编码块」和「公式块」。
 - 编码方案：彳亍编码（黄顶红前），角块缓冲 URF、棱块缓冲 UF（与 CubeRoot
   三盲公式库一致）；角块与棱块各自独立使用 A–Z（去掉 U、V）的 24 个字母。
 - `src/bld/letterScheme.js` 保存位置 → 字母表与缓冲贴纸，负责把排列状态转成

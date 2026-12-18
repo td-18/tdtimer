@@ -29,7 +29,7 @@
     {
       "id": "competition",
       "title": "模拟比赛",
-      "summary": "全 WCA（除 FTO）赛制状态机：ao5 / mo3 / bo3 / 多盲 bo1、FMC 步数、多盲计分、线下 / 线上计时与分项目历史；不写普通成绩键。",
+      "summary": "全 WCA（除 FTO）赛制状态机：ao5 / mo3 / bo3 / 多盲 bo1、FMC 步数、多盲计分、线下 / 线上计时与分项目历史；可生成项目打乱走赛事辅助近官方路径；不写普通成绩键。",
       "modules": [
         "src/competition-entry.js",
         "src/competition.js",
@@ -37,9 +37,24 @@
         "src/competitionScramble.js"
       ],
       "dataDomains": [],
-      "singleSource": "赛制、时间/步数/多盲计分解析、ao5·mo3·bo3·bo1 与历史归一化只在 src/competitionModel.js；页面状态机在 competition.js，独立于计时页全局计时器。",
-      "reuseWhen": "改赛制、罚时显示或成绩卡时先改 competitionModel.js 的纯逻辑，UI 只消费结果。",
-      "doNotRebuild": "不要把比赛逻辑并回 timer.js，也不要在计时页加比赛模式分支。"
+      "singleSource": "赛制、时间/步数/多盲计分解析、ao5·mo3·bo3·bo1 与历史归一化只在 src/competitionModel.js；页面状态机在 competition.js；打乱经 competitionScramble.js（近官方可生成则调 eventAssistGenerate，否则本地/cubing.js）。",
+      "reuseWhen": "改赛制、罚时显示或成绩卡时先改 competitionModel.js 的纯逻辑；改近官方出乱先改 event-assist。",
+      "doNotRebuild": "不要把比赛逻辑并回 timer.js；不要在计时页加比赛模式分支；不要在 competitionScramble 另写一套打乱生成。"
+    },
+    {
+      "id": "event-assist",
+      "title": "赛事辅助",
+      "summary": "近官方练习打乱生成与大字翻页为主；可打开 TNoodle 导出核对与记法校验；不改计时主路径打乱。",
+      "modules": [
+        "src/eventAssist-entry.js",
+        "src/eventAssist.js",
+        "src/eventAssistModel.js",
+        "src/eventAssistGenerate.js"
+      ],
+      "dataDomains": [],
+      "singleSource": "Interchange 解析 / 版本判定 / 结构校验只在 src/eventAssistModel.js；近官方导出组装也在该文件；生成调度在 eventAssistGenerate.js，只读调用 scramble/wca。",
+      "reuseWhen": "改导入格式、官方版本常量或校验文案时先改 eventAssistModel.js；UI 只消费解析与校验结果。",
+      "doNotRebuild": "不要另写第二套记法校验；不要把近官方生成接到 scramble.js 计时主路径；不要声称本页为 WCA 官方 scramble program。"
     },
     {
       "id": "scramble-engine",

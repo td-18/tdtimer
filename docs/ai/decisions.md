@@ -1299,6 +1299,20 @@
   `src/competitionScramble.js`、`styles.css`、`tests/competition-model.test.mjs`、
   `docs/ai/architecture.md`、`docs/ai/pages.md`、`docs/ai/capabilities.json`。
 
+## 2026-12-18 补正 ZBLL U 10 / U 21 公式并回填编码
+
+- 背景：CubeRoot 原表里 `ZBLL U 10` / `U 21` 的公式会破坏前两层，编码生成时被跳过，
+  全表只剩 470 条；用户从 CubeRoot 页面另选合法公式要求更换，并用站点状态图渲染跟进。
+- 决定：
+  - `ZBLL U 10` 换成 `U R2 U F' R2 U' R2 U' R2 U2 R2 U' F U' R2`（编码 `U-M-V`）。
+  - `ZBLL U 21` 换成 `R2 D' R U2 R' U' D R' U' R2 U R U R2`（由带 ↑ / 粘连记法的源式清洗；编码 `U-U-T`）。
+  - 只改 `data/cuberoot.js` 对应条目，再跑 `node tools/build-zbll-codes.mjs` 重生编码表与贴纸状态；
+    状态图继续走 `cubeThumbSVG`（zbll 页同一套渲染），不新造渲染路径。
+  - 检索关键词：ZBLL / 公式；复用 `formula-library` 与 `zbll-code-table`。
+- 影响：公式库与 ZB 编码页覆盖完整 472 条；相关测试与 `docs/zb-encoding.md` 同步。
+- 相关文件：`data/cuberoot.js`、`data/zbll-codes.js`、`tests/zbll-codes.test.mjs`、
+  `docs/zb-encoding.md`。
+
 ## 2026-12-18 模拟比赛开放三阶多盲（bo1）
 
 - 状态：已采纳

@@ -14,12 +14,12 @@ function loadDB() {
 const DB = loadDB();
 
 test("ZBLL 编码表：总量与分类", () => {
-    assert.equal(DB.total, 470);
-    assert.equal(DB.cases.length, 470);
+    assert.equal(DB.total, 472);
+    assert.equal(DB.cases.length, 472);
     const counts = {};
     for (const item of DB.cases) counts[item.clsLetter] = (counts[item.clsLetter] || 0) + 1;
-    assert.deepEqual(counts, { H: 40, P: 72, U: 70, T: 72, L: 72, S: 72, A: 72 });
-    assert.deepEqual(DB.skipped, ["ZBLL U 10", "ZBLL U 21"]);
+    assert.deepEqual(counts, { H: 40, P: 72, U: 72, T: 72, L: 72, S: 72, A: 72 });
+    assert.deepEqual(DB.skipped, []);
 });
 
 test("ZBLL 编码表：编码唯一且可复算", () => {

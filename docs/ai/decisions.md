@@ -1398,3 +1398,15 @@
   `src/timer-entry.js`、`timer.html`、`styles.css`、`tests/backup.test.mjs`、
   `tests/stats-extras.test.mjs`、`README.md`、`docs/ai/architecture.md`、
   `docs/ai/capabilities.json`。
+
+## 2026-12-18 统计加深：σ / 最佳最差 / 近 100 分布
+
+- 状态：已采纳
+- 背景：首轮统计补全后，用户确认再加深：有效标准差、近窗最佳/最差、近 100 把直方图。
+- 决定：
+  - 近窗（与均值同一 12 / 50 / 100）算总体 σ（÷n，≥2 有效）及最佳 / 最差；DNF 不计。
+  - 近 100 条记录中的有效成绩做 8 桶等宽直方图；无图表库，SVG 自绘。
+  - 仍不改 mo3 / aoN；只读当前项目历史。
+- 影响：`stats.js` / 计时统计面板 / 测试与 README、architecture。
+- 相关文件：`src/stats.js`、`timer.html`、`styles.css`、`tests/stats-extras.test.mjs`、
+  `README.md`、`docs/ai/architecture.md`。

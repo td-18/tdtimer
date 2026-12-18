@@ -60,15 +60,18 @@
                     <div class="stat-extras">
                         <div id="statSummary" class="stat-summary">共 0 次</div>
                         <div class="stat-window">
-                            <span class="stat-window-label">近窗均值</span>
-                            <div class="stat-window-btns" role="group" aria-label="近窗均值长度">
+                            <span class="stat-window-label">近窗</span>
+                            <div class="stat-window-btns" role="group" aria-label="近窗长度">
                                 <button type="button" data-stat-window="12" class="active">12</button>
                                 <button type="button" data-stat-window="50">50</button>
                                 <button type="button" data-stat-window="100">100</button>
                             </div>
                             <span id="statWindowMean" class="stat-window-value">-</span>
                         </div>
+                        <div id="statDispersion" class="stat-dispersion">σ - · 最佳 - · 最差 -</div>
                         <svg id="statSparkline" class="stat-sparkline" role="img" aria-label="有效成绩趋势"></svg>
+                        <div class="stat-daily-title">近 100 把分布</div>
+                        <svg id="statHistogram" class="stat-histogram" role="img" aria-label="近一百把有效成绩分布"></svg>
                         <div class="stat-daily-title">近几日</div>
                         <div id="statDaily" class="stat-daily">暂无按日数据</div>
                     </div>

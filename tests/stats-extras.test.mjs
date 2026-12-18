@@ -2,11 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
     dailySummary,
+    dispersionStats,
     formatRate,
     formatSeconds,
     recentMean,
     seriesPoints,
     summarizeRecords,
+    timeHistogram,
+    validEffectiveTimes,
 } from "../src/stats.js";
 
 test("次数与罚时占比", () => {
@@ -68,4 +71,38 @@ test("按日汇总取最近若干天", () => {
     assert.equal(days[1].dnf, 1);
     assert.equal(days.at(-1).day, "unknown");
     assert.equal(days.at(-1).count, 1);
+});
+
+test("近窗标准差与最佳最差跳过 DNF", () => {
+    const rows = [
+        { time: 10000 },
+        { time: 0, penalty: "DNF" },
+        { time: 12000 },
+        { time: 14000 },
+    ];
+    assert.deepEqual(validEffectiveTimes(rows, 3), [10000, 12000]);
+    const stats = dispersionStats(rows, 3);
+    assert.equal(stats.count, 2);
+    assert.equal(stats.mean, 11000);
+    assert.equal(stats.bestMs, 10000);
+    assert.equal(stats.worstMs, 12000);
+    assert.equal(stats.stdDev, 1000);
+    assert.equal(dispersionStats([{ time: 9000 }], 12).stdDev, null);
+});
+
+test("近 100 把有效成绩直方图", () => {
+    const rows = [
+        { time: 10000 },
+        { time: 0, penalty: "DNF" },
+        { time: 20000 },
+        { time: 15000 },
+        { time: 12000 },
+    ];
+    const hist = timeHistogram(rows, { limit: 100, bins: 4 });
+    assert.equal(hist.count, 4);
+    assert.equal(hist.minMs, 10000);
+    assert.equal(hist.maxMs, 20000);
+    assert.equal(hist.bins.length, 4);
+    assert.equal(hist.bins.reduce((sum, bin) => sum + bin.count, 0), 4);
+    assert.equal(timeHistogram([], { limit: 100 }).count, 0);
 });

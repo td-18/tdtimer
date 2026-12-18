@@ -103,20 +103,91 @@ export function summarizeRecords(records) {
     };
 }
 
+// 最近 n 条（或不截断）里的有限有效成绩；DNF / 非法排除。
+export function validEffectiveTimes(records, n = null) {
+    if (!Array.isArray(records)) return [];
+    const list = n == null ? records : (
+        Number.isInteger(n) && n > 0 ? records.slice(0, n) : []
+    );
+    const out = [];
+    for (const row of list) {
+        const value = recTime(row);
+        if (Number.isFinite(value)) out.push(value);
+    }
+    return out;
+}
+
 // 最近 n 条里有限有效成绩的算术平均（DNF / 非法不计入分子分母）。
 export function recentMean(records, n) {
-    const size = Number(n);
-    if (!Number.isInteger(size) || size <= 0 || !Array.isArray(records)) return null;
-    const window = records.slice(0, size);
-    let sum = 0;
-    let count = 0;
-    for (const row of window) {
-        const value = recTime(row);
-        if (!Number.isFinite(value)) continue;
-        sum += value;
-        count += 1;
+    const times = validEffectiveTimes(records, n);
+    if (!times.length) return null;
+    return times.reduce((sum, value) => sum + value, 0) / times.length;
+}
+
+// 近窗有效成绩的均值 / 总体标准差 / 最佳 / 最差；不足 2 个有效成绩时 σ 为 null。
+export function dispersionStats(records, n = null) {
+    const times = validEffectiveTimes(records, n);
+    if (!times.length) {
+        return { count: 0, mean: null, stdDev: null, bestMs: null, worstMs: null };
     }
-    return count ? sum / count : null;
+    let sum = 0;
+    let best = times[0];
+    let worst = times[0];
+    for (const value of times) {
+        sum += value;
+        if (value < best) best = value;
+        if (value > worst) worst = value;
+    }
+    const mean = sum / times.length;
+    if (times.length < 2) {
+        return { count: times.length, mean, stdDev: null, bestMs: best, worstMs: worst };
+    }
+    let variance = 0;
+    for (const value of times) variance += (value - mean) ** 2;
+    return {
+        count: times.length,
+        mean,
+        stdDev: Math.sqrt(variance / times.length),
+        bestMs: best,
+        worstMs: worst,
+    };
+}
+
+// 最近 limit 条中的有效成绩等宽直方图；默认 8 桶。
+export function timeHistogram(records, { limit = 100, bins = 8 } = {}) {
+    const binCount = Number.isInteger(bins) && bins > 0 ? bins : 8;
+    const times = validEffectiveTimes(records, limit);
+    if (!times.length) {
+        return { bins: [], minMs: null, maxMs: null, count: 0 };
+    }
+    const minMs = Math.min(...times);
+    const maxMs = Math.max(...times);
+    if (minMs === maxMs || binCount === 1) {
+        return {
+            bins: [{ startMs: minMs, endMs: maxMs, count: times.length }],
+            minMs,
+            maxMs,
+            count: times.length,
+        };
+    }
+    const width = (maxMs - minMs) / binCount;
+    const counts = Array.from({ length: binCount }, () => 0);
+    for (const value of times) {
+        let index = Math.floor((value - minMs) / width);
+        if (index >= binCount) index = binCount - 1;
+        if (index < 0) index = 0;
+        counts[index] += 1;
+    }
+    return {
+        bins: counts.map((count, index) => ({
+            startMs: minMs + index * width,
+            endMs: minMs + (index + 1) * width,
+            count,
+        })),
+        minMs,
+        maxMs,
+        count: times.length,
+    };
 }
 
 // 折线用：按时间从旧到新；DNF / 非法为 null 断点。
@@ -273,12 +344,66 @@ function renderSparkline(svg, points) {
     flush();
 }
 
+function renderHistogram(svg, histogram) {
+    if (!svg || typeof document.createElementNS !== "function") return;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const width = 280;
+    const height = 64;
+    const padX = 4;
+    const padTop = 4;
+    const padBottom = 14;
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", String(height));
+    const bins = Array.isArray(histogram?.bins) ? histogram.bins : [];
+    if (!bins.length) {
+        const empty = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        empty.setAttribute("x", String(width / 2));
+        empty.setAttribute("y", String(height / 2));
+        empty.setAttribute("text-anchor", "middle");
+        empty.setAttribute("fill", "currentColor");
+        empty.setAttribute("font-size", "11");
+        empty.textContent = "暂无分布";
+        svg.appendChild(empty);
+        return;
+    }
+    const maxCount = Math.max(...bins.map((bin) => bin.count), 1);
+    const gap = 2;
+    const inner = width - padX * 2;
+    const barWidth = Math.max(1, (inner - gap * (bins.length - 1)) / bins.length);
+    const chartBottom = height - padBottom;
+    const chartHeight = chartBottom - padTop;
+    bins.forEach((bin, index) => {
+        const barHeight = (bin.count / maxCount) * chartHeight;
+        const x = padX + index * (barWidth + gap);
+        const y = chartBottom - barHeight;
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", String(x));
+        rect.setAttribute("y", String(y));
+        rect.setAttribute("width", String(barWidth));
+        rect.setAttribute("height", String(Math.max(barHeight, bin.count ? 1 : 0)));
+        rect.setAttribute("fill", "currentColor");
+        rect.setAttribute("opacity", "0.75");
+        svg.appendChild(rect);
+    });
+    const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    label.setAttribute("x", String(width / 2));
+    label.setAttribute("y", String(height - 2));
+    label.setAttribute("text-anchor", "middle");
+    label.setAttribute("fill", "currentColor");
+    label.setAttribute("font-size", "10");
+    label.textContent = `${formatSeconds(histogram.minMs)} – ${formatSeconds(histogram.maxMs)} · ${histogram.count} 有效`;
+    svg.appendChild(label);
+}
+
 export function renderStatExtras(records) {
     const summaryEl = document.getElementById("statSummary");
     const meanEl = document.getElementById("statWindowMean");
+    const dispersionEl = document.getElementById("statDispersion");
     const dailyEl = document.getElementById("statDaily");
     const svg = document.getElementById("statSparkline");
-    if (!summaryEl && !meanEl && !dailyEl && !svg) return;
+    const histSvg = document.getElementById("statHistogram");
+    if (!summaryEl && !meanEl && !dispersionEl && !dailyEl && !svg && !histSvg) return;
 
     const summary = summarizeRecords(records);
     if (summaryEl) {
@@ -290,8 +415,16 @@ export function renderStatExtras(records) {
         ].join(" · ");
     }
 
+    const windowStats = dispersionStats(records, selectedWindow);
     if (meanEl) {
-        meanEl.textContent = formatSeconds(recentMean(records, selectedWindow));
+        meanEl.textContent = formatSeconds(windowStats.mean);
+    }
+    if (dispersionEl) {
+        dispersionEl.textContent = [
+            `σ ${formatSeconds(windowStats.stdDev)}`,
+            `最佳 ${formatSeconds(windowStats.bestMs)}`,
+            `最差 ${formatSeconds(windowStats.worstMs)}`,
+        ].join(" · ");
     }
 
     if (typeof document.querySelectorAll === "function") {
@@ -305,23 +438,27 @@ export function renderStatExtras(records) {
         renderSparkline(svg, seriesPoints(records));
     }
 
+    if (histSvg && typeof histSvg.setAttribute === "function") {
+        renderHistogram(histSvg, timeHistogram(records, { limit: 100, bins: 8 }));
+    }
+
     if (dailyEl && typeof dailyEl.appendChild === "function") {
         while (dailyEl.firstChild) dailyEl.removeChild(dailyEl.firstChild);
         const days = dailySummary(records, { limit: 7 });
         if (!days.length) {
             dailyEl.textContent = "暂无按日数据";
-            return;
-        }
-        for (const day of days) {
-            const row = document.createElement("div");
-            row.className = "stat-daily-row";
-            const label = document.createElement("span");
-            label.textContent = day.day === "unknown" ? "日期未知" : day.day;
-            const detail = document.createElement("span");
-            detail.textContent = `${day.count} 次 · 最佳 ${formatSeconds(day.bestMs)}`;
-            row.appendChild(label);
-            row.appendChild(detail);
-            dailyEl.appendChild(row);
+        } else {
+            for (const day of days) {
+                const row = document.createElement("div");
+                row.className = "stat-daily-row";
+                const label = document.createElement("span");
+                label.textContent = day.day === "unknown" ? "日期未知" : day.day;
+                const detail = document.createElement("span");
+                detail.textContent = `${day.count} 次 · 最佳 ${formatSeconds(day.bestMs)}`;
+                row.appendChild(label);
+                row.appendChild(detail);
+                dailyEl.appendChild(row);
+            }
         }
     } else if (dailyEl) {
         dailyEl.textContent = dailySummary(records, { limit: 7 }).length

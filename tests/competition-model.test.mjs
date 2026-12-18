@@ -5,24 +5,32 @@ import {
     COMPETITION_ATTEMPTS,
     COMPETITION_PUZZLES,
     FORMAT_AO5,
+    FORMAT_BO1,
     FORMAT_BO3,
     FORMAT_MO3,
+    UNIT_MBF,
     UNIT_MOVES,
     UNIT_TIME,
     calcCompetitionAverage,
+    clampCompetitionMbfCubes,
     competitionAttemptCount,
     competitionFormatFor,
     competitionHasInspection,
     competitionHighlights,
     competitionHistoryKey,
+    competitionMbfIsDnf,
+    competitionMbfPoints,
+    competitionMbfTimeLimitMs,
     competitionPenalty,
     competitionUnitFor,
+    compareCompetitionAttempts,
     effectiveAttemptMs,
     formatCompetitionAttempt,
     formatCompetitionResult,
     formatCompetitionTime,
     normalizeCompetitionHistory,
     parseCompetitionMoves,
+    parseCompetitionSolved,
     parseCompetitionTime,
 } from "../src/competitionModel.js";
 
@@ -131,14 +139,14 @@ test("模拟比赛：历史只保留结构完整的 5 次轮次并重算平均",
     assert.equal(history[0].attempts.length, COMPETITION_ATTEMPTS);
 });
 
-test("模拟比赛：可选项目覆盖全 WCA 除多盲，且不含 FTO", () => {
+test("模拟比赛：可选项目覆盖全 WCA 含多盲，且不含 FTO", () => {
     const eventIds = COMPETITION_PUZZLES.map((puzzle) => puzzle.eventId);
     assert.ok(eventIds.includes("333"));
     assert.ok(eventIds.includes("333fm"));
+    assert.ok(eventIds.includes("333mbf"));
     assert.ok(eventIds.includes("777"));
-    assert.ok(!eventIds.includes("333mbf"));
     assert.ok(!eventIds.includes("fto"));
-    assert.equal(COMPETITION_PUZZLES.length, 16);
+    assert.equal(COMPETITION_PUZZLES.length, 17);
 });
 
 test("模拟比赛：按项目返回赛制、次数、单位与观察规则", () => {
@@ -146,15 +154,20 @@ test("模拟比赛：按项目返回赛制、次数、单位与观察规则", ()
     assert.equal(competitionFormatFor("666"), FORMAT_MO3);
     assert.equal(competitionFormatFor("333bf"), FORMAT_BO3);
     assert.equal(competitionFormatFor("333fm"), FORMAT_MO3);
+    assert.equal(competitionFormatFor("333mbf"), FORMAT_BO1);
     assert.equal(competitionAttemptCount(FORMAT_AO5), 5);
     assert.equal(competitionAttemptCount(FORMAT_MO3), 3);
+    assert.equal(competitionAttemptCount(FORMAT_BO1), 1);
     assert.equal(competitionUnitFor("333fm"), UNIT_MOVES);
+    assert.equal(competitionUnitFor("333mbf"), UNIT_MBF);
     assert.equal(competitionUnitFor("333"), UNIT_TIME);
     assert.equal(competitionHasInspection("333"), true);
     assert.equal(competitionHasInspection("333bf"), false);
+    assert.equal(competitionHasInspection("333mbf"), false);
     assert.equal(competitionHasInspection("333fm"), false);
     assert.equal(competitionHistoryKey("3x3x3"), "td_competition_3x3x3");
     assert.equal(competitionHistoryKey("333fm"), "td_competition_333fm");
+    assert.equal(competitionHistoryKey("333mbf"), "td_competition_333mbf");
 });
 
 test("模拟比赛：mo3 与 bo3 结果计算", () => {
@@ -206,4 +219,53 @@ test("模拟比赛：FMC 步数解析与 mo3", () => {
     assert.equal(round.average, 30);
     assert.equal(round.unit, UNIT_MOVES);
     assert.equal(round.attempts.length, 3);
+});
+
+test("模拟比赛：多盲颗数、时限、计分与显示", () => {
+    assert.equal(clampCompetitionMbfCubes(1), 2);
+    assert.equal(clampCompetitionMbfCubes(100), 66);
+    assert.equal(clampCompetitionMbfCubes(3), 3);
+    assert.equal(competitionMbfTimeLimitMs(2), 20 * 60 * 1000);
+    assert.equal(competitionMbfTimeLimitMs(8), 60 * 60 * 1000);
+    assert.equal(competitionMbfPoints(2, 3), 1);
+    assert.equal(competitionMbfPoints(3, 3), 3);
+    assert.equal(competitionMbfPoints(1, 3), -1);
+
+    assert.equal(parseCompetitionSolved("2", 3), 2);
+    assert.equal(parseCompetitionSolved("4", 3), null);
+    assert.equal(parseCompetitionSolved("-1", 3), null);
+
+    const ok = { time: 123450, solved: 2, attempted: 3, penalty: "" };
+    const low = { time: 90000, solved: 1, attempted: 3, penalty: "" };
+    const slow = { time: 200000, solved: 2, attempted: 3, penalty: "" };
+    assert.equal(competitionMbfIsDnf(ok), false);
+    assert.equal(competitionMbfIsDnf(low), true);
+    assert.equal(formatCompetitionAttempt(ok, UNIT_MBF), "2/3 2:03.45");
+    assert.equal(formatCompetitionAttempt(low, UNIT_MBF), "DNF");
+    assert.ok(compareCompetitionAttempts(ok, slow) < 0);
+    assert.ok(compareCompetitionAttempts(ok, low) < 0);
+
+    const overtime = {
+        time: competitionMbfTimeLimitMs(2) + 1,
+        solved: 2,
+        attempted: 2,
+        penalty: "",
+    };
+    assert.equal(competitionMbfIsDnf(overtime), true);
+
+    assert.deepEqual(calcCompetitionAverage([ok], FORMAT_BO1), ok);
+    assert.equal(calcCompetitionAverage([low], FORMAT_BO1), null);
+    assert.equal(formatCompetitionResult(ok, UNIT_MBF), "2/3 2:03.45");
+
+    const [round] = normalizeCompetitionHistory([{
+        mode: "offline",
+        eventId: "333mbf",
+        format: FORMAT_BO1,
+        unit: UNIT_MBF,
+        attempts: [ok],
+    }]);
+    assert.equal(round.unit, UNIT_MBF);
+    assert.equal(round.format, FORMAT_BO1);
+    assert.deepEqual(round.average, ok);
+    assert.equal(formatCompetitionAttempt(round.attempts[0], UNIT_MBF), "2/3 2:03.45");
 });

@@ -1312,3 +1312,20 @@
 - 影响：公式库与 ZB 编码页覆盖完整 472 条；相关测试与 `docs/zb-encoding.md` 同步。
 - 相关文件：`data/cuberoot.js`、`data/zbll-codes.js`、`tests/zbll-codes.test.mjs`、
   `docs/zb-encoding.md`。
+
+## 2026-12-18 模拟比赛开放三阶多盲（bo1）
+
+- 状态：已采纳
+- 背景：全 WCA 扩展时故意跳过多盲；用户确认蓝牙真机与求解器扩档暂缓，FTO 等 WCA
+  消息，多盲先做最小可用。
+- 决定：
+  - `COMPETITION_PUZZLES` 含 `333mbf`；赛制 `bo1`，单位 `mbf`。
+  - 设置页选 2–66 颗；时限 `min(60min, 10min×颗数)`；一次尝试生成全部打乱（去重），
+    可上一颗 / 下一颗核对；无单独观察。
+  - 成绩填时间 + 复原数；分 = 复原 − 未复原；分 ≤ 0 或超时为 DNF；同分比时间。
+  - 线上停表后补填复原数；线下手填时间与复原数。历史键 `td_competition_333mbf`。
+  - 复用 competition*（检索：多盲 / mbf / 333mbf）；不新建平行模块。FTO 仍不做。
+- 影响：模拟比赛页与相关测试 / 文档；不改计时页项目列表行为以外的打乱规则。
+- 相关文件：`competition.html`、`src/competition.js`、`src/competitionModel.js`、
+  `src/competitionScramble.js`、`styles.css`、`tests/competition-model.test.mjs`、
+  `README.md`、`docs/ai/architecture.md`、`docs/ai/pages.md`、`docs/ai/capabilities.json`。

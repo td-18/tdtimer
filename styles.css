@@ -984,6 +984,20 @@ twisty-player[data-td-fallback] {
 .bld-feedback { min-height: 20px; margin-top: 10px; font-size: 13px; font-weight: 800; }
 .bld-feedback.is-correct { color: #0f7a3d; }
 .bld-feedback.is-wrong { color: var(--color-danger); }
+.bld-pair-block { margin-top: 10px; }
+.bld-pair-block strong { color: var(--color-ink); font-size: 13px; }
+.bld-pair-list { margin: 6px 0 0; padding-left: 1.1em; color: var(--color-muted); font-size: 12px; line-height: 1.55; }
+.bld-pair-list code { color: var(--color-ink); font-size: 12px; }
+.bld-pair-alg { display: inline; word-break: break-word; }
+.bld-pair-via, .bld-pair-leftover { color: #64748b; font-size: 12px; }
+.bld-pair-miss { color: var(--color-danger); }
+.bld-lookup-banner {
+    grid-column: 1 / -1; margin-bottom: 4px; padding: 10px 12px;
+    border: 1px solid var(--color-blue-14); border-radius: 10px; background: var(--color-blue-01);
+}
+.bld-lookup-row { margin: 0; color: var(--color-muted); font-size: 13px; line-height: 1.55; }
+.bld-lookup-row + .bld-lookup-row { margin-top: 4px; }
+.bld-lookup-row code { color: var(--color-ink); font-size: 12px; word-break: break-word; }
 .bld-answer {
     margin-top: 8px; padding: 10px 12px; border: 1px solid var(--color-blue-15); border-radius: 10px;
     background: #f5f9ff; color: var(--color-ink); font-size: 13px; line-height: 1.7;

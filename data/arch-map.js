@@ -4,8 +4,8 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-18",
     "srcCount": 132,
-    "srcLoc": 29035,
-    "testCount": 87,
+    "srcLoc": 29470,
+    "testCount": 88,
     "guardCount": 21,
     "lockDeps": 138
   },
@@ -1604,7 +1604,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/algInverse.js",
       "size": 739,
       "out": [],
-      "inDegree": 5
+      "inDegree": 6
     },
     {
       "file": "src/algNotation.js",
@@ -1628,7 +1628,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/bld-entry.js",
-      "size": 19219,
+      "size": 25342,
       "out": [
         "src/bld/letterScheme.js",
         "src/bld/formulas.js",
@@ -1639,8 +1639,12 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/bld/commFormulas.js",
-      "size": 1779,
-      "out": [],
+      "size": 10457,
+      "out": [
+        "src/algInverse.js",
+        "src/cubeThumb.js",
+        "src/bld/letterScheme.js"
+      ],
       "inDegree": 1
     },
     {
@@ -1651,11 +1655,11 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/bld/letterScheme.js",
-      "size": 8555,
+      "size": 9515,
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/competition-entry.js",
@@ -1711,7 +1715,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/cubeThumb.js",
       "size": 26314,
       "out": [],
-      "inDegree": 9
+      "inDegree": 10
     },
     {
       "file": "src/dualZbllTraining.js",
@@ -2774,7 +2778,7 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/cubeThumb.js",
-      9
+      10
     ],
     [
       "src/scramble/wca/puzzles/lib/perm.js",
@@ -2782,7 +2786,7 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/algInverse.js",
-      5
+      6
     ],
     [
       "src/flatCubeView.js",

@@ -104,9 +104,23 @@ function updateRetry() {
     retry.textContent = `${count} 条成绩未保存，离开页面会丢失。检查存储后点击重试`;
 }
 
+export function hasUnsavedRecords() {
+    return pending.size > 0;
+}
+
+// 导入覆盖前丢弃未落盘队列，避免随后 commitPending 写回旧成绩。
+export function discardUnsavedRecords() {
+    pending.clear();
+    saving.clear();
+    cache.clear();
+    updateRetry();
+    document.getElementById("retryLoadRecords")?.remove();
+}
+
 export function addRecord(time, scramble, penalty, key = recordsKey()) {
     if (!pending.has(key)) pending.set(key, []);
-    pending.get(key).unshift({ time, scramble, penalty, date: new Date().toLocaleString() });
+    // ISO 便于按日汇总；旧 toLocaleString 记录仍由 stats 兼容解析。
+    pending.get(key).unshift({ time, scramble, penalty, date: new Date().toISOString() });
     flushRecords(key);
     updateRetry();
     if (key === recordsKey() && pending.has(key)) {

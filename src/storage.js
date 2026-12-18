@@ -288,19 +288,40 @@ function readLocalBackupPayload() {
 }
 
 function writeLocalBackupPayload({ records, arrays }) {
-    for (const key of listLocalManagedKeys()) safeLS.remove(key);
+    // 先写入再删多余键，避免配额失败时整包已被清空。
+    const keep = new Set();
     for (const [key, rows] of Object.entries(records)) {
         if (!isRecordKey(key)) continue;
         if (!safeLS.set(key, cloneRecordRows(rows))) {
             throw new Error(`无法写入成绩键 ${key}`);
         }
+        keep.add(key);
     }
     for (const [key, rows] of Object.entries(arrays)) {
         if (!isArrayBackupKey(key)) continue;
         if (!Array.isArray(rows) || !safeLS.set(key, rows.slice())) {
             throw new Error(`无法写入数组键 ${key}`);
         }
+        keep.add(key);
     }
+    for (const key of listLocalManagedKeys()) {
+        if (!keep.has(key)) safeLS.remove(key);
+    }
+}
+
+function clearManagedLocalKeys() {
+    for (const key of listLocalManagedKeys()) safeLS.remove(key);
+}
+
+function mergeLocalOnlyPayload(target) {
+    const local = readLocalBackupPayload();
+    for (const [key, rows] of Object.entries(local.records)) {
+        if (!(key in target.records)) target.records[key] = rows;
+    }
+    for (const [key, rows] of Object.entries(local.arrays)) {
+        if (!(key in target.arrays)) target.arrays[key] = rows;
+    }
+    return target;
 }
 
 function isHistoryMeta(value) {
@@ -312,9 +333,10 @@ function isHistoryMeta(value) {
 }
 
 // 导出当前本机托管成绩：普通计时 / 训练、模拟比赛、双面 ZBLL。
+// IndexedDB 优先；尚未迁移、仍只在 localStorage 的分组一并带上。
 export async function readBackupPayload() {
     if (!useDatabase) return readLocalBackupPayload();
-    return transact(async (groups, rows) => {
+    const payload = await transact(async (groups, rows) => {
         const records = {};
         const arrays = {};
         const keys = await result(groups.getAllKeys());
@@ -332,6 +354,7 @@ export async function readBackupPayload() {
         }
         return { records, arrays };
     });
+    return mergeLocalOnlyPayload(payload);
 }
 
 // 整包覆盖写入；只动托管前缀，不影响蓝牙 MAC 等其它 key。
@@ -348,6 +371,8 @@ export async function writeBackupPayload({ records = {}, arrays = {} }) {
         writeLocalBackupPayload({ records, arrays });
         return;
     }
+    // 用墙钟 revision，避免其他标签页缓存的旧 revision 挡住刷新。
+    const revision = Date.now();
     await transact(async (groups, rows) => {
         const keys = await result(groups.getAllKeys());
         for (const key of keys) {
@@ -360,7 +385,7 @@ export async function writeBackupPayload({ records = {}, arrays = {} }) {
         }
         for (const [key, list] of Object.entries(records)) {
             const rowsList = cloneRecordRows(list);
-            const meta = { last: rowsList.length, revision: 1 };
+            const meta = { last: rowsList.length, revision };
             rowsList.forEach((row, index) => {
                 const id = rowsList.length - index;
                 rows.add({ id, row }, [key, id]);
@@ -371,4 +396,6 @@ export async function writeBackupPayload({ records = {}, arrays = {} }) {
             groups.add(list.slice(), key);
         }
     });
+    // 清掉迁移前残留，避免缺组时把旧 localStorage 再迁回 IndexedDB。
+    clearManagedLocalKeys();
 }

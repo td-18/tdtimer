@@ -1,7 +1,12 @@
 import { pList, state } from "./state.js";
 import { initNav, initPuzzleDropdown } from "./ui.js";
 import { initTimer } from "./timer.js";
-import { initRecordsUI, renderHist } from "./records.js";
+import {
+    discardUnsavedRecords,
+    hasUnsavedRecords,
+    initRecordsUI,
+    renderHist,
+} from "./records.js";
 import {
     genScr,
     loadCubing,
@@ -94,16 +99,34 @@ const exportBackupBtn = document.getElementById("exportBackupBtn");
 const importBackupBtn = document.getElementById("importBackupBtn");
 const importBackupFile = document.getElementById("importBackupFile");
 
+let lastBackupObjectUrl = null;
+
 exportBackupBtn?.addEventListener("click", async () => {
     exportBackupBtn.disabled = true;
     setBackupStatus("正在导出…");
     try {
         const doc = await exportBackupDocument();
-        const name = downloadBackupDocument(doc, backupFilename());
+        const name = backupFilename();
+        if (lastBackupObjectUrl) URL.revokeObjectURL(lastBackupObjectUrl);
+        const { url } = downloadBackupDocument(doc, name);
+        lastBackupObjectUrl = url;
         const summary = summarizeBackup(doc);
-        setBackupStatus(
-            `已导出 ${name}：${summary.recordCount} 条成绩 · ${summary.competitionRounds} 轮比赛 · ${summary.dualKeys} 个双面 ZBLL 键`,
-        );
+        const status = document.getElementById("backupStatus");
+        if (status) {
+            status.hidden = false;
+            status.style.color = "var(--color-neutral-08)";
+            status.replaceChildren();
+            status.append(
+                document.createTextNode(
+                    `已准备 ${name}：${summary.recordCount} 条成绩 · ${summary.competitionRounds} 轮比赛 · ${summary.dualKeys} 个双面 ZBLL 键。若未自动下载，`,
+                ),
+            );
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = name;
+            link.textContent = "点此保存";
+            status.append(link);
+        }
     } catch (error) {
         setBackupStatus(error?.message || "导出失败", { error: true });
     } finally {
@@ -117,20 +140,28 @@ importBackupFile?.addEventListener("change", async () => {
     const file = importBackupFile.files?.[0];
     importBackupFile.value = "";
     if (!file) return;
-    const confirmed = confirm(
-        "导入会覆盖本机已有的计时 / 训练成绩、模拟比赛历史与双面 ZBLL 数据。确定继续？",
-    );
-    if (!confirmed) return;
+    if (hasUnsavedRecords()) {
+        const dropPending = confirm(
+            "当前有未保存成绩。导入会丢弃这些未保存记录并覆盖本机已有成绩。确定继续？",
+        );
+        if (!dropPending) return;
+    } else {
+        const confirmed = confirm(
+            "导入会覆盖本机已有的计时 / 训练成绩、模拟比赛历史与双面 ZBLL 数据。确定继续？",
+        );
+        if (!confirmed) return;
+    }
     importBackupBtn.disabled = true;
     setBackupStatus("正在导入…");
     try {
         const text = await file.text();
+        discardUnsavedRecords();
         const doc = await importBackupDocument(text);
         const summary = summarizeBackup(doc);
         setBackupStatus(
             `导入成功：${summary.recordCount} 条成绩 · ${summary.competitionRounds} 轮比赛。页面即将刷新…`,
         );
-        setTimeout(() => location.reload(), 400);
+        location.reload();
     } catch (error) {
         setBackupStatus(error?.message || "导入失败", { error: true });
         importBackupBtn.disabled = false;

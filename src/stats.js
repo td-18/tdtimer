@@ -160,8 +160,10 @@ export function timeHistogram(records, { limit = 100, bins = 8 } = {}) {
     if (!times.length) {
         return { bins: [], minMs: null, maxMs: null, count: 0 };
     }
-    const minMs = Math.min(...times);
-    const maxMs = Math.max(...times);
+    const { min: minMs, max: maxMs } = minMax(times);
+    if (minMs === null || maxMs === null) {
+        return { bins: [], minMs: null, maxMs: null, count: 0 };
+    }
     if (minMs === maxMs || binCount === 1) {
         return {
             bins: [{ startMs: minMs, endMs: maxMs, count: times.length }],
@@ -204,13 +206,34 @@ export function seriesPoints(records) {
     return points;
 }
 
+function pad2(n) {
+    return String(n).padStart(2, "0");
+}
+
 function dayKeyFromDate(dateStr) {
     if (typeof dateStr !== "string" || !dateStr.trim()) return null;
-    const stamp = Date.parse(dateStr);
-    if (!Number.isFinite(stamp)) return null;
-    const date = new Date(stamp);
-    const pad = (n) => String(n).padStart(2, "0");
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    const text = dateStr.trim();
+    const stamp = Date.parse(text);
+    if (Number.isFinite(stamp)) {
+        const date = new Date(stamp);
+        return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+    }
+    // 兼容常见 toLocaleString：2026/12/18 14:00:00 或 2026-12-18 ...
+    const match = text.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+    if (!match) return null;
+    return `${match[1]}-${pad2(Number(match[2]))}-${pad2(Number(match[3]))}`;
+}
+
+function minMax(values) {
+    let min = Infinity;
+    let max = -Infinity;
+    for (const value of values) {
+        if (!Number.isFinite(value)) continue;
+        if (value < min) min = value;
+        if (value > max) max = value;
+    }
+    if (!Number.isFinite(min) || !Number.isFinite(max)) return { min: null, max: null };
+    return { min, max };
 }
 
 // 按本地日历日聚合；无法解析日期的记录归入 unknown。
@@ -313,8 +336,8 @@ function renderSparkline(svg, points) {
         svg.appendChild(empty);
         return;
     }
-    const min = Math.min(...finite.map((p) => p.ms));
-    const max = Math.max(...finite.map((p) => p.ms));
+    const { min, max } = minMax(finite.map((p) => p.ms));
+    if (min === null || max === null) return;
     const span = Math.max(max - min, 1);
     const step = points.length > 1 ? (width - pad * 2) / (points.length - 1) : 0;
     const yOf = (ms) => pad + (1 - (ms - min) / span) * (height - pad * 2);

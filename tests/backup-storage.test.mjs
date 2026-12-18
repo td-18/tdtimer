@@ -52,3 +52,20 @@ test("localStorage 路径导出导入整包覆盖", async (t) => {
     const again = parseBackupDocument(JSON.stringify(doc));
     assert.equal(again.version, 1);
 });
+
+test("localStorage 导入先写后删，失败时不至于先清空", async (t) => {
+    installLocalStorage(t);
+    safeLS.set("td_records_3x3x3", [{ time: 1 }]);
+    safeLS.set("td_records_2x2x2", [{ time: 2 }]);
+    const doc = await exportBackupDocument();
+    let sets = 0;
+    const realSet = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = (key, value) => {
+        sets += 1;
+        if (sets === 1) throw new Error("quota");
+        return realSet(key, value);
+    };
+    await assert.rejects(() => importBackupDocument(doc), /无法写入|quota/);
+    // 第一次 set 失败时旧数据仍在（实现改为先写 keep 集）
+    assert.equal(safeLS.get("td_records_3x3x3").length, 1);
+});

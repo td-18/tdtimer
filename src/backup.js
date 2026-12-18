@@ -131,22 +131,21 @@ export function backupFilename(date = new Date()) {
     return `tdtimer-backup-${stamp}.json`;
 }
 
+export function backupDocumentBlob(doc) {
+    return new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" });
+}
+
+// 返回 object URL，调用方负责在适当时机 revoke；用于异步导出后补点下载。
 export function downloadBackupDocument(doc, filename = backupFilename()) {
-    const body = JSON.stringify(doc, null, 2);
-    const blob = new Blob([body], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    try {
-        const anchor = document.createElement("a");
-        anchor.href = url;
-        anchor.download = filename;
-        anchor.rel = "noopener";
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-    } finally {
-        URL.revokeObjectURL(url);
-    }
-    return filename;
+    const url = URL.createObjectURL(backupDocumentBlob(doc));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.rel = "noopener";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    return { filename, url };
 }
 
 // 深拷贝 records 行，避免调用方持有的可变引用泄漏进备份。

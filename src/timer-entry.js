@@ -129,7 +129,6 @@ const importBackupBtn = document.getElementById("importBackupBtn");
 const importBackupFile = document.getElementById("importBackupFile");
 
 let lastBackupObjectUrl = null;
-let lastBackupFilename = null;
 
 function showBackupDownloadStatus(name, url, summary) {
     const status = document.getElementById("backupStatus");
@@ -158,7 +157,6 @@ exportBackupBtn?.addEventListener("click", async () => {
         const previousUrl = lastBackupObjectUrl;
         const { url } = downloadBackupDocument(doc, name);
         lastBackupObjectUrl = url;
-        lastBackupFilename = name;
         showBackupDownloadStatus(name, url, summarizeBackup(doc));
         if (previousUrl) URL.revokeObjectURL(previousUrl);
     } catch (error) {

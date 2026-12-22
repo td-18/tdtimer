@@ -219,7 +219,7 @@ function dayKeyFromDate(dateStr) {
         return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
     }
     // 兼容常见 toLocaleString：2026/12/18 14:00:00 或 2026-12-18 ...
-    const match = text.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+    const match = text.match(/^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})/);
     if (!match) return null;
     return `${match[1]}-${pad2(Number(match[2]))}-${pad2(Number(match[3]))}`;
 }

@@ -10,7 +10,8 @@
 | `index.html` | `TDtimer` | 生产 | 首页：上下两组功能入口 |
 | `timer.html` | `TDtimer · 计时` | 生产 | 计时、蓝牙、设置 |
 | `training.html` | `TDtimer · 训练` | 生产 | 分组训练与专项训练 |
-| `competition.html` | `TDtimer · 模拟比赛` | 生产 | 三阶 5 次模拟比赛 |
+| `competition.html` | `TDtimer · 模拟比赛` | 生产 | 全 WCA（除 FTO）模拟比赛；多盲 bo1 |
+| `event-assist.html` | `TDtimer · 赛事辅助` | 生产 | 近官方练习打乱大字展示；可打开 TNoodle ZIP / JSON / PDF 核对 |
 | `formula.html` | `TDtimer · 公式` | 生产 | 公式库 |
 | `bld.html` | `TDtimer · 盲拧` | 生产 | 盲拧编码与公式 |
 | `zbll.html` | `TDtimer · ZB 编码` | 生产 | ZB 编码页 |

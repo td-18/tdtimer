@@ -5,7 +5,7 @@ import { safeLS } from "../src/storage.js";
 import { createRoundSaver } from "../src/competition.js";
 import { initTimer } from "../src/timer.js";
 import { state } from "../src/state.js";
-import { recordsKey, loadRecords, deleteRecord, setPenalty } from "../src/records.js";
+import { recordsKey, loadRecords, deleteRecord, setPenalty, setComment } from "../src/records.js";
 
 function install(t, globals) {
     for (const [key, value] of Object.entries(globals)) {
@@ -42,6 +42,84 @@ test("比赛历史读取异常时禁止覆盖，写满后重试合并最新历�
     assert.equal(button, null);
     assert.equal(renders, 1);
     assert.deepEqual(JSON.parse(raw).map(r => r.date), ["第二轮", "第一轮", "其他页"]);
+});
+
+test("比赛历史待写入按入队时的项目 key 落盘，切项目重试不会串库", t => {
+    let button;
+    let failOnce = true;
+    const store = new Map([
+        ["td_competition_3x3x3", "[]"],
+        ["td_competition_333fm", "[]"],
+    ]);
+    const round = (date, eventId) => ({
+        date,
+        mode: "offline",
+        eventId,
+        attempts: Array(eventId === "333fm" ? 3 : 5).fill(
+            eventId === "333fm" ? { moves: 28, penalty: "" } : { time: 10000, penalty: "" }
+        ),
+    });
+    install(t, { document: {
+        createElement: () => ({ style: {}, remove() { button = null; } }),
+        body: { append(el) { button = el; } },
+    }, localStorage: {
+        getItem: (key) => (store.has(key) ? store.get(key) : null),
+        setItem(key, value) {
+            if (failOnce && key === "td_competition_3x3x3") {
+                failOnce = false;
+                store.set(key, "broken");
+                throw Error("quota");
+            }
+            store.set(key, value);
+        },
+    } });
+
+    let currentKey = "td_competition_3x3x3";
+    const save = createRoundSaver(() => {}, () => currentKey);
+    save(round("三阶轮", "333"));
+    assert.equal(store.get("td_competition_3x3x3"), "broken");
+
+    currentKey = "td_competition_333fm";
+    store.set("td_competition_3x3x3", "[]");
+    button.onclick();
+
+    assert.deepEqual(JSON.parse(store.get("td_competition_3x3x3")).map((r) => r.date), ["三阶轮"]);
+    assert.deepEqual(JSON.parse(store.get("td_competition_333fm")), []);
+});
+
+test("比赛历史某一项目不可读时，其他项目待写入仍可单独落盘", t => {
+    let button;
+    const store = new Map([
+        ["td_competition_3x3x3", "broken"],
+        ["td_competition_333fm", "[]"],
+    ]);
+    const round = (date, eventId) => ({
+        date,
+        mode: "offline",
+        eventId,
+        attempts: Array(eventId === "333fm" ? 3 : 5).fill(
+            eventId === "333fm" ? { moves: 28, penalty: "" } : { time: 10000, penalty: "" }
+        ),
+    });
+    install(t, { document: {
+        createElement: () => ({ style: {}, remove() { button = null; } }),
+        body: { append(el) { button = el; } },
+    }, localStorage: {
+        getItem: (key) => (store.has(key) ? store.get(key) : null),
+        setItem(key, value) { store.set(key, value); },
+    } });
+
+    let currentKey = "td_competition_3x3x3";
+    const save = createRoundSaver(() => {}, () => currentKey);
+    save(round("三阶坏库", "333"));
+    assert.equal(store.get("td_competition_3x3x3"), "broken");
+    assert.ok(button);
+
+    currentKey = "td_competition_333fm";
+    save(round("最少步轮", "333fm"));
+    assert.deepEqual(JSON.parse(store.get("td_competition_333fm")).map((r) => r.date), ["最少步轮"]);
+    assert.equal(store.get("td_competition_3x3x3"), "broken");
+    assert.ok(button);
 });
 
 test("训练数据部分写入失败恢复旧值，重试成功，其他标签页修改后拒绝覆盖", t => {
@@ -172,4 +250,67 @@ test("观察误触、跨阈值松手、快照和存储重试", t => {
     assert.equal(loadRecords()[0].penalty, "DNF");
     assert.equal(timer.isRunning(), false);
     assert.equal(control.disabled, false);
+});
+
+test("旧成绩没有备注时仍可改判、写备注和删除", t => {
+    const row = { time: 10000, scramble: "R", penalty: "", date: "2026/12/22 11:00:00" };
+    const target = { key: recordsKey(), index: 0, row };
+    const rows = [structuredClone(row)];
+    const node = { click() {}, appendChild() {}, setAttribute() {}, remove() {}, style: {} };
+    install(t, { document: { getElementById: () => node, createElement: () => ({ ...node }) },
+        alert() {} });
+    t.mock.method(safeLS, "get", () => structuredClone(rows));
+    t.mock.method(safeLS, "set", (_key, value) => {
+        rows.splice(0, rows.length, ...structuredClone(value));
+        return true;
+    });
+    assert.equal(setComment(target, "观察充分"), true);
+    assert.equal(rows[0].comment, "观察充分");
+    assert.equal(setPenalty(target, "+2"), true);
+    assert.equal(rows[0].penalty, "+2");
+    assert.equal(setComment(target, "  "), true);
+    assert.equal("comment" in rows[0], false);
+    assert.equal(deleteRecord(target), true);
+    assert.equal(rows.length, 0);
+});
+
+test("隐藏计时数字时计时中显示计时中，停表后仍显示最终成绩", t => {
+    let now = 0;
+    const store = new Map([[
+        "td_timer_prefs_v1",
+        JSON.stringify([{ observe: false, hideRunningTime: true, sound: false }]),
+    ]]);
+    const nodes = { timeDisplay: {}, historyPanel: { style: {} }, curSingle: {} };
+    const control = {};
+    const doc = Object.assign(new EventTarget(), {
+        getElementById: id => nodes[id], querySelector: () => null, querySelectorAll: () => [control],
+        createElement: () => ({ style: {}, remove() {} }),
+        body: { append() {} },
+    });
+    install(t, { document: doc, window: new EventTarget(), requestAnimationFrame: () => 1,
+        cancelAnimationFrame() {}, localStorage: {
+            getItem: key => store.get(key) ?? null,
+            setItem(key, value) { store.set(key, value); },
+        } });
+    t.mock.method(performance, "now", () => now);
+    let ready;
+    t.mock.method(globalThis, "setTimeout", fn => { ready = fn; return 1; });
+    t.mock.method(globalThis, "setInterval", () => 1);
+    const timer = initTimer();
+    state.observe = false;
+    state.trainMode = null;
+    state.scramble = "R U";
+    const press = type => doc.dispatchEvent(Object.assign(new Event(type), { code: "Space" }));
+    press("keydown");
+    ready();
+    now = 500;
+    press("keyup");
+    assert.equal(timer.isRunning(), true);
+    assert.equal(nodes.timeDisplay.textContent, "计时中");
+    now = 1734;
+    press("keydown");
+    press("keyup");
+    assert.equal(timer.isRunning(), false);
+    assert.equal(nodes.timeDisplay.textContent, "1.23");
+    assert.equal(loadRecords()[0].time, 1234);
 });

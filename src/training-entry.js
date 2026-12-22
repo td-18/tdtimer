@@ -6,13 +6,18 @@ import { initCornerRecognitionTrainingUI } from "./cornerRecognitionTraining.js"
 import { initDualZbllTrainingUI } from "./dualZbllTraining.js";
 import { renderFlatCube } from "./flatCubeView.js";
 import { state } from "./state.js";
+import { loadTimerPrefs, saveTimerPrefs } from "./timerPrefs.js";
+import { installLeaveShell } from "./leaveGuard.js";
 
 initRecordsUI();
-initTrainingUI();
+const timer = initTimer({ onStop: nextTrainingScramble });
+initTrainingUI({
+    pauseForLeaveConfirm: () => timer.pauseForLeaveConfirm(),
+});
 initSixStickerTrainingUI();
 initCornerRecognitionTrainingUI();
 initDualZbllTrainingUI();
-initTimer({ onStop: nextTrainingScramble });
+installLeaveShell();
 
 const cube = document.getElementById("scrambleCube");
 renderFlatCube(cube, {
@@ -25,3 +30,19 @@ stopTraining();
 document.getElementById("newScrambleBtn").onclick = () => {
     if (state.trainMode) nextTrainingScramble();
 };
+
+function bindPrefSwitch(id, key) {
+    const button = document.getElementById(id);
+    if (!button) return;
+    button.setAttribute("aria-checked", String(!!loadTimerPrefs()[key]));
+    button.onclick = () => {
+        const next = button.getAttribute("aria-checked") !== "true";
+        if (!saveTimerPrefs({ [key]: next })) {
+            alert("设置未保存，请检查浏览器存储。");
+            return;
+        }
+        button.setAttribute("aria-checked", String(next));
+    };
+}
+bindPrefSwitch("hideTimeCheckbox", "hideRunningTime");
+bindPrefSwitch("soundCheckbox", "sound");

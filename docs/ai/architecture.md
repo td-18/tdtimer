@@ -32,7 +32,8 @@ index.html            首页：上下两组功能入口，组间横线分隔
 timer.html            计时入口：计时、蓝牙、设置
 formula.html          公式入口：公式库浏览
 training.html         训练入口：现有分组 / 套训练 + 计时记录
-competition.html      模拟比赛：三阶 5 次平均，线下 / 线上计时
+competition.html      模拟比赛：全 WCA（除 FTO），线下 / 线上计时；多盲 bo1
+event-assist.html     赛事辅助：近官方生成大字展示与导出核对
 zbll.html             ZB 编码页：状态出码 + 全量编码表
 zbll-guide.html       ZB 编码逻辑说明页（静态）
 arch.html             架构与依赖：板块级连线导图、依赖清单与技术栈分工
@@ -53,15 +54,21 @@ data/
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
   333-reference-pdb/  参考口径三张投影表（角排列+朝向 88,179,840；双六棱+朝向各 42,577,920）
   333-symmetry-pdb/   对称压缩角表（位图 + 4-bit 距离 + manifest / SHA-256）
-  333-native-opt/     cube48opt H48 Opt1/Opt2 剪枝表（实验勾选；`.dat` 可选、不入库）
+  333-native-opt/     cube48opt H48 Opt1–Opt5（本地生成；`.dat` 不入库；页面已接 Opt1–Opt5）
   333-joint-pdb/      cperm × slice 联合投影表（19,958,400 状态，1 字节/状态 + manifest）
   scramble-pools/     四阶 200 条首把池与 10,000 条故障兜底池
 src/
   timer-entry.js      计时页装配
   competition-entry.js 模拟比赛页装配
   competition.js      模拟比赛状态机、观察、计时与成绩卡
-  competitionModel.js 比赛时间解析 / WCA ao5 / 历史归一化
-  competitionScramble.js 模拟比赛 5 条三阶打乱生成
+  competitionModel.js 比赛赛制 / 时间与步数解析 / ao5·mo3·bo3·bo1 / 历史归一化
+  competitionScramble.js 模拟比赛按项目生成一轮打乱
+  eventAssist-entry.js 赛事辅助页装配
+  eventAssist.js      赛事辅助 UI：近官方生成主路径 + 导出核对
+  eventAssistModel.js Interchange 解析、版本判定与记法校验
+  eventAssistGenerate.js 近官方打乱包生成（只读调用 scramble/wca）
+  eventAssistZip.js   从 TNoodle 导出 ZIP 取出 Interchange JSON
+  eventAssistState.js 打乱状态模型核对
   formula-entry.js    公式页装配
   training-entry.js   训练页装配
   main.js             旧入口兼容，转发到 timer-entry
@@ -71,10 +78,14 @@ src/
   algInverse.js       不依赖 CDN 的公式求逆
   lsllLoader.js       一步 LSLL 大类文件按需加载
   state.js            全局状态、17 个项目列表、常量、兜底公式
-  storage.js          IndexedDB 事务、旧数组迁移、存储冲突检查与失败重试提示
-  stats.js            WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩与计时阈值
-  records.js          成绩存取、列表、详情、+2 / DNF / 删除
+  storage.js          IndexedDB 事务、旧数组迁移、存储冲突检查、失败重试与备份读写
+  backup.js           全量成绩备份 JSON 格式、校验、下载与导入编排
+  stats.js            WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩、近窗与按日汇总
+  records.js          成绩存取、列表、详情、+2 / DNF / 删除、当前分组备份与补录
+  recordBackup.js     当前成绩分组的备份校验、去重与补录时间解析
+  recordChart.js      当前成绩序列折线
   timer.js            计时状态机、观察、触控 / 键盘输入
+  timerPrefs.js       观察开关、隐藏计时数字与提示音偏好
   ui.js               页签与项目下拉
   scramble.js         计时页打乱调度、cubing.js 超时与本地降级
   formula.js          公式库浏览、状态卡与 3D 演示
@@ -92,6 +103,7 @@ src/
   bld/commFormulas.js 三循环公式库：CubeRoot 角 378 / 棱 440 条目转换
   bld-entry.js        盲拧页装配：编码表、编码练习与公式块
   archMap.js          架构与依赖页装配：板块导图、详情面板、模块依赖与统计
+  leaveGuard.js       训练 / 比赛进行中离开确认与 beforeunload
   cubeThumb.js        平面缩略图、六面展开图与贴纸模拟
   sq1Thumb.js         SQ1 自绘缩略图与黑白平面图
   sq1FlatView.js      SQ1 打乱平面图：上下两层俯视双色面板
@@ -136,8 +148,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (37)
-  algInverse.js  algNotation.js  archMap.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  training-entry.js  training.js  twistyView.js  ui.js
+src/ (48)
+  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/hardware/ (8)
@@ -192,6 +204,9 @@ src/zbll/ (2)
   在首次点击蓝牙按钮、卡片打开时按需加载，不进入首屏主链路。
 - 模拟比赛页只加载三阶打乱、比赛状态机与平面展开图，不加载公式、训练、
   普通成绩或蓝牙；线上计时使用独立状态机，不复用计时页的全局计时器。
+- 赛事辅助页独立加载 Interchange 解析 / 校验、ZIP 抽取、状态核对、平面展开图与近官方生成；
+  只读复用 `scramble/wca` 与现有平面图，不改计时主路径；页内明确非 WCA 官方 scramble program。
+  盲拧 / 多盲生成会按打乱引擎既有路径回退 cubing.js。
 - 计时页在 HTML 中低优先级 `modulepreload` 打乱 worker 启动包，首把打乱
   直接复用缓存；各项目 provider 仍在选中项目时按需加载。首屏后 600 ms
   额外预加载四阶 provider 模块和 200 条首把池，不加载 vendor 或建表。
@@ -217,7 +232,10 @@ src/zbll/ (2)
 - 成绩存 IndexedDB `tdtimer-history`，分组 key 由 `recordsKey()` 生成：
   - 普通模式：`td_records_<puzzle.key>`，如 `td_records_3x3x3`
   - 训练模式：`td_records_<puzzle>_<group>[_<cat>]`
-- 记录字段：`time`（毫秒）、`scramble`、`penalty`（`"+2"` / `"DNF"` / 空）、`date`。
+- 记录字段：`time`（毫秒）、`scramble`、`penalty`（`"+2"` / `"DNF"` / 空）、`date`；可选 `comment`（最多 200 字）。旧记录没有该字段时按空备注读取。
+- 当前分组备份只导出 / 导入当前 `recordsKey()`。文件格式 `tdtimer-records-v1`；导入时 key 必须一致，按 `time + scramble + date + penalty` 去重后写入，并按日期从新到旧排列，不覆盖已有历史。确认导入后会重新读取当前分组，避免确认期间新写入的成绩被整组写回盖掉。历史尚未读出时拒绝导出 / 导入。设置里的全量备份另走 `tdtimer-backup`，覆盖计时、训练、模拟比赛与双面 ZBLL。
+- 统计表下方用本地 SVG 画最近最多 100 次有效时间；DNF 断开折线。时间口径仍走 `stats.js`。
+- 计时偏好存在 `td_timer_prefs_v1`（数组包一层）：记住观察开关、计时中隐藏数字、提示音。默认全关。补录走当前打乱，不改自动计时规则。
 - 修改存储结构必须兼容读取旧数据，不能直接丢历史成绩。
 - `groups` 保存分组序号、版本、比赛历史和训练数组，`records` 用 `[key, 序号]` 作为主键。
   首次访问按分组在事务内导入并回读校验，保留原 localStorage 数组作为迁移前备份。
@@ -225,32 +243,62 @@ src/zbll/ (2)
   无 IndexedDB 且未启用过数据库的环境继续使用原数组。历史每批显示 50 条，统计包含全部记录。
 - 成绩详情在修改前核对分组、序号与记录内容，发现冲突则刷新列表并要求重新选择。
 - 统计以有效时间序列校验上次历史，只有旧序列完整保留在尾部时才增量更新最佳平均。
+  统计面板额外展示次数 / DNF·+2 占比、近窗算术均值与总体 σ / 最佳 / 最差
+  （12 / 50 / 100）、有效成绩折线、近 100 把等宽直方图与近几日汇总；不改 mo3 / aoN 规则。
+- 成绩备份：`src/backup.js` 定义 `tdtimer-backup` v1 JSON；`storage.readBackupPayload` /
+  `writeBackupPayload` 只动 `td_records_*`、`td_competition_*`、`td_dualzbll_*`。
+  计时页设置提供导出下载与整包覆盖导入（导入前确认）；导入成功后刷新页面。
 - 模拟比赛保存失败时整轮保留在内存并可重试。双 ZBLL 使用事务保存多个数组，检测到
   其他页面修改时拒绝覆盖。重试前须保留当前页面。
 
+### 赛事辅助
+
+- 页面：`event-assist.html`，首页第 6 个入口（在「模拟比赛」之后、「盲拧」之前）。
+- 交互：客户端向——默认「生成打乱」直达大字舞台；「打开导出文件」为次要入口；
+  JSON 粘贴 / 复制整包收在「高级」。状态用人话（近官方 / 官方 · 记号正常或有问题）。
+  多项目 / 多轮 / 多组时可筛选；左右方向键翻页；可复制本条打乱、下载当前包。
+  当前条可显示平面展开图；可打印当前筛选组；可打开电脑展示 PDF。
+- 能力 A：导入 TNoodle 导出 ZIP 或 Interchange `.json`（或粘贴 JSON），大字翻页展示打乱，并对
+  每条做记法 / 结构校验；识别程序版本是否为官网当前官方版
+  （`OFFICIAL_TNOODLE_VERSION`，当前 `TNoodle-WCA-1.3.1`）或本页近官方标记。
+  ZIP 读取只抽取 `Interchange/*.json`（缺 JSON 时回退 JSONP）；有密码时按
+  TNoodle 的 ZipCrypto 解锁。不解析 PDF，也不打开嵌套的电脑展示 PDF 压缩包。
+- 能力 B：页内生成近官方打乱包（复用本地 WCA worker）；底层仍为 Interchange
+  结构，默认可复制但不在主界面展示源码。覆盖官方 17 项；盲拧 / 多盲走随机朝向；
+  四阶只接受三子阶段求解器结果，不用公开池。
+- 有本地状态模型的项目会做还原核对；五魔等无模型项目只做记法校验。
+  电脑展示 PDF 用浏览器内置阅读器打开，加密 PDF 由阅读器索取口令。
+
 ### 模拟比赛
 
-- 页面：`competition.html`，首页第 5 个入口；固定三阶、每轮 5 次，先选择
-  「线下计时器」或「网站在线计时」再开始。
-- 打乱：`competitionScramble.js` 一次向本地三阶 WCA provider 请求 5 条随机状态
-  打乱；本地失败才回退 cubing.js，不使用 `fData` 短打乱兜底。生成完成后才显示
-  第一把，页面不提供跳过或重新出乱。
-- 流程：`scramble → inspect → manual`（线下）或 `running`（线上）→ 成绩卡。
-  点击「打乱完成」进入 15 秒观察；15 秒后 +2，17 秒判 DNF。
+- 页面：`competition.html`，首页第 5 个入口；可选全 WCA 官方项目（除 FTO），
+  先选项目与计时方式再开始。多盲另选魔方数量（2–66）。
+- 赛制：速拧类 ao5；六阶 / 七阶 / 最少步 mo3；三 / 四 / 五阶盲拧 bo3；
+  多盲 bo1。最少步只填 HTM 步数（1–80），禁用线上计时；开始计时前不提供打乱，
+  开始后打乱与平面图常显，作答限时 60 分钟。盲拧 / 多盲无单独 15 秒观察，记忆
+  计入成绩。多盲一次尝试生成全部打乱（可翻页核对），成绩填时间与复原数；分 =
+  复原 − 未复原，分 ≤ 0 或超时（每颗 10 分钟、上限 60 分钟）为 DNF；同分比时间。
+- 打乱：`competitionScramble.js` 对近官方可生成项目调用赛事辅助
+  `generateNearOfficialPack`（与 `event-assist` 同一套）；多盲 / 盲拧 / 444 等
+  仍走本地 worker，失败再回退 cubing.js，不使用 `fData` 短打乱兜底。生成
+  完成后才显示第一把，页面不提供跳过或重新出乱。文案标明非 WCA 官方
+  scramble program。
+- 流程（有观察的项目）：`scramble → inspect → manual`（线下）或 `running`（线上）
+  → 成绩卡。点击「打乱完成」进入 15 秒观察；15 秒后 +2，17 秒判 DNF。
   - 线下：观察结束按空格或点「结束观察」，自己用线下计时器计时，再填写
     原始时间和额外判罚；观察罚时自动计入且不可改。按 WCA A7b4 累计独立罚时，
     `penalty` 保存总罚时字符串（如 `+2`、`+4`），无罚时为空，DNF 优先。
     成绩卡和历史显示原始时间 + 总罚时 = 最终时间，按最终时间排名和计算平均。
   - 线上：观察中长按计时区或空格 0.48 秒，变绿后松开开始；停表自动记录，
     +2 / DNF 由观察时间自动判定，成绩卡不允许修改。
-- 成绩显示：每次录入后弹出成绩卡，按 1–5 次列出，最快和最慢用括号标出，
-  下方按 WCA ao5 去掉一个最快和一个最慢；1 个 DNF 当最慢剔除，2 个及以上
-  DNF 时平均记为 DNF。第 5 次后按钮改为「完成本轮」。
-- 历史：完整 5 次轮次写入独立 key `td_competition_3x3x3`，最多保留 30 轮，
-  只含日期、计时方式、5 次 `{time, penalty}` 和重算后的平均；不写入
-  `td_records_*`，不影响计时页统计。比赛页历史区显示最近 10 轮。
-- 平面图：「核对打乱」是带下划线的文字按钮，默认隐藏六面展开图；点击后才
-  用 `flatCubeView` 渲染当前打乱。界面与纯逻辑分别在 `competition.js`、
+- 成绩显示：每次录入后弹出成绩卡；ao5 用括号标出剔除的最快 / 最慢，mo3 / bo3
+  不剔除。结果标签随赛制为 ao5 / mo3 / best。
+- 历史：完整轮次写入 `td_competition_<puzzle.key>`（三阶仍为
+  `td_competition_3x3x3`），最多 30 轮；含日期、计时方式、`eventId` / `format` /
+  `unit`、尝试列表和重算后的结果；不写入 `td_records_*`。历史区显示当前项目最近
+  10 轮。
+- 平面图：「核对打乱」是带下划线的文字按钮，默认隐藏展开图；点击后才用
+  `flatCubeView` 渲染当前打乱。界面与纯逻辑分别在 `competition.js`、
   `competitionModel.js`，后者由 `tests/competition-model.test.mjs` 覆盖。
 
 ### 打乱
@@ -323,21 +371,23 @@ src/zbll/ (2)
 
 ### 盲拧
 
-- 页面：`bld.html`，首页第 6 个入口；页内分「编码块」和「公式块」。
+- 页面：`bld.html`，首页第 7 个入口；页内分「编码块」和「公式块」。
 - 编码方案：彳亍编码（黄顶红前），角块缓冲 URF、棱块缓冲 UF（与 CubeRoot
   三盲公式库一致）；角块与棱块各自独立使用 A–Z（去掉 U、V）的 24 个字母。
 - `src/bld/letterScheme.js` 保存位置 → 字母表与缓冲贴纸，负责把排列状态转成
   循环编码。编码只跟踪每个块的 U/D 面贴纸，避免把同一块的其他贴纸重复编码。
 - 编码练习只生成不含翻角 / 翻棱的合法排列状态，随机后按缓冲区优先、
-  按位置顺序破循环；用户分别提交角块和棱块字母串，页面按循环给参考答案。
+  按位置顺序破循环；可切换「角+棱 / 只练角 / 只练棱」（只练时另一块型保持复原且偶排列）。
+  用户提交对应字母串后，参考答案除循环外按双字母拆对，挂接三循环公式。
 - 公式块使用 `src/bld/formulas.js` 的静态数据，只放已验证作用范围的基础公式与
   缓冲 A(UF) 的棱块彳亍；角块彳亍（旧缓冲 D(ULB) 条目）已由三循环公式库取代。
   另接入 `data/cuberoot-bld.js` 的三循环公式库（CubeRoot `comm-corner` 378 组 +
   `comm-edge` 440 组），由 `tools/build-cuberoot-bld.mjs` 抓取并在面片模型上
   逐条验证、换算彳亍编码（角块缓冲 J(URF)、棱块缓冲 A(UF)），经
   `src/bld/commFormulas.js` 转成同构条目并入公式查询列表，筛选分类为 角 / 棱。
-  点公式卡片可用单个 twisty-player 做 3D 预览（cubing.js CDN，超时降级平面图）。
-  “按编码生成公式”需要 3-style 字母对公式表，暂未接入。
+  `findCommByPair` 按「直查 → 反向取逆 → 缓冲不变 setup 共轭」解析字母对；合法异块
+  目标对已全部收录，同块 / 缓冲块其他贴纸会明确拒绝。点公式卡片可用单个
+  twisty-player 做 3D 预览（cubing.js CDN，超时降级平面图）。
 - 不写入成绩或 localStorage；不加载计时、成绩或 WCA worker。
 
 ### 求解器
@@ -374,7 +424,7 @@ src/zbll/ (2)
   U 本身始终是一条可用解；只有真正穷尽上界以下的全部深度时，上界才参与最优性判定。
   页面据此显示“已证明最优 / 已证明至少 N 步，已知一条 M 步解”。
   页面默认使用基础三阶下界；最优模式可独立勾选「对称压缩角表」（~13 MiB）、「参考三表」
-  （~166 MiB）与「原生 Opt1 / Opt2」（~29 / ~116 MiB，互斥，含体积警示，默认不勾选）。
+  （~166 MiB）与「原生 Opt1–Opt5」（~29 / ~116 / ~232 / ~464 / ~928 MiB，互斥，含体积警示，默认不勾选）。
   Worker 按需 fetch + 校验，经 `layeredBound` 取 `max(基础, 已加载增强层)`；增强可叠加，
   任一层加载失败只降级该层并继续搜索。原生表解码见 `nativeH48Pdb.js`，数据在
   `data/333-native-opt/`（MIT 生成器产出，见 `THIRD_PARTY_NOTICES.md`）。明确的初始公式
@@ -443,14 +493,15 @@ src/zbll/ (2)
   与 [`../superpowers/data/2026-12-13-corner-symmetry-60/`](../superpowers/data/2026-12-13-corner-symmetry-60/)，
   六棱分组测量见
   [`../superpowers/data/2026-12-13-six-edge-symmetry/`](../superpowers/data/2026-12-13-six-edge-symmetry/)。
-- 原生 Opt1/Opt2：`data/333-native-opt/` 由 `tools/generate-333-native-opt.mjs` 调用
-  cs0x7f cubeopt-wasm 离线生成；`nativeH48Pdb.js` 做 2-bit 解码、坐标与 Cubie 映射。
-  两个 `.dat` 体积大且不入库，按 `data/333-native-opt/README.md` 本地生成或拷贝；
-  缺表时测试自动跳过、页面加载失败只降级该层。
-  浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20 量级。目标与设备预算
-  （任意状态可证最优、实验 20/20@≤10s、容量按 Opt4≈464 MiB、含手机、失败报区间）
-  见 `decisions.md`「任意状态最优：目标与设备预算」；**Opt4 数据与解码尚未落地**，
-  Opt5+ 仍不进站。硬状态实测见
+- 原生 Opt：`data/333-native-opt/` 由 `tools/generate-333-native-opt.mjs` 调用
+  cs0x7f cubeopt-wasm **本机离线生成**（`npm run data:opt-budget` → Opt1–Opt5）；
+  `.dat` 不入库，只提交 manifest 与 `small-memory.bin`。`nativeH48Pdb.js` 解码
+  Opt1–Opt5（OptN≥2 的 `orientationBits=N`，坐标偏移同 Opt2 的 96；Opt3/4/5 的
+  `maxBound` 为 11/12/12），`solver.html` 实验勾选互斥。缺表时测试自动跳过、页面加载
+  失败只降级该层。浅层抽样中 Opt1 相对基础下界可把搜索节点压到约 1/10～1/20 量级。
+  目标与设备预算（任意状态可证最优、实验 20/20@≤10s、容量按 Opt5≈928 MiB、桌面目标 /
+  手机门禁降级、失败报区间）见 `decisions.md`；Opt6+ 仍不进站。Opt8 仅有硬件规划清单
+  （≈7.25 GiB 表 / 推荐 32 GiB 内存），不进默认路径。硬状态实测见
   [`../superpowers/data/2026-12-13-hard-state/`](../superpowers/data/2026-12-13-hard-state/)。
 - 联合表：`data/333-joint-pdb/cperm-slice.bin` 是 cperm × slice 投影的 19,958,400 状态
   距离表（1 字节/状态，19.0 MiB，最大距离 9），由 `tools/build-333-joint-pdbs.mjs` 全量

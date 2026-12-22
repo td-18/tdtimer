@@ -21,7 +21,23 @@
         <div class="competition-hero">
             <p class="competition-eyebrow">模拟比赛</p>
             <h1 id="competitionSetupTitle">三阶 · 5 次平均</h1>
-            <p>按 WCA 赛制出 5 条打乱，去掉最快和最慢计算 ao5。请先选择计时方式。</p>
+            <p id="competitionSetupDesc">按 WCA 赛制出打乱；可生成项目走「赛事辅助」近官方路径（非正式 WCA scramble program）。请先选择计时方式。</p>
+        </div>
+
+        <div id="competitionEventPicker" class="competition-event-picker puzzleDropdownWrap">
+            <span class="competition-field-label">比赛项目</span>
+            <button type="button" id="competitionEventBtn" class="competition-event-btn" aria-haspopup="menu"
+                aria-expanded="false" aria-controls="competitionEventList">三阶</button>
+            <div id="competitionEventList" class="competition-event-list" role="menu"></div>
+        </div>
+
+        <div id="competitionMbfSetup" class="competition-mbf-setup" hidden>
+            <label class="competition-field" for="competitionCubeCount">
+                <span class="competition-field-label">魔方数量（2–66）</span>
+                <input id="competitionCubeCount" type="number" min="2" max="66" step="1" value="2"
+                    inputmode="numeric" autocomplete="off">
+            </label>
+            <p id="competitionMbfLimitHint" class="competition-hint">时限 20 分钟（每颗 10 分钟，上限 60 分钟）。</p>
         </div>
 
         <div class="competition-mode-grid" role="radiogroup" aria-label="选择计时方式">
@@ -55,6 +71,7 @@
         <h1 id="competitionRunTitle" class="competition-sr-only">模拟比赛进行中</h1>
         <div class="competition-round-bar">
             <div class="competition-round-meta">
+                <span id="competitionEventTag" class="competition-event-tag">三阶</span>
                 <span id="competitionAttemptTag" class="competition-round-tag">第 1 / 5 次</span>
                 <span id="competitionModeTag" class="competition-mode-tag">线下计时器</span>
             </div>
@@ -63,6 +80,11 @@
 
         <div id="competitionPlay" class="competition-play">
             <div class="competition-scramble-wrap">
+                <div id="competitionScrambleNav" class="competition-scramble-nav" hidden>
+                    <button type="button" id="btnMbfPrevScramble" class="competition-secondary">上一颗</button>
+                    <span id="competitionScrambleIndex" class="competition-scramble-index">第 1 / 2 颗</span>
+                    <button type="button" id="btnMbfNextScramble" class="competition-secondary">下一颗</button>
+                </div>
                 <div id="competitionScrambleText" class="scramble competition-scramble">正在生成…</div>
                 <button type="button" id="btnCheckScramble" class="competition-text-link"
                     aria-expanded="false">核对打乱</button>
@@ -82,10 +104,20 @@
             </div>
 
             <form id="competitionEntryForm" class="competition-entry" hidden>
-                <label class="competition-field" for="competitionTimeInput">
+                <label id="competitionTimeField" class="competition-field" for="competitionTimeInput">
                     <span>原始时间（不含罚时）</span>
                     <input id="competitionTimeInput" type="text" inputmode="decimal" autocomplete="off"
                         spellcheck="false" placeholder="12.34 或 1:23.45">
+                </label>
+                <label id="competitionMovesField" class="competition-field" for="competitionMovesInput" hidden>
+                    <span>步数（HTM）</span>
+                    <input id="competitionMovesInput" type="text" inputmode="numeric" autocomplete="off"
+                        spellcheck="false" placeholder="例如 28">
+                </label>
+                <label id="competitionSolvedField" class="competition-field" for="competitionSolvedInput" hidden>
+                    <span>复原成功数</span>
+                    <input id="competitionSolvedInput" type="text" inputmode="numeric" autocomplete="off"
+                        spellcheck="false" placeholder="例如 2">
                 </label>
                 <label class="competition-field" for="competitionPenaltySelect">
                     <span>额外判罚（不含观察）</span>
@@ -128,7 +160,7 @@
         <h3 id="competitionResultTitle">第 1 次成绩</h3>
         <ol id="competitionResultList" class="competition-result-list"></ol>
         <div class="competition-average-row">
-            <span>ao5</span>
+            <span id="competitionAverageLabel">ao5</span>
             <strong id="competitionAverageValue">还需 5 次</strong>
         </div>
         <p id="competitionResultNote" class="competition-hint"></p>

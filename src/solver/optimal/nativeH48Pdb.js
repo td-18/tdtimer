@@ -1,4 +1,4 @@
-// CubeRoot / cs0x7f cube48opt H48 原生剪枝表（Opt1 / Opt2）的纯 JS 解码与下界。
+// CubeRoot / cs0x7f cube48opt H48 原生剪枝表（Opt1–Opt5）的纯 JS 解码与下界。
 //
 // 表体由 MIT 许可的 cube48opt-wasm 生成器产出（见 data/333-native-opt/ 与
 // THIRD_PARTY_NOTICES.md）。坐标小表来自同次 init 后的 WASM 线性内存前缀
@@ -9,6 +9,8 @@
 // 角朝向恒等；棱翻转需在原生槽/块编号上 XOR 规范差
 //   [0,0,0,0,1,1,1,1,0,0,0,0]（Opt1 不读 EO，Opt2+ 必须）。
 // 坐标打包只保留 11 位 EO（与上游 eo & 2047 一致）。
+// Opt3–Opt5：orientationBits = 档位；坐标 LUT 偏移与 Opt2 同为 96；
+// small-memory 文件更长（888,224），但坐标只读前 816,952 字节。
 
 import { CubieCube } from "../../scramble/wca/puzzles/333/cubie.js";
 
@@ -43,6 +45,51 @@ export const NATIVE_H48_VARIANTS = Object.freeze({
         memoryShift: 96,
         separationShift: 96,
         minDeviceMemoryGiB: 2,
+    }),
+    3: Object.freeze({
+        id: 3,
+        label: "Opt3",
+        directory: "opt3",
+        tableFile: "h48prun31h3.dat",
+        smallFile: "small-memory.bin",
+        tableBytes: 243_210_240,
+        smallBytes: 888_224,
+        xorChecksum: 0x8185c3b4,
+        maxBound: 11,
+        orientationBits: 3,
+        memoryShift: 96,
+        separationShift: 96,
+        minDeviceMemoryGiB: 4,
+    }),
+    4: Object.freeze({
+        id: 4,
+        label: "Opt4",
+        directory: "opt4",
+        tableFile: "h48prun31h4.dat",
+        smallFile: "small-memory.bin",
+        tableBytes: 486_420_480,
+        smallBytes: 888_224,
+        xorChecksum: 0xe03723c6,
+        maxBound: 12,
+        orientationBits: 4,
+        memoryShift: 96,
+        separationShift: 96,
+        minDeviceMemoryGiB: 8,
+    }),
+    5: Object.freeze({
+        id: 5,
+        label: "Opt5",
+        directory: "opt5",
+        tableFile: "h48prun31h5.dat",
+        smallFile: "small-memory.bin",
+        tableBytes: 972_840_960,
+        smallBytes: 888_224,
+        xorChecksum: 0x456aa3c7,
+        maxBound: 12,
+        orientationBits: 5,
+        memoryShift: 96,
+        separationShift: 96,
+        minDeviceMemoryGiB: 8,
     }),
 });
 
@@ -134,7 +181,7 @@ export function cubieToNativeBytes(cube, corners = new Uint8Array(8), edges = ne
     return { corners, edges };
 }
 
-/** 从 small-memory.bin 解析坐标 LUT（Opt1/Opt2 偏移不同）。 */
+/** 从 small-memory.bin 解析坐标 LUT（Opt1 无偏移；Opt2+ 偏移 96）。 */
 export function createNativeH48CoordTables(smallBytes, variant = 1) {
     const meta = variantMeta(variant);
     const small = asUint8Array(smallBytes);
@@ -143,8 +190,9 @@ export function createNativeH48CoordTables(smallBytes, variant = 1) {
     }
     const delta = meta.memoryShift;
     const sepDelta = meta.separationShift;
-    if (SNAPSHOT_BASE + delta !== meta.smallBytes) {
-        throw new RangeError(`${meta.label} smallBytes 与 shift 不一致`);
+    // Opt2 文件恰为 SNAPSHOT_BASE+96；Opt3+ 同布局但文件更长，坐标只读前缀。
+    if (small.length < SNAPSHOT_BASE + delta) {
+        throw new RangeError(`${meta.label} small-memory 短于坐标前缀 ${SNAPSHOT_BASE + delta}`);
     }
 
     const cornerClass = new Uint32Array(NATIVE_H48_CORNER_RAW_COUNT);
@@ -206,7 +254,7 @@ export function createNativeH48CoordTables(smallBytes, variant = 1) {
     };
 }
 
-/** 原生坐标：Opt1 为 orbit；Opt2 打包高位 EO。 */
+/** 原生坐标：Opt1 为 orbit；Opt2+ 按 orientationBits 打包高位 EO。 */
 export function nativeH48Index(coords, corners, edges) {
     let co = 0;
     let pow = 1;
@@ -355,7 +403,7 @@ export async function loadNativeH48Pdb(readBinary, variant = 1, {
     }
 
     if (!verifyChecksum) {
-        // 仍做长度检查，跳过 XOR 扫描（大表约 30–120 MiB）。
+        // 仍做长度检查，跳过 XOR 扫描（大表约 30 MiB–1 GiB）。
         if (tableBytes.length !== meta.tableBytes) {
             throw new RangeError(`${meta.label} 表长不符`);
         }

@@ -1,7 +1,13 @@
 import { pList, state } from "./state.js";
 import { initNav, initPuzzleDropdown } from "./ui.js";
 import { initTimer } from "./timer.js";
-import { initRecordsUI, renderHist } from "./records.js";
+import {
+    finishBackupImport,
+    hasUnsavedRecords,
+    initRecordsUI,
+    prepareBackupImport,
+    renderHist,
+} from "./records.js";
 import {
     genScr,
     loadCubing,
@@ -10,6 +16,15 @@ import {
     resetScrambleCache,
 } from "./scramble.js";
 import { renderFlatCube } from "./flatCubeView.js";
+import { loadTimerPrefs, saveTimerPrefs } from "./timerPrefs.js";
+import {
+    backupFilename,
+    downloadBackupDocument,
+    exportBackupDocument,
+    parseBackupDocument,
+    summarizeBackup,
+} from "./backup.js";
+import { writeBackupPayload } from "./storage.js";
 
 window.onerror = function (msg) {
     console.log("防崩捕获:", msg);
@@ -63,12 +78,143 @@ renderFlatCube(cube, {
     label: "当前打乱状态的六面平面展开图",
 });
 
+function bindPrefSwitch(id, key, onChange) {
+    const button = document.getElementById(id);
+    if (!button) return;
+    const prefs = loadTimerPrefs();
+    button.setAttribute("aria-checked", String(!!prefs[key]));
+    button.onclick = () => {
+        const next = button.getAttribute("aria-checked") !== "true";
+        if (!saveTimerPrefs({ [key]: next })) {
+            alert("设置未保存，请检查浏览器存储。");
+            return;
+        }
+        button.setAttribute("aria-checked", String(next));
+        onChange?.(next);
+    };
+}
+
 const observeSwitch = document.getElementById("observeCheckbox");
+state.observe = loadTimerPrefs().observe;
+observeSwitch.setAttribute("aria-checked", String(state.observe));
+document.getElementById("observeBadge").hidden = !state.observe;
 observeSwitch.onclick = () => {
     state.observe = !state.observe;
+    if (!saveTimerPrefs({ observe: state.observe })) {
+        state.observe = !state.observe;
+        alert("设置未保存，请检查浏览器存储。");
+        return;
+    }
     observeSwitch.setAttribute("aria-checked", String(state.observe));
     document.getElementById("observeBadge").hidden = !state.observe;
 };
+bindPrefSwitch("hideTimeCheckbox", "hideRunningTime");
+bindPrefSwitch("soundCheckbox", "sound");
+
+function setBackupStatus(text, { error = false } = {}) {
+    const status = document.getElementById("backupStatus");
+    if (!status) return;
+    if (!text) {
+        status.hidden = true;
+        status.textContent = "";
+        return;
+    }
+    status.hidden = false;
+    status.textContent = text;
+    status.style.color = error ? "var(--color-red-05)" : "var(--color-neutral-08)";
+}
+
+const exportBackupBtn = document.getElementById("exportBackupBtn");
+const importBackupBtn = document.getElementById("importBackupBtn");
+const importBackupFile = document.getElementById("importBackupFile");
+
+let lastBackupObjectUrl = null;
+
+function showBackupDownloadStatus(name, url, summary) {
+    const status = document.getElementById("backupStatus");
+    if (!status) return;
+    status.hidden = false;
+    status.style.color = "var(--color-neutral-08)";
+    status.replaceChildren();
+    status.append(
+        document.createTextNode(
+            `已准备 ${name}：${summary.recordCount} 条成绩 · ${summary.competitionRounds} 轮比赛 · ${summary.dualKeys} 个双面 ZBLL 键。若未自动下载，`,
+        ),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.textContent = "点此保存";
+    status.append(link);
+}
+
+exportBackupBtn?.addEventListener("click", async () => {
+    exportBackupBtn.disabled = true;
+    // 不先清空状态：保留上次「点此保存」，避免重试失败后旧包也丢了。
+    try {
+        const doc = await exportBackupDocument();
+        const name = backupFilename();
+        const previousUrl = lastBackupObjectUrl;
+        const { url } = downloadBackupDocument(doc, name);
+        lastBackupObjectUrl = url;
+        showBackupDownloadStatus(name, url, summarizeBackup(doc));
+        if (previousUrl) URL.revokeObjectURL(previousUrl);
+    } catch (error) {
+        const status = document.getElementById("backupStatus");
+        const keepLink = lastBackupObjectUrl && status?.querySelector("a[download]");
+        if (keepLink) {
+            status.hidden = false;
+            const note = document.createElement("div");
+            note.style.color = "var(--color-red-05)";
+            note.textContent = error?.message || "导出失败；仍可点上方链接保存上次备份。";
+            status.prepend(note);
+        } else {
+            setBackupStatus(error?.message || "导出失败", { error: true });
+        }
+    } finally {
+        exportBackupBtn.disabled = false;
+    }
+});
+
+importBackupBtn?.addEventListener("click", () => importBackupFile?.click());
+
+importBackupFile?.addEventListener("change", async () => {
+    const file = importBackupFile.files?.[0];
+    importBackupFile.value = "";
+    if (!file) return;
+    if (hasUnsavedRecords()) {
+        const dropPending = confirm(
+            "当前有未保存成绩。导入会丢弃这些未保存记录并覆盖本机已有成绩。确定继续？",
+        );
+        if (!dropPending) return;
+    } else {
+        const confirmed = confirm(
+            "导入会覆盖本机已有的计时 / 训练成绩、模拟比赛历史与双面 ZBLL 数据。确定继续？",
+        );
+        if (!confirmed) return;
+    }
+    importBackupBtn.disabled = true;
+    setBackupStatus("正在导入…");
+    let pendingSnapshot = null;
+    try {
+        const text = await file.text();
+        // 先校验文档，失败时不动 pending。
+        const doc = parseBackupDocument(text);
+        pendingSnapshot = await prepareBackupImport();
+        await writeBackupPayload({ records: doc.records, arrays: doc.arrays });
+        // 成功也要解锁并清掉写入期间的 pending，否则 beforeunload 可能取消刷新并卡死导入锁。
+        finishBackupImport();
+        const summary = summarizeBackup(doc);
+        setBackupStatus(
+            `导入成功：${summary.recordCount} 条成绩 · ${summary.competitionRounds} 轮比赛。页面即将刷新…`,
+        );
+        location.reload();
+    } catch (error) {
+        if (pendingSnapshot !== null) finishBackupImport({ restoreSnapshot: pendingSnapshot });
+        setBackupStatus(error?.message || "导入失败", { error: true });
+        importBackupBtn.disabled = false;
+    }
+});
 
 document.getElementById("newScrambleBtn").onclick = () => genScr();
 

@@ -18,6 +18,118 @@
 - 相关文件：
 ```
 
+## 2026-12-22 赛事辅助补齐核对、生成与展示
+
+- 状态：已采纳
+- 背景：用户要求把展开图、深度校验、打印、更多生成项目和 PDF 展示都做上。
+- 决定：
+  - 复用 `flatCubeView` 显示当前打乱展开图。
+  - 新增 `eventAssistState.js`，复用 cubeThumb 与各项目已有状态模型做还原核对。
+  - 打印当前筛选组的大字清单。
+  - 近官方生成扩到官方 17 项；盲拧 / 多盲走既有 cubing.js 随机朝向；
+    四阶只保留三子阶段结果，丢弃公开池。
+  - 从 TNoodle ZIP 抽出电脑展示 PDF，交给浏览器阅读器，口令由阅读器处理。
+  - 复用检索：展开图 / 深度校验 / 打印 / 盲拧 / pdf。
+- 影响：仍标明非正式 scramble program；计时主路径不动。
+- 相关文件：`event-assist.html`、`src/eventAssist.js`、`src/eventAssistState.js`、
+  `src/eventAssistGenerate.js`、`src/eventAssistZip.js`、`src/eventAssistModel.js`、
+  `styles.css`、`tests/event-assist-state.test.mjs`、`docs/ai/capabilities.json`。
+
+## 2026-12-22 赛事辅助补齐整场包筛选与翻页
+
+- 状态：已采纳
+- 背景：ZIP 导入后，正式赛包通常含多个项目 / 轮次 / 组别；原先只能逐条翻页，
+  导入的四阶 / 盲拧也会显示成项目代号。
+- 决定：
+  - 核对页按项目 / 轮次 / 组别筛选；左右方向键翻页。
+  - 可复制本条打乱、下载当前 Interchange JSON。
+  - 展示名复用 `events.js` 的中文项目名，不另建对照表。
+  - 复用检索：`筛选` / `event-assist` → 命中赛事辅助，筛选纯逻辑写入
+    `eventAssistModel.js`。
+- 影响：生成路径与计时主路径不动；仍不解析 PDF。
+- 相关文件：`event-assist.html`、`src/eventAssist.js`、`src/eventAssistModel.js`、
+  `styles.css`、`tests/event-assist-model.test.mjs`、`docs/ai/architecture.md`、
+  `docs/ai/pages.md`、`README.md`。
+
+## 2026-12-22 赛事辅助支持 TNoodle ZIP 并更新官方版本
+
+- 状态：已采纳
+- 背景：正式 TNoodle 导出是 ZIP，不是单个 JSON；官网当前官方程序已是
+  `TNoodle-WCA-1.3.1`，页面仍按 `1.2.3` 判断。
+- 决定：
+  - 「打开导出文件」接受 ZIP / JSON；ZIP 只抽取 Interchange JSON（缺则 JSONP）。
+  - 有密码时按 TNoodle ZipCrypto 解锁；不解析 PDF，不打开电脑展示 PDF 压缩包。
+  - `OFFICIAL_TNOODLE_VERSION` 更新为 `TNoodle-WCA-1.3.1`。
+  - 复用检索：`zip` / `interchange` / `event-assist` / `tnoodle` → 命中赛事辅助，
+    现有模块无 ZIP 读取，故新增 `eventAssistZip.js` 并认领到该能力。
+- 影响：仍标明非正式 scramble program；模拟比赛与计时主路径不动。
+- 相关文件：`event-assist.html`、`src/eventAssist.js`、`src/eventAssistZip.js`、
+  `src/eventAssistModel.js`、`styles.css`、`tests/event-assist-zip.test.mjs`、
+  `tests/event-assist-model.test.mjs`、`docs/ai/capabilities.json`、
+  `docs/ai/architecture.md`、`docs/ai/pages.md`、`README.md`、`data/arch-map.js`。
+
+## 2026-12-22 计时页补齐备份、备注、曲线与偏好
+
+- 状态：已采纳
+- 背景：计时设置只有观察开关，成绩不能带走，也没有备注和曲线。
+- 决定：
+  - 导出 / 导入只覆盖当前 `recordsKey()`，格式 `tdtimer-records-v1`；导入去重后追加。
+  - 成绩增加可选 `comment`，旧记录缺字段仍可读。
+  - 统计区用本地 SVG 画最近成绩，不改平均规则。
+  - 偏好 key `td_timer_prefs_v1`：记住观察、隐藏计时数字、提示音；默认同旧行为。
+  - 补录使用当前打乱，不改自动计时与罚时规则。
+  - 复用检索：`成绩 备份 导出` 命中 timer-records，无现成备份实现，故新增
+    `recordBackup.js` / `recordChart.js` / `timerPrefs.js` 并认领到该能力。
+- 影响：计时页与训练页共用成绩 UI；模拟比赛与双面 ZBLL 不动。
+- 相关文件：`src/records.js`、`src/recordBackup.js`、`src/recordChart.js`、
+  `src/timerPrefs.js`、`src/timer.js`、`src/storage.js`、`timer.html`、`training.html`。
+
+## 2026-12-17 赛事辅助页改为客户端向交互
+
+- 状态：已采纳
+- 背景：首版页面突出 JSON 文本框与文件导入，观感像组委会后台，不像客户端用品。
+- 决定：默认以「生成打乱 → 大字翻页」为主路径；打开 TNoodle 导出为次要按钮；
+  粘贴 / 复制 JSON 收进「高级」；状态条用人话概括校验，细节折叠在「本条说明」。
+  底层模型与能力 A+B 不变。
+- 影响：仅 UI / 文案与首页卡片描述；解析 / 生成逻辑复用原模块。
+- 相关文件：`event-assist.html`、`src/eventAssist.js`、`styles.css`、`index.html`、
+  `README.md`、`docs/ai/pages.md`、`docs/ai/architecture.md`。
+
+## 2026-12-17 新增赛事辅助页：Interchange JSON 核对 + 近官方生成
+
+- 状态：已采纳
+- 背景：需要打乱员 / 裁判侧工具导入 TNoodle 打乱包做大字核对与校验，并希望
+  页内有「近官方」生成源；不能覆盖计时主路径打乱，也不能把本站称为 WCA 官方
+  scramble program。内容曾先记入知识库 backlog，用户确认首版做 A+B、仅 JSON。
+- 决定：
+  - 新建 `event-assist.html`，首页插在「模拟比赛」与「盲拧」之间；`arch.html`
+    仍固定最后。
+  - A：导入 / 粘贴 Interchange JSON，展平 `wcif` 打乱，大字翻页 + 记法校验 +
+    程序版本判定（官网当前官方版常量 vs 近官方标记）。
+  - B：页内近官方生成，只读调用 `scramble/wca`，导出带 `TDtimer-near-*` /
+    `tdtimer.nearOfficial` 的 JSON，可再送回 A 核对；盲拧朝向项目首版不做。
+  - 文案固定「非 WCA 官方 scramble program」；不改 `src/scramble.js`。
+  - 复用检索关键词：`event-assist` / `interchange` / `赛事辅助` → 无命中，新建
+    能力 `event-assist`。
+- 影响：首页板块 +1；新增能力与页面登记；ZIP / 深度状态证明 / 盲拧近官方生成
+  留待后续。
+- 相关文件：`event-assist.html`、`src/eventAssist*.js`、`index.html`、
+  `styles.css`、`knip-entry.mjs`、`docs/ai/pages.md`、`docs/ai/capabilities.json`、
+  `docs/ai/architecture.md`、`tests/event-assist-model.test.mjs`、`README.md`、
+  `data/arch-map.js`。
+
+## 2026-12-17 模拟比赛改用近官方打乱
+
+- 状态：已采纳
+- 背景：用户要求模拟比赛使用赛事辅助这套打乱（近官方生成）。
+- 决定：`competitionScramble.js` 改为调用 `generateNearOfficialPack`
+  （三阶、`format: "a"`、1 组、无加赛）；页面文案标明近官方 / 非 WCA 官方；
+  去掉本路径的 cubing.js 回退。计时主路径 `scramble.js` 不动。
+- 影响：模拟比赛与赛事辅助共享出乱实现；比赛页依赖 event-assist 能力模块。
+- 相关文件：`src/competitionScramble.js`、`src/eventAssistGenerate.js`、
+  `competition.html`、`src/competition.js`、`docs/ai/capabilities.json`、
+  `docs/ai/architecture.md`。
+
 ## 2026-11-26 蓝牙解码分层与 fixture 回放
 
 - 状态：已采纳（P1）
@@ -564,7 +676,7 @@
 
 ## 2026-12-06 新增盲拧入口：编码块 + 公式块
 
-- 状态：已采纳
+- 状态：已采纳（2026-12-18 起「按编码生成公式」已接入，见下条）
 - 背景：训练页已有专项训练，但缺少独立的盲拧入口；用户需要集中查看编码表、
   练编码，并查阅盲拧常用公式。
 - 决定：
@@ -582,6 +694,24 @@
 - 相关文件：`bld.html`、`index.html`、`src/bld/letterScheme.js`、
   `src/bld/formulas.js`、`src/bld-entry.js`、`styles.css`、
   `tests/bld-letter-scheme.test.mjs`、`README.md`、`docs/ai/architecture.md`。
+
+## 2026-12-18 盲拧练习挂三循环公式与块型模式
+
+- 状态：已采纳
+- 背景：CubeRoot 三循环库已接入公式查询，但编码练习对完答案后不显示公式；
+  无法只练角 / 只练棱；架构里「按编码生成公式」仍写暂未接入。
+- 决定：
+  - 在 `commFormulas.js` 增加 `findCommByPair` / `formulasForSequence`：直查 →
+    反向取逆 → 缓冲位置不变的短 setup 共轭；合法异块目标对库内已齐全
+    （角 378 / 棱 440），同块或缓冲块其他贴纸直接拒绝。
+  - 编码练习增加「角+棱 / 只练角 / 只练棱」；只练时另一块型复原且保持偶排列。
+  - 显示答案时按双字母拆对挂接公式；公式查询两字母时展示解析横幅。
+  - 复用检索关键词：盲拧 / bld / setup / 三循环；复用 `commFormulas` 与
+    `algInverse`，不新建数据表。
+- 影响：只改盲拧页与 `commFormulas` / `letterScheme` 及文档测试，不改存储与计时。
+- 相关文件：`src/bld/commFormulas.js`、`src/bld/letterScheme.js`、`src/bld-entry.js`、
+  `bld.html`、`styles.css`、`tests/bld-comm-lookup.test.mjs`、
+  `docs/ai/architecture.md`。
 
 ## 2026-12-07 设计令牌与候选缓存策略
 
@@ -1266,6 +1396,69 @@
   `data/333-native-opt/`、`solver.html`、`worker.js`、硬状态基准
   `tools/benchmark-333-hard-state.mjs`、`docs/ai/architecture.md`。
 
+## 2026-12-17 容量预算上调至 Opt5；Opt8 硬件清单（规划）
+
+- 状态：已采纳（拍板；Opt5 数据 / 解码 / 门禁仍未落地）
+- 背景：用户确认把站内容量上限从 Opt4 扩到 Opt5，并要求单独列出 Opt8
+  所需硬件，供后续「全原生更高档」评估，不表示 Opt8 现在进站。
+- 决定（容量预算）：
+  - **当前容量按 Opt5 走**——剪枝表 **972,840,960 B（≈928 MiB / 标称 973 MB）**，
+    另加 small-memory LUT（~0.8 MiB）与基础 F2B 小表。
+  - 精确体积来自上游 `cube48opt5.wasm` 的 `get_table_size()`（pin
+    `1733d1f1…`），等于 **2× Opt4**。
+  - **Opt6+ 仍不进站**，除非另拍板；Opt8 仅作硬件规划，不改默认产品路径。
+  - 目标环境仍写「桌面 + 手机」：桌面以 Opt5 整表为容量目标；手机用
+    `deviceMemory` / 实机门禁，不达标时降到 Opt2（或已落地的中间档）并走区间语义，
+    **不承诺**中低端手机常驻 ~928 MiB。
+  - 参考三表仍不占用 Opt5 预算；手机路径优先原生档。
+- 与前序决策的关系：
+  - 覆写「预算上限 Opt4 / Opt5+ 不进站」中的容量上限条款；目标（9）与失败区间语义不变。
+- 已知缺口（相对前条追加）：
+  1. 生成 / 解码 / 门禁需覆盖 **Opt3–Opt5**（此前缺口只写到 Opt4）。
+  2. 上游 WASM Opt5 标称约 **2.4 s/例**；纯 JS IDA* 同等表可能更慢，仍可能需要
+     搜索加速或评估上游 WASM 搜索。
+  3. 首载约 **928 MiB**：桌面可接受但需进度与取消；手机默认不得强拉。
+- Opt 档体积速查（同一上游 pin，Opt1–Opt7 由 `get_table_size()` 实测；
+  Opt8/Opt9 按 ×2 序列外推，与上游 README 标称 MB 一致）：
+
+  | 档位 | 字节 | ≈MiB | 标称 MB | 上游 s/例 |
+  | --- | ---: | ---: | ---: | ---: |
+  | Opt4 | 486,420,480 | 464 | 486 | 4.8 |
+  | Opt5 | 972,840,960 | 928 | 973 | 2.4 |
+  | Opt6 | 1,945,681,920 | 1856 | 1946 | 1.2 |
+  | Opt7 | 3,891,363,840 | 3711 | 3891 | 0.6 |
+  | Opt8 | 7,782,727,680 | 7423 | 7783 | 0.4 |
+  | Opt9 | 15,565,455,360 | 14844 | 15565 | 0.2 |
+
+- **Opt8 硬件清单**（规划用，非整机采购规格；假设浏览器常驻整表 + 上游 WASM 搜索路径）：
+  - **表体磁盘**：`h48prun31h8.dat` **7,782,727,680 B（≈7.25 GiB）**；建议预留
+    **≥16 GiB** 可用磁盘（表 + 生成缓存 + 浏览器下载临时文件）。
+  - **系统内存**：表常驻 ≈7.25 GiB；上游 Opt8 glue 的 Wasm `maximum` 为
+    **262144 页 × 64 KiB = 16 GiB**。加上浏览器进程、OS 与其它标签页，
+    **最低 16 GiB 物理内存（紧张）**，**推荐 32 GiB**；**64 GiB** 才适合并行多实例
+    或与重 IDE / 其它大表并存。
+  - **CPU**：上游标称约 **0.4 s/例**（环境相关；README 称 Wasm 约原生一半）。
+    建议 **≥8 性能核**、支持多线程 Wasm；核少会拉长单次搜索与建表。
+  - **浏览器 / 运行时**：桌面 **最新 Chrome**（上游推荐）；需能分配接近 **16 GiB**
+    的 Wasm 线性内存（Opt8 glue 使用 `BigInt` 页数）。本环境 Node 22 直接
+    `new WebAssembly.Memory({ initial: BigInt(...) })` 会失败，说明 Opt8 不适合
+    默认 Node 探针路径，应以桌面 Chrome 实机为准。
+  - **网络首载**：整表下载约 **7.78 GB**（十进制标称）；不适合移动网络默认拉取，
+    应本地生成或旁路镜像 + 校验。
+  - **明确不支持**：**手机 / 平板**、≤8 GiB 笔记本、32-bit 浏览器、无大内存 Wasm
+    的运行时。Opt8 只可能是高端桌面实验档。
+  - **建表耗时**：上游称 Opt4–Opt7 初始化「数分钟」量级；Opt8 只会更久，需可断电
+    续跑或落盘复用 `.dat`，不要每次冷启动重建。
+- 相关文件（待改）：同前条，外加本决策同步的 `docs/ai/architecture.md`、
+  `docs/ai/data-assets.json`、硬状态 README。
+- 补充（同日 · 本地建表）：用户确认 **Opt 表体在本地生成**，不入库、不默认走镜像
+  首载。`tools/generate-333-native-opt.mjs` 支持 `--variant budget`（Opt1–Opt5）；
+  `npm run data:opt-budget` 为入口。仓内只提交各档 `manifest.json` 与
+  `small-memory.bin`；`.dat` 仍 gitignore。
+- 补充（同日 · 解码连接）：`nativeH48Pdb.js` / Worker / `solver.html` 已接 Opt3–Opt5。
+  参数：`orientationBits = 档位`（≥2），坐标偏移同 Opt2（96），`maxBound` 为
+  Opt3=11、Opt4/Opt5=12（由表内 exact 码最大值 + 3 标定）。
+
 ## 2026-12-17 架构与依赖导图改为板块级连线画布
 
 - 状态：已采纳。
@@ -1283,3 +1476,80 @@
 - 影响：只影响 `arch.html` 的「架构导图」视图；移动端画布横向滚动，详情落到下方。
 - 相关文件：`arch.html`、`arch-map.css`、`src/archMap.js`、`data/arch-map.js`、
   `README.md`、`docs/ai/architecture.md`、`docs/ai/pages.md`。
+
+## 2026-12-17 模拟比赛扩展到全 WCA（除 FTO / 多盲）
+
+- 背景：模拟比赛原先固定三阶 ao5；用户要求覆盖全 WCA，并先加入 FMC、暂不加多盲。
+- 决定：
+  - 设置页可选 `pList` 中除多盲外的 16 个官方项目（FTO 本就不在列表）。
+  - 赛制按 WCA 常规轮次：多数 ao5；666 / 777 / 333fm 为 mo3；333bf / 444bf / 555bf 为 bo3。
+  - FMC 仅手动填写 HTM 步数（1–80），禁用线上计时；开始计时前不提供打乱，
+    开始后打乱与平面图常显（60 分钟）；盲拧无单独 15 秒观察。
+  - 历史按 `td_competition_<puzzle.key>` 分项目保存；三阶 key 保持 `td_competition_3x3x3`。
+  - 复用现有 competition* 模块与 `flatCubeView`，不新建平行实现（检索关键词 competition）。
+- 影响：模拟比赛页与相关测试 / 文档；不计时页成绩键，不改 WCA 打乱引擎规则。
+- 相关文件：`competition.html`、`src/competition.js`、`src/competitionModel.js`、
+  `src/competitionScramble.js`、`styles.css`、`tests/competition-model.test.mjs`、
+  `docs/ai/architecture.md`、`docs/ai/pages.md`、`docs/ai/capabilities.json`。
+
+## 2026-12-18 补正 ZBLL U 10 / U 21 公式并回填编码
+
+- 背景：CubeRoot 原表里 `ZBLL U 10` / `U 21` 的公式会破坏前两层，编码生成时被跳过，
+  全表只剩 470 条；用户从 CubeRoot 页面另选合法公式要求更换，并用站点状态图渲染跟进。
+- 决定：
+  - `ZBLL U 10` 换成 `U R2 U F' R2 U' R2 U' R2 U2 R2 U' F U' R2`（编码 `U-M-V`）。
+  - `ZBLL U 21` 换成 `R2 D' R U2 R' U' D R' U' R2 U R U R2`（由带 ↑ / 粘连记法的源式清洗；编码 `U-U-T`）。
+  - 只改 `data/cuberoot.js` 对应条目，再跑 `node tools/build-zbll-codes.mjs` 重生编码表与贴纸状态；
+    状态图继续走 `cubeThumbSVG`（zbll 页同一套渲染），不新造渲染路径。
+  - 检索关键词：ZBLL / 公式；复用 `formula-library` 与 `zbll-code-table`。
+- 影响：公式库与 ZB 编码页覆盖完整 472 条；相关测试与 `docs/zb-encoding.md` 同步。
+- 相关文件：`data/cuberoot.js`、`data/zbll-codes.js`、`tests/zbll-codes.test.mjs`、
+  `docs/zb-encoding.md`。
+
+## 2026-12-18 模拟比赛开放三阶多盲（bo1）
+
+- 状态：已采纳
+- 背景：全 WCA 扩展时故意跳过多盲；用户确认蓝牙真机与求解器扩档暂缓，FTO 等 WCA
+  消息，多盲先做最小可用。
+- 决定：
+  - `COMPETITION_PUZZLES` 含 `333mbf`；赛制 `bo1`，单位 `mbf`。
+  - 设置页选 2–66 颗；时限 `min(60min, 10min×颗数)`；一次尝试生成全部打乱（去重），
+    可上一颗 / 下一颗核对；无单独观察。
+  - 成绩填时间 + 复原数；分 = 复原 − 未复原；分 ≤ 0 或超时为 DNF；同分比时间。
+  - 线上停表后补填复原数；线下手填时间与复原数。历史键 `td_competition_333mbf`。
+  - 复用 competition*（检索：多盲 / mbf / 333mbf）；不新建平行模块。FTO 仍不做。
+- 影响：模拟比赛页与相关测试 / 文档；不改计时页项目列表行为以外的打乱规则。
+- 相关文件：`competition.html`、`src/competition.js`、`src/competitionModel.js`、
+  `src/competitionScramble.js`、`styles.css`、`tests/competition-model.test.mjs`、
+  `README.md`、`docs/ai/architecture.md`、`docs/ai/pages.md`、`docs/ai/capabilities.json`。
+
+## 2026-12-18 成绩备份与统计面板补全
+
+- 状态：已采纳
+- 背景：成绩只活在本机浏览器，清站点 / 换机即丢；统计面板仅有当前 / 最佳平均，
+  缺少次数、罚时占比与趋势。用户确认优先做「可带走」再补统计；导入冲突选整包覆盖，
+  备份含双面 ZBLL，统计含按日汇总。
+- 决定：
+  - 新增 `src/backup.js`（`tdtimer-backup` v1）与 `storage.readBackupPayload` /
+    `writeBackupPayload`；只动 `td_records_*` / `td_competition_*` / `td_dualzbll_*`。
+  - 计时页设置提供导出下载与导入；导入前确认，成功后刷新。不上云。
+  - `stats.js` 增加次数 / DNF·+2 占比、近窗均值（12 / 50 / 100）、折线点与按日汇总；
+    不改 mo3 / aoN 语义。UI 挂在统计面板下方。
+  - 检索关键词：导出 / 备份 / 统计；复用 timer-records 能力，不另起存储栈。
+- 影响：计时页设置与统计面板；新增测试；文档与能力索引认领 `backup.js`。
+- 相关文件：`src/backup.js`、`src/storage.js`、`src/stats.js`、`src/records.js`、
+  `src/timer-entry.js`、`timer.html`、`styles.css`、`tests/backup.test.mjs`、
+  `tests/stats-extras.test.mjs`、`README.md`、`docs/ai/architecture.md`、
+  `docs/ai/capabilities.json`。
+
+## 2026-12-18 统计加深：σ / 最佳最差 / 近 100 分布
+
+- 状态：已采纳
+- 背景：首轮统计补全后，用户确认再加深：有效标准差、近窗最佳/最差、近 100 把直方图。
+- 决定：
+  - 近窗（与均值同一 12 / 50 / 100）算总体 σ（÷n，≥2 有效）及最佳 / 最差；DNF 不计。
+  - 近 100 条记录中的有效成绩做 8 桶等宽直方图；无图表库，SVG 自绘。
+  - 仍不改 mo3 / aoN；只读当前项目历史。
+- 影响：`stats.js` / 计时统计面板 / 测试与 README、architecture。
+- 相关文件：`src/stats.js`、`timer.html`、`styles.css`、`tests/stats-extras.test.mjs`、
+  `README.md`、`docs/ai/architecture.md`。

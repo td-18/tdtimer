@@ -15,20 +15,24 @@
         "src/timer-entry.js",
         "src/timer.js",
         "src/records.js",
+        "src/recordBackup.js",
+        "src/recordChart.js",
+        "src/timerPrefs.js",
         "src/stats.js",
         "src/storage.js",
+        "src/backup.js",
         "src/state.js",
         "src/ui.js"
       ],
       "dataDomains": [],
-      "singleSource": "时间规则（+2 / DNF / mo3 / aoN / 长按与观察阈值）只在 src/stats.js；localStorage 只经 src/storage.js 的 safeLS；随机数与洗牌在 src/state.js。",
-      "reuseWhen": "新增计时模式、判罚或成绩视图时，复用 timer.js 状态机与 records.js；统计只调 stats.js。",
-      "doNotRebuild": "不要再写第二套 +2 / DNF 判定、平均算法或 localStorage 封装；不要复制 state.js 的随机数。"
+      "singleSource": "时间规则（+2 / DNF / mo3 / aoN / 长按与观察阈值）只在 src/stats.js；localStorage 只经 src/storage.js 的 safeLS；当前分组追加备份在 src/recordBackup.js；全量覆盖备份格式在 src/backup.js，读写经 storage.js；随机数与洗牌在 src/state.js。",
+      "reuseWhen": "新增计时模式、判罚或成绩视图时，复用 timer.js 状态机与 records.js；统计只调 stats.js；当前分组导入导出走 recordBackup.js，全量备份走 backup.js。",
+      "doNotRebuild": "不要再写第二套 +2 / DNF 判定、平均算法或 localStorage 封装；不要复制 state.js 的随机数。当前分组追加备份与全量覆盖备份是两种范围，不要再各写一套平行实现。"
     },
     {
       "id": "competition",
       "title": "模拟比赛",
-      "summary": "三阶 5 次平均的赛制状态机、线下 / 线上计时与独立历史；不写普通成绩键。",
+      "summary": "全 WCA（除 FTO）赛制状态机：ao5 / mo3 / bo3 / 多盲 bo1、FMC 步数、多盲计分、线下 / 线上计时与分项目历史；可生成项目打乱走赛事辅助近官方路径；不写普通成绩键。",
       "modules": [
         "src/competition-entry.js",
         "src/competition.js",
@@ -36,9 +40,26 @@
         "src/competitionScramble.js"
       ],
       "dataDomains": [],
-      "singleSource": "比赛时间解析、WCA ao5 与历史归一化只在 src/competitionModel.js；线上计时状态机在 competition.js，独立于计时页全局计时器。",
-      "reuseWhen": "改赛制、罚时显示或成绩卡时先改 competitionModel.js 的纯逻辑，UI 只消费结果。",
-      "doNotRebuild": "不要把比赛逻辑并回 timer.js，也不要在计时页加比赛模式分支。"
+      "singleSource": "赛制、时间/步数/多盲计分解析、ao5·mo3·bo3·bo1 与历史归一化只在 src/competitionModel.js；页面状态机在 competition.js；打乱经 competitionScramble.js（近官方可生成则调 eventAssistGenerate，否则本地/cubing.js）。",
+      "reuseWhen": "改赛制、罚时显示或成绩卡时先改 competitionModel.js 的纯逻辑；改近官方出乱先改 event-assist。",
+      "doNotRebuild": "不要把比赛逻辑并回 timer.js；不要在计时页加比赛模式分支；不要在 competitionScramble 另写一套打乱生成。"
+    },
+    {
+      "id": "event-assist",
+      "title": "赛事辅助",
+      "summary": "近官方练习打乱生成与大字翻页为主；可打开 TNoodle 导出 ZIP / JSON 核对与记法校验；不改计时主路径打乱。",
+      "modules": [
+        "src/eventAssist-entry.js",
+        "src/eventAssist.js",
+        "src/eventAssistModel.js",
+        "src/eventAssistGenerate.js",
+        "src/eventAssistZip.js",
+        "src/eventAssistState.js"
+      ],
+      "dataDomains": [],
+      "singleSource": "Interchange 解析 / 版本判定 / 结构校验只在 src/eventAssistModel.js；近官方导出组装也在该文件；ZIP 只负责取出 Interchange 文本，实现于 eventAssistZip.js；生成调度在 eventAssistGenerate.js，只读调用 scramble/wca。",
+      "reuseWhen": "改导入格式、官方版本常量或校验文案时先改 eventAssistModel.js；改 ZIP 抽取或密码解锁先改 eventAssistZip.js；UI 只消费解析与校验结果。",
+      "doNotRebuild": "不要另写第二套记法校验；不要把近官方生成接到 scramble.js 计时主路径；不要声称本页为 WCA 官方 scramble program。"
     },
     {
       "id": "scramble-engine",
@@ -161,12 +182,12 @@
     {
       "id": "pages-shell",
       "title": "页面装配与架构页",
-      "summary": "页面入口装配、旧入口兼容转发，以及「架构与依赖」页的快照渲染。",
-      "modules": ["src/main.js", "src/archMap.js"],
+      "summary": "页面入口装配、旧入口兼容转发、离开确认守卫，以及「架构与依赖」页的快照渲染。",
+      "modules": ["src/main.js", "src/archMap.js", "src/leaveGuard.js"],
       "dataDomains": ["arch-map-snapshot"],
-      "singleSource": "页面入口只做装配，业务逻辑放对应能力模块；旧入口 src/main.js 只转发 timer-entry；架构页只读 data/arch-map.js 快照。",
-      "reuseWhen": "新增页面时新建 entry 装配文件并引用现有能力模块，不要复制业务逻辑。",
-      "doNotRebuild": "不要在入口文件里写状态机或统计，也不要手写第二份依赖清单。"
+      "singleSource": "页面入口只做装配，业务逻辑放对应能力模块；旧入口 src/main.js 只转发 timer-entry；离开确认统一走 leaveGuard.js；架构页只读 data/arch-map.js 快照。",
+      "reuseWhen": "新增页面时新建 entry 装配文件并引用现有能力模块；训练 / 比赛进行中退出复用 leaveGuard，不要复制 confirm / beforeunload。",
+      "doNotRebuild": "不要在入口文件里写状态机或统计，也不要手写第二份依赖清单；不要在各训练模块各自再写一套离开确认。"
     }
   ]
 }

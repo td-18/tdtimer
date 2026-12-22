@@ -1,0 +1,138 @@
+{
+  "generatedAt": "2026-12-17T03:52:57.052Z",
+  "kind": "uniform-randomCube",
+  "note": "均匀随机合法状态；最优解无打乱长度上界，不能与 10/11/12 步样本直接比。",
+  "schemes": [
+    {
+      "key": "base",
+      "label": "基础 twist/flip/slice"
+    },
+    {
+      "key": "reference",
+      "label": "参考三表"
+    },
+    {
+      "key": "opt3",
+      "label": "Opt3 + 基础"
+    },
+    {
+      "key": "opt4",
+      "label": "Opt4 + 基础"
+    },
+    {
+      "key": "opt5",
+      "label": "Opt5 + 基础"
+    }
+  ],
+  "boundStats": {
+    "samples": 2000,
+    "seed": 20261216,
+    "stats": {
+      "base": {
+        "mean": 7.1995,
+        "min": 5,
+        "max": 9,
+        "histogram": {
+          "5": 2,
+          "6": 176,
+          "7": 1245,
+          "8": 575,
+          "9": 2
+        },
+        "raised": 0,
+        "raisedPercent": 0,
+        "meanGain": 0,
+        "maxGain": 0
+      },
+      "reference": {
+        "mean": 8.8815,
+        "min": 7,
+        "max": 11,
+        "histogram": {
+          "7": 16,
+          "8": 536,
+          "9": 1118,
+          "10": 329,
+          "11": 1
+        },
+        "raised": 1833,
+        "raisedPercent": 91.65,
+        "meanGain": 1.682,
+        "maxGain": 5
+      },
+      "opt3": {
+        "mean": 10.4435,
+        "min": 7,
+        "max": 11,
+        "histogram": {
+          "7": 1,
+          "8": 6,
+          "9": 123,
+          "10": 845,
+          "11": 1025
+        },
+        "raised": 1998,
+        "raisedPercent": 99.9,
+        "meanGain": 3.244,
+        "maxGain": 5
+      },
+      "opt4": {
+        "mean": 10.69,
+        "min": 7,
+        "max": 12,
+        "histogram": {
+          "7": 5,
+          "8": 21,
+          "9": 40,
+          "10": 570,
+          "11": 1251,
+          "12": 113
+        },
+        "raised": 1991,
+        "raisedPercent": 99.55,
+        "meanGain": 3.4905,
+        "maxGain": 6
+      },
+      "opt5": {
+        "mean": 10.9545,
+        "min": 7,
+        "max": 12,
+        "histogram": {
+          "7": 2,
+          "8": 9,
+          "9": 23,
+          "10": 355,
+          "11": 1266,
+          "12": 345
+        },
+        "raised": 1998,
+        "raisedPercent": 99.9,
+        "meanGain": 3.755,
+        "maxGain": 6
+      }
+    },
+    "schemes": [
+      {
+        "key": "base",
+        "label": "基础 twist/flip/slice"
+      },
+      {
+        "key": "reference",
+        "label": "参考三表"
+      },
+      {
+        "key": "opt3",
+        "label": "Opt3 + 基础"
+      },
+      {
+        "key": "opt4",
+        "label": "Opt4 + 基础"
+      },
+      {
+        "key": "opt5",
+        "label": "Opt5 + 基础"
+      }
+    ]
+  },
+  "search": null
+}

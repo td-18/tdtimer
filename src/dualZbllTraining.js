@@ -15,6 +15,7 @@ import { settleWithin } from "./loadGuard.js";
 import { trainingSnapshot, saveWithRetry } from "./storage.js";
 import { safeRandom, shuffle } from "./state.js";
 import { HOLD_MS, effectiveTimeMs, PENALTY_DNF, PENALTY_PLUS2 } from "./stats.js";
+import { confirmLeaveWhen, registerLeaveGuard } from "./leaveGuard.js";
 
 // 54 贴纸（u r f d l b）中属于 U / D / E 层的位置。
 // 侧面上排属于 U 层，下排属于 D 层，中排是 E 层。
@@ -881,6 +882,36 @@ export async function initDualZbllTrainingUI() {
         normalBlocks.forEach((block) => { block.hidden = false; });
     };
 
+    // 已离开开始页（跑题 / 结算 / 成绩）时视为进行中。
+    const isDualSessionActive = () => !panel.hidden && Boolean(startView?.hidden);
+
+    const pauseClockForConfirm = () => {
+        if (phase !== "running" || !running) return null;
+        const pausedAt = performance.now();
+        const start = running.start;
+        stopTicker();
+        return () => {
+            if (phase !== "running" || !running) return;
+            running.start = start + (performance.now() - pausedAt);
+            stopTicker();
+            ticker = setInterval(() => {
+                if (!running) return;
+                setClock(formatClock(performance.now() - running.start));
+            }, 50);
+        };
+    };
+
+    const leaveSpecialIfConfirmed = () => {
+        if (!confirmLeaveWhen(isDualSessionActive, undefined, {
+            onConfirmStart: pauseClockForConfirm,
+        })) return;
+        hideSpecial();
+    };
+
+    registerLeaveGuard(isDualSessionActive, {
+        onConfirmStart: pauseClockForConfirm,
+    });
+
     classButtons.forEach((button) => {
         const on = state.scope.includes(button.dataset.dualCls);
         button.classList.toggle("active", on);
@@ -891,7 +922,7 @@ export async function initDualZbllTrainingUI() {
         button.addEventListener("click", () => setMode(button.dataset.dualMode));
     });
     startBtn.addEventListener("click", showSpecial);
-    exitBtn.addEventListener("click", hideSpecial);
+    exitBtn.addEventListener("click", leaveSpecialIfConfirmed);
     if (nextBtn) nextBtn.addEventListener("click", () => { if (state.db) startRound(); });
     if (finishBtn) finishBtn.addEventListener("click", finishSession);
     if (clockBtn) {
@@ -914,7 +945,7 @@ export async function initDualZbllTrainingUI() {
             if (resultView) resultView.hidden = false;
         });
     }
-    if (exitRoundBtn) exitRoundBtn.addEventListener("click", hideSpecial);
+    if (exitRoundBtn) exitRoundBtn.addEventListener("click", leaveSpecialIfConfirmed);
     if (clearStatsBtn) {
         clearStatsBtn.addEventListener("click", () => {
             if (!state.times.length) return;

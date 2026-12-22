@@ -2,6 +2,7 @@ import { applyAlgToFacelets, applyAlgToFaceletsForPuzzle, normalizeYellowTop } f
 import { invertAlg } from "./algInverse.js";
 import { normalizeFormulaAlg } from "./algNotation.js";
 import { safeRandom, shuffle } from "./state.js";
+import { confirmLeaveWhen, registerLeaveGuard } from "./leaveGuard.js";
 
 // F/R/B/L，按从顶面俯视的顺时针方向排列。
 const SIDE_FACE_ORDER = [2, 1, 5, 4];
@@ -279,6 +280,15 @@ export function initSixStickerTrainingUI() {
         normalBlocks.forEach((block) => { block.hidden = false; });
     };
 
+    // 答题进行中需确认；结果页已完成本轮，可直接离开。
+    const isSixRoundActive = () => !panel.hidden && !resultModal.classList.contains("show");
+    const leaveSpecialIfConfirmed = () => {
+        if (!confirmLeaveWhen(isSixRoundActive)) return;
+        hideSpecial();
+    };
+
+    registerLeaveGuard(isSixRoundActive);
+
     openBtn.onclick = () => {
         modal.classList.add("show");
         openBtn.setAttribute("aria-expanded", "true");
@@ -293,7 +303,7 @@ export function initSixStickerTrainingUI() {
         if (event.target === resultModal) hideSpecial();
     });
     startBtn.onclick = showSpecial;
-    exitBtn.onclick = hideSpecial;
+    exitBtn.onclick = leaveSpecialIfConfirmed;
     nextBtn.onclick = () => {
         if (roundIndex >= round.length - 1) {
             showResult();

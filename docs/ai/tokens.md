@@ -18,6 +18,7 @@
 | `--color-dim` | `#8a99ab` | 弱化标签、空状态 |
 | `--color-subtle` | `#5b6b7f` | 提示文字、说明段 |
 | `--color-danger` | `#b42318` | 错误、失败状态 |
+| `--color-warn` | `#b54708` | 警告、需注意状态 |
 | `--color-ok` | `#1c7a3a` | 成功、通过状态 |
 | `--color-panel` | `#eef3f8` | 轻量标签底色 |
 

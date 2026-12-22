@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>TDtimer · 赛事辅助</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="modulepreload" href="src/scramble/wca/worker.js" fetchpriority="low">
+</head>
+<body>
+<header class="app-header">
+    <a class="module-exit" href="index.html" aria-label="退出赛事辅助并返回首页">← 退出</a>
+    <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · 赛事辅助</span></span>
+</header>
+
+<main class="page ea-page">
+    <section class="ea-hero" aria-labelledby="eaTitle">
+        <h1 id="eaTitle">赛事辅助</h1>
+        <p class="ea-lead">生成近官方练习打乱，或打开 TNoodle 导出的 ZIP / JSON 核对。非正式 WCA scramble program。</p>
+    </section>
+
+    <section class="ea-controls" aria-label="生成打乱">
+        <div class="ea-form">
+            <label class="ea-field">项目
+                <select id="eaGenEvent"></select>
+            </label>
+            <label class="ea-field">赛制
+                <select id="eaGenFormat">
+                    <option value="1">Bo1</option>
+                    <option value="2">Bo2</option>
+                    <option value="3">Bo3</option>
+                    <option value="m">Mo3</option>
+                    <option value="a" selected>Ao5</option>
+                </select>
+            </label>
+            <label class="ea-field">组数
+                <input id="eaGenGroups" type="number" min="1" max="16" value="1">
+            </label>
+            <label class="ea-field">每组加赛
+                <input id="eaGenExtras" type="number" min="0" max="5" value="2">
+            </label>
+            <label class="ea-field" id="eaCubeCountField" hidden>多盲颗数
+                <input id="eaCubeCount" type="number" min="2" max="66" value="3">
+            </label>
+        </div>
+        <div class="ea-actions">
+            <button type="button" id="eaGenBtn" class="ea-primary">生成打乱</button>
+            <label class="ea-file-btn">
+                打开导出文件
+                <input id="eaFile" type="file" accept="application/json,.json,.jsonp,.zip,application/zip,application/x-zip-compressed,text/plain">
+            </label>
+            <button type="button" id="eaClearBtn" class="ea-ghost">清空</button>
+        </div>
+        <div id="eaZipPasswordRow" class="ea-zip-password" hidden>
+            <label class="ea-field">ZIP 密码
+                <input id="eaZipPassword" type="password" autocomplete="off" spellcheck="false">
+            </label>
+            <button type="button" id="eaZipUnlockBtn" class="ea-secondary">解锁并读取</button>
+        </div>
+        <p id="eaHint" class="ea-hint" role="status"></p>
+    </section>
+
+    <section class="ea-stage" aria-label="打乱展示">
+        <div class="ea-status-row">
+            <span id="eaStatus" class="ea-status" aria-live="polite">选好项目后点「生成打乱」</span>
+            <span id="eaMeta" class="ea-meta" aria-live="polite"></span>
+        </div>
+        <div id="eaFilterRow" class="ea-filter" hidden>
+            <label class="ea-field">项目
+                <select id="eaFilterEvent"></select>
+            </label>
+            <label class="ea-field">轮次
+                <select id="eaFilterRound"></select>
+            </label>
+            <label class="ea-field">组别
+                <select id="eaFilterSet"></select>
+            </label>
+        </div>
+        <div class="ea-stage-nav">
+            <button type="button" id="eaPrev" class="ea-ghost" disabled>上一条</button>
+            <span id="eaNav" class="ea-nav-label"></span>
+            <button type="button" id="eaNext" class="ea-ghost" disabled>下一条</button>
+        </div>
+        <div class="ea-stage-actions">
+            <button type="button" id="eaCopyScrambleBtn" class="ea-ghost" disabled>复制本条打乱</button>
+            <button type="button" id="eaDownloadBtn" class="ea-ghost" disabled>下载当前包</button>
+            <button type="button" id="eaPreviewBtn" class="ea-ghost" disabled>展开图</button>
+            <button type="button" id="eaPrintBtn" class="ea-ghost" disabled>打印当前组</button>
+        </div>
+        <div id="eaScramble" class="ea-scramble" aria-live="polite">生成或打开文件后，打乱会显示在这里</div>
+        <div id="eaPreview" class="ea-preview" hidden></div>
+        <div id="eaPdfPanel" class="ea-pdf" hidden>
+            <label class="ea-field">电脑展示 PDF
+                <select id="eaPdfSelect"></select>
+            </label>
+            <iframe id="eaPdfFrame" class="ea-pdf-frame" title="电脑展示 PDF"></iframe>
+        </div>
+        <div id="eaPrintSheet" class="ea-print-sheet" hidden></div>
+        <details id="eaDetails" class="ea-details">
+            <summary>本条说明</summary>
+            <div id="eaCheck" class="ea-check"></div>
+        </details>
+    </section>
+
+    <details class="ea-advanced">
+        <summary>高级：粘贴导出 / 复制当前包</summary>
+        <p class="ea-hint">一般不用打开。正式赛导出或需要复制整包时再使用。</p>
+        <label class="ea-label" for="eaJson">粘贴 TNoodle 导出内容</label>
+        <textarea id="eaJson" class="ea-json" rows="6" spellcheck="false" placeholder="粘贴导出内容后点「读取」"></textarea>
+        <div class="ea-actions">
+            <button type="button" id="eaParseBtn" class="ea-secondary">读取</button>
+            <button type="button" id="eaCopyBtn" class="ea-ghost" disabled>复制当前包</button>
+        </div>
+        <input id="eaGenName" type="hidden" value="TDtimer 近官方练习">
+    </details>
+</main>
+
+<script type="module" src="src/eventAssist-entry.js"></script>
+</body>
+</html>

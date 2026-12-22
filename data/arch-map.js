@@ -2,21 +2,21 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-17",
-    "srcCount": 131,
-    "srcLoc": 27350,
-    "testCount": 84,
+    "generated": "2026-12-22",
+    "srcCount": 142,
+    "srcLoc": 32726,
+    "testCount": 95,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 131 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 142 个 src 模块",
     "kind": "root",
     "children": [
       {
         "label": "页面入口",
-        "note": "11 个 HTML 页面、首页 7 个板块分上下两组，功能页用普通链接跳转",
+        "note": "12 个 HTML 页面、首页 8 个板块分上下两组，功能页用普通链接跳转",
         "kind": "pages",
         "children": [
           {
@@ -46,6 +46,12 @@ export const ARCH_MAP_DATA = {
           {
             "label": "competition.html",
             "note": "模拟比赛 → src/competition-entry.js",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "event-assist.html",
+            "note": "赛事辅助 → src/eventAssist-entry.js",
             "kind": "pages",
             "children": null
           },
@@ -96,6 +102,15 @@ export const ARCH_MAP_DATA = {
             "meta": {
               "file": "src/archMap.js"
             }
+          },
+          {
+            "label": "leaveGuard.js",
+            "note": "训练 / 比赛进行中离开确认与 beforeunload",
+            "kind": "pages",
+            "children": null,
+            "meta": {
+              "file": "src/leaveGuard.js"
+            }
           }
         ]
       },
@@ -124,7 +139,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "records.js",
-            "note": "成绩存取 / +2 / DNF / 删除",
+            "note": "成绩存取 / +2 / DNF / 删除 / 备份与补录",
             "kind": "timer",
             "children": null,
             "meta": {
@@ -132,8 +147,35 @@ export const ARCH_MAP_DATA = {
             }
           },
           {
+            "label": "recordBackup.js",
+            "note": "当前成绩分组备份校验与去重",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/recordBackup.js"
+            }
+          },
+          {
+            "label": "recordChart.js",
+            "note": "当前成绩序列折线",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/recordChart.js"
+            }
+          },
+          {
+            "label": "backup.js",
+            "note": "全量成绩备份 JSON 格式、校验与导入导出",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/backup.js"
+            }
+          },
+          {
             "label": "stats.js",
-            "note": "WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩与阈值",
+            "note": "WCA 时间规则：+2 / DNF、mo3 / aoN、近窗与按日汇总",
             "kind": "timer",
             "children": null,
             "meta": {
@@ -142,7 +184,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "storage.js",
-            "note": "IndexedDB 事务、旧数组迁移与保存重试",
+            "note": "IndexedDB 事务、旧数组迁移、保存重试与备份读写",
             "kind": "timer",
             "children": null,
             "meta": {
@@ -156,6 +198,15 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/state.js"
+            }
+          },
+          {
+            "label": "timerPrefs.js",
+            "note": "观察、隐藏数字与提示音偏好",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/timerPrefs.js"
             }
           },
           {
@@ -208,6 +259,67 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/competitionScramble.js"
+            }
+          }
+        ]
+      },
+      {
+        "label": "赛事辅助",
+        "note": "近官方生成大字展示与导出核对",
+        "kind": "timer",
+        "children": [
+          {
+            "label": "eventAssist-entry.js",
+            "note": "赛事辅助页装配",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/eventAssist-entry.js"
+            }
+          },
+          {
+            "label": "eventAssist.js",
+            "note": "近官方生成主路径 + 导出核对 UI",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/eventAssist.js"
+            }
+          },
+          {
+            "label": "eventAssistModel.js",
+            "note": "Interchange 解析与记法校验",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/eventAssistModel.js"
+            }
+          },
+          {
+            "label": "eventAssistGenerate.js",
+            "note": "近官方打乱包生成",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/eventAssistGenerate.js"
+            }
+          },
+          {
+            "label": "eventAssistZip.js",
+            "note": "从 TNoodle ZIP 取出 Interchange JSON",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/eventAssistZip.js"
+            }
+          },
+          {
+            "label": "eventAssistState.js",
+            "note": "打乱状态模型核对",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/eventAssistState.js"
             }
           }
         ]
@@ -1180,7 +1292,7 @@ export const ARCH_MAP_DATA = {
               },
               {
                 "label": "nativeH48Pdb.js",
-                "note": "原生 Opt1/Opt2 2-bit 解码、坐标映射与按需加载校验",
+                "note": "原生 Opt1–Opt5 2-bit 解码、坐标映射与按需加载校验",
                 "kind": "solver",
                 "children": null,
                 "meta": {
@@ -1595,7 +1707,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/algInverse.js",
       "size": 739,
       "out": [],
-      "inDegree": 5
+      "inDegree": 6
     },
     {
       "file": "src/algNotation.js",
@@ -1610,8 +1722,16 @@ export const ARCH_MAP_DATA = {
       "inDegree": 0
     },
     {
+      "file": "src/backup.js",
+      "size": 5946,
+      "out": [
+        "src/storage.js"
+      ],
+      "inDegree": 1
+    },
+    {
       "file": "src/bld-entry.js",
-      "size": 19219,
+      "size": 25342,
       "out": [
         "src/bld/letterScheme.js",
         "src/bld/formulas.js",
@@ -1622,8 +1742,12 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/bld/commFormulas.js",
-      "size": 1779,
-      "out": [],
+      "size": 10457,
+      "out": [
+        "src/algInverse.js",
+        "src/cubeThumb.js",
+        "src/bld/letterScheme.js"
+      ],
       "inDegree": 1
     },
     {
@@ -1634,11 +1758,11 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/bld/letterScheme.js",
-      "size": 8555,
+      "size": 9515,
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/competition-entry.js",
@@ -1650,40 +1774,47 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition.js",
-      "size": 26977,
+      "size": 61410,
       "out": [
         "src/state.js",
         "src/storage.js",
         "src/flatCubeView.js",
         "src/competitionScramble.js",
         "src/competitionModel.js",
-        "src/stats.js"
+        "src/stats.js",
+        "src/leaveGuard.js"
       ],
       "inDegree": 1
     },
     {
       "file": "src/competitionModel.js",
-      "size": 5327,
+      "size": 16179,
       "out": [
+        "src/state.js",
         "src/stats.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/competitionScramble.js",
-      "size": 2084,
+      "size": 5851,
       "out": [
         "src/scramble/wca/legacy.js",
-        "src/scramble/wca/index.js"
+        "src/scramble/wca/index.js",
+        "src/scramble/wca/events.js",
+        "src/eventAssistGenerate.js",
+        "src/eventAssistModel.js",
+        "src/competitionModel.js"
       ],
       "inDegree": 1
     },
     {
       "file": "src/cornerRecognitionTraining.js",
-      "size": 18724,
+      "size": 19051,
       "out": [
         "src/twistyView.js",
-        "src/state.js"
+        "src/state.js",
+        "src/leaveGuard.js"
       ],
       "inDegree": 1
     },
@@ -1691,19 +1822,81 @@ export const ARCH_MAP_DATA = {
       "file": "src/cubeThumb.js",
       "size": 26314,
       "out": [],
-      "inDegree": 9
+      "inDegree": 11
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 38600,
+      "size": 39735,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
         "src/loadGuard.js",
         "src/storage.js",
         "src/state.js",
-        "src/stats.js"
+        "src/stats.js",
+        "src/leaveGuard.js"
       ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/eventAssist-entry.js",
+      "size": 72,
+      "out": [
+        "src/eventAssist.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/eventAssist.js",
+      "size": 28837,
+      "out": [
+        "src/state.js",
+        "src/flatCubeView.js",
+        "src/scramble/wca/events.js",
+        "src/eventAssistState.js",
+        "src/eventAssistModel.js",
+        "src/eventAssistGenerate.js",
+        "src/eventAssistZip.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/eventAssistGenerate.js",
+      "size": 5898,
+      "out": [
+        "src/scramble/wca/index.js",
+        "src/scramble/wca/events.js",
+        "src/eventAssistModel.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/eventAssistModel.js",
+      "size": 16519,
+      "out": [
+        "src/scramble/wca/events.js",
+        "src/scramble/wca/rules.js"
+      ],
+      "inDegree": 3
+    },
+    {
+      "file": "src/eventAssistState.js",
+      "size": 4400,
+      "out": [
+        "src/cubeThumb.js",
+        "src/scramble/wca/events.js",
+        "src/scramble/wca/puzzles/pyra/cubie.js",
+        "src/scramble/wca/puzzles/skewb/cubie.js",
+        "src/scramble/wca/puzzles/444/verify.js",
+        "src/scramble/wca/puzzles/clock/clock.js",
+        "src/scramble/wca/puzzles/sq1/sq1.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/eventAssistZip.js",
+      "size": 14344,
+      "out": [],
       "inDegree": 1
     },
     {
@@ -1716,7 +1909,7 @@ export const ARCH_MAP_DATA = {
         "src/pyraFlatView.js",
         "src/minxFlatView.js"
       ],
-      "inDegree": 5
+      "inDegree": 6
     },
     {
       "file": "src/formula-entry.js",
@@ -1855,6 +2048,12 @@ export const ARCH_MAP_DATA = {
       "inDegree": 1
     },
     {
+      "file": "src/leaveGuard.js",
+      "size": 3847,
+      "out": [],
+      "inDegree": 6
+    },
+    {
       "file": "src/loadGuard.js",
       "size": 1003,
       "out": [],
@@ -1894,12 +2093,28 @@ export const ARCH_MAP_DATA = {
       "inDegree": 1
     },
     {
+      "file": "src/recordBackup.js",
+      "size": 5411,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/recordChart.js",
+      "size": 4081,
+      "out": [
+        "src/stats.js"
+      ],
+      "inDegree": 1
+    },
+    {
       "file": "src/records.js",
-      "size": 11812,
+      "size": 21830,
       "out": [
         "src/state.js",
         "src/storage.js",
-        "src/stats.js"
+        "src/stats.js",
+        "src/recordChart.js",
+        "src/recordBackup.js"
       ],
       "inDegree": 4
     },
@@ -1928,7 +2143,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/events.js",
       "size": 10419,
       "out": [],
-      "inDegree": 4
+      "inDegree": 9
     },
     {
       "file": "src/scramble/wca/index.js",
@@ -1942,7 +2157,7 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/legacy.js",
         "src/scramble/wca/client.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/scramble/wca/legacy.js",
@@ -2115,7 +2330,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/444/verify.js",
       "size": 17605,
       "out": [],
-      "inDegree": 0
+      "inDegree": 1
     },
     {
       "file": "src/scramble/wca/puzzles/555/provider.js",
@@ -2161,7 +2376,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/clock/clock.js",
       "size": 11788,
       "out": [],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/scramble/wca/puzzles/clock/provider.js",
@@ -2220,7 +2435,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/scramble/wca/puzzles/pyra/provider.js",
@@ -2255,7 +2470,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/scramble/wca/puzzles/skewb/provider.js",
@@ -2292,7 +2507,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/scramble/wca/rng.js",
@@ -2307,7 +2522,7 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/events.js",
         "src/scramble/wca/notation.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/scramble/wca/worker.js",
@@ -2323,12 +2538,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/sixStickerTraining.js",
-      "size": 12990,
+      "size": 13422,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
         "src/algNotation.js",
-        "src/state.js"
+        "src/state.js",
+        "src/leaveGuard.js"
       ],
       "inDegree": 1
     },
@@ -2489,7 +2705,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/nativeH48Pdb.js",
-      "size": 14357,
+      "size": 15883,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
@@ -2577,7 +2793,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/worker.js",
-      "size": 27097,
+      "size": 27105,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/tables.js",
@@ -2631,23 +2847,23 @@ export const ARCH_MAP_DATA = {
       "file": "src/state.js",
       "size": 4250,
       "out": [],
-      "inDegree": 11
+      "inDegree": 13
     },
     {
       "file": "src/stats.js",
-      "size": 3683,
+      "size": 18329,
       "out": [],
-      "inDegree": 5
+      "inDegree": 6
     },
     {
       "file": "src/storage.js",
-      "size": 9321,
+      "size": 18326,
       "out": [],
-      "inDegree": 4
+      "inDegree": 7
     },
     {
       "file": "src/timer-entry.js",
-      "size": 3026,
+      "size": 8628,
       "out": [
         "src/state.js",
         "src/ui.js",
@@ -2655,23 +2871,35 @@ export const ARCH_MAP_DATA = {
         "src/records.js",
         "src/scramble.js",
         "src/flatCubeView.js",
+        "src/timerPrefs.js",
+        "src/backup.js",
+        "src/storage.js",
         "src/hardware/ui.js"
       ],
       "inDegree": 0
     },
     {
       "file": "src/timer.js",
-      "size": 9424,
+      "size": 12749,
       "out": [
         "src/state.js",
         "src/records.js",
-        "src/stats.js"
+        "src/stats.js",
+        "src/timerPrefs.js"
       ],
       "inDegree": 2
     },
     {
+      "file": "src/timerPrefs.js",
+      "size": 934,
+      "out": [
+        "src/storage.js"
+      ],
+      "inDegree": 3
+    },
+    {
       "file": "src/training-entry.js",
-      "size": 949,
+      "size": 1760,
       "out": [
         "src/timer.js",
         "src/records.js",
@@ -2680,13 +2908,15 @@ export const ARCH_MAP_DATA = {
         "src/cornerRecognitionTraining.js",
         "src/dualZbllTraining.js",
         "src/flatCubeView.js",
-        "src/state.js"
+        "src/state.js",
+        "src/timerPrefs.js",
+        "src/leaveGuard.js"
       ],
       "inDegree": 0
     },
     {
       "file": "src/training.js",
-      "size": 9974,
+      "size": 10568,
       "out": [
         "src/state.js",
         "src/formulaSets.js",
@@ -2694,7 +2924,8 @@ export const ARCH_MAP_DATA = {
         "src/records.js",
         "src/lsllLoader.js",
         "src/flatCubeView.js",
-        "src/algInverse.js"
+        "src/algInverse.js",
+        "src/leaveGuard.js"
       ],
       "inDegree": 1
     },
@@ -2744,15 +2975,19 @@ export const ARCH_MAP_DATA = {
       14
     ],
     [
+      "src/state.js",
+      13
+    ],
+    [
+      "src/cubeThumb.js",
+      11
+    ],
+    [
       "src/scramble/wca/rng.js",
       11
     ],
     [
-      "src/state.js",
-      11
-    ],
-    [
-      "src/cubeThumb.js",
+      "src/scramble/wca/events.js",
       9
     ],
     [
@@ -2760,28 +2995,24 @@ export const ARCH_MAP_DATA = {
       7
     ],
     [
+      "src/storage.js",
+      7
+    ],
+    [
       "src/algInverse.js",
-      5
+      6
     ],
     [
       "src/flatCubeView.js",
-      5
+      6
     ],
     [
-      "src/scramble/wca/puzzles/333/tables.js",
-      5
-    ],
-    [
-      "src/solver/moveset.js",
-      5
+      "src/leaveGuard.js",
+      6
     ],
     [
       "src/stats.js",
-      5
-    ],
-    [
-      "src/algNotation.js",
-      4
+      6
     ]
   ]
 };

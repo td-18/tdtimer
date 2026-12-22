@@ -1,27 +1,16 @@
 // 赛事辅助：近官方打乱包生成（只读复用 scramble/wca，不改计时主路径）。
 
-import { generateScrambleGroup } from "./scramble/wca/index.js";
-import { getEvent, normalizeEventId } from "./scramble/wca/events.js";
+import { generateScrambleGroup, getScrambleService } from "./scramble/wca/index.js";
+import { getEvent, listOfficialEvents, normalizeEventId } from "./scramble/wca/events.js";
 import { buildNearOfficialInterchange, NEAR_OFFICIAL_DISCLAIMER } from "./eventAssistModel.js";
 
 /**
- * 首版近官方可生成的项目。
- * 排除：盲拧随机朝向、未上线 FTO、444（公开池 / personalUseOnly，不适近官方包）。
+ * 近官方可生成的官方项目。FTO 仍未启用。
+ * 四阶只接受三子阶段求解器结果，丢弃公开池。
  */
-export const NEAR_OFFICIAL_EVENT_IDS = Object.freeze([
-    "333",
-    "222",
-    "555",
-    "666",
-    "777",
-    "333oh",
-    "333fm",
-    "clock",
-    "minx",
-    "pyra",
-    "skewb",
-    "sq1",
-]);
+export const NEAR_OFFICIAL_EVENT_IDS = Object.freeze(
+    listOfficialEvents().map((event) => event.id),
+);
 
 /** WCIF 赛制 → 每组打乱条数。 */
 export const NEAR_OFFICIAL_FORMATS = Object.freeze({
@@ -76,8 +65,10 @@ export async function generateNearOfficialPack(options) {
     if (!event) throw new Error(`未知项目: ${options.eventId}`);
 
     const groupCount = clampInt(options.groupCount, 1, 16, 1);
-    const format = normalizeRoundFormat(options.format, options.attemptCount);
-    const attemptCount = NEAR_OFFICIAL_FORMATS[format];
+    const format = eventId === "333mbf" ? "1" : normalizeRoundFormat(options.format, options.attemptCount);
+    const attemptCount = eventId === "333mbf"
+        ? clampInt(options.cubeCount ?? options.attemptCount, 2, 66, 2)
+        : NEAR_OFFICIAL_FORMATS[format];
     const extraCount = clampInt(options.extraCount, 0, 5, 2);
     const roundNumber = clampInt(options.roundNumber, 1, 9, 1);
     const timeoutMs = options.timeoutMs ?? 60000;
@@ -87,20 +78,20 @@ export async function generateNearOfficialPack(options) {
     const extraScrambles = [];
 
     for (let group = 0; group < groupCount; group += 1) {
-        const main = await generateScrambleGroup(eventId, attemptCount, {
+        const main = await generateNearOfficialScrambles(eventId, attemptCount, {
             timeoutMs,
             signal: options.signal,
             onProgress,
         });
-        scrambleSets.push(main.scrambles.map((text) => formatGeneratedScramble(eventId, text)));
+        scrambleSets.push(main.map((text) => formatGeneratedScramble(eventId, text)));
 
         if (extraCount > 0) {
-            const extras = await generateScrambleGroup(eventId, extraCount, {
+            const extras = await generateNearOfficialScrambles(eventId, extraCount, {
                 timeoutMs,
                 signal: options.signal,
                 onProgress,
             });
-            extraScrambles.push(extras.scrambles.map((text) => formatGeneratedScramble(eventId, text)));
+            extraScrambles.push(extras.map((text) => formatGeneratedScramble(eventId, text)));
         } else {
             extraScrambles.push([]);
         }
@@ -127,6 +118,33 @@ export async function generateNearOfficialPack(options) {
             sources: "worker/local-no-444-pool",
         },
     };
+}
+
+async function generateNearOfficialScrambles(eventId, count, options) {
+    if (eventId !== "444") {
+        const result = await generateScrambleGroup(eventId, count, options);
+        return result.scrambles;
+    }
+    const service = getScrambleService();
+    await service.init("444", { timeoutMs: options.timeoutMs ?? 60000 });
+    const scrambles = [];
+    const deadline = Date.now() + (options.timeoutMs ?? 60000);
+    while (scrambles.length < count && Date.now() < deadline) {
+        if (options.signal?.aborted) throw new Error("打乱生成已取消");
+        const one = await service.generate("444", {
+            count: 1,
+            timeoutMs: Math.max(1000, deadline - Date.now()),
+            fallback: false,
+            signal: options.signal,
+        });
+        if (one.meta?.lastSource === "three-phase" && one.scrambles?.[0]) {
+            scrambles.push(String(one.scrambles[0]));
+        }
+    }
+    if (scrambles.length !== count) {
+        throw new Error("四阶三阶段求解器尚未给出足够打乱，请稍后再生成");
+    }
+    return scrambles;
 }
 
 export function normalizeRoundFormat(format, attemptCount) {

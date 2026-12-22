@@ -90,12 +90,62 @@ export async function extractInterchangeFromZip(bytes, options = {}) {
             }
         } catch (error) {
             lastError = error.message || lastError;
-            if (error && error.needsPassword) {
-                return { ok: false, error: lastError, needsPassword: true };
+            if (encrypted || (error && error.needsPassword)) {
+                return { ok: false, error: lastError || "ZIP 密码不正确", needsPassword: true };
             }
         }
     }
+    if (encrypted) {
+        return { ok: false, error: lastError || "ZIP 密码不正确", needsPassword: true };
+    }
     return { ok: false, error: lastError };
+}
+
+/**
+ * 列出 ZIP 内文件名，供电脑展示 PDF 使用。
+ * @param {Uint8Array} bytes
+ */
+export function listZipFileNames(bytes) {
+    return listZipEntries(bytes).filter((entry) => !entry.directory).map((entry) => entry.name);
+}
+
+/**
+ * 读取 ZIP 中的单个文件。
+ * @param {Uint8Array} bytes
+ * @param {string} name
+ * @param {string} [password]
+ */
+export async function readZipFile(bytes, name, password = "") {
+    const entries = listZipEntries(bytes);
+    const entry = entries.find((item) => item.name === name);
+    if (!entry) throw new Error(`ZIP 里没有 ${name}`);
+    return readZipEntry(bytes, entry, password);
+}
+
+/**
+ * 从 TNoodle 导出包或电脑展示 ZIP 中取出 PDF 列表。
+ * @param {Uint8Array} bytes
+ * @param {string} [password]
+ */
+export async function extractDisplayPdfs(bytes, password = "") {
+    const names = listZipFileNames(bytes);
+    const direct = names.filter((name) => /\.pdf$/i.test(name));
+    if (direct.length && names.every((name) => /\.pdf$/i.test(name))) {
+        const files = [];
+        for (const name of direct) {
+            files.push({ name, bytes: await readZipFile(bytes, name, password) });
+        }
+        return files;
+    }
+    const nestedName = names.find((name) => /Computer Display PDFs\.zip$/i.test(name));
+    if (!nestedName) return [];
+    const nested = await readZipFile(bytes, nestedName, password);
+    const nestedNames = listZipFileNames(nested).filter((name) => /\.pdf$/i.test(name));
+    const files = [];
+    for (const name of nestedNames) {
+        files.push({ name, bytes: await readZipFile(nested, name, "") });
+    }
+    return files;
 }
 
 function listZipEntries(bytes) {

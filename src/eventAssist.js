@@ -1,4 +1,7 @@
+import { pList } from "./state.js";
+import { renderFlatCube } from "./flatCubeView.js";
 import { getEvent } from "./scramble/wca/events.js";
+import { checkScrambleState } from "./eventAssistState.js";
 import {
     NEAR_OFFICIAL_DISCLAIMER,
     OFFICIAL_TNOODLE_VERSION,
@@ -13,7 +16,7 @@ import {
     interchangeToPrettyJson,
     listNearOfficialEvents,
 } from "./eventAssistGenerate.js";
-import { readExportBytes } from "./eventAssistZip.js";
+import { extractDisplayPdfs, readExportBytes } from "./eventAssistZip.js";
 
 export function initEventAssist(root = document) {
     const els = {
@@ -46,6 +49,15 @@ export function initEventAssist(root = document) {
         filterSet: root.getElementById("eaFilterSet"),
         copyScrambleBtn: root.getElementById("eaCopyScrambleBtn"),
         downloadBtn: root.getElementById("eaDownloadBtn"),
+        previewBtn: root.getElementById("eaPreviewBtn"),
+        printBtn: root.getElementById("eaPrintBtn"),
+        preview: root.getElementById("eaPreview"),
+        pdfPanel: root.getElementById("eaPdfPanel"),
+        pdfSelect: root.getElementById("eaPdfSelect"),
+        pdfFrame: root.getElementById("eaPdfFrame"),
+        printSheet: root.getElementById("eaPrintSheet"),
+        genCubeCount: root.getElementById("eaCubeCount"),
+        cubeCountField: root.getElementById("eaCubeCountField"),
     };
 
     const eventNames = fillEventSelect(els.genEvent);
@@ -57,6 +69,10 @@ export function initEventAssist(root = document) {
     let stageToken = 0;
     /** @type {Uint8Array | null} */
     let pendingZipBytes = null;
+    let previewVisible = true;
+    let pdfObjectUrls = [];
+    /** @type {{ name: string, bytes: Uint8Array }[]} */
+    let displayPdfs = [];
 
     function setHint(text) {
         if (els.hint) els.hint.textContent = text || "";
@@ -91,6 +107,13 @@ export function initEventAssist(root = document) {
         if (els.filterRow) els.filterRow.hidden = true;
         if (els.copyScrambleBtn) els.copyScrambleBtn.disabled = true;
         if (els.downloadBtn) els.downloadBtn.disabled = true;
+        if (els.previewBtn) els.previewBtn.disabled = true;
+        if (els.printBtn) els.printBtn.disabled = true;
+        if (els.preview) {
+            els.preview.hidden = true;
+            els.preview.replaceChildren();
+        }
+        clearPdfPanel();
     }
 
     function humanStatus(report) {
@@ -191,12 +214,15 @@ export function initEventAssist(root = document) {
                 p.textContent = warning.message || warning.code;
                 els.check.appendChild(p);
             }
-            if (result.ok && result.warnings.length === 0) {
-                const p = document.createElement("p");
-                p.className = "ea-msg";
-                p.textContent = "记法校验通过。大阶与五魔不做状态模型还原；深度状态证明未启用。";
-                els.check.appendChild(p);
-            }
+            const deep = checkScrambleState(row.eventId, row.scramble);
+            const deepMsg = document.createElement("p");
+            deepMsg.className = deep.status === "failed" ? "ea-msg ea-msg-bad" : "ea-msg";
+            deepMsg.textContent = deep.status === "passed"
+                ? deep.message
+                : deep.status === "failed"
+                  ? `状态核对未通过：${deep.message}`
+                  : deep.message;
+            els.check.appendChild(deepMsg);
         }
         if (els.details) {
             const hasPackWarnings = (report.packWarnings || []).length > 0;
@@ -206,6 +232,90 @@ export function initEventAssist(root = document) {
         if (els.next) els.next.disabled = visibleIndex >= visible.length - 1;
         if (els.copyScrambleBtn) els.copyScrambleBtn.disabled = !row.scramble;
         if (els.downloadBtn) els.downloadBtn.disabled = !lastPackageJson;
+        if (els.previewBtn) {
+            els.previewBtn.disabled = false;
+            els.previewBtn.textContent = previewVisible ? "隐藏展开图" : "展开图";
+        }
+        if (els.printBtn) els.printBtn.disabled = false;
+        renderPreview(row);
+        renderPrintSheet();
+    }
+
+    function puzzleForEvent(eventId) {
+        const puzzle = pList.find((item) => item.eventId === eventId);
+        return puzzle?.puzzle || puzzle?.key || eventId;
+    }
+
+    function renderPreview(row) {
+        if (!els.preview) return;
+        if (!previewVisible) {
+            els.preview.hidden = true;
+            return;
+        }
+        els.preview.hidden = false;
+        renderFlatCube(els.preview, {
+            puzzle: puzzleForEvent(row.eventId),
+            alg: row.scramble,
+            whiteTop: true,
+            puzzleLabel: eventLabel(row.eventId),
+            label: "当前打乱状态的平面展开图",
+            size: 240,
+        });
+    }
+
+    function renderPrintSheet() {
+        if (!els.printSheet || !session) return;
+        const rows = session.visible.map((index) => session.pack.rows[index]);
+        const title = `${session.pack.competitionName || "打乱"} · ${rows.length} 条`;
+        els.printSheet.replaceChildren();
+        const heading = document.createElement("h2");
+        heading.textContent = title;
+        const list = document.createElement("ol");
+        for (const row of rows) {
+            const item = document.createElement("li");
+            item.textContent = `${eventLabel(row.eventId)} · ${row.roundId || ""} · 第 ${row.setIndex} 组 · 第 ${row.attemptIndex} 次${row.extra ? " · 加赛" : ""}：${row.scramble}`;
+            list.appendChild(item);
+        }
+        els.printSheet.append(heading, list);
+    }
+
+    function clearPdfPanel() {
+        for (const url of pdfObjectUrls) URL.revokeObjectURL(url);
+        pdfObjectUrls = [];
+        displayPdfs = [];
+        if (els.pdfPanel) els.pdfPanel.hidden = true;
+        if (els.pdfSelect) els.pdfSelect.replaceChildren();
+        if (els.pdfFrame) els.pdfFrame.removeAttribute("src");
+    }
+
+    function showPdf(index) {
+        const file = displayPdfs[index];
+        if (!file || !els.pdfFrame) return;
+        const blob = new Blob([file.bytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        pdfObjectUrls.push(url);
+        els.pdfFrame.src = url;
+    }
+
+    async function loadDisplayPdfs(bytes, password, token) {
+        try {
+            const files = await extractDisplayPdfs(bytes, password);
+            if (token !== stageToken) return;
+            clearPdfPanel();
+            displayPdfs = files;
+            if (!files.length || !els.pdfPanel || !els.pdfSelect) return;
+            els.pdfPanel.hidden = false;
+            files.forEach((file, index) => {
+                const option = document.createElement("option");
+                option.value = String(index);
+                option.textContent = file.name;
+                els.pdfSelect.appendChild(option);
+            });
+            showPdf(0);
+        } catch {
+            if (token !== stageToken) return;
+            clearPdfPanel();
+        }
     }
 
     function fillSelect(select, options, selected) {
@@ -281,6 +391,16 @@ export function initEventAssist(root = document) {
 
     function adoptPack(pack, packageJson = "") {
         const report = validateInterchangePack(pack);
+        report.results.forEach((result, index) => {
+            const deep = checkScrambleState(pack.rows[index].eventId, pack.rows[index].scramble);
+            result.stateCheck = deep.status;
+            if (deep.status === "failed") {
+                if (result.ok) report.failed += 1;
+                result.ok = false;
+                result.errors.push({ code: "STATE_CHECK_FAILED", message: deep.message });
+                report.ok = false;
+            }
+        });
         const facets = listPackFacets(pack);
         session = {
             pack,
@@ -309,14 +429,16 @@ export function initEventAssist(root = document) {
             resetView(parsed.error);
             if (els.status) els.status.dataset.tone = "bad";
             setHint(parsed.error);
-            return;
+            return false;
         }
+        pendingZipBytes = null;
+        setPasswordPrompt(false);
         adoptPack(parsed.pack, typeof normalized === "string" ? normalized : interchangeToPrettyJson(normalized));
         setHint(NEAR_OFFICIAL_DISCLAIMER);
+        return true;
     }
 
-    async function loadExportBytes(bytes, password = "") {
-        const token = ++stageToken;
+    async function loadExportBytes(bytes, password = "", token = ++stageToken) {
         const extracted = await readExportBytes(bytes, { password });
         if (token !== stageToken) return;
         if (!extracted.ok) {
@@ -326,16 +448,27 @@ export function initEventAssist(root = document) {
             if (els.status) els.status.dataset.tone = "bad";
             setHint(extracted.error);
             if (extracted.needsPassword) els.zipPassword?.focus();
+            if (!extracted.needsPassword) {
+                await loadDisplayPdfs(bytes, password, token);
+                if (token === stageToken && displayPdfs.length) {
+                    if (els.status) {
+                        els.status.textContent = "已打开电脑展示 PDF";
+                        els.status.dataset.tone = "ok";
+                    }
+                    setHint("加密 PDF 请在下方阅读器中输入该组口令。核对打乱仍请打开完整 TNoodle 导出 ZIP 或 Interchange JSON。");
+                }
+            }
             return;
         }
         pendingZipBytes = null;
         setPasswordPrompt(false);
         if (els.textarea) els.textarea.value = extracted.text;
-        loadPackFromText(extracted.text);
-        if (extracted.source === "zip") {
+        const loaded = loadPackFromText(extracted.text);
+        if (loaded && extracted.source === "zip") {
             const name = extracted.entryName ? `（${extracted.entryName}）` : "";
             setHint(`已从 ZIP 读取 Interchange JSON${name}。${NEAR_OFFICIAL_DISCLAIMER}`);
         }
+        if (loaded) await loadDisplayPdfs(bytes, password, token);
     }
 
     function resetViewKeepPassword(message) {
@@ -356,13 +489,22 @@ export function initEventAssist(root = document) {
         if (els.filterRow) els.filterRow.hidden = true;
         if (els.copyScrambleBtn) els.copyScrambleBtn.disabled = true;
         if (els.downloadBtn) els.downloadBtn.disabled = true;
+        if (els.previewBtn) els.previewBtn.disabled = true;
+        if (els.printBtn) els.printBtn.disabled = true;
+        if (els.preview) {
+            els.preview.hidden = true;
+            els.preview.replaceChildren();
+        }
+        clearPdfPanel();
     }
 
     els.file?.addEventListener("change", async () => {
         const file = els.file.files?.[0];
         if (!file) return;
+        const token = ++stageToken;
         const bytes = new Uint8Array(await file.arrayBuffer());
-        await loadExportBytes(bytes, els.zipPassword?.value || "");
+        if (token !== stageToken) return;
+        await loadExportBytes(bytes, els.zipPassword?.value || "", token);
     });
 
     els.zipUnlockBtn?.addEventListener("click", async () => {
@@ -379,6 +521,8 @@ export function initEventAssist(root = document) {
 
     els.parseBtn?.addEventListener("click", () => {
         stageToken += 1;
+        pendingZipBytes = null;
+        setPasswordPrompt(false);
         loadPackFromText(els.textarea?.value || "");
     });
 
@@ -476,6 +620,7 @@ export function initEventAssist(root = document) {
                 groupCount: els.genGroups?.value,
                 format: els.genFormat?.value,
                 extraCount: els.genExtras?.value,
+                cubeCount: els.genCubeCount?.value,
             });
             if (token !== stageToken) return;
             const json = interchangeToPrettyJson(pack.interchange);
@@ -514,6 +659,26 @@ export function initEventAssist(root = document) {
         }
     });
 
+    function syncCubeCountField() {
+        if (!els.cubeCountField) return;
+        els.cubeCountField.hidden = els.genEvent?.value !== "333mbf";
+    }
+
+    els.genEvent?.addEventListener("change", syncCubeCountField);
+    els.previewBtn?.addEventListener("click", () => {
+        previewVisible = !previewVisible;
+        if (session) renderPreview(session.pack.rows[session.index]);
+        if (els.previewBtn) els.previewBtn.textContent = previewVisible ? "隐藏展开图" : "展开图";
+    });
+    els.printBtn?.addEventListener("click", () => {
+        renderPrintSheet();
+        window.print();
+    });
+    els.pdfSelect?.addEventListener("change", () => {
+        showPdf(Number(els.pdfSelect.value) || 0);
+    });
+
+    syncCubeCountField();
     resetView();
 }
 

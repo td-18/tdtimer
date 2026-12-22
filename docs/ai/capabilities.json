@@ -53,7 +53,8 @@
         "src/eventAssist.js",
         "src/eventAssistModel.js",
         "src/eventAssistGenerate.js",
-        "src/eventAssistZip.js"
+        "src/eventAssistZip.js",
+        "src/eventAssistState.js"
       ],
       "dataDomains": [],
       "singleSource": "Interchange 解析 / 版本判定 / 结构校验只在 src/eventAssistModel.js；近官方导出组装也在该文件；ZIP 只负责取出 Interchange 文本，实现于 eventAssistZip.js；生成调度在 eventAssistGenerate.js，只读调用 scramble/wca。",

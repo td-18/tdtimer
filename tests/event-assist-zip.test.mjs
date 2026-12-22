@@ -6,6 +6,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+    extractDisplayPdfs,
     extractInterchangeFromZip,
     looksLikeZip,
     readExportBytes,
@@ -82,6 +83,9 @@ test("电脑展示 PDF 压缩包给出明确错误", async () => {
     const extracted = await extractInterchangeFromZip(zip);
     assert.equal(extracted.ok, false);
     assert.match(extracted.error, /电脑展示 PDF/);
+    const pdfs = await extractDisplayPdfs(zip);
+    assert.equal(pdfs.length, 1);
+    assert.equal(pdfs[0].name, "Sample - 3x3x3 Cube Round 1.pdf");
 });
 
 test("缺少 Interchange JSON 时失败", async () => {

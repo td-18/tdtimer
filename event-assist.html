@@ -41,6 +41,9 @@
             <label class="ea-field">每组加赛
                 <input id="eaGenExtras" type="number" min="0" max="5" value="2">
             </label>
+            <label class="ea-field" id="eaCubeCountField" hidden>多盲颗数
+                <input id="eaCubeCount" type="number" min="2" max="66" value="3">
+            </label>
         </div>
         <div class="ea-actions">
             <button type="button" id="eaGenBtn" class="ea-primary">生成打乱</button>
@@ -83,8 +86,18 @@
         <div class="ea-stage-actions">
             <button type="button" id="eaCopyScrambleBtn" class="ea-ghost" disabled>复制本条打乱</button>
             <button type="button" id="eaDownloadBtn" class="ea-ghost" disabled>下载当前包</button>
+            <button type="button" id="eaPreviewBtn" class="ea-ghost" disabled>展开图</button>
+            <button type="button" id="eaPrintBtn" class="ea-ghost" disabled>打印当前组</button>
         </div>
         <div id="eaScramble" class="ea-scramble" aria-live="polite">生成或打开文件后，打乱会显示在这里</div>
+        <div id="eaPreview" class="ea-preview" hidden></div>
+        <div id="eaPdfPanel" class="ea-pdf" hidden>
+            <label class="ea-field">电脑展示 PDF
+                <select id="eaPdfSelect"></select>
+            </label>
+            <iframe id="eaPdfFrame" class="ea-pdf-frame" title="电脑展示 PDF"></iframe>
+        </div>
+        <div id="eaPrintSheet" class="ea-print-sheet" hidden></div>
         <details id="eaDetails" class="ea-details">
             <summary>本条说明</summary>
             <div id="eaCheck" class="ea-check"></div>

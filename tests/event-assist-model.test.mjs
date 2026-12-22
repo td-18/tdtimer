@@ -162,10 +162,12 @@ test("近官方 format 与 FMC 包装", () => {
         format: "m",
     });
     assert.equal(mo3.wcif.events[0].rounds[0].format, "m");
-    assert.throws(() => buildNearOfficialInterchange({
+    const four = buildNearOfficialInterchange({
         eventId: "444",
-        scrambleSets: [["Rw U"]],
-    }));
+        scrambleSets: [["Rw U Rw'"]],
+        format: "a",
+    });
+    assert.equal(four.wcif.events[0].id, "444");
     assert.equal(
         wrapFmcScramble("R U R' U'"),
         "R' U' F R U R' U' R' U' F"

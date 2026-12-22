@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-22",
-    "srcCount": 141,
-    "srcLoc": 32369,
-    "testCount": 94,
+    "srcCount": 142,
+    "srcLoc": 32705,
+    "testCount": 95,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 141 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 142 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -311,6 +311,15 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/eventAssistZip.js"
+            }
+          },
+          {
+            "label": "eventAssistState.js",
+            "note": "打乱状态模型核对",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/eventAssistState.js"
             }
           }
         ]
@@ -1813,7 +1822,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/cubeThumb.js",
       "size": 26314,
       "out": [],
-      "inDegree": 10
+      "inDegree": 11
     },
     {
       "file": "src/dualZbllTraining.js",
@@ -1839,9 +1848,12 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssist.js",
-      "size": 21006,
+      "size": 27853,
       "out": [
+        "src/state.js",
+        "src/flatCubeView.js",
         "src/scramble/wca/events.js",
+        "src/eventAssistState.js",
         "src/eventAssistModel.js",
         "src/eventAssistGenerate.js",
         "src/eventAssistZip.js"
@@ -1850,7 +1862,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssistGenerate.js",
-      "size": 4660,
+      "size": 5803,
       "out": [
         "src/scramble/wca/index.js",
         "src/scramble/wca/events.js",
@@ -1860,7 +1872,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssistModel.js",
-      "size": 16722,
+      "size": 16519,
       "out": [
         "src/scramble/wca/events.js",
         "src/scramble/wca/rules.js"
@@ -1868,8 +1880,22 @@ export const ARCH_MAP_DATA = {
       "inDegree": 3
     },
     {
+      "file": "src/eventAssistState.js",
+      "size": 4400,
+      "out": [
+        "src/cubeThumb.js",
+        "src/scramble/wca/events.js",
+        "src/scramble/wca/puzzles/pyra/cubie.js",
+        "src/scramble/wca/puzzles/skewb/cubie.js",
+        "src/scramble/wca/puzzles/444/verify.js",
+        "src/scramble/wca/puzzles/clock/clock.js",
+        "src/scramble/wca/puzzles/sq1/sq1.js"
+      ],
+      "inDegree": 1
+    },
+    {
       "file": "src/eventAssistZip.js",
-      "size": 12538,
+      "size": 14344,
       "out": [],
       "inDegree": 1
     },
@@ -1883,7 +1909,7 @@ export const ARCH_MAP_DATA = {
         "src/pyraFlatView.js",
         "src/minxFlatView.js"
       ],
-      "inDegree": 5
+      "inDegree": 6
     },
     {
       "file": "src/formula-entry.js",
@@ -2117,7 +2143,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/events.js",
       "size": 10419,
       "out": [],
-      "inDegree": 8
+      "inDegree": 9
     },
     {
       "file": "src/scramble/wca/index.js",
@@ -2304,7 +2330,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/444/verify.js",
       "size": 17605,
       "out": [],
-      "inDegree": 0
+      "inDegree": 1
     },
     {
       "file": "src/scramble/wca/puzzles/555/provider.js",
@@ -2350,7 +2376,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/clock/clock.js",
       "size": 11788,
       "out": [],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/scramble/wca/puzzles/clock/provider.js",
@@ -2409,7 +2435,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/scramble/wca/puzzles/pyra/provider.js",
@@ -2444,7 +2470,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/scramble/wca/puzzles/skewb/provider.js",
@@ -2481,7 +2507,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/scramble/wca/rng.js",
@@ -2821,7 +2847,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/state.js",
       "size": 4250,
       "out": [],
-      "inDegree": 12
+      "inDegree": 13
     },
     {
       "file": "src/stats.js",
@@ -2950,19 +2976,19 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/state.js",
-      12
+      13
+    ],
+    [
+      "src/cubeThumb.js",
+      11
     ],
     [
       "src/scramble/wca/rng.js",
       11
     ],
     [
-      "src/cubeThumb.js",
-      10
-    ],
-    [
       "src/scramble/wca/events.js",
-      8
+      9
     ],
     [
       "src/scramble/wca/puzzles/lib/perm.js",
@@ -2977,16 +3003,16 @@ export const ARCH_MAP_DATA = {
       6
     ],
     [
+      "src/flatCubeView.js",
+      6
+    ],
+    [
       "src/leaveGuard.js",
       6
     ],
     [
       "src/stats.js",
       6
-    ],
-    [
-      "src/flatCubeView.js",
-      5
     ]
   ]
 };

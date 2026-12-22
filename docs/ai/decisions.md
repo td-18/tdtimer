@@ -18,6 +18,23 @@
 - 相关文件：
 ```
 
+## 2026-12-22 赛事辅助补齐核对、生成与展示
+
+- 状态：已采纳
+- 背景：用户要求把展开图、深度校验、打印、更多生成项目和 PDF 展示都做上。
+- 决定：
+  - 复用 `flatCubeView` 显示当前打乱展开图。
+  - 新增 `eventAssistState.js`，复用 cubeThumb 与各项目已有状态模型做还原核对。
+  - 打印当前筛选组的大字清单。
+  - 近官方生成扩到官方 17 项；盲拧 / 多盲走既有 cubing.js 随机朝向；
+    四阶只保留三子阶段结果，丢弃公开池。
+  - 从 TNoodle ZIP 抽出电脑展示 PDF，交给浏览器阅读器，口令由阅读器处理。
+  - 复用检索：展开图 / 深度校验 / 打印 / 盲拧 / pdf。
+- 影响：仍标明非正式 scramble program；计时主路径不动。
+- 相关文件：`event-assist.html`、`src/eventAssist.js`、`src/eventAssistState.js`、
+  `src/eventAssistGenerate.js`、`src/eventAssistZip.js`、`src/eventAssistModel.js`、
+  `styles.css`、`tests/event-assist-state.test.mjs`、`docs/ai/capabilities.json`。
+
 ## 2026-12-22 赛事辅助补齐整场包筛选与翻页
 
 - 状态：已采纳

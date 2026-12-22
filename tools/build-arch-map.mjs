@@ -96,6 +96,7 @@ function buildTree(srcFiles) {
                 node("eventAssistModel.js", "Interchange 解析与记法校验", "timer", null, { file: "src/eventAssistModel.js" }),
                 node("eventAssistGenerate.js", "近官方打乱包生成", "timer", null, { file: "src/eventAssistGenerate.js" }),
                 node("eventAssistZip.js", "从 TNoodle ZIP 取出 Interchange JSON", "timer", null, { file: "src/eventAssistZip.js" }),
+                node("eventAssistState.js", "打乱状态模型核对", "timer", null, { file: "src/eventAssistState.js" }),
             ]),
             node("打乱引擎", "本地 WCA 引擎 + cubing.js 兜底", "scramble", [
                 node("index.js", "统一 API：generateScramble / capabilities", "scramble", null, { file: "src/scramble/wca/index.js" }),

@@ -204,13 +204,6 @@ export function buildNearOfficialInterchange(spec) {
     if (!event || !event.official) {
         throw new Error(`不支持的项目: ${spec.eventId}`);
     }
-    if (event.randomOrientation) {
-        throw new Error("盲拧项目首版不提供近官方生成（需随机朝向）");
-    }
-    if (eventId === "444") {
-        throw new Error("四阶近官方生成已禁用（公开池 / 仅供个人计时）");
-    }
-
     const roundNumber = Number.isFinite(spec.roundNumber) ? spec.roundNumber : 1;
     const scrambleSets = Array.isArray(spec.scrambleSets) ? spec.scrambleSets : [];
     if (scrambleSets.length === 0) {
@@ -455,6 +448,7 @@ function guessFormat(attemptCount) {
     if (attemptCount === 3) return "m";
     if (attemptCount === 2) return "2";
     if (attemptCount === 1) return "1";
+    if (attemptCount >= 2 && attemptCount <= 66) return "1";
     throw new Error(`无法推断 WCIF format：每组 ${attemptCount} 次不是 1/2/3/5`);
 }
 

@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-22",
     "srcCount": 140,
-    "srcLoc": 31609,
+    "srcLoc": 31729,
     "testCount": 93,
     "guardCount": 21,
     "lockDeps": 138
@@ -1756,7 +1756,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition.js",
-      "size": 61414,
+      "size": 61410,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -2051,13 +2051,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/recordBackup.js",
-      "size": 3786,
+      "size": 5411,
       "out": [],
       "inDegree": 1
     },
     {
       "file": "src/recordChart.js",
-      "size": 3536,
+      "size": 4081,
       "out": [
         "src/stats.js"
       ],
@@ -2065,7 +2065,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/records.js",
-      "size": 19959,
+      "size": 21830,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -2814,7 +2814,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/storage.js",
-      "size": 17911,
+      "size": 18326,
       "out": [],
       "inDegree": 7
     },
@@ -2837,7 +2837,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer.js",
-      "size": 12527,
+      "size": 12749,
       "out": [
         "src/state.js",
         "src/records.js",

@@ -9,14 +9,21 @@ function beep(freq, ms) {
     if (!loadTimerPrefs().sound) return;
     try {
         audioCtx ??= new AudioContext();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.value = 0.05;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + ms / 1000);
+        const play = () => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.value = freq;
+            gain.gain.value = 0.05;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + ms / 1000);
+        };
+        if (audioCtx.state === "suspended") {
+            audioCtx.resume().then(play).catch(() => {});
+            return;
+        }
+        play();
     } catch { /* 无音频设备时忽略 */ }
 }
 

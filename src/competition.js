@@ -847,7 +847,7 @@ export function initCompetition() {
                 });
                 return;
             }
-            let time = 0;
+            let time;
             if (Number.isFinite(state.pendingTime) && state.pendingTime > 0 && state.mode === MODE_ONLINE) {
                 time = Math.round(state.pendingTime);
             } else {

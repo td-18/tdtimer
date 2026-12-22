@@ -385,7 +385,7 @@ body:has(.modal-card-overlay.show) { overflow: hidden; }
 .competition-round-tag { padding: 5px 11px; border-radius: 999px; background: var(--color-ink); color: var(--color-surface); font-size: 12px; font-weight: 800; }
 .competition-mode-tag { padding: 5px 11px; border-radius: 999px; background: var(--color-blue-14); color: var(--color-accent); font-size: 12px; font-weight: 800; }
 .competition-scramble-wrap { margin-bottom: 18px; text-align: center; }
-.competition-scramble { max-width: 760px; margin: 0 auto; font-size: 20px; line-height: 1.55; }
+.competition-scramble { max-width: 760px; margin: 0 auto; font-size: clamp(18px, 2.4vw, 24px); line-height: 1.55; }
 .competition-text-link {
     margin-top: 10px; padding: 0; border: 0; background: none;
     color: var(--color-accent); font: inherit; font-size: 13px; font-weight: 800;
@@ -396,14 +396,19 @@ body:has(.modal-card-overlay.show) { overflow: hidden; }
 .competition-scramble-view { width: min(300px, 80vw); margin: 16px auto 0; }
 .competition-scramble-view svg { display: block; width: 100%; height: auto; }
 .competition-timer { padding: 10px 12px 4px; text-align: center; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none; }
+/* 基类 + #id 双挂：防止 JS 误写 className 时字号/颜色一并丢失（与主计时器 #timeDisplay 对齐）。 */
+#competitionClock,
 .competition-clock {
-    color: var(--color-ink); font-size: clamp(66px, 13vw, 104px); font-weight: 900;
+    color: var(--color-ink); font-size: clamp(72px, 14vw, 112px); font-weight: 900;
     font-variant-numeric: tabular-nums; letter-spacing: -2px; line-height: 1.05;
 }
+#competitionClock.observe,
 .competition-clock.observe { color: var(--color-red-05); }
+#competitionClock.ready,
 .competition-clock.ready { color: var(--color-amber-04); }
+#competitionClock.go,
 .competition-clock.go { color: var(--color-green-02); }
-.competition-timer-hint { min-height: 20px; margin-top: 8px; color: var(--color-muted); font-size: 13px; line-height: 1.6; }
+.competition-timer-hint { min-height: 24px; margin-top: 10px; color: var(--color-muted); font-size: 16px; line-height: 1.6; }
 .competition-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .competition-entry {
     display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 12px; align-items: end;

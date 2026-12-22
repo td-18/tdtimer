@@ -101,6 +101,7 @@ src/
   bld/commFormulas.js 三循环公式库：CubeRoot 角 378 / 棱 440 条目转换
   bld-entry.js        盲拧页装配：编码表、编码练习与公式块
   archMap.js          架构与依赖页装配：板块导图、详情面板、模块依赖与统计
+  leaveGuard.js       训练 / 比赛进行中离开确认与 beforeunload
   cubeThumb.js        平面缩略图、六面展开图与贴纸模拟
   sq1Thumb.js         SQ1 自绘缩略图与黑白平面图
   sq1FlatView.js      SQ1 打乱平面图：上下两层俯视双色面板
@@ -145,8 +146,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (45)
-  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
+src/ (46)
+  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/hardware/ (8)

@@ -7,13 +7,17 @@ import { initDualZbllTrainingUI } from "./dualZbllTraining.js";
 import { renderFlatCube } from "./flatCubeView.js";
 import { state } from "./state.js";
 import { loadTimerPrefs, saveTimerPrefs } from "./timerPrefs.js";
+import { installLeaveShell } from "./leaveGuard.js";
 
 initRecordsUI();
-initTrainingUI();
+const timer = initTimer({ onStop: nextTrainingScramble });
+initTrainingUI({
+    pauseForLeaveConfirm: () => timer.pauseForLeaveConfirm(),
+});
 initSixStickerTrainingUI();
 initCornerRecognitionTrainingUI();
 initDualZbllTrainingUI();
-initTimer({ onStop: nextTrainingScramble });
+installLeaveShell();
 
 const cube = document.getElementById("scrambleCube");
 renderFlatCube(cube, {

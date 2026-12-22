@@ -35,6 +35,11 @@ import {
     parseCompetitionTime,
 } from "./competitionModel.js";
 import { HOLD_MS, OBSERVE_MS, OBSERVE_DNF_MS, FMC_LIMIT_MS } from "./stats.js";
+import {
+    confirmLeaveWhen,
+    installLeaveShell,
+    registerLeaveGuard,
+} from "./leaveGuard.js";
 
 const MODE_OFFLINE = "offline";
 const MODE_ONLINE = "online";
@@ -44,6 +49,18 @@ const MODE_LABELS = {
 };
 
 const $ = (id) => document.getElementById(id);
+
+/** 保留 competition-clock 基类，避免颜色 / 字号样式被 className 整段覆盖冲掉。 */
+export function competitionClockClassName(phase = "") {
+    return phase ? `competition-clock ${phase}` : "competition-clock";
+}
+
+/** 本轮进行中（含打乱 / 观察 / 计时 / 成绩卡）；离开会清空未完成成绩。 */
+export function isCompetitionRoundActive(phase) {
+    return phase !== "setup" && phase !== "finished";
+}
+
+const EXIT_CONFIRM_MESSAGE = "本轮还未完成，退出后当前进度将丢失，确定退出吗？";
 
 export function createRoundSaver(renderHistory, getHistoryKey = () => competitionHistoryKey("3x3x3")) {
     // 每条待写入记录在入队时钉死 historyKey，避免失败重试前切项目写错库。
@@ -306,6 +323,10 @@ export function initCompetition() {
         showCurrentMbfScramble();
     }
 
+    function setClockPhase(phase = "") {
+        dom.clock.className = competitionClockClassName(phase);
+    }
+
     function clearTimers() {
         if (state.raf) {
             cancelAnimationFrame(state.raf);
@@ -438,14 +459,14 @@ export function initCompetition() {
     function paintInspectionClock() {
         if (state.phase !== "inspect" || state.pressing) return;
         if (!competitionHasInspection(state.puzzle)) {
-            dom.clock.className = "";
+            setClockPhase();
             dom.clock.textContent = unit() === UNIT_MBF
                 ? formatLimitClock(competitionMbfTimeLimitMs(cubeCount()))
                 : "0.00";
             return;
         }
         const elapsed = performance.now() - state.obsAt;
-        dom.clock.className = "observe";
+        setClockPhase("observe");
         if (state.inspectionPenalty === "+2") {
             dom.clock.textContent = "+2";
             return;
@@ -467,7 +488,7 @@ export function initCompetition() {
                 dom.timerHint.textContent = "观察已满 15 秒：+2；满 17 秒判 DNF。";
             }
             if (!state.pressing) {
-                dom.clock.className = "observe";
+                setClockPhase("observe");
                 dom.clock.textContent = "+2";
             }
             return;
@@ -517,7 +538,7 @@ export function initCompetition() {
         if (dom.eventTag) dom.eventTag.textContent = state.puzzle.name;
         dom.scrambleView.hidden = true;
         dom.checkBtn.setAttribute("aria-expanded", "false");
-        dom.clock.className = "";
+        setClockPhase();
         dom.endInspectionBtn.hidden = true;
         dom.manualEntryBtn.hidden = true;
         dom.manualEntryBtn.textContent = "填写成绩";
@@ -619,7 +640,7 @@ export function initCompetition() {
             if (dom.timerWrap) dom.timerWrap.hidden = false;
             dom.clock.textContent = "—";
         }
-        dom.clock.className = "";
+        setClockPhase();
         dom.endInspectionBtn.hidden = true;
         dom.retryBtn.hidden = true;
         dom.manualEntryBtn.hidden = false;
@@ -636,7 +657,7 @@ export function initCompetition() {
         dom.scrambleDoneBtn.hidden = true;
         dom.manualEntryBtn.hidden = false;
         dom.manualEntryBtn.textContent = "填写步数";
-        dom.clock.className = "";
+        setClockPhase();
         dom.clock.textContent = formatFmcClock(FMC_LIMIT_MS);
         dom.timerHint.textContent = "计时中：打乱与平面图保持显示。写完后点「填写步数」。满 60 分钟将自动进入填写。";
         if (dom.timerWrap) dom.timerWrap.hidden = false;
@@ -691,7 +712,7 @@ export function initCompetition() {
             dom.manualEntryBtn.hidden = true;
             dom.retryBtn.hidden = true;
             dom.endInspectionBtn.hidden = true;
-            dom.clock.className = "";
+            setClockPhase();
             dom.clock.textContent = unit() === UNIT_MBF
                 ? formatLimitClock(competitionMbfTimeLimitMs(cubeCount()))
                 : "0.00";
@@ -720,7 +741,7 @@ export function initCompetition() {
         dom.entryError.hidden = true;
         dom.manualEntryBtn.hidden = true;
         dom.retryBtn.hidden = true;
-        dom.clock.className = "observe";
+        setClockPhase("observe");
         dom.clock.textContent = "15";
         if (state.mode === MODE_OFFLINE) {
             dom.endInspectionBtn.hidden = false;
@@ -1044,7 +1065,7 @@ export function initCompetition() {
         clearTimers();
         state.phase = "running";
         state.runningAt = performance.now();
-        dom.clock.className = "";
+        setClockPhase();
         if (unit() === UNIT_MBF) {
             const limitMs = competitionMbfTimeLimitMs(cubeCount());
             dom.clock.textContent = formatLimitClock(limitMs);
@@ -1096,7 +1117,7 @@ export function initCompetition() {
         if (state.pressing || state.holdPhase !== "idle") return;
         state.pressing = true;
         state.holdPhase = "ready";
-        dom.clock.className = "ready";
+        setClockPhase("ready");
         dom.clock.textContent = unit() === UNIT_MBF
             ? formatLimitClock(competitionMbfTimeLimitMs(cubeCount()))
             : "0.00";
@@ -1105,7 +1126,7 @@ export function initCompetition() {
             state.holdTimer = null;
             if (state.phase === "inspect" && state.pressing && state.holdPhase === "ready") {
                 state.holdPhase = "go";
-                dom.clock.className = "go";
+                setClockPhase("go");
                 dom.timerHint.textContent = "松开开始计时。";
             }
         }, HOLD_MS);
@@ -1222,7 +1243,7 @@ export function initCompetition() {
         dom.retryBtn.hidden = true;
         dom.entryForm.hidden = true;
         dom.entryError.hidden = true;
-        dom.clock.className = "";
+        setClockPhase();
         dom.clock.textContent = "0.00";
         dom.timerHint.textContent = "打乱生成中…";
         if (dom.timerWrap) dom.timerWrap.hidden = false;
@@ -1348,13 +1369,94 @@ export function initCompetition() {
         renderHistory();
     }
 
+    /** 弹确认前暂停观察 / 计时，取消时把墙钟间隙补回起点，避免误 +2 / DNF。 */
+    function pauseTimingForConfirm() {
+        const phase = state.phase;
+        if (phase !== "inspect" && phase !== "running") return null;
+
+        const pausedAt = performance.now();
+        const holdPhase = state.holdPhase;
+        const pressing = state.pressing;
+        if (state.raf) {
+            cancelAnimationFrame(state.raf);
+            state.raf = null;
+        }
+        if (state.obsTimer) {
+            clearInterval(state.obsTimer);
+            state.obsTimer = null;
+        }
+        if (state.holdTimer) {
+            clearTimeout(state.holdTimer);
+            state.holdTimer = null;
+        }
+
+        return () => {
+            const delta = performance.now() - pausedAt;
+            if (phase === "inspect" && state.phase === "inspect") {
+                state.obsAt += delta;
+                state.obsTimer = setInterval(updateInspection, 100);
+                if (pressing && holdPhase === "ready" && state.pressing && state.holdPhase === "ready") {
+                    state.holdTimer = setTimeout(() => {
+                        state.holdTimer = null;
+                        if (state.phase === "inspect" && state.pressing && state.holdPhase === "ready") {
+                            state.holdPhase = "go";
+                            setClockPhase("go");
+                            dom.timerHint.textContent = "松开开始计时。";
+                        }
+                    }, HOLD_MS);
+                }
+                if (!state.pressing) paintInspectionClock();
+                return;
+            }
+            if (phase === "running" && state.phase === "running") {
+                state.runningAt += delta;
+                const loop = () => {
+                    if (state.phase !== "running") return;
+                    if (unit() === UNIT_MOVES) {
+                        const remaining = FMC_LIMIT_MS - (performance.now() - state.runningAt);
+                        if (remaining <= 0) {
+                            dom.clock.textContent = formatFmcClock(0);
+                            beginManualEntry("60 分钟已到。请填写本题步数（1–80），或选 DNF。");
+                            openEntryForm();
+                            return;
+                        }
+                        dom.clock.textContent = formatFmcClock(remaining);
+                    } else if (unit() === UNIT_MBF) {
+                        const limitMs = competitionMbfTimeLimitMs(cubeCount());
+                        const remaining = limitMs - (performance.now() - state.runningAt);
+                        if (remaining <= 0) {
+                            state.pendingTime = limitMs;
+                            beginManualEntry("已到多盲时限。请填写复原成功数，或选 DNF。");
+                            openEntryForm();
+                            return;
+                        }
+                        dom.clock.textContent = formatLimitClock(remaining);
+                    } else {
+                        dom.clock.textContent = ((performance.now() - state.runningAt) / 1000).toFixed(2);
+                    }
+                    state.raf = requestAnimationFrame(loop);
+                };
+                loop();
+            }
+        };
+    }
+
     function exitRound() {
         if (state.phase === "setup") return;
-        if (state.attempts.length > 0 && state.attempts.length < attemptCount()) {
-            if (!confirm("本轮还未完成，确定退出吗？")) return;
+        if (!confirmLeaveWhen(
+            () => isCompetitionRoundActive(state.phase),
+            EXIT_CONFIRM_MESSAGE,
+            { onConfirmStart: pauseTimingForConfirm },
+        )) {
+            return;
         }
         showSetup();
     }
+
+    registerLeaveGuard(() => isCompetitionRoundActive(state.phase), {
+        onConfirmStart: pauseTimingForConfirm,
+    });
+    installLeaveShell({ message: EXIT_CONFIRM_MESSAGE });
 
     dom.modeButtons.forEach((button) => {
         button.addEventListener("click", () => selectMode(button.dataset.competitionMode));

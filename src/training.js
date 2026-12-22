@@ -15,6 +15,7 @@ import { renderHist } from "./records.js";
 import { pickLsllOneStepCase } from "./lsllLoader.js";
 import { renderFlatCube } from "./flatCubeView.js";
 import { invertAlg } from "./algInverse.js";
+import { confirmLeaveWhen, registerLeaveGuard } from "./leaveGuard.js";
 
 function resetSetSelect() {
     const select = document.getElementById("trainSetSelect");
@@ -260,7 +261,11 @@ export function stopTraining() {
     }
 }
 
-export function initTrainingUI() {
+export function initTrainingUI(options = {}) {
+    const pauseForLeaveConfirm = typeof options.pauseForLeaveConfirm === "function"
+        ? options.pauseForLeaveConfirm
+        : null;
+
     fillTrainGroups();
     syncTrainUI();
 
@@ -285,6 +290,16 @@ export function initTrainingUI() {
         await startTraining(selected.puzzle, selected.group, setSel.value || "");
     };
 
-    document.getElementById("btnStopTrain").onclick = () => stopTraining();
-    document.getElementById("btnExitTrain").onclick = () => stopTraining();
+    const isFormulaTrainingActive = () => Boolean(state.trainMode);
+    const leaveIfConfirmed = () => {
+        if (!confirmLeaveWhen(isFormulaTrainingActive, undefined, {
+            onConfirmStart: pauseForLeaveConfirm,
+        })) return;
+        stopTraining();
+    };
+    document.getElementById("btnStopTrain").onclick = leaveIfConfirmed;
+    document.getElementById("btnExitTrain").onclick = leaveIfConfirmed;
+    registerLeaveGuard(isFormulaTrainingActive, {
+        onConfirmStart: pauseForLeaveConfirm,
+    });
 }

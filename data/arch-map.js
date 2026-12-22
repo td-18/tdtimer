@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-22",
-    "srcCount": 139,
-    "srcLoc": 31224,
-    "testCount": 91,
+    "srcCount": 140,
+    "srcLoc": 31563,
+    "testCount": 93,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 139 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 140 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -101,6 +101,15 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/archMap.js"
+            }
+          },
+          {
+            "label": "leaveGuard.js",
+            "note": "训练 / 比赛进行中离开确认与 beforeunload",
+            "kind": "pages",
+            "children": null,
+            "meta": {
+              "file": "src/leaveGuard.js"
             }
           }
         ]
@@ -1747,14 +1756,15 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition.js",
-      "size": 57169,
+      "size": 61414,
       "out": [
         "src/state.js",
         "src/storage.js",
         "src/flatCubeView.js",
         "src/competitionScramble.js",
         "src/competitionModel.js",
-        "src/stats.js"
+        "src/stats.js",
+        "src/leaveGuard.js"
       ],
       "inDegree": 1
     },
@@ -1782,10 +1792,11 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/cornerRecognitionTraining.js",
-      "size": 18724,
+      "size": 19051,
       "out": [
         "src/twistyView.js",
-        "src/state.js"
+        "src/state.js",
+        "src/leaveGuard.js"
       ],
       "inDegree": 1
     },
@@ -1797,14 +1808,15 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 38600,
+      "size": 39735,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
         "src/loadGuard.js",
         "src/storage.js",
         "src/state.js",
-        "src/stats.js"
+        "src/stats.js",
+        "src/leaveGuard.js"
       ],
       "inDegree": 1
     },
@@ -1991,6 +2003,12 @@ export const ARCH_MAP_DATA = {
         "src/hardware/mac.js"
       ],
       "inDegree": 1
+    },
+    {
+      "file": "src/leaveGuard.js",
+      "size": 3847,
+      "out": [],
+      "inDegree": 6
     },
     {
       "file": "src/loadGuard.js",
@@ -2477,12 +2495,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/sixStickerTraining.js",
-      "size": 12990,
+      "size": 13422,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
         "src/algNotation.js",
-        "src/state.js"
+        "src/state.js",
+        "src/leaveGuard.js"
       ],
       "inDegree": 1
     },
@@ -2818,7 +2837,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer.js",
-      "size": 10506,
+      "size": 12527,
       "out": [
         "src/state.js",
         "src/records.js",
@@ -2837,7 +2856,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training-entry.js",
-      "size": 1607,
+      "size": 1760,
       "out": [
         "src/timer.js",
         "src/records.js",
@@ -2847,13 +2866,14 @@ export const ARCH_MAP_DATA = {
         "src/dualZbllTraining.js",
         "src/flatCubeView.js",
         "src/state.js",
-        "src/timerPrefs.js"
+        "src/timerPrefs.js",
+        "src/leaveGuard.js"
       ],
       "inDegree": 0
     },
     {
       "file": "src/training.js",
-      "size": 9974,
+      "size": 10568,
       "out": [
         "src/state.js",
         "src/formulaSets.js",
@@ -2861,7 +2881,8 @@ export const ARCH_MAP_DATA = {
         "src/records.js",
         "src/lsllLoader.js",
         "src/flatCubeView.js",
-        "src/algInverse.js"
+        "src/algInverse.js",
+        "src/leaveGuard.js"
       ],
       "inDegree": 1
     },
@@ -2939,15 +2960,15 @@ export const ARCH_MAP_DATA = {
       6
     ],
     [
+      "src/leaveGuard.js",
+      6
+    ],
+    [
       "src/stats.js",
       6
     ],
     [
       "src/flatCubeView.js",
-      5
-    ],
-    [
-      "src/scramble/wca/puzzles/333/tables.js",
       5
     ]
   ]

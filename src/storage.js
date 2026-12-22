@@ -160,7 +160,11 @@ export function historyTransaction(key, action = {}) {
             if (!item || JSON.stringify(item.row) !== JSON.stringify(row)) throw Error("成绩已变化，请重新选择");
             if (action.remove) rows.delete([key, id]);
             else {
-                item.row.penalty = action.penalty;
+                if (Object.prototype.hasOwnProperty.call(action, "penalty")) item.row.penalty = action.penalty;
+                if (Object.prototype.hasOwnProperty.call(action, "comment")) {
+                    if (action.comment) item.row.comment = action.comment;
+                    else delete item.row.comment;
+                }
                 rows.put(item, [key, id]);
             }
         }

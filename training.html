@@ -200,12 +200,33 @@
                     <tr><td>ao50</td><td id="ao50">-</td><td id="bestAo50">-</td></tr>
                     <tr><td>ao100</td><td id="ao100">-</td><td id="bestAo100">-</td></tr>
                 </table>
+                <div id="recordChart" class="record-chart" aria-live="polite"></div>
             </div>
 
             <div id="historyPanel">
                 <div class="history-head">
                     <span class="history-hint">点击记录查看打乱</span>
-                    <button type="button" id="clearRecordsBtn">清空</button>
+                    <div class="history-actions">
+                        <button type="button" id="exportRecordsBtn">导出</button>
+                        <button type="button" id="importRecordsBtn">导入</button>
+                        <button type="button" id="manualRecordBtn">补录</button>
+                        <button type="button" id="clearRecordsBtn">清空</button>
+                    </div>
+                </div>
+                <input type="file" id="importRecordsInput" accept="application/json,.json" hidden>
+                <div class="training-prefs">
+                    <div class="setting-item">
+                        <span id="hideTimeLabel">计时中隐藏数字</span>
+                        <button type="button" class="bool-switch" id="hideTimeCheckbox" role="switch"
+                            aria-checked="false" aria-labelledby="hideTimeLabel">
+                        </button>
+                    </div>
+                    <div class="setting-item">
+                        <span id="soundLabel">提示音</span>
+                        <button type="button" class="bool-switch" id="soundCheckbox" role="switch"
+                            aria-checked="false" aria-labelledby="soundLabel">
+                        </button>
+                    </div>
                 </div>
                 <div id="historyList"></div>
             </div>
@@ -233,11 +254,34 @@
         <h3>成绩详情</h3>
         <div class="detail-scramble" id="detailScramble">打乱公式...</div>
         <div class="detail-date" id="detailDate">日期...</div>
+        <label class="detail-comment-label" for="detailComment">备注</label>
+        <textarea id="detailComment" maxlength="200" rows="3" placeholder="可选备注，最多 200 字"></textarea>
+        <button type="button" id="saveDetailCommentBtn" class="penalty-btn">保存备注</button>
         <div id="detailPenaltyBtns">
             <button type="button" class="penalty-btn" data-act="p2">+2</button>
             <button type="button" class="penalty-btn" data-act="dnf">DNF</button>
             <button type="button" class="penalty-btn" data-act="clear">清除</button>
             <button type="button" class="del-btn" data-act="del">删除</button>
+        </div>
+    </div>
+
+    <div id="manualRecordModal" class="modal-card-overlay" role="dialog" aria-modal="true" aria-labelledby="manualRecordTitle">
+        <div class="modal-card">
+            <button type="button" class="modal-card-close" id="closeManualRecordBtn" aria-label="关闭补录">×</button>
+            <h3 id="manualRecordTitle">补录成绩</h3>
+            <label class="bt-field" for="manualRecordTime">
+                <span>成绩（秒，如 12.34 或 1:02.34）</span>
+                <input id="manualRecordTime" type="text" inputmode="decimal" autocomplete="off">
+            </label>
+            <label class="bt-field" for="manualRecordPenalty">
+                <span>判罚</span>
+                <select id="manualRecordPenalty">
+                    <option value="">无</option>
+                    <option value="+2">+2</option>
+                    <option value="DNF">DNF</option>
+                </select>
+            </label>
+            <button type="button" id="saveManualRecordBtn" class="penalty-btn">保存补录</button>
         </div>
     </div>
 

@@ -18,6 +18,22 @@
 - 相关文件：
 ```
 
+## 2026-12-22 计时页补齐备份、备注、曲线与偏好
+
+- 状态：已采纳
+- 背景：计时设置只有观察开关，成绩不能带走，也没有备注和曲线。
+- 决定：
+  - 导出 / 导入只覆盖当前 `recordsKey()`，格式 `tdtimer-records-v1`；导入去重后追加。
+  - 成绩增加可选 `comment`，旧记录缺字段仍可读。
+  - 统计区用本地 SVG 画最近成绩，不改平均规则。
+  - 偏好 key `td_timer_prefs_v1`：记住观察、隐藏计时数字、提示音；默认同旧行为。
+  - 补录使用当前打乱，不改自动计时与罚时规则。
+  - 复用检索：`成绩 备份 导出` 命中 timer-records，无现成备份实现，故新增
+    `recordBackup.js` / `recordChart.js` / `timerPrefs.js` 并认领到该能力。
+- 影响：计时页与训练页共用成绩 UI；模拟比赛与双面 ZBLL 不动。
+- 相关文件：`src/records.js`、`src/recordBackup.js`、`src/recordChart.js`、
+  `src/timerPrefs.js`、`src/timer.js`、`src/storage.js`、`timer.html`、`training.html`。
+
 ## 2026-12-17 赛事辅助页改为客户端向交互
 
 - 状态：已采纳

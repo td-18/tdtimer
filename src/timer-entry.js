@@ -10,6 +10,7 @@ import {
     resetScrambleCache,
 } from "./scramble.js";
 import { renderFlatCube } from "./flatCubeView.js";
+import { loadTimerPrefs, saveTimerPrefs } from "./timerPrefs.js";
 
 window.onerror = function (msg) {
     console.log("防崩捕获:", msg);
@@ -63,12 +64,38 @@ renderFlatCube(cube, {
     label: "当前打乱状态的六面平面展开图",
 });
 
+function bindPrefSwitch(id, key, onChange) {
+    const button = document.getElementById(id);
+    if (!button) return;
+    const prefs = loadTimerPrefs();
+    button.setAttribute("aria-checked", String(!!prefs[key]));
+    button.onclick = () => {
+        const next = button.getAttribute("aria-checked") !== "true";
+        if (!saveTimerPrefs({ [key]: next })) {
+            alert("设置未保存，请检查浏览器存储。");
+            return;
+        }
+        button.setAttribute("aria-checked", String(next));
+        onChange?.(next);
+    };
+}
+
 const observeSwitch = document.getElementById("observeCheckbox");
+state.observe = loadTimerPrefs().observe;
+observeSwitch.setAttribute("aria-checked", String(state.observe));
+document.getElementById("observeBadge").hidden = !state.observe;
 observeSwitch.onclick = () => {
     state.observe = !state.observe;
+    if (!saveTimerPrefs({ observe: state.observe })) {
+        state.observe = !state.observe;
+        alert("设置未保存，请检查浏览器存储。");
+        return;
+    }
     observeSwitch.setAttribute("aria-checked", String(state.observe));
     document.getElementById("observeBadge").hidden = !state.observe;
 };
+bindPrefSwitch("hideTimeCheckbox", "hideRunningTime");
+bindPrefSwitch("soundCheckbox", "sound");
 
 document.getElementById("newScrambleBtn").onclick = () => genScr();
 

@@ -5,7 +5,7 @@ import { safeLS } from "../src/storage.js";
 import { createRoundSaver } from "../src/competition.js";
 import { initTimer } from "../src/timer.js";
 import { state } from "../src/state.js";
-import { recordsKey, loadRecords, deleteRecord, setPenalty } from "../src/records.js";
+import { recordsKey, loadRecords, deleteRecord, setPenalty, setComment } from "../src/records.js";
 
 function install(t, globals) {
     for (const [key, value] of Object.entries(globals)) {
@@ -250,4 +250,67 @@ test("观察误触、跨阈值松手、快照和存储重试", t => {
     assert.equal(loadRecords()[0].penalty, "DNF");
     assert.equal(timer.isRunning(), false);
     assert.equal(control.disabled, false);
+});
+
+test("旧成绩没有备注时仍可改判、写备注和删除", t => {
+    const row = { time: 10000, scramble: "R", penalty: "", date: "2026/12/22 11:00:00" };
+    const target = { key: recordsKey(), index: 0, row };
+    const rows = [structuredClone(row)];
+    const node = { click() {}, appendChild() {}, setAttribute() {}, remove() {}, style: {} };
+    install(t, { document: { getElementById: () => node, createElement: () => ({ ...node }) },
+        alert() {} });
+    t.mock.method(safeLS, "get", () => structuredClone(rows));
+    t.mock.method(safeLS, "set", (_key, value) => {
+        rows.splice(0, rows.length, ...structuredClone(value));
+        return true;
+    });
+    assert.equal(setComment(target, "观察充分"), true);
+    assert.equal(rows[0].comment, "观察充分");
+    assert.equal(setPenalty(target, "+2"), true);
+    assert.equal(rows[0].penalty, "+2");
+    assert.equal(setComment(target, "  "), true);
+    assert.equal("comment" in rows[0], false);
+    assert.equal(deleteRecord(target), true);
+    assert.equal(rows.length, 0);
+});
+
+test("隐藏计时数字时计时中显示计时中，停表后仍显示最终成绩", t => {
+    let now = 0;
+    const store = new Map([[
+        "td_timer_prefs_v1",
+        JSON.stringify([{ observe: false, hideRunningTime: true, sound: false }]),
+    ]]);
+    const nodes = { timeDisplay: {}, historyPanel: { style: {} }, curSingle: {} };
+    const control = {};
+    const doc = Object.assign(new EventTarget(), {
+        getElementById: id => nodes[id], querySelector: () => null, querySelectorAll: () => [control],
+        createElement: () => ({ style: {}, remove() {} }),
+        body: { append() {} },
+    });
+    install(t, { document: doc, window: new EventTarget(), requestAnimationFrame: () => 1,
+        cancelAnimationFrame() {}, localStorage: {
+            getItem: key => store.get(key) ?? null,
+            setItem(key, value) { store.set(key, value); },
+        } });
+    t.mock.method(performance, "now", () => now);
+    let ready;
+    t.mock.method(globalThis, "setTimeout", fn => { ready = fn; return 1; });
+    t.mock.method(globalThis, "setInterval", () => 1);
+    const timer = initTimer();
+    state.observe = false;
+    state.trainMode = null;
+    state.scramble = "R U";
+    const press = type => doc.dispatchEvent(Object.assign(new Event(type), { code: "Space" }));
+    press("keydown");
+    ready();
+    now = 500;
+    press("keyup");
+    assert.equal(timer.isRunning(), true);
+    assert.equal(nodes.timeDisplay.textContent, "计时中");
+    now = 1734;
+    press("keydown");
+    press("keyup");
+    assert.equal(timer.isRunning(), false);
+    assert.equal(nodes.timeDisplay.textContent, "1.23");
+    assert.equal(loadRecords()[0].time, 1234);
 });

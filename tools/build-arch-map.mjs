@@ -73,10 +73,13 @@ function buildTree(srcFiles) {
             node("计时 · 成绩", "状态机、记录、统计与本地存储", "timer", [
                 node("timer-entry.js", "计时页装配", "timer", null, { file: "src/timer-entry.js" }),
                 node("timer.js", "计时状态机：idle → readyCount → running", "timer", null, { file: "src/timer.js" }),
-                node("records.js", "成绩存取 / +2 / DNF / 删除", "timer", null, { file: "src/records.js" }),
+                node("records.js", "成绩存取 / +2 / DNF / 删除 / 备份与补录", "timer", null, { file: "src/records.js" }),
+                node("recordBackup.js", "当前成绩分组备份校验与去重", "timer", null, { file: "src/recordBackup.js" }),
+                node("recordChart.js", "当前成绩序列折线", "timer", null, { file: "src/recordChart.js" }),
                 node("stats.js", "WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩与阈值", "timer", null, { file: "src/stats.js" }),
                 node("storage.js", "IndexedDB 事务、旧数组迁移与保存重试", "timer", null, { file: "src/storage.js" }),
                 node("state.js", "全局状态、17 个项目、常量与兜底公式", "timer", null, { file: "src/state.js" }),
+                node("timerPrefs.js", "观察、隐藏数字与提示音偏好", "timer", null, { file: "src/timerPrefs.js" }),
                 node("ui.js", "页签与项目下拉", "timer", null, { file: "src/ui.js" }),
             ]),
             node("模拟比赛", "三阶 5 次平均、观察罚时与独立历史", "timer", [

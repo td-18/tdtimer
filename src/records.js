@@ -1,7 +1,16 @@
-// 成绩记录：存取、列表渲染、详情弹窗
+// 成绩记录：存取、列表渲染、详情弹窗、备份与补录
 import { state } from "./state.js";
 import { safeLS, useDatabase, historyTransaction } from "./storage.js";
 import { effectiveTimeMs, renderStats } from "./stats.js";
+import { renderRecordChart } from "./recordChart.js";
+import {
+    COMMENT_MAX,
+    buildBackup,
+    normalizeComment,
+    parseBackup,
+    parseManualTimeMs,
+    recordsToAppend,
+} from "./recordBackup.js";
 
 let activeRecord = null;
 
@@ -25,14 +34,24 @@ const pending = new Map();
 const cache = new Map();
 const saving = new Set();
 
+function refreshChart(records) {
+    renderRecordChart(document.getElementById("recordChart"), records);
+}
+
+function showRecords(records) {
+    if (isHistVisible()) renderHist(records);
+    else {
+        renderStats(records);
+        refreshChart(records);
+    }
+}
+
 function display(key, data) {
     if (cache.get(key)?.revision > data.revision) return;
     cache.set(key, data);
     if (key !== recordsKey()) return;
     document.getElementById("retryLoadRecords")?.remove();
-    const records = loadRecords();
-    if (isHistVisible()) renderHist(records);
-    else renderStats(records);
+    showRecords(loadRecords());
 }
 
 async function refresh(key) {
@@ -79,8 +98,7 @@ function flushRecords(key) {
     if (!records || !safeLS.set(key, records)) return;
     pending.delete(key);
     if (key !== recordsKey()) return;
-    if (isHistVisible()) renderHist(records);
-    else renderStats(records);
+    showRecords(records);
 }
 
 function updateRetry() {
@@ -109,10 +127,7 @@ export function addRecord(time, scramble, penalty, key = recordsKey()) {
     pending.get(key).unshift({ time, scramble, penalty, date: new Date().toLocaleString() });
     flushRecords(key);
     updateRetry();
-    if (key === recordsKey() && pending.has(key)) {
-        if (isHistVisible()) renderHist(loadRecords());
-        else renderStats(loadRecords());
-    }
+    if (key === recordsKey() && pending.has(key)) showRecords(loadRecords());
 }
 
 async function editStored(target, action) {
@@ -152,6 +167,16 @@ export function setPenalty(target, penalty) {
     return editRecord(target, (rows, i) => { rows[i].penalty = penalty; });
 }
 
+export function setComment(target, comment) {
+    const next = normalizeComment(comment);
+    if (next === null) return alert(`备注最多 ${COMMENT_MAX} 字。`);
+    if (useDatabase) return editStored(target, { comment: next });
+    return editRecord(target, (rows, i) => {
+        if (next) rows[i].comment = next;
+        else delete rows[i].comment;
+    });
+}
+
 export function deleteRecord(target) {
     if (useDatabase) return editStored(target, { remove: true });
     return editRecord(target, (rows, i) => rows.splice(i, 1));
@@ -178,10 +203,50 @@ export async function clearRecords() {
     renderHist();
 }
 
+function downloadBackup(payload) {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${payload.key}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+}
+
+export function exportCurrentRecords() {
+    const key = recordsKey();
+    if (pending.has(key)) return alert("请先保存待处理成绩。");
+    downloadBackup(buildBackup(key, loadRecords()));
+}
+
+export async function importCurrentRecords(text) {
+    const key = recordsKey();
+    if (pending.has(key)) return alert("请先保存待处理成绩。");
+    const parsed = parseBackup(text, key);
+    if (parsed.error) return alert(parsed.error);
+    const added = recordsToAppend(loadRecords(), parsed.records);
+    if (!added.length) return alert("没有可追加的新成绩。");
+    if (!confirm(`将向当前成绩追加 ${added.length} 条，已有记录保持不变。继续？`)) return;
+    pending.set(key, added);
+    await flushRecords(key);
+    updateRetry();
+    if (pending.has(key)) showRecords(loadRecords());
+}
+
+export function addManualRecord(timeText, penalty) {
+    const time = parseManualTimeMs(timeText);
+    if (time == null) return alert("请填写有效成绩，例如 12.34 或 1:02.34。");
+    if (!state.scramble) return alert("当前没有打乱，无法补录。");
+    const mark = penalty === "+2" || penalty === "DNF" ? penalty : "";
+    addRecord(time, state.scramble, mark);
+    return true;
+}
+
 export function renderHist(r) {
     if (!r && useDatabase) return refresh(recordsKey());
     r ??= loadRecords();
     renderStats(r);
+    refreshChart(r);
 
     const box = document.getElementById("historyList");
     while (box.firstChild) box.removeChild(box.firstChild);
@@ -226,6 +291,13 @@ export function renderHist(r) {
 
         left.appendChild(num);
         left.appendChild(time);
+        if (x.comment) {
+            const note = document.createElement("span");
+            note.className = "history-comment";
+            note.textContent = "注";
+            note.title = x.comment;
+            left.appendChild(note);
+        }
 
         const date = document.createElement("span");
         date.className = "date-text";
@@ -239,6 +311,8 @@ export function renderHist(r) {
             activeRecord = { key, index, id: items?.[index]?.id, row: x };
             document.getElementById("detailScramble").textContent = x.scramble;
             document.getElementById("detailDate").textContent = "记录时间: " + x.date;
+            const commentBox = document.getElementById("detailComment");
+            if (commentBox) commentBox.value = x.comment || "";
             document.getElementById("detailModal").classList.add("show");
         };
         row.onclick = openDetail;
@@ -273,6 +347,46 @@ export function renderHist(r) {
     appendPage();
 }
 
+function bindBackupUI() {
+    const exportBtn = document.getElementById("exportRecordsBtn");
+    const importBtn = document.getElementById("importRecordsBtn");
+    const importInput = document.getElementById("importRecordsInput");
+    if (exportBtn) exportBtn.onclick = () => exportCurrentRecords();
+    if (importBtn && importInput) {
+        importBtn.onclick = () => importInput.click();
+        importInput.onchange = async () => {
+            const file = importInput.files && importInput.files[0];
+            importInput.value = "";
+            if (!file) return;
+            await importCurrentRecords(await file.text());
+        };
+    }
+}
+
+function bindManualUI() {
+    const openBtn = document.getElementById("manualRecordBtn");
+    const modal = document.getElementById("manualRecordModal");
+    if (!openBtn || !modal) return;
+    const close = () => modal.classList.remove("show");
+    openBtn.onclick = () => {
+        const timeInput = document.getElementById("manualRecordTime");
+        const penaltyInput = document.getElementById("manualRecordPenalty");
+        if (timeInput) timeInput.value = "";
+        if (penaltyInput) penaltyInput.value = "";
+        modal.classList.add("show");
+        timeInput?.focus();
+    };
+    document.getElementById("closeManualRecordBtn")?.addEventListener("click", close);
+    modal.addEventListener("click", (event) => {
+        if (event.target === modal) close();
+    });
+    document.getElementById("saveManualRecordBtn")?.addEventListener("click", () => {
+        const timeText = document.getElementById("manualRecordTime")?.value || "";
+        const penalty = document.getElementById("manualRecordPenalty")?.value || "";
+        if (addManualRecord(timeText, penalty)) close();
+    });
+}
+
 export function initRecordsUI() {
     if (useDatabase) {
         window.addEventListener("focus", () => refresh(recordsKey()));
@@ -289,6 +403,7 @@ export function initRecordsUI() {
         document.getElementById("btnHistoryTab").classList.remove("active");
         document.getElementById("statPanel").style.display = "block";
         document.getElementById("historyPanel").style.display = "none";
+        refreshChart(loadRecords());
     };
 
     document.getElementById("btnHistoryTab").onclick = () => {
@@ -319,7 +434,15 @@ export function initRecordsUI() {
         else if (act === "clear") setPenalty(activeRecord, "");
     };
 
+    document.getElementById("saveDetailCommentBtn")?.addEventListener("click", async () => {
+        if (!activeRecord) return;
+        const comment = document.getElementById("detailComment")?.value || "";
+        await setComment(activeRecord, comment);
+    });
+
     document.getElementById("clearRecordsBtn").onclick = () => {
         if (confirm("清空当前记录？")) clearRecords();
     };
+    bindBackupUI();
+    bindManualUI();
 }

@@ -203,8 +203,18 @@ body:has(.modal-card-overlay.show) { overflow: hidden; }
 
 #historyPanel { display: none; flex-direction: column; padding: 10px; max-height: 320px; overflow-y: auto;}
 .history-hint { color:var(--color-neutral-06); font-size:13px; }
-.history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;}
+.history-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;}
+.history-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.history-actions button { background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-border); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;}
 #clearRecordsBtn { background: var(--color-red-01); color: var(--color-red-05); border: 1px solid var(--color-red-03); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold;}
+.history-comment { font-size: 11px; color: var(--color-accent); border: 1px solid var(--color-accent); border-radius: 4px; padding: 0 4px; }
+.record-chart { margin-top: 12px; color: var(--color-accent); }
+.record-chart-svg { width: 100%; height: 88px; display: block; }
+.record-chart-empty, .record-chart-caption { margin: 6px 0 0; font-size: 12px; color: var(--color-neutral-06); text-align: center; }
+.detail-comment-label { font-size: 13px; color: var(--color-neutral-09); }
+#detailComment { width: 100%; box-sizing: border-box; margin: 6px 0 8px; padding: 8px; border: 1px solid var(--color-border); border-radius: 6px; font: inherit; resize: vertical; }
+.training-prefs { margin: 8px 0 12px; }
+.training-prefs .setting-item { font-size: 13px; }
 .history-item { padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; cursor: pointer; font-size: 15px; border-radius: 6px; transition: background 0.2s;}
 .history-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .history-index { min-width: 26px; text-align: right; font-size: 12px; color: #9aa7b5; font-variant-numeric: tabular-nums; }

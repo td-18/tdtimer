@@ -332,19 +332,30 @@ export async function exportCurrentRecords() {
 
 export async function importCurrentRecords(text) {
     const key = recordsKey();
+    await waitForSavingIdle();
     const history = await readCurrentHistory(key);
     if (history.error) return alert(history.error);
     const parsed = parseBackup(text, key);
     if (parsed.error) return alert(parsed.error);
-    const added = recordsToAppend(history.records, parsed.records);
-    if (!added.length) return alert("没有可追加的新成绩。");
-    if (!confirm(`将向当前成绩追加 ${added.length} 条，已有记录保持不变。继续？`)) return;
-    const merged = mergeRecordsNewestFirst(history.records, added);
+    const preview = recordsToAppend(history.records, parsed.records);
+    if (!preview.length) return alert("没有可追加的新成绩。");
+    if (!confirm(`将向当前成绩追加 ${preview.length} 条，已有记录保持不变。继续？`)) return;
+    // 确认框期间可能又写入成绩；锁住 flush，按最新历史重新合并后再整组写回。
+    importLocked = true;
     try {
+        await waitForSavingIdle();
+        const latest = await readCurrentHistory(key);
+        if (latest.error) return alert(latest.error);
+        const added = recordsToAppend(latest.records, parsed.records);
+        if (!added.length) return alert("没有可追加的新成绩。");
+        const merged = mergeRecordsNewestFirst(latest.records, added);
         if (!await writeMergedHistory(key, merged)) alert("导入失败，请检查浏览器存储。");
     } catch (error) {
-        await refresh(key);
+        if (useDatabase) await refresh(key);
         alert(`导入失败。${error.message || ""}`);
+    } finally {
+        importLocked = false;
+        if (pending.has(key)) flushRecords(key);
     }
 }
 

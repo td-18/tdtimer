@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-22",
     "srcCount": 140,
-    "srcLoc": 31563,
+    "srcLoc": 31611,
     "testCount": 93,
     "guardCount": 21,
     "lockDeps": 138
@@ -1274,7 +1274,7 @@ export const ARCH_MAP_DATA = {
               },
               {
                 "label": "nativeH48Pdb.js",
-                "note": "原生 Opt1/Opt2 2-bit 解码、坐标映射与按需加载校验",
+                "note": "原生 Opt1–Opt5 2-bit 解码、坐标映射与按需加载校验",
                 "kind": "solver",
                 "children": null,
                 "meta": {
@@ -2662,7 +2662,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/nativeH48Pdb.js",
-      "size": 14357,
+      "size": 15883,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
@@ -2750,7 +2750,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/worker.js",
-      "size": 27097,
+      "size": 27105,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/tables.js",

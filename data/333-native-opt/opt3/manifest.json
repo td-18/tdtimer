@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "variant": 3,
+  "encoding": "cube48opt-h48-2bit",
+  "source": "cs0x7f/cubeopt-wasm@1733d1f1ca0e7e7d9860d2b70662336ab4e6ff41",
+  "license": "MIT (Copyright (c) 2026 Chen Shuang)",
+  "table": {
+    "file": "h48prun31h3.dat",
+    "bytes": 243210240,
+    "sha256": "719220e8b55ed6e8c29e037e516fbe18b1b2c980b5da0f2be0dbf101fa69712d",
+    "xorChecksum": "0x8185c3b4"
+  },
+  "smallMemory": {
+    "file": "small-memory.bin",
+    "bytes": 888224,
+    "sha256": "7fcdd349a700bb4568e0b71eeeff077fb2de54a888bb0b7e0bc64d42b47c0f87"
+  },
+  "notes": "Generated offline via WASM init; capacity budget includes Opt5; .dat stays local / untracked."
+}

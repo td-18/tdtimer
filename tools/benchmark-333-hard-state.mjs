@@ -4,10 +4,12 @@
 // 下界统计 + 全局 HTM 最优搜索证明率 / 完成层 / 节点。
 //
 // 默认对照：基础 / 参考三表 / Opt1 / Opt2 / Opt2+参考三表。
+// 也可经 --schemes 加入 Opt3–Opt5（需本地 .dat）。
 //
 //   node tools/benchmark-333-hard-state.mjs
 //   node tools/benchmark-333-hard-state.mjs --bound-only
 //   node tools/benchmark-333-hard-state.mjs --search-only --samples 4 --nodes 5000000
+//   node tools/benchmark-333-hard-state.mjs --bound-only --schemes base,reference,opt3,opt4,opt5
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -68,7 +70,7 @@ function parseArgs(argv) {
   --nodes N           单例节点上限（默认 20000000）
   --max-depth N       最大深度（默认 20）
   --time-ms N         单例墙钟上限，0=不限（默认 0）
-  --schemes a,b,...   子集：base,reference,opt1,opt2,opt2+reference
+  --schemes a,b,...   子集：base,reference,opt1..opt5,opt2+reference
   --bound-only / --search-only
   --out DIR`);
             process.exit(0);
@@ -167,6 +169,22 @@ async function loadSchemes(tables, wanted) {
             ],
         });
         schemes.push({ key: "opt2", label: "Opt2 + 基础", lowerBound: layered.lowerBound });
+    }
+    for (const variant of [3, 4, 5]) {
+        const key = `opt${variant}`;
+        if (!need.has(key)) continue;
+        const query = await nativeQuery(variant);
+        const layered = createLayeredHtmBound({
+            layers: [
+                existingTablesBoundLayer(tables),
+                nativeH48BoundLayer(query, `native-h48-opt${variant}`),
+            ],
+        });
+        schemes.push({
+            key,
+            label: `Opt${variant} + 基础`,
+            lowerBound: layered.lowerBound,
+        });
     }
     if (need.has("opt2+reference")) {
         const query = await nativeQuery(2);

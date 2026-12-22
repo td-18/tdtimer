@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-22",
     "srcCount": 142,
-    "srcLoc": 32705,
+    "srcLoc": 32726,
     "testCount": 95,
     "guardCount": 21,
     "lockDeps": 138
@@ -1848,7 +1848,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssist.js",
-      "size": 27853,
+      "size": 28837,
       "out": [
         "src/state.js",
         "src/flatCubeView.js",
@@ -1862,7 +1862,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssistGenerate.js",
-      "size": 5803,
+      "size": 5898,
       "out": [
         "src/scramble/wca/index.js",
         "src/scramble/wca/events.js",

@@ -86,7 +86,8 @@ export async function generateNearOfficialPack(options) {
         scrambleSets.push(main.map((text) => formatGeneratedScramble(eventId, text)));
 
         if (extraCount > 0) {
-            const extras = await generateNearOfficialScrambles(eventId, extraCount, {
+            const extraAttemptCount = eventId === "333mbf" ? attemptCount : extraCount;
+            const extras = await generateNearOfficialScrambles(eventId, extraAttemptCount, {
                 timeoutMs,
                 signal: options.signal,
                 onProgress,

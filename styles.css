@@ -1235,7 +1235,7 @@ twisty-player[data-td-fallback] {
 .ea-pdf-frame { width: 100%; min-height: 480px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
 .ea-print-sheet { display: none; }
 @media print {
-    .app-header, .ea-hero, .ea-controls, .ea-filter, .ea-stage-nav, .ea-stage-actions, .ea-preview, .ea-pdf, .ea-details, .ea-advanced, .ea-status-row { display: none !important; }
+    .app-header, .ea-hero, .ea-controls, .ea-filter, .ea-stage-nav, .ea-stage-actions, .ea-preview, .ea-pdf, .ea-details, .ea-advanced, .ea-status-row, .ea-scramble { display: none !important; }
     .ea-print-sheet { display: block !important; }
     .ea-print-sheet h2 { margin: 0 0 12px; font-size: 20px; }
     .ea-print-sheet ol { margin: 0; padding-left: 1.4em; }

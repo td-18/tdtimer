@@ -129,8 +129,18 @@ export function initEventAssist(root = document) {
                     : "无版本信息";
 
         const hasPackWarnings = (report.packWarnings || []).length > 0;
-        if (!report.ok) {
+        const notationFailed = (report.results || []).some((item) =>
+            (item.errors || []).some((error) => error.code !== "STATE_CHECK_FAILED"),
+        );
+        const stateFailed = (report.results || []).some((item) => item.stateCheck === "failed");
+        if (notationFailed) {
             return { text: `${kind} · 记号有问题`, tone: "bad" };
+        }
+        if (stateFailed) {
+            return { text: `${kind} · 状态有问题`, tone: "bad" };
+        }
+        if (!report.ok) {
+            return { text: `${kind} · 核对未通过`, tone: "bad" };
         }
         if (report.warned || hasPackWarnings) {
             return { text: `${kind} · 记号基本正常（有提示）`, tone: "warn" };
@@ -197,9 +207,14 @@ export function initEventAssist(root = document) {
                 els.check.appendChild(p);
             }
 
+            const notationOk = !(result.errors || []).some((error) => error.code !== "STATE_CHECK_FAILED");
             const badge = document.createElement("div");
             badge.className = `ea-badge ${result.ok ? "ea-badge-ok" : "ea-badge-bad"}`;
-            badge.textContent = result.ok ? "本条记号正常" : "本条记号有问题";
+            badge.textContent = result.ok
+                ? "本条记号正常"
+                : notationOk
+                  ? "本条状态有问题"
+                  : "本条记号有问题";
             els.check.appendChild(badge);
 
             for (const error of result.errors) {
@@ -291,6 +306,8 @@ export function initEventAssist(root = document) {
     function showPdf(index) {
         const file = displayPdfs[index];
         if (!file || !els.pdfFrame) return;
+        for (const oldUrl of pdfObjectUrls) URL.revokeObjectURL(oldUrl);
+        pdfObjectUrls = [];
         const blob = new Blob([file.bytes], { type: "application/pdf" });
         const url = URL.createObjectURL(blob);
         pdfObjectUrls.push(url);
@@ -395,12 +412,13 @@ export function initEventAssist(root = document) {
             const deep = checkScrambleState(pack.rows[index].eventId, pack.rows[index].scramble);
             result.stateCheck = deep.status;
             if (deep.status === "failed") {
-                if (result.ok) report.failed += 1;
                 result.ok = false;
                 result.errors.push({ code: "STATE_CHECK_FAILED", message: deep.message });
-                report.ok = false;
             }
         });
+        report.failed = report.results.filter((item) => !item.ok).length;
+        report.warned = report.results.filter((item) => item.ok && item.warnings.length > 0).length;
+        report.ok = report.failed === 0;
         const facets = listPackFacets(pack);
         session = {
             pack,
@@ -433,6 +451,7 @@ export function initEventAssist(root = document) {
         }
         pendingZipBytes = null;
         setPasswordPrompt(false);
+        clearPdfPanel();
         adoptPack(parsed.pack, typeof normalized === "string" ? normalized : interchangeToPrettyJson(normalized));
         setHint(NEAR_OFFICIAL_DISCLAIMER);
         return true;
@@ -633,6 +652,7 @@ export function initEventAssist(root = document) {
                 setHint(parsed.error);
                 return;
             }
+            clearPdfPanel();
             adoptPack(parsed.pack, json);
             setHint(pack.disclaimer || NEAR_OFFICIAL_DISCLAIMER);
         } catch (error) {

@@ -15,8 +15,8 @@ export function normalizeComment(value) {
 
 export function normalizeRecord(row) {
     if (!row || typeof row !== "object") return null;
-    const time = Number(row.time);
-    if (!Number.isFinite(time) || time < 0) return null;
+    if (typeof row.time !== "number" || !Number.isFinite(row.time) || row.time < 0) return null;
+    const time = row.time;
     if (typeof row.scramble !== "string") return null;
     const penalty = row.penalty == null ? "" : row.penalty;
     if (!PENALTIES.has(penalty)) return null;
@@ -38,12 +38,55 @@ export function recordFingerprint(row) {
 }
 
 export function buildBackup(key, records) {
+    const rows = [];
+    for (const row of Array.isArray(records) ? records : []) {
+        const next = normalizeRecord(row);
+        if (!next) throw new Error("当前成绩里有无法识别的记录，已停止导出。");
+        rows.push(next);
+    }
     return {
         format: RECORD_BACKUP_FORMAT,
         key,
         exportedAt: new Date().toISOString(),
-        records: (Array.isArray(records) ? records : []).map(normalizeRecord).filter(Boolean),
+        records: rows,
     };
+}
+
+function recordDateMs(value) {
+    if (typeof value !== "string" || !value.trim()) return null;
+    const text = value.trim();
+    const stamp = Date.parse(text);
+    if (Number.isFinite(stamp)) return stamp;
+    const match = /^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})(?:\D+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/.exec(text);
+    if (!match) return null;
+    const date = new Date(
+        Number(match[1]),
+        Number(match[2]) - 1,
+        Number(match[3]),
+        Number(match[4] || 0),
+        Number(match[5] || 0),
+        Number(match[6] || 0),
+    );
+    const ms = date.getTime();
+    return Number.isFinite(ms) ? ms : null;
+}
+
+/** 合并后按日期从新到旧排列；日期无法解析的记录保持相对顺序并留在可解析记录之后。 */
+export function mergeRecordsNewestFirst(existing, added) {
+    const rows = [
+        ...(Array.isArray(added) ? added : []),
+        ...(Array.isArray(existing) ? existing : []),
+    ];
+    return rows
+        .map((row, index) => ({ row, index, ms: recordDateMs(row?.date) }))
+        .sort((left, right) => {
+            if (left.ms == null && right.ms == null) return left.index - right.index;
+            if (left.ms == null) return 1;
+            if (right.ms == null) return -1;
+            if (right.ms !== left.ms) return right.ms - left.ms;
+            return left.index - right.index;
+        })
+        .map((item) => item.row);
 }
 
 export function parseBackup(text, expectedKey) {

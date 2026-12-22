@@ -7,6 +7,8 @@ import {
     parseManualTimeMs,
     recordsToAppend,
     normalizeComment,
+    normalizeRecord,
+    mergeRecordsNewestFirst,
 } from "../src/recordBackup.js";
 import { loadTimerPrefs, saveTimerPrefs, TIMER_PREFS_KEY } from "../src/timerPrefs.js";
 import { safeLS } from "../src/storage.js";
@@ -26,6 +28,24 @@ test("备份只接受当前 key，并拒绝坏记录", () => {
     assert.equal(parseBackup("{", "td_records_3x3x3").error.includes("JSON"), true);
     const broken = { ...payload, records: [{ time: -1, scramble: "R", penalty: "", date: "x" }] };
     assert.equal(parseBackup(JSON.stringify(broken), "td_records_3x3x3").error.includes("无法识别"), true);
+    assert.equal(normalizeRecord({ time: "12340", scramble: "R", penalty: "", date: "x" }), null);
+    assert.equal(normalizeRecord({ time: true, scramble: "R", penalty: "", date: "x" }), null);
+    assert.equal(normalizeRecord({ scramble: "R", penalty: "", date: "x" }), null);
+    assert.throws(() => buildBackup("td_records_3x3x3", [{ time: "1", scramble: "R", penalty: "", date: "x" }]));
+});
+
+test("导入后按日期从新到旧排列，不把旧成绩抬到最前", () => {
+    const existing = [
+        { time: 9000, scramble: "R", penalty: "", date: "2026-12-22T03:00:00.000Z" },
+    ];
+    const added = [
+        { time: 11000, scramble: "F", penalty: "", date: "2026-12-21T03:00:00.000Z" },
+        { time: 12000, scramble: "U", penalty: "", date: "2026-12-20T03:00:00.000Z" },
+    ];
+    assert.deepEqual(
+        mergeRecordsNewestFirst(existing, added).map((row) => row.scramble),
+        ["R", "F", "U"],
+    );
 });
 
 test("导入按时间、打乱、日期和判罚去重后追加", () => {

@@ -193,6 +193,14 @@ export function historyTransaction(key, action = {}) {
         } else if (action.clear) {
             if (action.revision !== initial) throw Error("成绩已更新，请重新确认清空");
             rows.delete(range);
+        } else if (action.replace) {
+            if (action.revision !== initial) throw Error("成绩已更新，请重新导入");
+            rows.delete(range);
+            for (const row of [...action.replace].reverse()) {
+                const item = { id: ++meta.last, row };
+                rows.add(item, [key, item.id]);
+                added.push(item);
+            }
         } else if (action.target) {
             const { id, row } = action.target;
             const item = await result(rows.get([key, id]));
@@ -207,11 +215,11 @@ export function historyTransaction(key, action = {}) {
                 rows.put(item, [key, id]);
             }
         }
-        if (action.append || action.clear || action.target) {
+        if (action.append || action.clear || action.replace || action.target) {
             meta.revision++;
             groups.put(meta, key);
         }
-        const items = !action.clear && !action.target && action.cache?.revision === initial
+        const items = !action.clear && !action.replace && !action.target && action.cache?.revision === initial
             ? added.reverse().concat(action.cache.items)
             : (await result(rows.getAll(range))).reverse();
         return { items, revision: meta.revision };

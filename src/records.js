@@ -7,6 +7,7 @@ import {
     COMMENT_MAX,
     buildBackup,
     normalizeComment,
+    mergeRecordsNewestFirst,
     parseBackup,
     parseManualTimeMs,
     recordsToAppend,
@@ -286,28 +287,65 @@ function downloadBackup(payload) {
     const link = document.createElement("a");
     link.href = url;
     link.download = `${payload.key}.json`;
+    document.body.append(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-export function exportCurrentRecords() {
+async function readCurrentHistory(key) {
+    if (pending.has(key)) return { error: "请先保存待处理成绩。" };
+    if (useDatabase) {
+        if (!cache.has(key)) await refresh(key);
+        if (!cache.has(key)) return { error: "历史尚未读取成功，请先重试。" };
+        return { records: loadRecords() };
+    }
+    const saved = safeLS.get(key, null);
+    if (!saved) return { error: "历史读取失败，请检查浏览器存储。" };
+    return { records: saved };
+}
+
+async function writeMergedHistory(key, records) {
+    if (useDatabase) {
+        const data = await historyTransaction(key, {
+            replace: records,
+            revision: cache.get(key)?.revision,
+        });
+        display(key, data);
+        return true;
+    }
+    if (!safeLS.set(key, records)) return false;
+    showRecords(records);
+    return true;
+}
+
+export async function exportCurrentRecords() {
     const key = recordsKey();
-    if (pending.has(key)) return alert("请先保存待处理成绩。");
-    downloadBackup(buildBackup(key, loadRecords()));
+    const history = await readCurrentHistory(key);
+    if (history.error) return alert(history.error);
+    try {
+        downloadBackup(buildBackup(key, history.records));
+    } catch (error) {
+        alert(error.message || "导出失败。");
+    }
 }
 
 export async function importCurrentRecords(text) {
     const key = recordsKey();
-    if (pending.has(key)) return alert("请先保存待处理成绩。");
+    const history = await readCurrentHistory(key);
+    if (history.error) return alert(history.error);
     const parsed = parseBackup(text, key);
     if (parsed.error) return alert(parsed.error);
-    const added = recordsToAppend(loadRecords(), parsed.records);
+    const added = recordsToAppend(history.records, parsed.records);
     if (!added.length) return alert("没有可追加的新成绩。");
     if (!confirm(`将向当前成绩追加 ${added.length} 条，已有记录保持不变。继续？`)) return;
-    pending.set(key, added);
-    await flushRecords(key);
-    updateRetry();
-    if (pending.has(key)) showRecords(loadRecords());
+    const merged = mergeRecordsNewestFirst(history.records, added);
+    try {
+        if (!await writeMergedHistory(key, merged)) alert("导入失败，请检查浏览器存储。");
+    } catch (error) {
+        await refresh(key);
+        alert(`导入失败。${error.message || ""}`);
+    }
 }
 
 export function addManualRecord(timeText, penalty) {
@@ -429,7 +467,7 @@ function bindBackupUI() {
     const exportBtn = document.getElementById("exportRecordsBtn");
     const importBtn = document.getElementById("importRecordsBtn");
     const importInput = document.getElementById("importRecordsInput");
-    if (exportBtn) exportBtn.onclick = () => exportCurrentRecords();
+    if (exportBtn) exportBtn.onclick = () => { exportCurrentRecords(); };
     if (importBtn && importInput) {
         importBtn.onclick = () => importInput.click();
         importInput.onchange = async () => {

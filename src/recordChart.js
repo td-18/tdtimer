@@ -65,22 +65,35 @@ export function renderRecordChart(container, records) {
 
     let drawing = false;
     let d = "";
-    points.forEach((point) => {
+    points.forEach((point, index) => {
         if (!point) {
+            drawing = false;
+            return;
+        }
+        const isolated = !points[index - 1] && !points[index + 1];
+        if (isolated) {
+            const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            dot.setAttribute("cx", point.x.toFixed(1));
+            dot.setAttribute("cy", point.y.toFixed(1));
+            dot.setAttribute("r", "3");
+            dot.setAttribute("fill", "currentColor");
+            svg.appendChild(dot);
             drawing = false;
             return;
         }
         d += `${drawing ? "L" : "M"}${point.x.toFixed(1)} ${point.y.toFixed(1)} `;
         drawing = true;
     });
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", d.trim());
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "currentColor");
-    path.setAttribute("stroke-width", "2");
-    path.setAttribute("stroke-linejoin", "round");
-    path.setAttribute("stroke-linecap", "round");
-    svg.appendChild(path);
+    if (d.trim()) {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d.trim());
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", "currentColor");
+        path.setAttribute("stroke-width", "2");
+        path.setAttribute("stroke-linejoin", "round");
+        path.setAttribute("stroke-linecap", "round");
+        svg.appendChild(path);
+    }
     container.appendChild(svg);
 
     const caption = document.createElement("p");

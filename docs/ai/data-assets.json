@@ -52,8 +52,8 @@
           "purpose": "CubeRoot 三阶 / 二阶公式库，挂到 window.FormulaDB",
           "source": "generated",
           "generator": "tools/fetch-cuberoot.ps1",
-          "size": 461733,
-          "sha256": "21b9bd1bcfdcae9321332863246c6480939f5efcabe6fb49fec9c78dd5868eae"
+          "size": 461727,
+          "sha256": "211fefa3010f92dd002c6ef6e793573b9fa07dbadbab37db15be53ad75b36daf"
         },
         {
           "path": "data/lsll.js",
@@ -106,8 +106,8 @@
           "purpose": "ZBLL 编码表数据",
           "source": "generated",
           "generator": "tools/build-zbll-codes.mjs",
-          "size": 120067,
-          "sha256": "6243afc52704a4837d67419e3a7c429af3f6f910d3a749a78b8eb7dec120ace6"
+          "size": 120563,
+          "sha256": "0e94a57abd938a2e4faa0251e57b35d6cc013a5bd3a288734fb289a2f8ed4259"
         }
       ]
     },

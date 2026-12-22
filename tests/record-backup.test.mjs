@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-    BACKUP_FORMAT,
+    RECORD_BACKUP_FORMAT,
     buildBackup,
     parseBackup,
     parseManualTimeMs,
@@ -18,7 +18,7 @@ const sample = [
 
 test("备份只接受当前 key，并拒绝坏记录", () => {
     const payload = buildBackup("td_records_3x3x3", sample);
-    assert.equal(payload.format, BACKUP_FORMAT);
+    assert.equal(payload.format, RECORD_BACKUP_FORMAT);
     const ok = parseBackup(JSON.stringify(payload), "td_records_3x3x3");
     assert.equal(ok.records.length, 2);
     assert.equal(ok.records[1].comment, "慢了");

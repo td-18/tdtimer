@@ -1,6 +1,6 @@
 // 当前成绩分组的备份序列化、校验与去重。不读写存储，写入仍走 records.js。
 
-export const BACKUP_FORMAT = "tdtimer-records-v1";
+export const RECORD_BACKUP_FORMAT = "tdtimer-records-v1";
 export const COMMENT_MAX = 200;
 
 const PENALTIES = new Set(["", "+2", "DNF"]);
@@ -39,7 +39,7 @@ export function recordFingerprint(row) {
 
 export function buildBackup(key, records) {
     return {
-        format: BACKUP_FORMAT,
+        format: RECORD_BACKUP_FORMAT,
         key,
         exportedAt: new Date().toISOString(),
         records: (Array.isArray(records) ? records : []).map(normalizeRecord).filter(Boolean),
@@ -54,7 +54,7 @@ export function parseBackup(text, expectedKey) {
         return { error: "备份文件不是有效 JSON。" };
     }
     if (!data || typeof data !== "object") return { error: "备份文件格式不正确。" };
-    if (data.format !== BACKUP_FORMAT) return { error: "备份格式不受支持。" };
+    if (data.format !== RECORD_BACKUP_FORMAT) return { error: "备份格式不受支持。" };
     if (typeof data.key !== "string" || !data.key) return { error: "备份缺少成绩分组。" };
     if (data.key !== expectedKey) return { error: "备份属于其他项目或训练分组，已拒绝导入。" };
     if (!Array.isArray(data.records)) return { error: "备份缺少成绩列表。" };

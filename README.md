@@ -17,7 +17,7 @@
   模块 import 依赖清单和外部依赖说明；
   数据由 `tools/build-arch-map.mjs` 从源码生成，页面本身不加载公式或计时模块；
   快照与源码不同步时 `tests/arch-map-drift.test.mjs` 会失败。
-- **ZB 编码**：首页 `ZB编码` 入口，提供 470 条 ZBLL 状态的三位短码表
+- **ZB 编码**：首页 `ZB编码` 入口，提供 472 条 ZBLL 状态的三位短码表
   （类 + 角码 + 棱码）和状态出码工具；公式库里的 ZBLL 保持原样。
   规则见 [`docs/zb-encoding.md`](./docs/zb-encoding.md)。
 - **计时与统计**：15 秒观察、单次 / mo3 / ao5 / ao12 / ao50 / ao100，

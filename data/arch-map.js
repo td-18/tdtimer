@@ -2051,7 +2051,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/recordBackup.js",
-      "size": 3765,
+      "size": 3786,
       "out": [],
       "inDegree": 1
     },

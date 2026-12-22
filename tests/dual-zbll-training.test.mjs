@@ -185,7 +185,7 @@ test("shuffleNames 保持成员不变", () => {
 });
 
 test("buildCasePool：按大类过滤，空选择视为全选", () => {
-    assert.equal(buildCasePool(DB).length, 470);
+    assert.equal(buildCasePool(DB).length, 472);
     const onlyT = buildCasePool(DB, ["T"]);
     assert.equal(onlyT.length, 72);
     assert.ok(onlyT.every((item) => item.cls === "T"));

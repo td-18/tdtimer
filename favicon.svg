@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
     <linearGradient id="td-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1e4278"/>
-      <stop offset="1" stop-color="#0c1d3a"/>
+      <stop offset="0" stop-color="#f3f5f8"/>
+      <stop offset="1" stop-color="#d9dee6"/>
     </linearGradient>
     <linearGradient id="td-fg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#e1e9f5"/>
+      <stop offset="0" stop-color="#73829a"/>
+      <stop offset="1" stop-color="#5a6980"/>
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14.5" fill="url(#td-bg)"/>
-  <rect x=".75" y=".75" width="62.5" height="62.5" rx="13.75" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/>
-  <!-- TD 字标：白色粗体，整体居中 -->
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="13.75" fill="none" stroke="#0f2341" stroke-opacity=".12" stroke-width="1.5"/>
+  <!-- TD 字标：灰蓝粗体，整体居中 -->
   <path fill="url(#td-fg)" fill-rule="evenodd" d="M6.9 17.8Q6.9 17 7.7 17L29.1 17Q29.9 17 29.9 17.8L29.9 23Q29.9 23.8 29.1 23.8L22.6 23.8Q21.8 23.8 21.8 24.6L21.8 46.2Q21.8 47 21 47L15.8 47Q15 47 15 46.2L15 24.6Q15 23.8 14.2 23.8L7.7 23.8Q6.9 23.8 6.9 23ZM34.9 17H44.1A13 13 0 0 1 57.1 30V34A13 13 0 0 1 44.1 47H34.9Q34.1 47 34.1 46.2V17.8Q34.1 17 34.9 17ZM41.7 23.8H44.1A6.2 6.2 0 0 1 50.3 30V34A6.2 6.2 0 0 1 44.1 40.2H41.7Q40.9 40.2 40.9 39.4V24.6Q40.9 23.8 41.7 23.8Z"/>
 </svg>

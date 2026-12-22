@@ -230,7 +230,7 @@ src/zbll/ (2)
   - 普通模式：`td_records_<puzzle.key>`，如 `td_records_3x3x3`
   - 训练模式：`td_records_<puzzle>_<group>[_<cat>]`
 - 记录字段：`time`（毫秒）、`scramble`、`penalty`（`"+2"` / `"DNF"` / 空）、`date`；可选 `comment`（最多 200 字）。旧记录没有该字段时按空备注读取。
-- 当前分组备份只导出 / 导入当前 `recordsKey()`。文件格式 `tdtimer-records-v1`；导入时 key 必须一致，按 `time + scramble + date + penalty` 去重后追加，不覆盖已有历史。设置里的全量备份另走 `tdtimer-backup`，覆盖计时、训练、模拟比赛与双面 ZBLL。
+- 当前分组备份只导出 / 导入当前 `recordsKey()`。文件格式 `tdtimer-records-v1`；导入时 key 必须一致，按 `time + scramble + date + penalty` 去重后写入，并按日期从新到旧排列，不覆盖已有历史。历史尚未读出时拒绝导出 / 导入。设置里的全量备份另走 `tdtimer-backup`，覆盖计时、训练、模拟比赛与双面 ZBLL。
 - 统计表下方用本地 SVG 画最近最多 100 次有效时间；DNF 断开折线。时间口径仍走 `stats.js`。
 - 计时偏好存在 `td_timer_prefs_v1`（数组包一层）：记住观察开关、计时中隐藏数字、提示音。默认全关。补录走当前打乱，不改自动计时规则。
 - 修改存储结构必须兼容读取旧数据，不能直接丢历史成绩。

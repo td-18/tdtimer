@@ -78,8 +78,11 @@ src/
   state.js            全局状态、17 个项目列表、常量、兜底公式
   storage.js          IndexedDB 事务、旧数组迁移、存储冲突检查与失败重试提示
   stats.js            WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩与计时阈值
-  records.js          成绩存取、列表、详情、+2 / DNF / 删除
+  records.js          成绩存取、列表、详情、+2 / DNF / 删除、备份与补录
+  recordBackup.js     当前成绩分组的备份校验、去重与补录时间解析
+  recordChart.js      当前成绩序列折线
   timer.js            计时状态机、观察、触控 / 键盘输入
+  timerPrefs.js       观察开关、隐藏计时数字与提示音偏好
   ui.js               页签与项目下拉
   scramble.js         计时页打乱调度、cubing.js 超时与本地降级
   formula.js          公式库浏览、状态卡与 3D 演示
@@ -141,8 +144,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (37)
-  algInverse.js  algNotation.js  archMap.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  training-entry.js  training.js  twistyView.js  ui.js
+src/ (44)
+  algInverse.js  algNotation.js  archMap.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/hardware/ (8)
@@ -224,7 +227,10 @@ src/zbll/ (2)
 - 成绩存 IndexedDB `tdtimer-history`，分组 key 由 `recordsKey()` 生成：
   - 普通模式：`td_records_<puzzle.key>`，如 `td_records_3x3x3`
   - 训练模式：`td_records_<puzzle>_<group>[_<cat>]`
-- 记录字段：`time`（毫秒）、`scramble`、`penalty`（`"+2"` / `"DNF"` / 空）、`date`。
+- 记录字段：`time`（毫秒）、`scramble`、`penalty`（`"+2"` / `"DNF"` / 空）、`date`；可选 `comment`（最多 200 字）。旧记录没有该字段时按空备注读取。
+- 成绩备份只导出 / 导入当前 `recordsKey()`。文件格式 `tdtimer-records-v1`；导入时 key 必须一致，按 `time + scramble + date + penalty` 去重后追加，不覆盖已有历史。
+- 统计表下方用本地 SVG 画最近最多 100 次有效时间；DNF 断开折线。时间口径仍走 `stats.js`。
+- 计时偏好存在 `td_timer_prefs_v1`（数组包一层）：记住观察开关、计时中隐藏数字、提示音。默认全关。补录走当前打乱，不改自动计时规则。
 - 修改存储结构必须兼容读取旧数据，不能直接丢历史成绩。
 - `groups` 保存分组序号、版本、比赛历史和训练数组，`records` 用 `[key, 序号]` 作为主键。
   首次访问按分组在事务内导入并回读校验，保留原 localStorage 数组作为迁移前备份。

@@ -2,6 +2,23 @@
 import { isFormControl, state } from "./state.js";
 import { addRecord, recordsKey } from "./records.js";
 import { effectiveTimeMs, HOLD_MS, OBSERVE_MS, OBSERVE_DNF_MS } from "./stats.js";
+import { loadTimerPrefs } from "./timerPrefs.js";
+
+let audioCtx = null;
+function beep(freq, ms) {
+    if (!loadTimerPrefs().sound) return;
+    try {
+        audioCtx ??= new AudioContext();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.05;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + ms / 1000);
+    } catch { /* 无音频设备时忽略 */ }
+}
 
 export function initTimer(options = {}) {
     const onStart = typeof options.onStart === "function" ? options.onStart : null;
@@ -18,6 +35,8 @@ export function initTimer(options = {}) {
     let wasIdle = false;
     let pressing = null;
     let attempt = null;
+    let beeped8 = false;
+    let beeped12 = false;
     function lockAttempt() {
         if (attempt) return;
         const controls = document.querySelectorAll("#newScrambleBtn, #puzzleMainBtn, #btnStartTrain, #btnStopTrain, #btnExitTrain, #observeCheckbox");
@@ -59,7 +78,9 @@ export function initTimer(options = {}) {
         tDom.className = "";
         const loop = () => {
             if (tState !== "running") return;
-            tDom.textContent = ((performance.now() - startAt) / 1000).toFixed(2);
+            tDom.textContent = loadTimerPrefs().hideRunningTime
+                ? "计时中"
+                : ((performance.now() - startAt) / 1000).toFixed(2);
             raf = requestAnimationFrame(loop);
         };
         loop();
@@ -93,6 +114,14 @@ export function initTimer(options = {}) {
             return false;
         }
         over = elapsed >= OBSERVE_MS;
+        if (elapsed >= 8000 && !beeped8) {
+            beeped8 = true;
+            beep(660, 90);
+        }
+        if (elapsed >= 12000 && !beeped12) {
+            beeped12 = true;
+            beep(520, 120);
+        }
         if (tState === "observe") {
             tDom.textContent = over ? "+2" : String(Math.ceil((OBSERVE_MS - elapsed) / 1000));
         }
@@ -104,6 +133,8 @@ export function initTimer(options = {}) {
         tState = "observe";
         obsAt = performance.now();
         over = false;
+        beeped8 = false;
+        beeped12 = false;
         tDom.className = "observe";
         tDom.textContent = "15";
         obsTimer = setInterval(updateObservation, 100);
@@ -125,6 +156,7 @@ export function initTimer(options = {}) {
                 if (tState === "readyCount") {
                     tState = "ready";
                     tDom.className = "go";
+                    beep(880, 70);
                 }
             }, HOLD_MS);
         }
@@ -171,6 +203,7 @@ export function initTimer(options = {}) {
         over = false;
         tDom.className = "go";
         tDom.textContent = "0.00";
+        beep(880, 70);
     }
 
     function externalStart() {
@@ -209,6 +242,7 @@ export function initTimer(options = {}) {
             target.closest(".puzzleOption") ||
             target.closest("#detailModal") ||
             target.closest("#settingsModal") ||
+            target.closest("#manualRecordModal") ||
             target.closest(".left-col") ||
             target.closest("#formula") ||
             target.closest("#bluetoothModal") ||
@@ -224,7 +258,7 @@ export function initTimer(options = {}) {
 
     function down(source, target) {
         if (pressing !== null || (source !== "Space" && isInteractive(target)) || (tState === "idle" && !state.scramble)) return;
-        if (document.querySelector("#detailModal.show, #settingsModal.show, #bluetoothModal.show")) return;
+        if (document.querySelector("#detailModal.show, #settingsModal.show, #bluetoothModal.show, #manualRecordModal.show")) return;
         pressing = source;
         wasIdle = tState === "idle";
         press();

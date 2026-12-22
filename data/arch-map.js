@@ -2,16 +2,16 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-18",
-    "srcCount": 135,
-    "srcLoc": 29782,
-    "testCount": 86,
+    "generated": "2026-12-22",
+    "srcCount": 138,
+    "srcLoc": 30213,
+    "testCount": 88,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 135 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 138 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -130,11 +130,29 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "records.js",
-            "note": "成绩存取 / +2 / DNF / 删除",
+            "note": "成绩存取 / +2 / DNF / 删除 / 备份与补录",
             "kind": "timer",
             "children": null,
             "meta": {
               "file": "src/records.js"
+            }
+          },
+          {
+            "label": "recordBackup.js",
+            "note": "当前成绩分组备份校验与去重",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/recordBackup.js"
+            }
+          },
+          {
+            "label": "recordChart.js",
+            "note": "当前成绩序列折线",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/recordChart.js"
             }
           },
           {
@@ -162,6 +180,15 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/state.js"
+            }
+          },
+          {
+            "label": "timerPrefs.js",
+            "note": "观察、隐藏数字与提示音偏好",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/timerPrefs.js"
             }
           },
           {
@@ -1988,12 +2015,28 @@ export const ARCH_MAP_DATA = {
       "inDegree": 1
     },
     {
+      "file": "src/recordBackup.js",
+      "size": 3765,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/recordChart.js",
+      "size": 3536,
+      "out": [
+        "src/stats.js"
+      ],
+      "inDegree": 1
+    },
+    {
       "file": "src/records.js",
-      "size": 11812,
+      "size": 16535,
       "out": [
         "src/state.js",
         "src/storage.js",
-        "src/stats.js"
+        "src/stats.js",
+        "src/recordChart.js",
+        "src/recordBackup.js"
       ],
       "inDegree": 4
     },
@@ -2731,17 +2774,17 @@ export const ARCH_MAP_DATA = {
       "file": "src/stats.js",
       "size": 3818,
       "out": [],
-      "inDegree": 5
+      "inDegree": 6
     },
     {
       "file": "src/storage.js",
-      "size": 9321,
+      "size": 9604,
       "out": [],
-      "inDegree": 4
+      "inDegree": 5
     },
     {
       "file": "src/timer-entry.js",
-      "size": 3026,
+      "size": 4100,
       "out": [
         "src/state.js",
         "src/ui.js",
@@ -2749,23 +2792,33 @@ export const ARCH_MAP_DATA = {
         "src/records.js",
         "src/scramble.js",
         "src/flatCubeView.js",
+        "src/timerPrefs.js",
         "src/hardware/ui.js"
       ],
       "inDegree": 0
     },
     {
       "file": "src/timer.js",
-      "size": 9424,
+      "size": 10506,
       "out": [
         "src/state.js",
         "src/records.js",
-        "src/stats.js"
+        "src/stats.js",
+        "src/timerPrefs.js"
       ],
       "inDegree": 2
     },
     {
+      "file": "src/timerPrefs.js",
+      "size": 934,
+      "out": [
+        "src/storage.js"
+      ],
+      "inDegree": 3
+    },
+    {
       "file": "src/training-entry.js",
-      "size": 949,
+      "size": 1607,
       "out": [
         "src/timer.js",
         "src/records.js",
@@ -2774,7 +2827,8 @@ export const ARCH_MAP_DATA = {
         "src/cornerRecognitionTraining.js",
         "src/dualZbllTraining.js",
         "src/flatCubeView.js",
-        "src/state.js"
+        "src/state.js",
+        "src/timerPrefs.js"
       ],
       "inDegree": 0
     },
@@ -2862,6 +2916,10 @@ export const ARCH_MAP_DATA = {
       6
     ],
     [
+      "src/stats.js",
+      6
+    ],
+    [
       "src/flatCubeView.js",
       5
     ],
@@ -2871,10 +2929,6 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/solver/moveset.js",
-      5
-    ],
-    [
-      "src/stats.js",
       5
     ]
   ]

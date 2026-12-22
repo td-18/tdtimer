@@ -18,6 +18,23 @@
 - 相关文件：
 ```
 
+## 2026-12-22 赛事辅助支持 TNoodle ZIP 并更新官方版本
+
+- 状态：已采纳
+- 背景：正式 TNoodle 导出是 ZIP，不是单个 JSON；官网当前官方程序已是
+  `TNoodle-WCA-1.3.1`，页面仍按 `1.2.3` 判断。
+- 决定：
+  - 「打开导出文件」接受 ZIP / JSON；ZIP 只抽取 Interchange JSON（缺则 JSONP）。
+  - 有密码时按 TNoodle ZipCrypto 解锁；不解析 PDF，不打开电脑展示 PDF 压缩包。
+  - `OFFICIAL_TNOODLE_VERSION` 更新为 `TNoodle-WCA-1.3.1`。
+  - 复用检索：`zip` / `interchange` / `event-assist` / `tnoodle` → 命中赛事辅助，
+    现有模块无 ZIP 读取，故新增 `eventAssistZip.js` 并认领到该能力。
+- 影响：仍标明非正式 scramble program；模拟比赛与计时主路径不动。
+- 相关文件：`event-assist.html`、`src/eventAssist.js`、`src/eventAssistZip.js`、
+  `src/eventAssistModel.js`、`styles.css`、`tests/event-assist-zip.test.mjs`、
+  `tests/event-assist-model.test.mjs`、`docs/ai/capabilities.json`、
+  `docs/ai/architecture.md`、`docs/ai/pages.md`、`README.md`、`data/arch-map.js`。
+
 ## 2026-12-22 计时页补齐备份、备注、曲线与偏好
 
 - 状态：已采纳

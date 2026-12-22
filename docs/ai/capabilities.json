@@ -47,16 +47,17 @@
     {
       "id": "event-assist",
       "title": "赛事辅助",
-      "summary": "近官方练习打乱生成与大字翻页为主；可打开 TNoodle 导出核对与记法校验；不改计时主路径打乱。",
+      "summary": "近官方练习打乱生成与大字翻页为主；可打开 TNoodle 导出 ZIP / JSON 核对与记法校验；不改计时主路径打乱。",
       "modules": [
         "src/eventAssist-entry.js",
         "src/eventAssist.js",
         "src/eventAssistModel.js",
-        "src/eventAssistGenerate.js"
+        "src/eventAssistGenerate.js",
+        "src/eventAssistZip.js"
       ],
       "dataDomains": [],
-      "singleSource": "Interchange 解析 / 版本判定 / 结构校验只在 src/eventAssistModel.js；近官方导出组装也在该文件；生成调度在 eventAssistGenerate.js，只读调用 scramble/wca。",
-      "reuseWhen": "改导入格式、官方版本常量或校验文案时先改 eventAssistModel.js；UI 只消费解析与校验结果。",
+      "singleSource": "Interchange 解析 / 版本判定 / 结构校验只在 src/eventAssistModel.js；近官方导出组装也在该文件；ZIP 只负责取出 Interchange 文本，实现于 eventAssistZip.js；生成调度在 eventAssistGenerate.js，只读调用 scramble/wca。",
+      "reuseWhen": "改导入格式、官方版本常量或校验文案时先改 eventAssistModel.js；改 ZIP 抽取或密码解锁先改 eventAssistZip.js；UI 只消费解析与校验结果。",
       "doNotRebuild": "不要另写第二套记法校验；不要把近官方生成接到 scramble.js 计时主路径；不要声称本页为 WCA 官方 scramble program。"
     },
     {

@@ -67,6 +67,7 @@ src/
   eventAssist.js      赛事辅助 UI：近官方生成主路径 + 导出核对
   eventAssistModel.js Interchange 解析、版本判定与记法校验
   eventAssistGenerate.js 近官方打乱包生成（只读调用 scramble/wca）
+  eventAssistZip.js   从 TNoodle 导出 ZIP 取出 Interchange JSON
   formula-entry.js    公式页装配
   training-entry.js   训练页装配
   main.js             旧入口兼容，转发到 timer-entry
@@ -146,8 +147,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (46)
-  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
+src/ (47)
+  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistZip.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/hardware/ (8)
@@ -202,7 +203,7 @@ src/zbll/ (2)
   在首次点击蓝牙按钮、卡片打开时按需加载，不进入首屏主链路。
 - 模拟比赛页只加载三阶打乱、比赛状态机与平面展开图，不加载公式、训练、
   普通成绩或蓝牙；线上计时使用独立状态机，不复用计时页的全局计时器。
-- 赛事辅助页独立加载 Interchange 解析 / 校验与近官方生成；只读复用
+- 赛事辅助页独立加载 Interchange 解析 / 校验、ZIP 抽取与近官方生成；只读复用
   `scramble/wca`，不改计时主路径；页内明确非 WCA 官方 scramble program。
 - 计时页在 HTML 中低优先级 `modulepreload` 打乱 worker 启动包，首把打乱
   直接复用缓存；各项目 provider 仍在选中项目时按需加载。首屏后 600 ms
@@ -253,12 +254,14 @@ src/zbll/ (2)
 - 页面：`event-assist.html`，首页第 6 个入口（在「模拟比赛」之后、「盲拧」之前）。
 - 交互：客户端向——默认「生成打乱」直达大字舞台；「打开导出文件」为次要入口；
   JSON 粘贴 / 复制整包收在「高级」。状态用人话（近官方 / 官方 · 记号正常或有问题）。
-- 能力 A：导入 TNoodle Interchange `.json`（或粘贴），大字翻页展示打乱，并对
+- 能力 A：导入 TNoodle 导出 ZIP 或 Interchange `.json`（或粘贴 JSON），大字翻页展示打乱，并对
   每条做记法 / 结构校验；识别程序版本是否为官网当前官方版
-  （`OFFICIAL_TNOODLE_VERSION`）或本页近官方标记。
+  （`OFFICIAL_TNOODLE_VERSION`，当前 `TNoodle-WCA-1.3.1`）或本页近官方标记。
+  ZIP 读取只抽取 `Interchange/*.json`（缺 JSON 时回退 JSONP）；有密码时按
+  TNoodle 的 ZipCrypto 解锁。不解析 PDF，也不打开嵌套的电脑展示 PDF 压缩包。
 - 能力 B：页内生成近官方打乱包（复用本地 WCA worker）；底层仍为 Interchange
   结构，默认可复制但不在主界面展示源码。盲拧随机朝向项目首版不生成。
-- 首版不支持 ZIP / PDF；不做全项目状态模型深度证明。
+- 仍不支持 PDF 展示；不做全项目状态模型深度证明。
 
 ### 模拟比赛
 

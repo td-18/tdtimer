@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-22",
-    "srcCount": 140,
-    "srcLoc": 31729,
-    "testCount": 93,
+    "srcCount": 141,
+    "srcLoc": 32145,
+    "testCount": 94,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 140 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 141 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -302,6 +302,15 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/eventAssistGenerate.js"
+            }
+          },
+          {
+            "label": "eventAssistZip.js",
+            "note": "从 TNoodle ZIP 取出 Interchange JSON",
+            "kind": "timer",
+            "children": null,
+            "meta": {
+              "file": "src/eventAssistZip.js"
             }
           }
         ]
@@ -1830,10 +1839,11 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssist.js",
-      "size": 11045,
+      "size": 13787,
       "out": [
         "src/eventAssistModel.js",
-        "src/eventAssistGenerate.js"
+        "src/eventAssistGenerate.js",
+        "src/eventAssistZip.js"
       ],
       "inDegree": 1
     },
@@ -1855,6 +1865,12 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/rules.js"
       ],
       "inDegree": 3
+    },
+    {
+      "file": "src/eventAssistZip.js",
+      "size": 12538,
+      "out": [],
+      "inDegree": 1
     },
     {
       "file": "src/flatCubeView.js",

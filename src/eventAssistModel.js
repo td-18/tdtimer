@@ -6,7 +6,7 @@ import { getEvent, normalizeEventId } from "./scramble/wca/events.js";
 import { validateScramble } from "./scramble/wca/rules.js";
 
 /** 官网当前官方 scramble program（人工对照 WCA Scrambles 页维护）。 */
-export const OFFICIAL_TNOODLE_VERSION = "TNoodle-WCA-1.2.3";
+export const OFFICIAL_TNOODLE_VERSION = "TNoodle-WCA-1.3.1";
 
 /** 本页近官方导出打上的程序标记（非 WCA 官方）。 */
 export const NEAR_OFFICIAL_PROGRAM = "TDtimer-near-1.0";

@@ -10,6 +10,7 @@ import {
     interchangeToPrettyJson,
     listNearOfficialEvents,
 } from "./eventAssistGenerate.js";
+import { readExportBytes } from "./eventAssistZip.js";
 
 export function initEventAssist(root = document) {
     const els = {
@@ -33,6 +34,9 @@ export function initEventAssist(root = document) {
         genFormat: root.getElementById("eaGenFormat"),
         genExtras: root.getElementById("eaGenExtras"),
         genBtn: root.getElementById("eaGenBtn"),
+        zipPasswordRow: root.getElementById("eaZipPasswordRow"),
+        zipPassword: root.getElementById("eaZipPassword"),
+        zipUnlockBtn: root.getElementById("eaZipUnlockBtn"),
     };
 
     const eventNames = fillEventSelect(els.genEvent);
@@ -42,6 +46,8 @@ export function initEventAssist(root = document) {
     let session = null;
     let lastPackageJson = "";
     let stageToken = 0;
+    /** @type {Uint8Array | null} */
+    let pendingZipBytes = null;
 
     function setHint(text) {
         if (els.hint) els.hint.textContent = text || "";
@@ -51,9 +57,16 @@ export function initEventAssist(root = document) {
         if (els.copyBtn) els.copyBtn.disabled = !enabled;
     }
 
+    function setPasswordPrompt(visible) {
+        if (els.zipPasswordRow) els.zipPasswordRow.hidden = !visible;
+        if (!visible && els.zipPassword) els.zipPassword.value = "";
+    }
+
     function resetView(message) {
         session = null;
         lastPackageJson = "";
+        pendingZipBytes = null;
+        setPasswordPrompt(false);
         setCopyEnabled(false);
         if (els.meta) els.meta.textContent = "";
         if (els.status) {
@@ -190,14 +203,63 @@ export function initEventAssist(root = document) {
         setHint(NEAR_OFFICIAL_DISCLAIMER);
     }
 
+    async function loadExportBytes(bytes, password = "") {
+        const token = ++stageToken;
+        const extracted = await readExportBytes(bytes, { password });
+        if (token !== stageToken) return;
+        if (!extracted.ok) {
+            pendingZipBytes = extracted.needsPassword ? bytes : null;
+            setPasswordPrompt(Boolean(extracted.needsPassword));
+            resetViewKeepPassword(extracted.error);
+            if (els.status) els.status.dataset.tone = "bad";
+            setHint(extracted.error);
+            if (extracted.needsPassword) els.zipPassword?.focus();
+            return;
+        }
+        pendingZipBytes = null;
+        setPasswordPrompt(false);
+        if (els.textarea) els.textarea.value = extracted.text;
+        loadPackFromText(extracted.text);
+        if (extracted.source === "zip") {
+            const name = extracted.entryName ? `（${extracted.entryName}）` : "";
+            setHint(`已从 ZIP 读取 Interchange JSON${name}。${NEAR_OFFICIAL_DISCLAIMER}`);
+        }
+    }
+
+    function resetViewKeepPassword(message) {
+        session = null;
+        lastPackageJson = "";
+        setCopyEnabled(false);
+        if (els.meta) els.meta.textContent = "";
+        if (els.status) {
+            els.status.textContent = message || "选好项目后点「生成打乱」";
+            delete els.status.dataset.tone;
+        }
+        if (els.nav) els.nav.textContent = "";
+        if (els.scramble) els.scramble.textContent = "生成或打开文件后，打乱会显示在这里";
+        if (els.check) els.check.replaceChildren();
+        if (els.details) els.details.open = false;
+        if (els.prev) els.prev.disabled = true;
+        if (els.next) els.next.disabled = true;
+    }
+
     els.file?.addEventListener("change", async () => {
         const file = els.file.files?.[0];
         if (!file) return;
-        const token = ++stageToken;
-        const text = await file.text();
-        if (token !== stageToken) return;
-        if (els.textarea) els.textarea.value = text;
-        loadPackFromText(text);
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        await loadExportBytes(bytes, els.zipPassword?.value || "");
+    });
+
+    els.zipUnlockBtn?.addEventListener("click", async () => {
+        if (!pendingZipBytes) return;
+        await loadExportBytes(pendingZipBytes, els.zipPassword?.value || "");
+    });
+
+    els.zipPassword?.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            els.zipUnlockBtn?.click();
+        }
     });
 
     els.parseBtn?.addEventListener("click", () => {
@@ -209,6 +271,8 @@ export function initEventAssist(root = document) {
         stageToken += 1;
         if (els.textarea) els.textarea.value = "";
         if (els.file) els.file.value = "";
+        pendingZipBytes = null;
+        setPasswordPrompt(false);
         resetView("已清空");
         setHint(NEAR_OFFICIAL_DISCLAIMER);
     });
@@ -228,6 +292,8 @@ export function initEventAssist(root = document) {
     els.genBtn?.addEventListener("click", async () => {
         if (!els.genBtn) return;
         const token = ++stageToken;
+        pendingZipBytes = null;
+        setPasswordPrompt(false);
         els.genBtn.disabled = true;
         setHint("生成中…");
         try {

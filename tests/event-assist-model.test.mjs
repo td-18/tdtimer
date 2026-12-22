@@ -79,6 +79,16 @@ test("近官方导出可再导入并识别为 near-official", () => {
     assert.equal(parsed.pack.isCurrentOfficial, false);
 });
 
+test("旧官方版仍识别为 official，但不是当前官网版", () => {
+    const sample = structuredClone(SAMPLE);
+    sample.version = "TNoodle-WCA-1.2.3";
+    const parsed = parseInterchangeJson(sample);
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.pack.programKind, "official");
+    assert.equal(parsed.pack.isCurrentOfficial, false);
+    assert.equal(OFFICIAL_TNOODLE_VERSION, "TNoodle-WCA-1.3.1");
+});
+
 test("缺少 wcif/sheets 时失败", () => {
     const parsed = parseInterchangeJson({ version: "x" });
     assert.equal(parsed.ok, false);

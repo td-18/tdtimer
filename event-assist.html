@@ -18,7 +18,7 @@
 <main class="page ea-page">
     <section class="ea-hero" aria-labelledby="eaTitle">
         <h1 id="eaTitle">赛事辅助</h1>
-        <p class="ea-lead">生成近官方练习打乱，或打开 TNoodle 导出核对。非正式 WCA scramble program。</p>
+        <p class="ea-lead">生成近官方练习打乱，或打开 TNoodle 导出的 ZIP / JSON 核对。非正式 WCA scramble program。</p>
     </section>
 
     <section class="ea-controls" aria-label="生成打乱">
@@ -46,9 +46,15 @@
             <button type="button" id="eaGenBtn" class="ea-primary">生成打乱</button>
             <label class="ea-file-btn">
                 打开导出文件
-                <input id="eaFile" type="file" accept="application/json,.json,text/plain">
+                <input id="eaFile" type="file" accept="application/json,.json,.zip,application/zip,application/x-zip-compressed,text/plain">
             </label>
             <button type="button" id="eaClearBtn" class="ea-ghost">清空</button>
+        </div>
+        <div id="eaZipPasswordRow" class="ea-zip-password" hidden>
+            <label class="ea-field">ZIP 密码
+                <input id="eaZipPassword" type="password" autocomplete="off" spellcheck="false">
+            </label>
+            <button type="button" id="eaZipUnlockBtn" class="ea-secondary">解锁并读取</button>
         </div>
         <p id="eaHint" class="ea-hint" role="status"></p>
     </section>

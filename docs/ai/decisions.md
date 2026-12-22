@@ -18,6 +18,22 @@
 - 相关文件：
 ```
 
+## 2026-12-22 赛事辅助补齐整场包筛选与翻页
+
+- 状态：已采纳
+- 背景：ZIP 导入后，正式赛包通常含多个项目 / 轮次 / 组别；原先只能逐条翻页，
+  导入的四阶 / 盲拧也会显示成项目代号。
+- 决定：
+  - 核对页按项目 / 轮次 / 组别筛选；左右方向键翻页。
+  - 可复制本条打乱、下载当前 Interchange JSON。
+  - 展示名复用 `events.js` 的中文项目名，不另建对照表。
+  - 复用检索：`筛选` / `event-assist` → 命中赛事辅助，筛选纯逻辑写入
+    `eventAssistModel.js`。
+- 影响：生成路径与计时主路径不动；仍不解析 PDF。
+- 相关文件：`event-assist.html`、`src/eventAssist.js`、`src/eventAssistModel.js`、
+  `styles.css`、`tests/event-assist-model.test.mjs`、`docs/ai/architecture.md`、
+  `docs/ai/pages.md`、`README.md`。
+
 ## 2026-12-22 赛事辅助支持 TNoodle ZIP 并更新官方版本
 
 - 状态：已采纳

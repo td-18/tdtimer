@@ -46,7 +46,7 @@
             <button type="button" id="eaGenBtn" class="ea-primary">生成打乱</button>
             <label class="ea-file-btn">
                 打开导出文件
-                <input id="eaFile" type="file" accept="application/json,.json,.zip,application/zip,application/x-zip-compressed,text/plain">
+                <input id="eaFile" type="file" accept="application/json,.json,.jsonp,.zip,application/zip,application/x-zip-compressed,text/plain">
             </label>
             <button type="button" id="eaClearBtn" class="ea-ghost">清空</button>
         </div>
@@ -64,10 +64,25 @@
             <span id="eaStatus" class="ea-status" aria-live="polite">选好项目后点「生成打乱」</span>
             <span id="eaMeta" class="ea-meta" aria-live="polite"></span>
         </div>
+        <div id="eaFilterRow" class="ea-filter" hidden>
+            <label class="ea-field">项目
+                <select id="eaFilterEvent"></select>
+            </label>
+            <label class="ea-field">轮次
+                <select id="eaFilterRound"></select>
+            </label>
+            <label class="ea-field">组别
+                <select id="eaFilterSet"></select>
+            </label>
+        </div>
         <div class="ea-stage-nav">
             <button type="button" id="eaPrev" class="ea-ghost" disabled>上一条</button>
             <span id="eaNav" class="ea-nav-label"></span>
             <button type="button" id="eaNext" class="ea-ghost" disabled>下一条</button>
+        </div>
+        <div class="ea-stage-actions">
+            <button type="button" id="eaCopyScrambleBtn" class="ea-ghost" disabled>复制本条打乱</button>
+            <button type="button" id="eaDownloadBtn" class="ea-ghost" disabled>下载当前包</button>
         </div>
         <div id="eaScramble" class="ea-scramble" aria-live="polite">生成或打开文件后，打乱会显示在这里</div>
         <details id="eaDetails" class="ea-details">

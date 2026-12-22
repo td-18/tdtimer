@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-22",
     "srcCount": 141,
-    "srcLoc": 32145,
+    "srcLoc": 32369,
     "testCount": 94,
     "guardCount": 21,
     "lockDeps": 138
@@ -1839,8 +1839,9 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssist.js",
-      "size": 13787,
+      "size": 21006,
       "out": [
+        "src/scramble/wca/events.js",
         "src/eventAssistModel.js",
         "src/eventAssistGenerate.js",
         "src/eventAssistZip.js"
@@ -1859,7 +1860,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssistModel.js",
-      "size": 14899,
+      "size": 16722,
       "out": [
         "src/scramble/wca/events.js",
         "src/scramble/wca/rules.js"
@@ -2116,7 +2117,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/events.js",
       "size": 10419,
       "out": [],
-      "inDegree": 7
+      "inDegree": 8
     },
     {
       "file": "src/scramble/wca/index.js",
@@ -2961,7 +2962,7 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/scramble/wca/events.js",
-      7
+      8
     ],
     [
       "src/scramble/wca/puzzles/lib/perm.js",

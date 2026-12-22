@@ -4,6 +4,8 @@ import {
     OFFICIAL_TNOODLE_VERSION,
     NEAR_OFFICIAL_PROGRAM,
     buildNearOfficialInterchange,
+    filterPackRowIndexes,
+    listPackFacets,
     parseInterchangeJson,
     summarizeValidation,
     validateInterchangePack,
@@ -118,6 +120,31 @@ test("空轮次警告进入校验报告", () => {
     assert.match(summary.summary, /行警告 0/);
     assert.equal(report.warned, 0);
     assert.equal(report.packWarnings.length >= 1, true);
+});
+
+test("打乱包可按项目 / 轮次 / 组别筛选", () => {
+    const sample = structuredClone(SAMPLE);
+    sample.wcif.events.push({
+        id: "444",
+        rounds: [
+            {
+                id: "444-r1",
+                scrambleSetCount: 2,
+                scrambleSets: [
+                    { id: 1, scrambles: ["Rw U"], extraScrambles: [] },
+                    { id: 2, scrambles: ["Rw U'"], extraScrambles: ["Fw R"] },
+                ],
+            },
+        ],
+    });
+    const parsed = parseInterchangeJson(sample);
+    assert.equal(parsed.ok, true);
+    const facets = listPackFacets(parsed.pack);
+    assert.deepEqual(facets.events, ["333", "444"]);
+    assert.deepEqual(facets.roundsByEvent["444"], ["444-r1"]);
+    assert.deepEqual(filterPackRowIndexes(parsed.pack, { eventId: "444" }).length, 3);
+    assert.deepEqual(filterPackRowIndexes(parsed.pack, { eventId: "444", setKey: "2" }).length, 2);
+    assert.equal(filterPackRowIndexes(parsed.pack, { eventId: "333", roundId: "333-r1" }).length, 3);
 });
 
 test("近官方 format 与 FMC 包装", () => {

@@ -258,6 +258,57 @@ export function buildNearOfficialInterchange(spec) {
     };
 }
 
+/**
+ * 从已解析打乱包收集项目 / 轮次 / 组别，供核对页筛选。
+ * @param {{ rows?: Array<object> }} pack
+ */
+export function listPackFacets(pack) {
+    const events = [];
+    const eventSeen = new Set();
+    const roundsByEvent = {};
+    const setsByEventRound = {};
+
+    for (const row of pack?.rows || []) {
+        const eventId = String(row.eventId || "");
+        const roundId = String(row.roundId || "");
+        const setKey = String(row.setIndex ?? "");
+        if (!eventSeen.has(eventId)) {
+            eventSeen.add(eventId);
+            events.push(eventId);
+        }
+        if (!roundsByEvent[eventId]) roundsByEvent[eventId] = [];
+        if (roundId && !roundsByEvent[eventId].includes(roundId)) {
+            roundsByEvent[eventId].push(roundId);
+        }
+        const setMapKey = `${eventId}\t${roundId}`;
+        if (!setsByEventRound[setMapKey]) setsByEventRound[setMapKey] = [];
+        if (setKey && !setsByEventRound[setMapKey].includes(setKey)) {
+            setsByEventRound[setMapKey].push(setKey);
+        }
+    }
+
+    return { events, roundsByEvent, setsByEventRound };
+}
+
+/**
+ * @param {{ rows?: Array<object> }} pack
+ * @param {{ eventId?: string, roundId?: string, setKey?: string }} [filter]
+ * @returns {number[]}
+ */
+export function filterPackRowIndexes(pack, filter = {}) {
+    const eventId = String(filter.eventId || "");
+    const roundId = String(filter.roundId || "");
+    const setKey = String(filter.setKey || "");
+    const indexes = [];
+    (pack?.rows || []).forEach((row, index) => {
+        if (eventId && String(row.eventId || "") !== eventId) return;
+        if (roundId && String(row.roundId || "") !== roundId) return;
+        if (setKey && String(row.setIndex ?? "") !== setKey) return;
+        indexes.push(index);
+    });
+    return indexes;
+}
+
 export function summarizeValidation(report) {
     const programLabel =
         report.programKind === "official"

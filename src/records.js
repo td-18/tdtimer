@@ -1,7 +1,7 @@
 // 成绩记录：存取、列表渲染、详情弹窗、备份与补录
 import { state } from "./state.js";
 import { safeLS, useDatabase, historyTransaction } from "./storage.js";
-import { effectiveTimeMs, renderStats } from "./stats.js";
+import { effectiveTimeMs, renderStats, setStatWindow } from "./stats.js";
 import { renderRecordChart } from "./recordChart.js";
 import {
     COMMENT_MAX,
@@ -33,6 +33,25 @@ function isHistVisible() {
 const pending = new Map();
 const cache = new Map();
 const saving = new Set();
+// 导入 / 丢弃时递增，使进行中的 commitPending 在 await 后放弃落盘结果。
+let writeGeneration = 0;
+// 导入进行中禁止 flush，避免等待期新成绩只进 pending 又被二次 clear 丢掉。
+let importLocked = false;
+
+function waitForSavingIdle() {
+    if (!saving.size) return Promise.resolve();
+    return new Promise((resolve) => {
+        const tick = () => {
+            if (!saving.size) resolve();
+            else setTimeout(tick, 0);
+        };
+        tick();
+    });
+}
+
+function snapshotPendingQueues() {
+    return [...pending.entries()].map(([key, rows]) => [key, rows.map((row) => ({ ...row }))]);
+}
 
 function refreshChart(records) {
     renderRecordChart(document.getElementById("recordChart"), records);
@@ -69,18 +88,23 @@ async function refresh(key) {
 }
 
 async function commitPending(key) {
-    if (saving.has(key)) return;
+    if (saving.has(key) || importLocked) return;
+    const generation = writeGeneration;
     saving.add(key);
     try {
         while (pending.has(key)) {
+            if (generation !== writeGeneration) break;
             const queue = pending.get(key);
+            if (!queue) break;
             const batch = queue.slice();
             let data;
             try {
                 data = await historyTransaction(key, { append: batch, cache: cache.get(key) });
             } catch { break; }
+            // 世代变了，或 restore 已换掉队列引用：勿 splice / delete 掉恢复后的 pending。
+            if (generation !== writeGeneration || pending.get(key) !== queue) break;
             queue.splice(-batch.length);
-            if (!queue.length) pending.delete(key);
+            if (!queue.length && pending.get(key) === queue) pending.delete(key);
             display(key, data);
         }
     } finally {
@@ -90,12 +114,14 @@ async function commitPending(key) {
 }
 
 function flushRecords(key) {
+    if (importLocked) return;
     if (useDatabase) return commitPending(key);
     const queue = pending.get(key);
     if (!queue) return;
     const saved = safeLS.get(key, null);
     const records = saved && queue.concat(saved);
     if (!records || !safeLS.set(key, records)) return;
+    if (pending.get(key) !== queue) return;
     pending.delete(key);
     if (key !== recordsKey()) return;
     showRecords(records);
@@ -122,9 +148,60 @@ function updateRetry() {
     retry.textContent = `${count} 条成绩未保存，离开页面会丢失。检查存储后点击重试`;
 }
 
+export function hasUnsavedRecords() {
+    return pending.size > 0 || saving.size > 0;
+}
+
+// 导入前：锁住 flush、作废进行中的写入、等收尾后再快照并清空；失败用 finishBackupImport 恢复。
+export async function prepareBackupImport() {
+    importLocked = true;
+    writeGeneration += 1;
+    await waitForSavingIdle();
+    const snapshot = snapshotPendingQueues();
+    pending.clear();
+    cache.clear();
+    updateRetry();
+    document.getElementById("retryLoadRecords")?.remove();
+    return snapshot;
+}
+
+// restoreSnapshot 有值：失败回滚；缺省：导入成功，丢掉写入期间产生的 pending 并解锁。
+export function finishBackupImport({ restoreSnapshot } = {}) {
+    writeGeneration += 1;
+    if (restoreSnapshot !== undefined) {
+        const duringWrite = snapshotPendingQueues();
+        pending.clear();
+        for (const [key, rows] of restoreSnapshot || []) {
+            if (!Array.isArray(rows) || !rows.length) continue;
+            pending.set(key, rows.map((row) => ({ ...row })));
+        }
+        // 写入过程中新产生的成绩叠在快照之上，避免失败回滚时丢掉。
+        for (const [key, rows] of duringWrite) {
+            if (!rows.length) continue;
+            const queue = pending.get(key) || [];
+            pending.set(key, rows.map((row) => ({ ...row })).concat(queue));
+        }
+    } else {
+        pending.clear();
+    }
+    importLocked = false;
+    updateRetry();
+}
+
+// 展示用：ISO 转本地；旧 toLocaleString 原文原样。
+export function formatRecordDate(value) {
+    if (typeof value !== "string" || !value) return "";
+    if (/^\d{4}-\d{2}-\d{2}T/.test(value)) {
+        const ms = Date.parse(value);
+        if (Number.isFinite(ms)) return new Date(ms).toLocaleString();
+    }
+    return value;
+}
+
 export function addRecord(time, scramble, penalty, key = recordsKey()) {
     if (!pending.has(key)) pending.set(key, []);
-    pending.get(key).unshift({ time, scramble, penalty, date: new Date().toLocaleString() });
+    // ISO 便于按日汇总；旧 toLocaleString 记录仍由 stats 兼容解析。
+    pending.get(key).unshift({ time, scramble, penalty, date: new Date().toISOString() });
     flushRecords(key);
     updateRetry();
     if (key === recordsKey() && pending.has(key)) showRecords(loadRecords());
@@ -301,7 +378,8 @@ export function renderHist(r) {
 
         const date = document.createElement("span");
         date.className = "date-text";
-        date.textContent = i < unsavedCount ? `未保存 · ${x.date}` : x.date;
+        const dateLabel = formatRecordDate(x.date);
+        date.textContent = i < unsavedCount ? `未保存 · ${dateLabel}` : dateLabel;
 
         row.appendChild(left);
         row.appendChild(date);
@@ -310,7 +388,7 @@ export function renderHist(r) {
             const index = i - unsavedCount;
             activeRecord = { key, index, id: items?.[index]?.id, row: x };
             document.getElementById("detailScramble").textContent = x.scramble;
-            document.getElementById("detailDate").textContent = "记录时间: " + x.date;
+            document.getElementById("detailDate").textContent = "记录时间: " + dateLabel;
             const commentBox = document.getElementById("detailComment");
             if (commentBox) commentBox.value = x.comment || "";
             document.getElementById("detailModal").classList.add("show");
@@ -445,4 +523,13 @@ export function initRecordsUI() {
     };
     bindBackupUI();
     bindManualUI();
+
+    document.querySelector(".stat-window-btns")?.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-stat-window]");
+        if (!button) return;
+        const n = Number(button.getAttribute("data-stat-window"));
+        if (!Number.isInteger(n)) return;
+        setStatWindow(n);
+        renderStats(loadRecords());
+    });
 }

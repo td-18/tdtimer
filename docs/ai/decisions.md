@@ -1578,3 +1578,29 @@
 - 相关文件：`zbll.html`、`zbll-guide.html`、`src/zbll/code.js`、`src/zbll/actions.js`、
   `src/zbll/main.js`、`styles.css`、`tests/zbll-actions.test.mjs`、`docs/zb-encoding.md`、
   `README.md`、`docs/ai/architecture.md`、`docs/ai/capabilities.json`。
+
+## 2026-12-24 新增 FMC 分步识别训练页
+
+- 状态：已采纳
+- 背景：用户确认新增 FMC 训练板块，先做分步的识别与训练；当前 TDtimer 只有
+  333fm 模拟比赛赛制与 DR 求解器，没有 FMC 专项训练页。识别与训练先覆盖
+  EO → DR → HTR 三步，后续再考虑整轮模拟、插入器与切片工具。
+- 决定：
+  - 新建独立 `fmc.html`（首页第 08 个入口，架构与依赖顺延为 09），挂
+    `src/fmc-entry.js`；不并入 `training.html` 的分组训练/计时器路径。
+  - `src/fmc/stages.js` 负责纯逻辑：EO 坏棱取三阶块模型 `eo`；DR 判 `co`、`eo`
+    全 0 且 E-slice 四棱在中层；HTR 在 DR 基础上检查半转群（角 96 种 × 棱 6,912 种
+    = 663,552 状态）。出题用洗牌牌堆平衡 DR / HTR 类别，随机源可注入。
+  - `src/fmcTraining.js` 负责 UI：六面展开图（白顶绿前）可点击选坏棱，提交后标出
+    选对 / 选错 / 漏选；DR 做三项条件多选，HTR 做三分类；只记页面内正确率与连对，
+    不写成绩或 localStorage。
+  - 不引入 333.fm 数据、外部教程或 cubing.js；新增测试
+    `tests/fmc-training.test.mjs` 覆盖 EO 视觉规则、DR/HTR 判定、出题平衡与展开图标记。
+  - 检索关键词：FMC / 最少步 / EO / DR / HTR；复用三阶块模型、`cubeThumb` 配色与
+    `PHASE2_MOVES`，新建 `fmc/` 能力，不改求解器与打乱引擎。
+- 影响：首页入口、新增训练页与样式、能力索引、架构快照、页面登记；不影响既有
+  训练、计时、模拟比赛与成绩数据。
+- 相关文件：`fmc.html`、`src/fmc-entry.js`、`src/fmcTraining.js`、`src/fmc/stages.js`、
+  `tests/fmc-training.test.mjs`、`index.html`、`styles.css`、`knip-entry.mjs`、
+  `tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`、`docs/ai/architecture.md`、
+  `docs/ai/pages.md`、`docs/ai/capabilities.json`。

@@ -19,7 +19,7 @@
   由根目录 `knip-entry.mjs` 镜像各 `.html` 的 script 与内联 import，
   改页面入口时同步更新；有意保留但暂无生产调用方的公共 API 在
   `knip-public-api.mjs` 登记，避免全局 ignore。
-- 能力索引：`docs/ai/capabilities.json` 把 `src/` 模块划进 11 个能力，每个模块
+- 能力索引：`docs/ai/capabilities.json` 把 `src/` 模块划进 12 个能力，每个模块
   必须归属恰好一个能力，并写清单一来源、复用场景与不要重造的东西；存量同名
   导出在 `docs/ai/capability-allowlist.json` 按规则登记。新增模块前先跑
   `node tools/find-reuse.mjs <关键词>` 查能力与数据领域，守卫与流程见
@@ -32,6 +32,7 @@ index.html            首页：上下两组功能入口，组间横线分隔
 timer.html            计时入口：计时、蓝牙、设置
 formula.html          公式入口：公式库浏览
 training.html         训练入口：现有分组 / 套训练 + 计时记录
+fmc.html              FMC 训练：EO / DR / HTR 分步识别与即时正确率
 competition.html      模拟比赛：全 WCA（除 FTO），线下 / 线上计时；多盲 bo1
 event-assist.html     赛事辅助：近官方生成大字展示与导出核对
 zbll.html             ZB 编码页：状态出码 + 出码向导 + 全量编码表
@@ -93,6 +94,9 @@ src/
   sixStickerTraining.js 六格 PLL 观察专项训练
   cornerRecognitionTraining.js 角块识别专项训练
   dualZbllTraining.js 双面 ZBLL 专项训练
+  fmc-entry.js        FMC 训练页装配
+  fmcTraining.js      FMC 分步识别 UI：六面展开图、坏棱点击、答题与判分
+  fmc/stages.js       FMC 阶段判定与出题：EO / DR / HTR 与随机状态生成
   formulaSets.js      项目分组 / 套的元数据
   formulaFamilies.js  家族分类规则（ZBLL、COLL 等）
   algNotation.js      公式记号、视角与项目映射
@@ -149,10 +153,12 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (48)
-  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
+src/ (50)
+  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
+src/fmc/ (1)
+  stages.js
 src/hardware/ (8)
   aes.js  mac.js  profiles.js  registry.js  replay.js  session.js  transport.js  ui.js
 src/hardware/codec/ (2)
@@ -214,6 +220,7 @@ src/zbll/ (3)
 - 公式页加载 `data/cuberoot.js`、`data/lsll.js`、`formulas.js` 和公式浏览模块，
   不加载计时、成绩或蓝牙。
 - 训练页加载公式数据、训练、计时和成绩，不加载 WCA worker；训练题由公式求逆生成。
+- FMC 训练页只加载 `src/fmc-entry.js`、`fmcTraining.js`、`fmc/stages.js` 与三阶块模型 / 六面展开图，不加载计时、成绩、WCA worker 或 cubing.js；出题在本地用随机转动生成状态，不写 localStorage。
 - 盲拧页加载编码、公式数据（含 `data/cuberoot-bld.js`）与本地块模型，不加载
   计时、成绩或 WCA worker；公式查询的 3D 预览按需加载 cubing.js twisty（CDN
   5 秒超时降级平面图），未点击预览时不发起。
@@ -369,6 +376,15 @@ src/zbll/ (3)
   各一个 ZBLL case，进入即待命，支持按单个状态 / 整条打乱计时或只看公式；
   成绩写入独立的 `td_dualzbll_*` 键，不写 `td_records_*`；DNF 和偏慢 case
   会提高出题权重。
+
+### FMC 训练
+
+- 页面：`fmc.html`，首页「训练与工具」组第 08 个入口（在「架构与依赖」之前）；不写成绩或 localStorage，只在页面内按步骤累计已答、正确率与连对。
+- 三步识别：EO 找坏棱（点击六面展开图或 12 个位置按钮多选）；DR 判定三项条件（角朝向归零、棱朝向归零、E 层棱在中层）；HTR 分类（HTR / DR 但非 HTR 假 HTR / 尚未 DR）。
+- 判定与出题在 `src/fmc/stages.js`：EO 坏棱直接取块模型 `eo`；DR 为 `co`、`eo` 全 0 且 E-slice 四棱位于 8–11 位；HTR 在 DR 基础上检查角排列 96 种（两个四角 tetrad 保持且限制差一个 V4 置换）与棱排列 6,912 种（保持三个 4 元轨道且三轨道排列奇偶异或为 0），合计 663,552 个半转群状态。
+- 出题：EO 用 20–24 步随机转动；DR 与 HTR 用洗牌牌堆平衡类别（DR 题含 DR / DR 加一步破坏 / 随机状态；HTR 题含半转群 / DR 非 HTR / 非 DR），保证正反样本都出现。
+- 六面展开图按白顶绿前显示；EO 题提交后同时标出选对（绿）、选错（红）与漏选（琥珀）的坏棱，并显示本题目打乱供复盘。cubing.js 不参与本页。
+- 后续扩展优先保持本页纯本地状态生成与判定，不引入 333.fm 数据或外部教程内容。
 
 ### 盲拧
 

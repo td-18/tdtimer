@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>TDtimer · FMC 训练</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css?v=20261212">
+</head>
+<body>
+<header class="app-header">
+    <a class="module-exit" href="index.html" aria-label="退出 FMC 训练并返回首页">← 退出</a>
+    <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · FMC 训练</span></span>
+</header>
+
+<main class="page fmcPage">
+    <section id="fmcTraining" class="fmcCard" aria-labelledby="fmcTitle">
+        <div class="fmcHeader">
+            <div>
+                <p class="sixStickerEyebrow">FMC 分步训练</p>
+                <h1 id="fmcTitle">分步识别与训练</h1>
+                <p class="fmcIntro">按 EO → DR → HTR 三步，先练“看出当前处于哪一步”，再逐步提速。不写入成绩，仅记录本次页面内的正确率。</p>
+            </div>
+        </div>
+
+        <div class="fmcSteps" role="group" aria-label="选择 FMC 步骤">
+            <button type="button" class="fmcStepBtn active" data-fmc-step="eo" aria-pressed="true">
+                <strong>1 · EO 识别</strong>
+                <span>找坏棱</span>
+            </button>
+            <button type="button" class="fmcStepBtn" data-fmc-step="dr" aria-pressed="false">
+                <strong>2 · DR 识别</strong>
+                <span>判定三个条件</span>
+            </button>
+            <button type="button" class="fmcStepBtn" data-fmc-step="htr" aria-pressed="false">
+                <strong>3 · HTR 识别</strong>
+                <span>HTR / 假 HTR</span>
+            </button>
+        </div>
+
+        <div id="fmcStageInfo" class="fmcStageInfo" aria-live="polite"></div>
+
+        <div class="fmcStats" aria-live="polite">
+            <span id="fmcProgress">已答 0 题</span>
+            <span id="fmcAccuracy">正确率 0%（0/0）</span>
+            <span id="fmcStreak">连对 0</span>
+        </div>
+
+        <div class="fmcQuestionCard">
+            <p id="fmcPrompt" class="fmcPrompt">图中哪些棱是坏棱？</p>
+            <div id="fmcCubeNet" class="fmcCubeNet"></div>
+            <div id="fmcAnswerArea" class="fmcAnswerArea"></div>
+            <p id="fmcScramble" class="fmcScramble" hidden></p>
+            <p id="fmcFeedback" class="sixStickerFeedback" role="status" aria-live="polite"></p>
+            <div class="fmcActions">
+                <button type="button" id="btnFmcSubmit" class="fmcPrimaryBtn">提交答案</button>
+                <button type="button" id="btnFmcNext" class="sixNextBtn" hidden>下一题</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script type="module" src="src/fmc-entry.js"></script>
+</body>
+</html>

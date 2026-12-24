@@ -3,20 +3,20 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-24",
-    "srcCount": 143,
-    "srcLoc": 33317,
-    "testCount": 96,
+    "srcCount": 146,
+    "srcLoc": 34145,
+    "testCount": 97,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 143 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 146 个 src 模块",
     "kind": "root",
     "children": [
       {
         "label": "页面入口",
-        "note": "12 个 HTML 页面、首页 8 个板块分上下两组，功能页用普通链接跳转",
+        "note": "13 个 HTML 页面、首页 9 个板块分上下两组，功能页用普通链接跳转",
         "kind": "pages",
         "children": [
           {
@@ -40,6 +40,12 @@ export const ARCH_MAP_DATA = {
           {
             "label": "training.html",
             "note": "训练页 → src/training-entry.js",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "fmc.html",
+            "note": "FMC 训练页 → src/fmc-entry.js",
             "kind": "pages",
             "children": null
           },
@@ -1069,6 +1075,40 @@ export const ARCH_MAP_DATA = {
         ]
       },
       {
+        "label": "FMC 分步训练",
+        "note": "EO / DR / HTR 识别与出题",
+        "kind": "formula",
+        "children": [
+          {
+            "label": "fmc-entry.js",
+            "note": "FMC 训练页装配",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/fmc-entry.js"
+            }
+          },
+          {
+            "label": "fmcTraining.js",
+            "note": "六面展开图、坏棱点击与判分 UI",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/fmcTraining.js"
+            }
+          },
+          {
+            "label": "fmc/stages.js",
+            "note": "EO / DR / HTR 判定与随机状态出题",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/fmc/stages.js"
+            }
+          }
+        ]
+      },
+      {
         "label": "盲拧",
         "note": "彳亍编码、公式查询与三循环公式库，不写存储",
         "kind": "bld",
@@ -1831,7 +1871,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/cubeThumb.js",
       "size": 26314,
       "out": [],
-      "inDegree": 11
+      "inDegree": 13
     },
     {
       "file": "src/dualZbllTraining.js",
@@ -1919,6 +1959,32 @@ export const ARCH_MAP_DATA = {
         "src/minxFlatView.js"
       ],
       "inDegree": 6
+    },
+    {
+      "file": "src/fmc-entry.js",
+      "size": 76,
+      "out": [
+        "src/fmcTraining.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/fmc/stages.js",
+      "size": 13195,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/cubeThumb.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/fmcTraining.js",
+      "size": 18416,
+      "out": [
+        "src/cubeThumb.js",
+        "src/fmc/stages.js"
+      ],
+      "inDegree": 1
     },
     {
       "file": "src/formula-entry.js",
@@ -2237,7 +2303,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 24
+      "inDegree": 25
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -2988,19 +3054,19 @@ export const ARCH_MAP_DATA = {
   "topDepended": [
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      24
+      25
     ],
     [
       "src/scramble/wca/protocol.js",
       14
     ],
     [
-      "src/state.js",
+      "src/cubeThumb.js",
       13
     ],
     [
-      "src/cubeThumb.js",
-      11
+      "src/state.js",
+      13
     ],
     [
       "src/scramble/wca/rng.js",

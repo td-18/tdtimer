@@ -55,11 +55,12 @@ function buildTree(srcFiles) {
         note: "纯静态 · 无构建 · 原生 ES Module · " + srcFiles.length + " 个 src 模块",
         kind: "root",
         children: [
-            node("页面入口", "12 个 HTML 页面、首页 8 个板块分上下两组，功能页用普通链接跳转", "pages", [
+            node("页面入口", "13 个 HTML 页面、首页 9 个板块分上下两组，功能页用普通链接跳转", "pages", [
                 node("index.html", "首页：上下两组功能入口", "pages", null),
                 node("timer.html", "计时页 → src/timer-entry.js", "pages", null),
                 node("formula.html", "公式页 → src/formula-entry.js", "pages", null),
                 node("training.html", "训练页 → src/training-entry.js", "pages", null),
+                node("fmc.html", "FMC 训练页 → src/fmc-entry.js", "pages", null),
                 node("competition.html", "模拟比赛 → src/competition-entry.js", "pages", null),
                 node("event-assist.html", "赛事辅助 → src/eventAssist-entry.js", "pages", null),
                 node("zbll.html", "ZB 编码 → src/zbll/main.js", "pages", null),
@@ -151,6 +152,11 @@ function buildTree(srcFiles) {
                     node("minxFlatView.js", "Megaminx 打乱平面图（十二面展开）", "formula", null, { file: "src/minxFlatView.js" }),
                     node("puzzleIcons.js", "WCA 项目图标", "formula", null, { file: "src/puzzleIcons.js" }),
                 ]),
+            ]),
+            node("FMC 分步训练", "EO / DR / HTR 识别与出题", "formula", [
+                node("fmc-entry.js", "FMC 训练页装配", "formula", null, { file: "src/fmc-entry.js" }),
+                node("fmcTraining.js", "六面展开图、坏棱点击与判分 UI", "formula", null, { file: "src/fmcTraining.js" }),
+                node("fmc/stages.js", "EO / DR / HTR 判定与随机状态出题", "formula", null, { file: "src/fmc/stages.js" }),
             ]),
             node("盲拧", "彳亍编码、公式查询与三循环公式库，不写存储", "bld", [
                 node("bld-entry.js", "盲拧页装配", "bld", null, { file: "src/bld-entry.js" }),

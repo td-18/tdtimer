@@ -18,40 +18,19 @@ import { getRouxSlotAlgSet } from "./algSets.js";
 const SLOT_CATEGORY_KEY = "双桥成套公式";
 const SLOT_IDS = Object.freeze(["fb-fl", "fb-lb", "sb-fr", "sb-rb"]);
 const LEVEL_DEFS = Object.freeze([
-    {
-        key: "slot",
-        label: "成套公式",
-        title: "成套公式",
-        note: "双桥成套公式单列：FL / LB / FR / RB 四槽共用 F2L 41 条，配抽块触发与 AUF。",
-    },
-    {
-        key: "basic",
-        label: "基础",
-        title: "基础公式",
-        note: "2-Look CMLL、EO4A，先把顶层角与 LSE 定向跑通。",
-    },
-    {
-        key: "advanced",
-        label: "进阶",
-        title: "进阶公式",
-        note: "CMLL、OH CMLL、SBLS、LSE-EOLR，按家族分组。",
-    },
+    { key: "slot", label: "成套公式", title: "成套公式" },
+    { key: "basic", label: "基础", title: "基础公式" },
+    { key: "advanced", label: "进阶", title: "进阶公式" },
 ]);
 
 function categoryList(level) {
     if (level === "slot") {
-        return [
-            {
-                key: SLOT_CATEGORY_KEY,
-                title: "双桥成套公式",
-                note: "FL / LB / FR / RB 四槽共用 F2L 41 条，配抽块触发与 AUF",
-            },
-        ];
+        return [{ key: SLOT_CATEGORY_KEY, title: "双桥成套公式" }];
     }
     if (level === "basic") {
-        return ROUX_CATEGORY_GROUPS.basic.map((key) => ({ key, title: key, note: "" }));
+        return ROUX_CATEGORY_GROUPS.basic.map((key) => ({ key, title: key }));
     }
-    return ROUX_CATEGORY_GROUPS.advanced.map((key) => ({ key, title: key, note: "" }));
+    return ROUX_CATEGORY_GROUPS.advanced.map((key) => ({ key, title: key }));
 }
 
 function allCategories() {
@@ -86,20 +65,10 @@ function renderSlotAlgSet(container, slotId) {
     while (container.firstChild) container.removeChild(container.firstChild);
     if (!detail) return;
 
-    const intro = document.createElement("p");
-    intro.className = "rouxFormulaNote";
-    intro.textContent = `${detail.title}：${detail.hint}。顶层或本槽先用 AUF 对齐 41 条标准公式；底层/异槽先用抽块触发。`;
-    container.appendChild(intro);
-
     const triggerTitle = document.createElement("h4");
     triggerTitle.textContent = `抽块触发（${detail.triggers.length}）`;
     container.appendChild(triggerTitle);
-    if (!detail.triggers.length) {
-        const empty = document.createElement("p");
-        empty.className = "rouxFormulaNote";
-        empty.textContent = "本槽无底层/异槽特例，角棱在顶层或本槽即可。";
-        container.appendChild(empty);
-    } else {
+    if (detail.triggers.length) {
         const triggerRows = detail.triggers.map((trigger) => [
             `${trigger.piece === "corner" ? "角" : "棱"} ${trigger.positionName}`,
             trigger.alg,
@@ -108,7 +77,7 @@ function renderSlotAlgSet(container, slotId) {
     }
 
     const formulaTitle = document.createElement("h4");
-    formulaTitle.textContent = `标准公式（${detail.formulas.length} 条，按 y 转体映射到本槽）`;
+    formulaTitle.textContent = `标准公式（${detail.formulas.length}）`;
     container.appendChild(formulaTitle);
     const formulaRows = detail.formulas.map((formula) => [formula.name, formula.alg]);
     container.appendChild(makeCaseBlock(formulaRows, SLOT_CATEGORY_KEY));
@@ -138,12 +107,6 @@ function createFormulaSection(entry) {
     head.appendChild(trainBtn);
     section.appendChild(head);
 
-    if (entry.note) {
-        const note = document.createElement("p");
-        note.className = "rouxFormulaNote";
-        note.textContent = entry.note;
-        section.appendChild(note);
-    }
     if (entry.key === SLOT_CATEGORY_KEY) {
         const picker = document.createElement("div");
         picker.className = "rouxSlotPicker";
@@ -182,9 +145,6 @@ let dom = {};
 function renderFormulaView() {
     if (!dom.formulaContent) return;
     while (dom.formulaContent.firstChild) dom.formulaContent.removeChild(dom.formulaContent.firstChild);
-    if (dom.formulaIntro) {
-        dom.formulaIntro.textContent = "排版与公式库一致：成套公式单列，基础公式在上、进阶公式在下；每个情况先看状态图，点击状态查看公式与 3D 演示。";
-    }
     for (const level of LEVEL_DEFS) {
         const block = document.createElement("section");
         block.className = "rouxLevelBlock";
@@ -193,10 +153,6 @@ function renderFormulaView() {
         title.className = "rouxLevelTitle";
         title.textContent = level.title;
         block.appendChild(title);
-        const note = document.createElement("p");
-        note.className = "rouxFormulaNote";
-        note.textContent = level.note;
-        block.appendChild(note);
         for (const entry of categoryList(level.key)) {
             block.appendChild(createFormulaSection(entry));
         }
@@ -359,7 +315,6 @@ function setView(view) {
 export function initRouxBoard() {
     dom = {
         formulaPanel: document.getElementById("rouxFormulaPanel"),
-        formulaIntro: document.getElementById("rouxFormulaIntro"),
         formulaContent: document.getElementById("rouxFormulaContent"),
         trainingPanel: document.getElementById("rouxTrainingPanel"),
         trainCat: document.getElementById("rouxTrainCat"),

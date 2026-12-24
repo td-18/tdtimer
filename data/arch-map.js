@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-24",
     "srcCount": 154,
-    "srcLoc": 35955,
+    "srcLoc": 35910,
     "testCount": 102,
     "guardCount": 21,
     "lockDeps": 138
@@ -2328,7 +2328,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux/board.js",
-      "size": 14824,
+      "size": 13077,
       "out": [
         "src/state.js",
         "src/timer.js",

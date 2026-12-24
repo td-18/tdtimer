@@ -52,7 +52,7 @@ data/
   cuberoot-bld.js     CubeRoot 三盲三循环公式库（角 378 / 棱 440，tools/build-cuberoot-bld.mjs 生成）
   lsll.js             LSLL 两步数据与分类元数据
   zbll-codes.js       ZBLL 编码表数据
-  roux-slot-formulas.js 桥式双桥四槽公式表（18,486 条可达状态；tools/build-roux-slot-formulas.mjs 生成）
+  roux-slot-formulas.js 桥式双桥五槽公式表（1,884 个可达状态；tools/build-roux-slot-formulas.mjs 生成）
   arch-map.js         「架构与依赖」数据快照，由 tools/build-arch-map.mjs 生成
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
   333-reference-pdb/  参考口径三张投影表（角排列+朝向 88,179,840；双六棱+朝向各 42,577,920）
@@ -135,7 +135,7 @@ src/
   roux/               桥式量化：记号、阶段判定与双桥逐槽公式
     moves.js          27 个基础动作、M / E / S 与宽层 / 转体展开、STM 口径与紧凑动作编码
     stages.js         FB / SB / CMLL / LSE 判定与解法分段量化
-    slotDefs.js       双桥四槽定义（完成块与自身 case 索引块）
+    slotDefs.js       双桥五槽定义（完成块与自身 case 索引块）
     slots.js          双桥逐槽查表、补充公式入口与块级复核
   hardware/           蓝牙设备（M1：GAN 计时器 + GAN 魔方）
     transport.js      Web Bluetooth 封装：请求 / 连接 / 订阅 / 写队列
@@ -561,16 +561,17 @@ src/zbll/ (3)
 - P0 解法量化：`measureRouxSolution({ scramble, solution, timeMs })` 逐记号执行解法，按
   FB → SB → CMLL → LSE 找最早到达边界，输出每段公式 / STM / 占比与总 STM、展开步数、
   转体数、可选 TPS；只到双桥的解法会把 CMLL / LSE 标为未到达，末尾多余动作单独提示。
-- P1 双桥逐槽公式化：`src/roux/slotDefs.js` 把双桥拆成左后 1×2×2、左前槽、右后
-  1×2×2、右前槽四个槽位；第一桥用 18 面转，第二桥只用 `<R, U, M>` 以保持第一桥。
-  运行时 `src/roux/slots.js` 只按当前槽自身块算出 stateCode，从
-  `data/roux-slot-formulas.js` 查表、解码单字符紧凑动作编码并用块模型复核，不再现场搜索；
-  只解到双桥搭完，不继续 CMLL / LSE。
-- 公式表：`tools/build-roux-slot-formulas.mjs` 离线生成四槽公式表（合计覆盖 18,486 个
-  可达状态：fb-back 12,672 / fb-front 420 / sb-back 5,184 / sb-front 210，其中已就位态
-  为空公式，非空公式 18,482 条；单槽最长 7 / 7 / 11 / 10 STM，平均 4.86 / 4.38 /
-  7.32 / 6.83 STM）。三块槽用反向 BFS，两块槽对每个状态用跟踪前槽块的双向 BFS。
-  数据约 132 KB，按需只在 `roux.html` 加载。
+- P1 双桥逐槽公式化：`src/roux/slotDefs.js` 按五槽拆分：底棱 LD / RD（DL + DR）
+  → 第一桥 FL 槽（DLF + FL）→ 第一桥 LB 槽（DBL + BL）→ 第二桥 FR 槽
+  （DFR + FR）→ 第二桥 RB 槽（DRB + BR）；前四槽用 18 面转，第二桥两槽只用
+  `<R, U, M>` 以保持左桥与底棱。运行时 `src/roux/slots.js` 只按当前槽自身块算出
+  stateCode，从 `data/roux-slot-formulas.js` 查表、解码单字符紧凑动作编码并用块模型
+  复核，不再现场搜索；只解到双桥搭完，不继续 CMLL / LSE。
+- 公式表：`tools/build-roux-slot-formulas.mjs` 离线生成五槽公式表（覆盖 1,884 个
+  可达状态：base-edges 528 / fb-fl 480 / fb-lb 378 / sb-fr 288 / sb-rb 210；其中
+  已就位态为空公式，非空公式 1,879 条；单槽最长 5 / 6 / 7 / 10 / 10 STM，平均
+  3.39 / 4.65 / 4.98 / 6.73 / 6.83 STM）。每个合法槽状态都用跟踪前序保留块的
+  双向 BFS 生成并复核。数据约 12.6 KB，按需只在 `roux.html` 加载。
 - 公式体量扩展：`solveRouxSlot()` / `solveRouxBlocks()` 仍接受 `options.formulas`，按
   `${slot.id}:${caseKey}` 传入补充 / 替换公式文本并复核；命中优先于默认公式表，坏公式
   自动回退默认表。后续替换或新增社区公式只需注入条目或调整生成器，不改量化口径。

@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-24",
     "srcCount": 151,
-    "srcLoc": 35155,
+    "srcLoc": 35171,
     "testCount": 100,
     "guardCount": 21,
     "lockDeps": 138
@@ -1500,7 +1500,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "slotDefs.js",
-            "note": "双桥四槽定义（完成块与自身 case 索引块）",
+            "note": "双桥五槽定义（完成块与自身 case 索引块）",
             "kind": "roux",
             "children": null,
             "meta": {
@@ -1678,7 +1678,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "data/roux-slot-formulas.js",
-            "note": "桥式双桥四槽公式表（18,486 条可达状态）",
+            "note": "桥式双桥五槽公式表（1,884 个可达状态）",
             "kind": "data",
             "children": null
           },
@@ -2277,7 +2277,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux/slotDefs.js",
-      "size": 2314,
+      "size": 2965,
       "out": [
         "src/roux/moves.js"
       ],

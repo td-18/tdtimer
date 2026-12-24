@@ -40,23 +40,30 @@ function randomScramble(random, length = 20) {
     return tokens.join(" ");
 }
 
-test("空打乱时双桥已就位，四个槽都返回 0 步", () => {
+test("空打乱时双桥已就位，五个槽都返回 0 步", () => {
     const result = solveRouxBlocks("");
     assert.equal(result.complete, true);
     assert.equal(result.totalStm, 0);
-    assert.equal(result.stages.length, 4);
-    assert.deepEqual(result.stages.map((stage) => stage.source), ["solved", "solved", "solved", "solved"]);
-    assert.deepEqual(result.stages.map((stage) => stage.formula), ["", "", "", ""]);
+    assert.equal(result.stages.length, ROUX_SLOTS.length);
+    assert.deepEqual(
+        result.stages.map((stage) => stage.source),
+        ROUX_SLOTS.map(() => "solved")
+    );
+    assert.deepEqual(
+        result.stages.map((stage) => stage.formula),
+        ROUX_SLOTS.map(() => "")
+    );
     assert.equal(result.final.blocks, true);
 });
 
-test("预计算公式表覆盖四个槽位且字段数与状态空间一致", () => {
+test("预计算公式表覆盖五个槽位且字段数与状态空间一致", () => {
     // 可达状态数各含一个“已就位”空公式状态，所以非空公式条目比可达状态少 1。
     const expectedFilled = {
-        "fb-back": 12671,
-        "fb-front": 419,
-        "sb-back": 5183,
-        "sb-front": 209,
+        "base-edges": 527,
+        "fb-fl": 479,
+        "fb-lb": 377,
+        "sb-fr": 287,
+        "sb-rb": 209,
     };
     for (const slot of ROUX_SLOTS) {
         const raw = ROUX_SLOT_FORMULA_DATA[slot.id];

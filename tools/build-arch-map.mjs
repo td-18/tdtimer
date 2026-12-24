@@ -207,7 +207,7 @@ function buildTree(srcFiles) {
                 node("roux-entry.js", "桥式量化开发工具页装配", "roux", null, { file: "src/roux-entry.js" }),
                 node("moves.js", "27 个基础动作、M / E / S 与宽层 / 转体展开、STM 口径与紧凑动作编码", "roux", null, { file: "src/roux/moves.js" }),
                 node("stages.js", "FB / SB / CMLL / LSE 判定与解法分段量化", "roux", null, { file: "src/roux/stages.js" }),
-                node("slotDefs.js", "双桥四槽定义（完成块与自身 case 索引块）", "roux", null, { file: "src/roux/slotDefs.js" }),
+                node("slotDefs.js", "双桥五槽定义（完成块与自身 case 索引块）", "roux", null, { file: "src/roux/slotDefs.js" }),
                 node("slots.js", "双桥逐槽公式查表、补充公式入口与块级复核", "roux", null, { file: "src/roux/slots.js" }),
             ]),
             node("蓝牙硬件", "GAN 计时器 / 魔方，按需加载", "hardware", [
@@ -233,7 +233,7 @@ function buildTree(srcFiles) {
                 node("data/lsll.js", "LSLL 两步数据与分类元数据", "data", null),
                 node("data/lsll-one-step/", "41 个族文件，按需加载", "data", null),
                 node("data/zbll-codes.js", "ZBLL 编码表", "data", null),
-                node("data/roux-slot-formulas.js", "桥式双桥四槽公式表（18,486 条可达状态）", "data", null),
+                node("data/roux-slot-formulas.js", "桥式双桥五槽公式表（1,884 个可达状态）", "data", null),
                 node("formulas.js", "旧公式数据，挂 window.FormulaDB", "data", null),
                 node("data/scramble-pools/444/", "manifest + 20 个 .bin 分片", "data", null),
             ]),

@@ -1,9 +1,10 @@
-// 生成桥式双桥四槽的预计算公式表 data/roux-slot-formulas.js
+// 生成桥式双桥五槽的预计算公式表 data/roux-slot-formulas.js
 //
 // 用法：node tools/build-roux-slot-formulas.mjs
-// - 三块槽（fb-back / sb-back）：对槽内三块的全部合法状态做反向 BFS，直接得到每个状态到完成的公式。
-// - 两块槽（fb-front / sb-front）：对当前槽自身 24^2 个状态逐个做双向 BFS；搜索时同时跟踪
-//   前面已完成槽位的块，保证公式不破坏已搭好的部分。
+// 拆分顺序：base-edges（DL / DR 底棱）→ fb-fl（FL 槽）→ fb-lb（LB 槽）
+//          → sb-fr（FR 槽）→ sb-rb（RB 槽）。
+// 每个槽按 ownPieces 的 24^2 状态空间建表；对每个合法状态，用跟踪
+// slot.pieces（含前面槽位必须保留的块）的双向 BFS 求一条公式并复核。
 // 输出是确定性的：同一份源码重复生成应得到逐字节相同的文件。
 
 import fs from "node:fs";
@@ -13,7 +14,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { ROUX_SLOTS } from "../src/roux/slotDefs.js";
 import {
-    decodeRouxCompactMoves,
     encodeRouxCompactMoves,
     getRouxMoveCubes,
 } from "../src/roux/moves.js";
@@ -22,8 +22,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT = path.join(ROOT, "data/roux-slot-formulas.js");
 const CUBES = getRouxMoveCubes();
 
+// 第二桥只使用 <R, U, M>，天然保持左桥；左桥占用的位置在建表时排除。
 const EXTRA_FORBIDDEN = Object.freeze({
-    "sb-front": Object.freeze({ corner: Object.freeze([5, 6]), edge: Object.freeze([6, 9, 10]) }),
+    "sb-fr": Object.freeze({ corner: Object.freeze([5, 6]), edge: Object.freeze([6, 9, 10]) }),
+    "sb-rb": Object.freeze({ corner: Object.freeze([5, 6]), edge: Object.freeze([6, 9, 10]) }),
 });
 
 function invertMove(moveId) {
@@ -109,66 +111,8 @@ function targetCode(pieces) {
     return code;
 }
 
-function reconstructFromReverse(startCode, nextState, firstMove) {
-    const moves = [];
-    let cursor = startCode;
-    let guard = 0;
-    while (nextState[cursor] !== -2) {
-        moves.push(firstMove[cursor]);
-        cursor = nextState[cursor];
-        guard += 1;
-        if (guard > 64) throw new Error("反向 BFS 重建路径出现循环");
-    }
-    return moves;
-}
-
-function generateThreePieceTable(slot) {
-    const types = typesOf(slot.ownPieces);
-    const goal = targetCode(slot.ownPieces);
-    const total = 24 ** types.length;
-    const inverseOps = slot.moveSet.map((moveId) => buildOps([invertMove(moveId)])[0]);
-    const forwardOps = buildOps(slot.moveSet);
-    const dist = new Int8Array(total).fill(-1);
-    const nextState = new Int32Array(total).fill(-1);
-    const firstMove = new Int8Array(total).fill(-1);
-    const queue = [goal];
-    dist[goal] = 0;
-    nextState[goal] = -2;
-    let head = 0;
-    while (head < queue.length) {
-        const current = queue[head];
-        head += 1;
-        for (let index = 0; index < slot.moveSet.length; index += 1) {
-            const next = stepState(current, inverseOps[index], types);
-            if (dist[next] !== -1) continue;
-            dist[next] = dist[current] + 1;
-            nextState[next] = current;
-            firstMove[next] = slot.moveSet[index];
-            queue.push(next);
-        }
-    }
-
-    const table = new Array(total).fill("");
-    let filled = 0;
-    let maxLen = 0;
-    let totalLen = 0;
-    for (let code = 0; code < total; code += 1) {
-        if (dist[code] < 0) continue;
-        const moves = reconstructFromReverse(code, nextState, firstMove);
-        if (applyOps(code, forwardOpsByMoves(forwardOps, moves), types) !== goal) {
-            throw new Error(`${slot.id} 状态 ${code} 的公式复核失败`);
-        }
-        table[code] = moves.length ? encodeRouxCompactMoves(moves) : "";
-        filled += 1;
-        maxLen = Math.max(maxLen, moves.length);
-        totalLen += moves.length;
-    }
-    return { table, total, filled, maxLen, avg: filled ? totalLen / filled : 0 };
-}
-
-function forwardOpsByMoves(ops, moves) {
-    const byId = new Map(ops.map((op) => [op.moveId, op]));
-    return moves.map((moveId) => byId.get(moveId));
+function positionOf(target, value) {
+    return target.type === "corner" ? Math.floor(value / 3) : Math.floor(value / 2);
 }
 
 function bidirectionalFormula(pieces, moveSet, startCode) {
@@ -224,11 +168,7 @@ function bidirectionalFormula(pieces, moveSet, startCode) {
     return null;
 }
 
-function positionOf(target, value) {
-    return target.type === "corner" ? Math.floor(value / 3) : Math.floor(value / 2);
-}
-
-function generateTwoPieceTable(slot) {
+function generateSlotTable(slot) {
     const ownPieces = slot.ownPieces;
     const total = 24 ** ownPieces.length;
     const full = slot.pieces;
@@ -240,6 +180,8 @@ function generateTwoPieceTable(slot) {
     });
     const forbidden = EXTRA_FORBIDDEN[slot.id] || {};
     const types = typesOf(full);
+    const ops = buildOps(slot.moveSet);
+    const opById = new Map(ops.map((op) => [op.moveId, op]));
 
     const table = new Array(total).fill("");
     let filled = 0;
@@ -265,6 +207,15 @@ function generateTwoPieceTable(slot) {
                 }
             }
             if (!valid) break;
+            for (let earlier = 0; earlier < index; earlier += 1) {
+                const other = ownPieces[earlier];
+                if (other.type !== item.type) continue;
+                if (position === positionOf(other, ownValues[earlier])) {
+                    valid = false;
+                    break;
+                }
+            }
+            if (!valid) break;
         }
         if (!valid) continue;
 
@@ -275,9 +226,7 @@ function generateTwoPieceTable(slot) {
         const startCode = encodeVals(startValues);
         const moves = bidirectionalFormula(full, slot.moveSet, startCode);
         if (!moves) throw new Error(`${slot.id} 状态 ${code} 在深度上限内没有找到公式`);
-        const ops = buildOps(slot.moveSet);
-        const byId = new Map(ops.map((op) => [op.moveId, op]));
-        if (applyOps(startCode, moves.map((moveId) => byId.get(moveId)), types) !== targetCode(full)) {
+        if (applyOps(startCode, moves.map((moveId) => opById.get(moveId)), types) !== targetCode(full)) {
             throw new Error(`${slot.id} 状态 ${code} 的公式复核失败`);
         }
         table[code] = moves.length ? encodeRouxCompactMoves(moves) : "";
@@ -292,21 +241,13 @@ function main() {
     const data = {};
     const stats = [];
     for (const slot of ROUX_SLOTS) {
-        const result = slot.ownPieces.length === 3
-            ? generateThreePieceTable(slot)
-            : generateTwoPieceTable(slot);
+        const result = generateSlotTable(slot);
         data[slot.id] = result.table.join("|");
-        // 确认紧凑编码可被运行时解码。
-        for (let code = 0; code < result.total; code += 1) {
-            const compact = result.table[code];
-            if (compact.length && decodeRouxCompactMoves(compact).length === 0) {
-                throw new Error(`${slot.id} 状态 ${code} 的紧凑编码无法解码`);
-            }
-        }
         stats.push({
             slot: slot.id,
             states: result.total,
-            filled: result.filled,
+            valid: result.filled,
+            nonEmpty: result.filled - 1,
             maxStm: result.maxLen,
             avgStm: Number(result.avg.toFixed(2)),
             chars: data[slot.id].length,
@@ -316,7 +257,7 @@ function main() {
     const header = [
         "// 由 tools/build-roux-slot-formulas.mjs 生成，请勿手改。",
         "// 键为槽位 id；每个值是 ownPieces 状态码（base24）按 | 分隔的公式表。",
-        "// 空字段表示该状态不在可达集；公式为单字符紧凑编码，见 src/roux/moves.js。",
+        "// 空字段表示该状态不是合法槽状态或已就位；公式为单字符紧凑编码，见 src/roux/moves.js。",
         "export const ROUX_SLOT_FORMULA_DATA = Object.freeze(",
     ].join("\n");
     const body = JSON.stringify(data, null, 2).split("\n").map((line) => `    ${line}`).join("\n");

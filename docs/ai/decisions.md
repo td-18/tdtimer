@@ -1709,3 +1709,28 @@
   `src/roux-entry.js`、`tests/roux-slots.test.mjs`、`tests/roux-moves.test.mjs`、
   `docs/ai/data-assets.json`、`docs/ai/capabilities.json`、`docs/ai/architecture.md`、
   `knip-entry.mjs`、`tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`。
+
+## 2026-12-24 桥式双桥槽位改为底棱 + FL / LB / FR / RB 五槽
+
+- 状态：已采纳（取代同日四槽：fb-back / fb-front / sb-back / sb-front）
+- 背景：用户明确要求先完成 LD、RD 两条底棱，再给出 FL 入槽公式，随后推 LB 槽；
+  右桥同理两个槽位。
+- 决定：
+  - `src/roux/slotDefs.js` 改为五槽：base-edges（DL + DR 底棱）→ fb-fl（DLF 角 +
+    FL 棱，保持底棱）→ fb-lb（DBL 角 + BL 棱，保持底棱与 FL 槽）→ sb-fr
+    （DFR 角 + FR 棱，保持底棱与左桥）→ sb-rb（DRB 角 + BR 棱，保持前序与 FR 槽）。
+  - 所有槽的 ownPieces 都是两块，公式表按 24^2 状态码索引；生成器对每个合法状态
+    用跟踪 `slot.pieces`（含前序保留块）的双向 BFS 生成公式并复核。第二桥两槽只用
+    `<R, U, M>` 并排除左桥占用的位置。
+  - 公式表更新为 12,600 bytes：覆盖 1,884 个可达状态（base-edges 528 / fb-fl 480 /
+    fb-lb 378 / sb-fr 288 / sb-rb 210），非空公式 1,879 条；单槽最长
+    5 / 6 / 7 / 10 / 10 STM，平均 3.39 / 4.65 / 4.98 / 6.73 / 6.83 STM。
+  - 运行时查表、复核、`options.formulas` 补充公式入口与量化口径不变；页面提示文案
+    改为「底棱 LD / RD → FL → LB → FR → RB」五槽。
+- 影响：`data/roux-slot-formulas.js` 从约 132 KB 降到 12.6 KB；200 例随机 22 步
+  打乱平均 26.43 STM、最长 33 STM、最慢 6 ms、0 失败；减少的公式体量换来更符合
+  用户指定的逐槽顺序，后续可继续补 / 替换公式。
+- 相关文件：`src/roux/slotDefs.js`、`tools/build-roux-slot-formulas.mjs`、
+  `data/roux-slot-formulas.js`、`tests/roux-slots.test.mjs`、`roux.html`、`README.md`、
+  `docs/ai/architecture.md`、`docs/ai/capabilities.json`、`docs/ai/data-assets.json`、
+  `tools/build-arch-map.mjs`、`data/arch-map.js`。

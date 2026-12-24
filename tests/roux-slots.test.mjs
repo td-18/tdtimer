@@ -88,39 +88,50 @@ test("逐槽生成的双桥解法可复核并在量化中到达 FB / SB", () => 
     const random = seededRandom(20261224);
     for (let sample = 0; sample < 5; sample += 1) {
         const scramble = randomScramble(random);
-        const result = solveRouxBlocks(scramble);
-        assert.equal(result.complete, true, `样本 ${sample} 应能搭完双桥`);
-        assert.equal(result.failedSlot, null);
-        assert.equal(result.final.fb, true);
-        assert.equal(result.final.sb, true);
-        assert.equal(result.final.blocks, true);
-        assert.deepEqual(
-            result.stages.map((stage) => stage.id),
-            ROUX_SLOTS.map((slot) => slot.id)
-        );
-        assert.equal(result.totalStm, result.stages.reduce((sum, stage) => sum + stage.stm, 0));
+        for (const strategy of ["set", "table"]) {
+            const result = solveRouxBlocks(scramble, { strategy });
+            assert.equal(result.complete, true, `样本 ${sample}/${strategy} 应能搭完双桥`);
+            assert.equal(result.failedSlot, null);
+            assert.equal(result.final.fb, true);
+            assert.equal(result.final.sb, true);
+            assert.equal(result.final.blocks, true);
+            assert.deepEqual(
+                result.stages.map((stage) => stage.id),
+                ROUX_SLOTS.map((slot) => slot.id)
+            );
+            assert.equal(result.totalStm, result.stages.reduce((sum, stage) => sum + stage.stm, 0));
 
-        const measured = measureRouxSolution({ scramble, solution: result.text });
-        assert.equal(measured.final.blocks, true);
-        assert.equal(measured.stages[0].reached, true);
-        assert.equal(measured.stages[1].reached, true);
-        assert.equal(measured.total.stm, result.totalStm);
-        assert.equal(measured.final.full, result.final.full);
+            const measured = measureRouxSolution({ scramble, solution: result.text });
+            assert.equal(measured.final.blocks, true);
+            assert.equal(measured.stages[0].reached, true);
+            assert.equal(measured.stages[1].reached, true);
+            assert.equal(measured.total.stm, result.totalStm);
+            assert.equal(measured.final.full, result.final.full);
 
-        for (const [slotIndex, stage] of result.stages.entries()) {
-            assert.ok(stage.source === "table" || stage.source === "solved");
-            const parsed = parseRouxAlg(stage.formula);
-            const slot = ROUX_SLOTS[slotIndex];
-            for (const move of parsed.moves) {
-                assert.ok(slot.moveSet.includes(move), `${slot.id} 使用了允许范围外的动作 ${ROUX_MOVE_NAMES[move]}`);
-            }
-            if (stage.stage === "sb") {
-                for (const token of parsed.tokens) {
-                    assert.ok(SB_ALLOWED.has(token.raw), `第二桥应只使用 <R, U, M>：${token.raw}`);
+            for (const [slotIndex, stage] of result.stages.entries()) {
+                if (strategy === "set") {
+                    assert.ok(stage.source === "suite" || stage.source === "table" || stage.source === "solved");
+                    assert.ok(Array.isArray(stage.steps));
+                    for (const step of stage.steps) {
+                        assert.ok(["auf", "extract", "alg"].includes(step.kind));
+                    }
+                } else {
+                    assert.ok(stage.source === "table" || stage.source === "solved");
+                    const parsed = parseRouxAlg(stage.formula);
+                    const slot = ROUX_SLOTS[slotIndex];
+                    for (const move of parsed.moves) {
+                        assert.ok(slot.moveSet.includes(move), `${slot.id} 使用了允许范围外的动作 ${ROUX_MOVE_NAMES[move]}`);
+                    }
+                    if (stage.stage === "sb") {
+                        for (const token of parsed.tokens) {
+                            assert.ok(SB_ALLOWED.has(token.raw), `第二桥应只使用 <R, U, M>：${token.raw}`);
+                        }
+                    }
                 }
             }
+            const expectedSource = strategy === "set" ? "suite" : "table";
+            assert.ok(result.stages.some((stage) => stage.source === expectedSource));
         }
-        assert.ok(result.stages.some((stage) => stage.source === "table"));
     }
 });
 

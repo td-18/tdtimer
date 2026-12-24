@@ -17,6 +17,7 @@ import {
     parseRouxAlg,
 } from "./moves.js";
 import { ROUX_SLOTS } from "./slotDefs.js";
+import { solveRouxSlotWithSet } from "./algSets.js";
 import { analyzeRouxCube, isRouxCornerSolved, isRouxEdgeSolved, isRouxLeftBlockSolved } from "./stages.js";
 
 export { ROUX_SLOTS };
@@ -180,6 +181,7 @@ export function solveRouxBlocks(input, options = {}) {
         startCube = normalizeCubeInput(input);
     }
 
+    const strategy = options.strategy ?? "set";
     let current = startCube;
     const stages = [];
     const allMoves = [];
@@ -187,7 +189,9 @@ export function solveRouxBlocks(input, options = {}) {
     let failedSlot = null;
 
     for (const slot of ROUX_SLOTS) {
-        const result = solveRouxSlot(current, slot, options);
+        const result = strategy === "set"
+            ? (solveRouxSlotWithSet(current, slot, options) || solveRouxSlot(current, slot, options))
+            : solveRouxSlot(current, slot, options);
         if (!result.solved) {
             complete = false;
             failedSlot = { id: slot.id, reason: result.reason || "未找到槽公式" };
@@ -205,6 +209,7 @@ export function solveRouxBlocks(input, options = {}) {
             expandedMoves: result.expandedMoves,
             caseKey: result.caseKey,
             source: result.source,
+            steps: result.steps || [],
             elapsedMs: result.elapsedMs,
             verified: result.verified,
             analysis: analyzeRouxCube(current),

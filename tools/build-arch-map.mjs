@@ -209,6 +209,7 @@ function buildTree(srcFiles) {
                 node("stages.js", "FB / SB / CMLL / LSE 判定与解法分段量化", "roux", null, { file: "src/roux/stages.js" }),
                 node("slotDefs.js", "双桥五槽定义（完成块与自身 case 索引块）", "roux", null, { file: "src/roux/slotDefs.js" }),
                 node("slots.js", "双桥逐槽公式查表、补充公式入口与块级复核", "roux", null, { file: "src/roux/slots.js" }),
+                node("algSets.js", "四槽可背诵成套公式：抽块 → AUF → F2L 41 执行与公式清单", "roux", null, { file: "src/roux/algSets.js" }),
             ]),
             node("蓝牙硬件", "GAN 计时器 / 魔方，按需加载", "hardware", [
                 node("ui.js", "蓝牙弹窗与计时联动", "hardware", null, { file: "src/hardware/ui.js" }),
@@ -233,7 +234,8 @@ function buildTree(srcFiles) {
                 node("data/lsll.js", "LSLL 两步数据与分类元数据", "data", null),
                 node("data/lsll-one-step/", "41 个族文件，按需加载", "data", null),
                 node("data/zbll-codes.js", "ZBLL 编码表", "data", null),
-                node("data/roux-slot-formulas.js", "桥式双桥五槽公式表（1,884 个可达状态）", "data", null),
+                node("data/roux-slot-formulas.js", "桥式双桥五槽最短公式表（1,884 个可达状态）", "data", null),
+                node("data/roux-slot-alg-sets.js", "桥式四槽可背诵成套公式（F2L 41 映射 + 抽块触发）", "data", null),
                 node("formulas.js", "旧公式数据，挂 window.FormulaDB", "data", null),
                 node("data/scramble-pools/444/", "manifest + 20 个 .bin 分片", "data", null),
             ]),

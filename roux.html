@@ -15,9 +15,9 @@
     .hint{font-size:13px;color:var(--color-subtle);text-align:center;margin-bottom:18px;line-height:1.6}
     .card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,35,65,0.04)}
     label{display:block;font-size:12px;font-weight:700;color:var(--color-subtle);letter-spacing:.5px;margin-bottom:6px}
-    textarea,input[type=number]{width:100%;padding:9px 10px;border:1px solid var(--color-border);border-radius:9px;font-size:14px;color:var(--color-ink);background:var(--color-surface);outline:none}
+    textarea,input[type=number],select{width:100%;padding:9px 10px;border:1px solid var(--color-border);border-radius:9px;font-size:14px;color:var(--color-ink);background:var(--color-surface);outline:none}
     textarea{resize:vertical;font-family:ui-monospace,Consolas,monospace;line-height:1.5}
-    textarea:focus,input:focus{border-color:var(--color-accent)}
+    textarea:focus,input:focus,select:focus{border-color:var(--color-accent)}
     .field{margin-bottom:12px}
     .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
     .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -50,8 +50,16 @@
     .slot-meta{margin-left:auto;color:var(--color-dim);font-size:11px;font-family:ui-monospace,Consolas,monospace}
     .slot-formula{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--color-ink);word-break:break-word;line-height:1.55}
     .slot-formula.dim{color:var(--color-dim)}
+    .slot-steps{font-size:12px;color:var(--color-subtle);margin-top:5px;line-height:1.55;word-break:break-word}
+    .alg-intro{font-size:13px;color:var(--color-subtle);line-height:1.65;margin-bottom:10px}
+    .alg-detail h3{font-size:13px;font-weight:800;color:var(--color-ink);margin:12px 0 8px}
+    .alg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+    .alg-item{display:flex;align-items:baseline;gap:8px;padding:5px 8px;border:1px solid var(--color-panel);border-radius:8px;background:var(--color-blue-01);min-width:0}
+    .alg-name{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--color-subtle);min-width:38px}
+    .alg-item code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--color-ink);word-break:break-word}
+    .alg-empty{font-size:12px;color:var(--color-dim)}
     @media (max-width:640px){
-        .grid,.actions{grid-template-columns:1fr}
+        .grid,.actions,.alg-grid{grid-template-columns:1fr}
         .slot-meta{margin-left:0}
     }
 </style>
@@ -60,7 +68,7 @@
 <main class="wrap">
     <h1>桥式量化</h1>
     <p class="hint">P0：给打乱与解法，按 FB / SB / CMLL / LSE 自动分段并统计 STM。<br>
-    P1：按「底棱 LD / RD → FL → LB → FR → RB」五槽查公式表搭完双桥，只到双桥；CMLL 与 LSE 暂未接入。</p>
+    P1：底棱 LD / RD → FL → LB → FR → RB 五槽搭完双桥；四槽默认用可背诵成套公式（抽块 + AUF + F2L 41），只到双桥，CMLL / LSE 暂未接入。</p>
 
     <section class="card">
         <div class="field">
@@ -70,6 +78,13 @@
         <div class="field">
             <label for="rouxSolution">已有解法（P0 量化用；P1 生成后也会填入这里）</label>
             <textarea id="rouxSolution" rows="3" spellcheck="false" placeholder="例如：U' M' R U2 R' ..."></textarea>
+        </div>
+        <div class="field">
+            <label for="rouxStrategy">双桥求解策略</label>
+            <select id="rouxStrategy">
+                <option value="set">成套公式（可背诵：抽块 + AUF + F2L 41）</option>
+                <option value="table">最短公式表（现场最短槽公式）</option>
+            </select>
         </div>
         <div class="grid">
             <div class="field">
@@ -113,6 +128,15 @@
             <label for="rouxGenerated">生成的双桥解法</label>
             <textarea id="rouxGenerated" rows="2" readonly spellcheck="false"></textarea>
         </div>
+    </section>
+
+    <section class="card" id="rouxAlgSetsCard">
+        <h2>成套公式（可背诵）</h2>
+        <div class="field">
+            <label for="rouxAlgSlot">槽位</label>
+            <select id="rouxAlgSlot"></select>
+        </div>
+        <div id="rouxAlgDetail" class="alg-detail"></div>
     </section>
 </main>
 <script type="module" src="./src/roux-entry.js"></script>

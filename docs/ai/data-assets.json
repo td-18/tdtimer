@@ -153,19 +153,33 @@
     {
       "id": "roux-slot-formulas",
       "title": "桥式双桥逐槽公式表",
-      "summary": "桥式双桥五槽（底棱 LD / RD → FL → LB → FR → RB）的状态码到公式预计算表，运行时查表解码并复核，不再现场搜索。",
-      "keywords": ["桥式", "Roux", "公式表", "双桥", "槽位", "FL", "LB", "FR", "RB", "slot"],
-      "entry": ["src/roux/slots.js", "src/roux/slotDefs.js", "tools/build-roux-slot-formulas.mjs"],
-      "reuseWhen": "需要补或替换双桥槽位公式时，改 tools/build-roux-slot-formulas.mjs 并重跑生成表；单条覆盖可经 solveRouxSlot 的 formulas 入口注入。",
-      "doNotRebuild": "不要另存第二份槽位公式表，也不要手改 data/roux-slot-formulas.js；不要恢复运行时槽内搜索作为默认路径。",
+      "summary": "桥式双桥五槽公式：最短状态码公式表，以及四槽可背诵成套公式（F2L 41 条按转体映射 + 抽块触发）；运行时查表/按套执行并复核，不现场搜索。",
+      "keywords": ["桥式", "Roux", "公式表", "成套公式", "背诵", "双桥", "槽位", "FL", "LB", "FR", "RB", "slot"],
+      "entry": [
+        "src/roux/slots.js",
+        "src/roux/slotDefs.js",
+        "src/roux/algSets.js",
+        "tools/build-roux-slot-formulas.mjs",
+        "tools/build-roux-slot-alg-sets.mjs"
+      ],
+      "reuseWhen": "需要补或替换双桥槽位最短公式时改 tools/build-roux-slot-formulas.mjs 重跑；需要补或替换可背诵成套公式时改 tools/build-roux-slot-alg-sets.mjs 重跑；单条覆盖可经 solveRouxSlot 的 formulas 入口注入。",
+      "doNotRebuild": "不要另存第二份槽位公式表或成套公式，也不要手改 data/roux-slot-formulas.js / data/roux-slot-alg-sets.js；不要恢复运行时槽内搜索作为默认路径。",
       "variants": [
         {
           "path": "data/roux-slot-formulas.js",
-          "purpose": "五个槽位的公式表（覆盖 1,884 个可达状态，含 1,879 条非空公式；单字符紧凑动作编码）",
+          "purpose": "五个槽位的最短公式表（覆盖 1,884 个可达状态，含 1,879 条非空公式；单字符紧凑动作编码）",
           "source": "generated",
           "generator": "tools/build-roux-slot-formulas.mjs",
           "size": 12600,
           "sha256": "487bd42d1145ed33abc7c87b70ee47e83813b05435ec5f1bc094b4bed47d3581"
+        },
+        {
+          "path": "data/roux-slot-alg-sets.js",
+          "purpose": "四个双桥槽位的可背诵成套公式：CubeRoot F2L 41 条按 y 转体映射到 FL / LB / FR / RB，加底层/异槽抽块触发",
+          "source": "generated",
+          "generator": "tools/build-roux-slot-alg-sets.mjs",
+          "size": 18161,
+          "sha256": "86a946fb6f03098137aeab801f95a9b5204a2bcea5afb5b710902d7592efc501"
         }
       ]
     },

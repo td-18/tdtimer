@@ -61,6 +61,7 @@ import "./tools/benchmark-333-lower-bound-scan.mjs";
 import "./tools/benchmark-333-corner-symmetry.mjs";
 import "./tools/build-333-symmetry-shards.mjs";
 import "./tools/build-roux-slot-formulas.mjs";
+import "./tools/build-roux-slot-alg-sets.mjs";
 import "./tools/benchmark-333-joint-symmetry-shards.mjs";
 import "./tools/benchmark-333-frontier-prefetch.mjs";
 import "./src/solver/optimal/worker.js";

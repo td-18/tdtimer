@@ -1734,3 +1734,34 @@
   `data/roux-slot-formulas.js`、`tests/roux-slots.test.mjs`、`roux.html`、`README.md`、
   `docs/ai/architecture.md`、`docs/ai/capabilities.json`、`docs/ai/data-assets.json`、
   `tools/build-arch-map.mjs`、`data/arch-map.js`。
+
+## 2026-12-24 桥式四槽新增可背诵成套公式（F2L 41 + 抽块触发 + AUF）
+
+- 状态：已采纳
+- 背景：用户要求公式“可使用背诵的成套公式”；最短公式表虽覆盖全状态，但 1,879 条
+  零散最短解不适合记忆。
+- 决定：
+  - 新增 `tools/build-roux-slot-alg-sets.mjs` 生成 `data/roux-slot-alg-sets.js`：
+    复用 `data/cuberoot.js` 的 CubeRoot F2L 41 条（CubeRoot 公式库），按绕 y 轴转体
+    映射到 FL / LB / FR / RB 四槽；另登记底层/异槽块的抽块触发公式
+    （左槽 R U R' / L U L' / B U B' / M' U M / M U M'；右槽 R U R' / R' U R /
+    M' U M / M U M'）。
+  - 新增 `src/roux/algSets.js`：`solveRouxSlotWithSet()` 按「抽块 → AUF → 41 条标准
+    公式」执行并逐条用块模型复核，输出可读步骤与公式；`getRouxSlotAlgSet()` 给页面
+    提供 41 条公式和抽块触发清单。
+  - `solveRouxBlocks()` 默认 `strategy: "set"` 使用成套公式（底棱槽仍用最短表），
+    保留 `strategy: "table"` 最短公式表和 `options.formulas` 补充入口。
+  - 页面新增“成套公式（可背诵）”面板：按槽位切换查看抽块触发与 41 条标准公式；
+    求解策略下拉可选成套公式 / 最短公式表，槽位结果展示「抽块 → AUF → 公式」步骤。
+  - 验证：`tests/roux-alg-sets.test.mjs` 用最短表反推全部 1,352 个非已就位槽状态，
+    成套公式全部解出并复核通过；200 例随机 22 步打乱默认成套策略 0 失败，平均
+    44.25 STM、最长 67 STM、最慢 12 ms。
+  - 复用检索：F2L / 成套公式 / 背诵；复用 `data/cuberoot.js` F2L 41 与 `moves.js`
+    转体共轭、`slotDefs.js` 槽位定义，不另写一套基础公式。
+- 影响：`roux.html` 增加约 18 KB 成套公式数据；默认双桥解法变长但每步来自可背诵
+  公式；最短公式表与量化口径不变。
+- 相关文件：`tools/build-roux-slot-alg-sets.mjs`、`data/roux-slot-alg-sets.js`、
+  `src/roux/algSets.js`、`src/roux/slots.js`、`src/roux-entry.js`、`roux.html`、
+  `tests/roux-alg-sets.test.mjs`、`tests/roux-slots.test.mjs`、`knip-entry.mjs`、
+  `docs/ai/data-assets.json`、`docs/ai/capabilities.json`、`docs/ai/architecture.md`、
+  `tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`。

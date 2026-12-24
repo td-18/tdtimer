@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-24",
-    "srcCount": 151,
-    "srcLoc": 35171,
-    "testCount": 100,
+    "srcCount": 152,
+    "srcLoc": 35541,
+    "testCount": 101,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 151 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 152 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1515,6 +1515,15 @@ export const ARCH_MAP_DATA = {
             "meta": {
               "file": "src/roux/slots.js"
             }
+          },
+          {
+            "label": "algSets.js",
+            "note": "四槽可背诵成套公式：抽块 → AUF → F2L 41 执行与公式清单",
+            "kind": "roux",
+            "children": null,
+            "meta": {
+              "file": "src/roux/algSets.js"
+            }
           }
         ]
       },
@@ -1678,7 +1687,13 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "data/roux-slot-formulas.js",
-            "note": "桥式双桥五槽公式表（1,884 个可达状态）",
+            "note": "桥式双桥五槽最短公式表（1,884 个可达状态）",
+            "kind": "data",
+            "children": null
+          },
+          {
+            "label": "data/roux-slot-alg-sets.js",
+            "note": "桥式四槽可背诵成套公式（F2L 41 映射 + 抽块触发）",
             "kind": "data",
             "children": null
           },
@@ -2260,12 +2275,24 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux-entry.js",
-      "size": 9306,
+      "size": 13394,
       "out": [
         "src/roux/stages.js",
+        "src/roux/algSets.js",
         "src/roux/slots.js"
       ],
       "inDegree": 0
+    },
+    {
+      "file": "src/roux/algSets.js",
+      "size": 10038,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/roux/moves.js",
+        "src/roux/slotDefs.js",
+        "src/roux/stages.js"
+      ],
+      "inDegree": 2
     },
     {
       "file": "src/roux/moves.js",
@@ -2273,7 +2300,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/roux/slotDefs.js",
@@ -2281,15 +2308,16 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/roux/moves.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/roux/slots.js",
-      "size": 7523,
+      "size": 7798,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/roux/moves.js",
         "src/roux/slotDefs.js",
+        "src/roux/algSets.js",
         "src/roux/stages.js"
       ],
       "inDegree": 1
@@ -2301,7 +2329,7 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/roux/moves.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/scramble.js",
@@ -2413,7 +2441,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 28
+      "inDegree": 29
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -3164,7 +3192,7 @@ export const ARCH_MAP_DATA = {
   "topDepended": [
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      28
+      29
     ],
     [
       "src/scramble/wca/protocol.js",

@@ -1,7 +1,8 @@
 // 桥式量化开发工具页装配：P0 解法分段量化 + P1 双桥逐槽公式生成。
 
 import { measureRouxSolution } from "./roux/stages.js";
-import { solveRouxBlocks } from "./roux/slots.js";
+import { getRouxSlotAlgSet } from "./roux/algSets.js";
+import { ROUX_SLOTS, solveRouxBlocks } from "./roux/slots.js";
 
 const els = {
     scramble: document.getElementById("rouxScramble"),
@@ -18,6 +19,9 @@ const els = {
     slotsCard: document.getElementById("rouxSlotsCard"),
     slots: document.getElementById("rouxSlots"),
     generated: document.getElementById("rouxGenerated"),
+    strategy: document.getElementById("rouxStrategy"),
+    algSlot: document.getElementById("rouxAlgSlot"),
+    algDetail: document.getElementById("rouxAlgDetail"),
 };
 
 function setStatus(text, tone = "") {
@@ -155,9 +159,11 @@ function renderSlots(result) {
         hint.className = "slot-hint";
         hint.textContent = stage.hint || "";
         head.appendChild(hint);
-        const sourceLabel = stage.source === "formula" || stage.source === "table"
-            ? "公式表"
-            : stage.source === "solved" ? "已就位" : "缺少公式";
+        const sourceLabel = stage.source === "suite"
+            ? "成套公式"
+            : stage.source === "formula" || stage.source === "table"
+                ? "公式表"
+                : stage.source === "solved" ? "已就位" : "缺少公式";
         const meta = document.createElement("span");
         meta.className = "slot-meta";
         meta.textContent = `${sourceLabel} · ${stage.stm} STM · ${stage.caseKey}`;
@@ -168,6 +174,16 @@ function renderSlots(result) {
         formula.className = stage.formula ? "slot-formula" : "slot-formula dim";
         formula.textContent = stage.formula || "本槽已在原位，0 步";
         row.appendChild(formula);
+        if (Array.isArray(stage.steps) && stage.steps.length) {
+            const stepLine = document.createElement("div");
+            stepLine.className = "slot-steps";
+            stepLine.textContent = stage.steps.map((step) => {
+                if (step.kind === "auf") return `AUF ${step.label}`;
+                if (step.kind === "extract") return `抽块 ${step.text}`;
+                return `${step.name} ${step.text}`;
+            }).join(" → ");
+            row.appendChild(stepLine);
+        }
         container.appendChild(row);
     }
     els.generated.value = result.text;
@@ -206,7 +222,8 @@ function onMeasure() {
 function onSolveBlocks() {
     try {
         const scramble = els.scramble.value.trim();
-        const result = solveRouxBlocks(scramble);
+        const strategy = els.strategy ? els.strategy.value : "set";
+        const result = solveRouxBlocks(scramble, { strategy });
         if (!result.complete) {
             renderSlots(result);
             setStatus(`双桥生成失败：${result.failedSlot ? `${result.failedSlot.id} ${result.failedSlot.reason}` : "未完成"}`, "warn");
@@ -220,8 +237,9 @@ function onSolveBlocks() {
             timeMs: 0,
         });
         renderMeasure(measured);
+        const via = strategy === "set" ? "成套公式（抽块 + AUF + F2L 41）" : "最短公式表";
         setStatus(
-            `双桥生成完成：${result.stages.length} 个槽位按公式表查得，共 ${result.totalStm} STM（${result.elapsedMs} ms）。`
+            `双桥生成完成：${result.stages.length} 个槽位按${via}查得，共 ${result.totalStm} STM（${result.elapsedMs} ms）。`
             + "当前 P1 只到双桥搭完，CMLL / LSE 待接社区公式。",
             "ok"
         );
@@ -230,5 +248,80 @@ function onSolveBlocks() {
     }
 }
 
+function renderAlgSet(slotId) {
+    if (!els.algDetail) return;
+    const detail = getRouxSlotAlgSet(slotId);
+    while (els.algDetail.firstChild) els.algDetail.removeChild(els.algDetail.firstChild);
+    if (!detail) return;
+
+    const intro = document.createElement("p");
+    intro.className = "alg-intro";
+    intro.textContent = `${detail.title}：${detail.hint}。顶层或本槽先用 AUF 对齐 41 条标准公式；底层/异槽先用抽块触发。`;
+    els.algDetail.appendChild(intro);
+
+    const triggerTitle = document.createElement("h3");
+    triggerTitle.textContent = "抽块触发";
+    els.algDetail.appendChild(triggerTitle);
+    const triggerList = document.createElement("div");
+    triggerList.className = "alg-grid";
+    if (detail.triggers.length === 0) {
+        const empty = document.createElement("span");
+        empty.className = "alg-empty";
+        empty.textContent = "本槽无底层/异槽特例，角棱在顶层或本槽即可。";
+        triggerList.appendChild(empty);
+    } else {
+        for (const trigger of detail.triggers) {
+            const item = document.createElement("div");
+            item.className = "alg-item";
+            const name = document.createElement("span");
+            name.className = "alg-name";
+            name.textContent = `${trigger.piece === "corner" ? "角" : "棱"} ${trigger.positionName}`;
+            const alg = document.createElement("code");
+            alg.textContent = trigger.alg;
+            item.appendChild(name);
+            item.appendChild(alg);
+            triggerList.appendChild(item);
+        }
+    }
+    els.algDetail.appendChild(triggerList);
+
+    const formulaTitle = document.createElement("h3");
+    formulaTitle.textContent = `标准公式（${detail.formulas.length} 条，按 y 转体映射到本槽）`;
+    els.algDetail.appendChild(formulaTitle);
+    const formulaGrid = document.createElement("div");
+    formulaGrid.className = "alg-grid";
+    for (const formula of detail.formulas) {
+        const item = document.createElement("div");
+        item.className = "alg-item";
+        const name = document.createElement("span");
+        name.className = "alg-name";
+        name.textContent = formula.name;
+        const alg = document.createElement("code");
+        alg.textContent = formula.alg;
+        item.appendChild(name);
+        item.appendChild(alg);
+        formulaGrid.appendChild(item);
+    }
+    els.algDetail.appendChild(formulaGrid);
+}
+
+function initAlgSets() {
+    if (!els.algSlot) return;
+    const options = ROUX_SLOTS.map((slot) => ({ slot, detail: getRouxSlotAlgSet(slot.id) }))
+        .filter((item) => item.detail);
+    for (const { slot } of options) {
+        const option = document.createElement("option");
+        option.value = slot.id;
+        option.textContent = slot.title;
+        els.algSlot.appendChild(option);
+    }
+    if (options.length) {
+        els.algSlot.value = options[0].slot.id;
+        renderAlgSet(options[0].slot.id);
+    }
+    els.algSlot.addEventListener("change", () => renderAlgSet(els.algSlot.value));
+}
+
 if (els.measure) els.measure.addEventListener("click", onMeasure);
 if (els.solveBlocks) els.solveBlocks.addEventListener("click", onSolveBlocks);
+initAlgSets();

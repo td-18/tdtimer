@@ -49,7 +49,11 @@
 
         <div class="fmcQuestionCard">
             <p id="fmcPrompt" class="fmcPrompt">图中哪些棱是坏棱？</p>
-            <div id="fmcCubeNet" class="fmcCubeNet"></div>
+            <div class="fmcCubeArea">
+                <div id="fmcCubeView" class="fmcCubeView"></div>
+                <button type="button" id="btnFmcResetView" class="fmcResetViewBtn">复位视角</button>
+            </div>
+            <p class="fmcViewHint">拖动空白区域切换视角（只改观察角度，不转体）</p>
             <div id="fmcAnswerArea" class="fmcAnswerArea"></div>
             <p id="fmcScramble" class="fmcScramble" hidden></p>
             <p id="fmcFeedback" class="sixStickerFeedback" role="status" aria-live="polite"></p>

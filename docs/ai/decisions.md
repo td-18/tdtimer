@@ -1604,3 +1604,20 @@
   `tests/fmc-training.test.mjs`、`index.html`、`styles.css`、`knip-entry.mjs`、
   `tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`、`docs/ai/architecture.md`、
   `docs/ai/pages.md`、`docs/ai/capabilities.json`。
+
+## 2026-12-24 FMC 训练页改用可切视角的 3D 视图
+
+- 状态：已采纳
+- 背景：用户要求「平面图换成3D图，空白区域可以切视角，不转体」。
+- 决定：
+  - FMC 页不再画六面平面展开图，改为本地 SVG 正交投影的 3D 魔方，复用
+    `cubeThumb` 贴纸坐标与配色；默认 yaw -35° / pitch 25° 看到 U / F / R，
+    只绘制朝向观察者的三个面。
+  - 拖动视图空白区域只更新 yaw / pitch 相机角度，不调用任何面转或 x / y / z
+    转体动作，不改题目状态；被遮住的棱转到可见面后可继续点击。增加「复位视角」。
+  - `renderFmcCube3D` 替代 `renderFmcCubeNet`；测试改为验证可见面 27 格、
+    不同视角合起来覆盖 12 条棱、标记高亮与切视角不改状态。仍不引入 cubing.js。
+- 影响：`fmc.html`、`src/fmcTraining.js`、`styles.css`、`tests/fmc-training.test.mjs`
+  与 FMC 相关文档；不改 `fmc/stages.js` 判定、出题逻辑与成绩存储。
+- 相关文件：`fmc.html`、`src/fmcTraining.js`、`styles.css`、`tests/fmc-training.test.mjs`、
+  `README.md`、`docs/ai/architecture.md`、`docs/ai/capabilities.json`。

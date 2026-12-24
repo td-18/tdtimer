@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-24",
     "srcCount": 146,
-    "srcLoc": 34145,
+    "srcLoc": 34250,
     "testCount": 97,
     "guardCount": 21,
     "lockDeps": 138
@@ -1979,7 +1979,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/fmcTraining.js",
-      "size": 18416,
+      "size": 23113,
       "out": [
         "src/cubeThumb.js",
         "src/fmc/stages.js"

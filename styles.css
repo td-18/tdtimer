@@ -1409,15 +1409,31 @@ twisty-player[data-td-fallback] {
 }
 .fmcQuestionCard { padding: 18px; border-radius: 14px; background: var(--color-blue-01); }
 .fmcPrompt { margin-bottom: 12px; color: var(--color-ink); font-size: 17px; font-weight: 800; text-align: center; }
-.fmcCubeNet { display: flex; justify-content: center; }
-.fmcCubeNetSvg { display: block; width: min(100%, 420px); height: auto; }
-.fmcSticker { shape-rendering: crispEdges; }
+.fmcCubeArea { position: relative; display: flex; justify-content: center; }
+.fmcCubeView {
+    display: flex; justify-content: center; align-items: center;
+    width: min(100%, 420px); padding: 6px 0;
+    cursor: grab; touch-action: none;
+}
+.fmcCubeView.dragging { cursor: grabbing; }
+.fmcCube3DSvg { display: block; width: min(100%, 360px); height: auto; }
+.fmcSticker { shape-rendering: geometricPrecision; }
 .fmcEdgeStickerClickable { cursor: pointer; }
 .fmcEdgeStickerClickable:hover { filter: brightness(0.92); }
-.fmcEdgeSticker.fmcEdge-selected { stroke: var(--color-accent); stroke-width: 0.16; }
-.fmcEdgeSticker.fmcEdge-correct { stroke: var(--color-green-02); stroke-width: 0.16; }
-.fmcEdgeSticker.fmcEdge-wrong { stroke: var(--color-red-05); stroke-width: 0.16; }
-.fmcEdgeSticker.fmcEdge-missed { stroke: var(--color-amber-04); stroke-width: 0.16; stroke-dasharray: 0.18 0.12; }
+.fmcEdgeSticker.fmcEdge-selected { stroke: var(--color-accent); stroke-width: 0.065; }
+.fmcEdgeSticker.fmcEdge-correct { stroke: var(--color-green-02); stroke-width: 0.065; }
+.fmcEdgeSticker.fmcEdge-wrong { stroke: var(--color-red-05); stroke-width: 0.065; }
+.fmcEdgeSticker.fmcEdge-missed {
+    stroke: var(--color-amber-04); stroke-width: 0.065; stroke-dasharray: 0.09 0.06;
+}
+.fmcResetViewBtn {
+    position: absolute; top: 2px; right: 0; z-index: 1;
+    padding: 5px 9px; border: 1px solid var(--color-border); border-radius: 8px;
+    background: var(--color-surface); color: var(--color-muted); font-size: 12px; font-weight: 800;
+    cursor: pointer;
+}
+.fmcResetViewBtn:hover { border-color: var(--color-blue-20); background: var(--color-blue-07); color: var(--color-ink); }
+.fmcViewHint { margin-top: 2px; color: var(--color-neutral-08); font-size: 12px; line-height: 1.5; text-align: center; }
 .fmcAnswerArea { margin-top: 16px; }
 .fmcEdgeList { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .fmcEdgeBtn, .fmcOptionBtn {
@@ -1460,6 +1476,7 @@ twisty-player[data-td-fallback] {
     .fmcCard { padding: 16px; }
     .fmcHeader h1 { font-size: 24px; }
     .fmcSteps { grid-template-columns: 1fr; }
+    .fmcCube3DSvg { width: min(100%, 300px); }
     .fmcEdgeList { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .fmcConditionList { grid-template-columns: 1fr; }
     .fmcStats { justify-content: flex-start; }

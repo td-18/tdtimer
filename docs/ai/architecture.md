@@ -34,7 +34,7 @@ formula.html          公式入口：公式库浏览
 training.html         训练入口：现有分组 / 套训练 + 计时记录
 competition.html      模拟比赛：全 WCA（除 FTO），线下 / 线上计时；多盲 bo1
 event-assist.html     赛事辅助：近官方生成大字展示与导出核对
-zbll.html             ZB 编码页：状态出码 + 全量编码表
+zbll.html             ZB 编码页：状态出码 + 出码向导 + 全量编码表
 zbll-guide.html       ZB 编码逻辑说明页（静态）
 arch.html             架构与依赖：板块级连线导图、依赖清单与技术栈分工
 bld.html              盲拧页：编码块（编码表 / 编码练习）+ 公式块
@@ -96,8 +96,9 @@ src/
   formulaSets.js      项目分组 / 套的元数据
   formulaFamilies.js  家族分类规则（ZBLL、COLL 等）
   algNotation.js      公式记号、视角与项目映射
-  zbll/code.js        ZBLL 编码：状态读取、类 / 角码 / 棱码与归一化
-  zbll/main.js        ZBLL 页面装配：出码工具、编码原因与编码表
+  zbll/code.js        ZBLL 编码：状态读取、类 / 角码 / 棱码、归一化与由码拼状态
+  zbll/actions.js     ZBLL 动作读法：循环分解、动作类型、白话与箭头图
+  zbll/main.js        ZBLL 页面装配：出码工具、出码向导、编码原因与编码表
   bld/letterScheme.js 盲拧彳亍编码：位置字母表、循环编码与练习出题
   bld/formulas.js     盲拧基础公式数据
   bld/commFormulas.js 三循环公式库：CubeRoot 角 378 / 棱 440 条目转换
@@ -192,8 +193,8 @@ src/solver/ (10)
   bidirectional.js  capacity.js  cases.js  complete.js  dr.js  filter.js  index.js  llcases.js  moveset.js  selftest.js
 src/solver/optimal/ (19)
   cornerPermutationOrientationPdb.js  cornerPermutationPdb.js  cornerThreePositionEoPdb.js  jointPdb.js  jointPdbShards.js  layeredBound.js  lowerBound.js  nativeH48Pdb.js  referencePdbData.js  referencePdbShards.js  search.js  searchBudget.js  shardedTable.js  sixEdgePermutationOrientationPdb.js  sixEdgePermutationPdb.js  symmetryCornerPdb.js  symmetryCornerShards.js  upperBound.js  worker.js
-src/zbll/ (2)
-  code.js  main.js
+src/zbll/ (3)
+  actions.js  code.js  main.js
 ```
 <!-- modules:end -->
 

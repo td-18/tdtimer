@@ -43,8 +43,10 @@
 //
 // 想看真实数据：data/zbll-codes.js 里每条都有 state 字段，就是这 54 个字母。
 
-import { applyAlgToFacelets } from "../cubeThumb.js";
+import { applyAlgToFacelets, SOLVED_FACELETS } from "../cubeThumb.js";
 import { invertAlg } from "../algInverse.js";
+// 排列奇偶复用打乱引擎的排列工具，不另写一份。
+import { permutationParity } from "../scramble/wca/puzzles/lib/perm.js";
 
 // 每个面在 54 个位置里的起点
 const FACE_BASE = { u: 0, r: 9, f: 18, d: 27, l: 36, b: 45 };
@@ -101,6 +103,11 @@ export const CLASS_LETTER = { H: "H", Pi: "P", U: "U", T: "T", L: "L", S: "S", A
 export const CLASS_NAME = { H: "H", P: "Pi", U: "U", T: "T", L: "L", S: "S", A: "AS" };
 export const CLASS_ORDER = ["H", "P", "U", "T", "L", "S", "A"];
 
+// 显示字母 → 类名。Pi / AS 的显示字母和内部类名不同，页面拿到码里的首字母后查这里。
+export function classOfLetter(letter) {
+    return Object.keys(CLASS_LETTER).find((name) => CLASS_LETTER[name] === letter) || null;
+}
+
 // 24 种角排列用 A–X；12 种棱排列用 O–Z（沿用原文的 12 个字母）
 export const CORNER_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWX";
 export const EDGE_LETTERS = "OPQRSTUVWXYZ";
@@ -109,7 +116,7 @@ export const EDGE_LETTERS = "OPQRSTUVWXYZ";
 //   0 = 顶色朝上，1 / 2 = 两种不同的拧法
 // 例如 T 类“0012”读作：URF、UFL 两个角朝上，ULB 拧 1，UBR 拧 2。
 // 同一个类的图案转一下 U 会变成另一串数字，所以下面把 4 种旋转都登记进去。
-const CLASS_REPS = {
+export const CLASS_REPS = {
     H: "1212",   // 四角全拧，1/2 交替
     Pi: "1122",  // 四角全拧，两个 1 挨着
     U: "0021",   // 两个 0 相邻
@@ -238,23 +245,62 @@ function lehmer(p) {
     return rank;
 }
 
-// 排列的奇偶：数“逆序对”的个数，偶数返回 0，奇数返回 1。
+// 排列的奇偶（数“逆序对”的个数，偶数 0、奇数 1）用 perm.js 的 permutationParity。
 // 魔方的限制是：角块排列和棱块排列的奇偶必须一致。
-function parity(p) {
-    let inv = 0;
-    for (let i = 0; i < p.length; i++) {
-        for (let j = i + 1; j < p.length; j++) if (p[i] > p[j]) inv++;
-    }
-    return inv % 2;
-}
 
 // 每个角排列只允许 12 种棱排列（同奇偶），而不是 24 种。
 // 这 12 种按 Lehmer 序号排好，棱码就是“在这 12 种里排第几”：
 //   第 1 个 → O，第 2 个 → P，…… 第 12 个 → Z。
 const EDGE_BY_CORNER = new Map();
 for (const cp of PERMS4) {
-    const list = PERMS4.filter((ep) => parity(ep) === parity(cp));
+    const list = PERMS4.filter((ep) => permutationParity(ep) === permutationParity(cp));
     EDGE_BY_CORNER.set(cp.join(""), list);
+}
+
+// 角码字母 → 顶层四角排列（A–X 对应 Lehmer 序号 0–23）；字母不认识时返回 null。
+export function cornerPermOf(letter) {
+    const rank = CORNER_LETTERS.indexOf(letter);
+    return rank < 0 ? null : PERMS4[rank];
+}
+
+// 固定角排列后合法的 12 种棱排列，按 Lehmer 序号排好，对应棱码 O–Z。
+export function edgePermsFor(cp) {
+    return EDGE_BY_CORNER.get(cp.join("")) || [];
+}
+
+// 由“角朝向 + 角排列 + 棱排列”拼出 54 个贴纸：前两层不动，顶层棱朝向正确。
+// co[i] / cp[i] / ep[i] 是第 i 个顶层位置上那块的状态；角块第 1 张贴纸是 u/d 面那张，
+// 所以 co = 0 表示顶色朝上，1 / 2 表示顶色在第 2 / 3 张。
+export function buildFacelets(co, cp, ep) {
+    const f = SOLVED_FACELETS.split("");
+    for (let i = 0; i < 4; i++) {
+        const slots = CORNER_STICKERS[i];
+        const colors = CORNER_COLORS[cp[i]];
+        for (let j = 0; j < 3; j++) f[slots[j]] = colors[(j - co[i] + 3) % 3];
+        const edgeSlots = EDGE_STICKERS[i];
+        const edgeColors = EDGE_COLORS[ep[i]];
+        f[edgeSlots[0]] = edgeColors[0];
+        f[edgeSlots[1]] = edgeColors[1];
+    }
+    return f.join("");
+}
+
+// 三位码 → 标准朝向的贴纸状态（角朝向取该类代表朝向）。
+// 字母不认识、或棱码和角码奇偶对不上时返回 null。
+export function stateOfCode(clsLetter, cornerLetter, edgeLetter) {
+    const cls = classOfLetter(clsLetter);
+    const cp = cornerPermOf(cornerLetter);
+    if (!cls || !cp) return null;
+    const ep = edgePermsFor(cp)[EDGE_LETTERS.indexOf(edgeLetter)];
+    if (!ep) return null;
+    return buildFacelets(CLASS_REPS[cls].split("").map(Number), cp, ep);
+}
+
+// 某类标准朝向、没有任何排列的贴纸状态（只有四个角拧了），用来画“摆正图”。
+export function classRepFacelets(clsLetter) {
+    const cls = classOfLetter(clsLetter);
+    if (!cls) return null;
+    return buildFacelets(CLASS_REPS[cls].split("").map(Number), [0, 1, 2, 3], [0, 1, 2, 3]);
 }
 
 // 单次编码：给定已经摆正的朝向，直接出类 + 角码 + 棱码。

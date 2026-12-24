@@ -131,11 +131,11 @@
     {
       "id": "zbll-code",
       "title": "ZB 编码",
-      "summary": "ZBLL 状态读取、类 / 角码 / 棱码、归一化与编码表页面。",
+      "summary": "ZBLL 状态读取、类 / 角码 / 棱码、归一化、动作读法与编码表页面。",
       "modules": ["src/zbll/**"],
       "dataDomains": ["zbll-code-table"],
-      "singleSource": "状态读取、编码与归一化只在 src/zbll/code.js。",
-      "reuseWhen": "需要 ZBLL 编码时复用 code.js 与现有编码表；新口径先确认是不是分类别名。",
+      "singleSource": "状态读取、编码、归一化与由码拼状态只在 src/zbll/code.js；动作读法（白话、类型、方向、箭头图）只在 src/zbll/actions.js。",
+      "reuseWhen": "需要 ZBLL 编码时复用 code.js 与现有编码表；要显示动作白话或箭头图时复用 actions.js，不要另写循环分解。新口径先确认是不是分类别名。",
       "doNotRebuild": "不要为训练或详情页另写归一化或编码表。"
     },
     {

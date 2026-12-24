@@ -158,9 +158,10 @@ function buildTree(srcFiles) {
                 node("formulas.js", "基础公式静态数据", "bld", null, { file: "src/bld/formulas.js" }),
                 node("commFormulas.js", "CubeRoot 三循环公式库条目转换", "bld", null, { file: "src/bld/commFormulas.js" }),
             ]),
-            node("ZB 编码", "状态出码与全量编码表", "zbll", [
-                node("main.js", "页面装配：出码工具与编码表", "zbll", null, { file: "src/zbll/main.js" }),
-                node("code.js", "状态读取、角码 / 棱码与归一化", "zbll", null, { file: "src/zbll/code.js" }),
+            node("ZB 编码", "状态出码、出码向导与全量编码表", "zbll", [
+                node("main.js", "页面装配：出码工具、出码向导与编码表", "zbll", null, { file: "src/zbll/main.js" }),
+                node("code.js", "状态读取、角码 / 棱码、归一化与由码拼状态", "zbll", null, { file: "src/zbll/code.js" }),
+                node("actions.js", "动作读法：白话与箭头图", "zbll", null, { file: "src/zbll/actions.js" }),
             ]),
             node("求解器", "候选生成 / 完整解 / DR / HTM 最优搜索实验", "solver", [
                 node("index.js", "候选生成入口与端点解析", "solver", null, { file: "src/solver/index.js" }),

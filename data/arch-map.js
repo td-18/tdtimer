@@ -2,16 +2,16 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-22",
-    "srcCount": 142,
-    "srcLoc": 32726,
-    "testCount": 95,
+    "generated": "2026-12-24",
+    "srcCount": 143,
+    "srcLoc": 33312,
+    "testCount": 96,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 142 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 143 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1113,12 +1113,12 @@ export const ARCH_MAP_DATA = {
       },
       {
         "label": "ZB 编码",
-        "note": "状态出码与全量编码表",
+        "note": "状态出码、出码向导与全量编码表",
         "kind": "zbll",
         "children": [
           {
             "label": "main.js",
-            "note": "页面装配：出码工具与编码表",
+            "note": "页面装配：出码工具、出码向导与编码表",
             "kind": "zbll",
             "children": null,
             "meta": {
@@ -1127,11 +1127,20 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "code.js",
-            "note": "状态读取、角码 / 棱码与归一化",
+            "note": "状态读取、角码 / 棱码、归一化与由码拼状态",
             "kind": "zbll",
             "children": null,
             "meta": {
               "file": "src/zbll/code.js"
+            }
+          },
+          {
+            "label": "actions.js",
+            "note": "动作读法：白话与箭头图",
+            "kind": "zbll",
+            "children": null,
+            "meta": {
+              "file": "src/zbll/actions.js"
             }
           }
         ]
@@ -2411,7 +2420,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/lib/perm.js",
       "size": 1417,
       "out": [],
-      "inDegree": 7
+      "inDegree": 9
     },
     {
       "file": "src/scramble/wca/puzzles/minx/provider.js",
@@ -2947,20 +2956,31 @@ export const ARCH_MAP_DATA = {
       "inDegree": 1
     },
     {
-      "file": "src/zbll/code.js",
-      "size": 14714,
+      "file": "src/zbll/actions.js",
+      "size": 8686,
       "out": [
-        "src/cubeThumb.js",
-        "src/algInverse.js"
+        "src/zbll/code.js"
       ],
       "inDegree": 1
     },
     {
-      "file": "src/zbll/main.js",
-      "size": 17236,
+      "file": "src/zbll/code.js",
+      "size": 17063,
       "out": [
         "src/cubeThumb.js",
-        "src/zbll/code.js"
+        "src/algInverse.js",
+        "src/scramble/wca/puzzles/lib/perm.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/zbll/main.js",
+      "size": 31721,
+      "out": [
+        "src/cubeThumb.js",
+        "src/scramble/wca/puzzles/lib/perm.js",
+        "src/zbll/code.js",
+        "src/zbll/actions.js"
       ],
       "inDegree": 0
     }
@@ -2992,7 +3012,7 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/scramble/wca/puzzles/lib/perm.js",
-      7
+      9
     ],
     [
       "src/storage.js",

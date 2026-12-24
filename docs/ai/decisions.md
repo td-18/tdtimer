@@ -1553,3 +1553,27 @@
 - 影响：`stats.js` / 计时统计面板 / 测试与 README、architecture。
 - 相关文件：`src/stats.js`、`timer.html`、`styles.css`、`tests/stats-extras.test.mjs`、
   `README.md`、`docs/ai/architecture.md`。
+
+## 2026-12-24 ZB 编码叠加动作读法层（码与数据不变）
+
+- 状态：已采纳
+- 背景：三位码里的角码、棱码是排列的 Lehmer 序号，字母不带信息，读码要查表、出码要数排列。
+  用户确认在码不变的前提下叠加一层「动作」读法，并要求「出码」区可折叠、位置可切换官方字母。
+- 决定：
+  - 新增 `src/zbll/actions.js`：循环分解、动作类型（不动 / 邻换 / 对换 / 三换 / 四换 / 双换）、
+    顺逆方向、白话与动作箭头图；只管显示，不改状态与编码。
+  - `src/zbll/code.js` 增补 `buildFacelets` / `stateOfCode` / `classRepFacelets` /
+    `cornerPermOf` / `edgePermsFor` / `permutationParity` / `classOfLetter`；编码规则与
+    `data/zbll-codes.js` 不变。
+  - `zbll.html`：结果区加白话、箭头图和「位置显示」开关（中文 / 官方字母，按钮切换 `<main>` 上的
+    `data-pos`，两套标签由 CSS 切换）；
+    新增「编码」输入（表内码、细码、任意合法码）；新增可折叠的出码向导（选类 → 摆正 → 认角 → 认棱）；
+    编码表角、棱两列改为动作类型加白话，并加状态缩略图。
+  - 位置显示开关放在箭头图旁，默认中文；两套写法只是显示不同。效果图里用的是页面顶部的原生单选，
+    实际点下去焦点会被带到页面顶部、整页跳回开头，所以正式实现改成按钮。
+  - 检索关键词：编码 / 排列 / 缩略图；复用 `src/zbll/code.js` 与 `src/cubeThumb.js`，
+    循环分解现有模块没有，所以新建 `actions.js`。
+- 影响：ZB 编码页与说明页；新增 `tests/zbll-actions.test.mjs`；双面 ZBLL 训练与已存记录不受影响。
+- 相关文件：`zbll.html`、`zbll-guide.html`、`src/zbll/code.js`、`src/zbll/actions.js`、
+  `src/zbll/main.js`、`styles.css`、`tests/zbll-actions.test.mjs`、`docs/zb-encoding.md`、
+  `README.md`、`docs/ai/architecture.md`、`docs/ai/capabilities.json`。

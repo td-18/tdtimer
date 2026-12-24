@@ -15,13 +15,14 @@
     <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · ZB 编码</span></span>
 </header>
 
-<main class="page zbll-page">
+<main class="page zbll-page" id="zbllPage" data-pos="zh">
     <section class="zbll-hero">
         <div class="zbll-hero-head">
             <div class="zbll-hero-copy">
                 <h1>ZB 编码</h1>
                 <p>把每条 ZBLL 状态写成三段短码：<b>类 + 角码 + 棱码</b>，再按方向定行。共 <span id="zbllTotal">0</span> 条。</p>
                 <p class="zbll-hint">角码用 24 种角块排列，替代原文的 6 个视觉子形（纯文字无法复现原图）；棱码 O–Z 的 12 种对应原文「两棱一角」。</p>
+                <p class="zbll-hint">码旁边配了「动作」读法：一句白话加一张箭头图，位置可以切换中文或官方字母；下面的「出码」区按四步教看着魔方读码。</p>
             </div>
             <a class="zbll-btn zbll-btn-primary zbll-guide-link" href="zbll-guide.html">编码逻辑说明 <span aria-hidden="true">→</span></a>
         </div>
@@ -36,7 +37,7 @@
     <section class="zbll-card" id="zbllTool">
         <div class="zbll-card-head">
             <h2>状态出码</h2>
-            <span class="zbll-hint">从公式或编码表载入状态，也可以手动填涂；按 WCA 配色显示，不用填贴纸。</span>
+            <span class="zbll-hint">从公式、编码或编码表载入状态，也可以手动填涂；按 WCA 配色显示，不用填贴纸。</span>
         </div>
         <div class="zbll-alg-row">
             <label class="zbll-field">
@@ -50,6 +51,13 @@
                     <option value="scramble">打乱（直接执行）</option>
                 </select>
             </label>
+        </div>
+        <div class="zbll-alg-row zbll-code-row">
+            <label class="zbll-field">
+                <span>编码</span>
+                <input id="zbllCode" spellcheck="false" autocomplete="off" placeholder="例如：H-B-P（表内码）或 L-Q-T（细码）">
+            </label>
+            <button type="button" id="zbllFromCode" class="zbll-btn">看编码</button>
         </div>
         <div class="zbll-orient" role="group" aria-label="显示设置">
             <label class="zbll-field">
@@ -81,25 +89,59 @@
         <div id="zbllResult" class="zbll-result" hidden></div>
     </section>
 
+    <details class="zbll-card zbll-fold" id="zbllWizard">
+        <summary class="zbll-card-head">
+            <h2>出码：看着魔方读码</h2>
+            <span class="zbll-hint">四步：选类 → 摆正 → 认角 → 认棱。不用数排列，不用算序号。</span>
+            <span class="zbll-fold-state" aria-hidden="true"></span>
+        </summary>
+        <div class="zbll-step">
+            <div class="zbll-step-head"><span class="zbll-step-num">1</span><h3>选类：看顶面四个角怎么拧</h3></div>
+            <p>对着魔方选一张最像的标准图。U 和 T 都是两个角朝上，区别在另外两个角拧的方向。</p>
+            <div class="zbll-class-picks" id="zbllClasses"></div>
+        </div>
+        <div class="zbll-step">
+            <div class="zbll-step-head"><span class="zbll-step-num">2</span><h3>摆正：把顶面转到和标准图一样</h3></div>
+            <div class="zbll-align">
+                <div id="zbllAlignPic"></div>
+                <p id="zbllAlign"></p>
+            </div>
+        </div>
+        <div class="zbll-step">
+            <div class="zbll-step-head"><span class="zbll-step-num">3</span><h3>认角：看四块角去了哪</h3></div>
+            <p>先定类型（不动 / 邻换 / 对换 / 三换 / 四换 / 双换），再在组里找箭头和魔方一致的那张。箭头从「原位」指向「现在在哪」。</p>
+            <div id="zbllCorners"></div>
+        </div>
+        <div class="zbll-step">
+            <div class="zbll-step-head"><span class="zbll-step-num">4</span><h3>认棱：看四块棱去了哪</h3></div>
+            <p id="zbllEdgeHint"></p>
+            <div id="zbllEdges"></div>
+        </div>
+        <div class="zbll-step">
+            <div class="zbll-step-head"><span class="zbll-step-num">✓</span><h3>结果</h3></div>
+            <div id="zbllWizOut" class="zbll-result" hidden></div>
+        </div>
+    </details>
+
     <section class="zbll-card">
         <div class="zbll-card-head">
             <h2>全量编码表</h2>
-            <span class="zbll-hint">点任意一行，把该状态载入上面的出码工具。</span>
+            <span class="zbll-hint">角、棱两列带动作类型和白话；点任意一行，把该状态载入上面的出码工具。</span>
         </div>
         <div class="zbll-filters" id="zbllFilters" role="tablist" aria-label="按类筛选"></div>
         <div class="zbll-search">
-            <input type="search" id="zbllSearch" placeholder="搜编号、编码或公式" autocomplete="off" spellcheck="false">
+            <input type="search" id="zbllSearch" placeholder="搜编号、编码、公式或动作（如 邻换、ULB）" autocomplete="off" spellcheck="false">
             <span id="zbllCount" class="zbll-count"></span>
         </div>
-        <div class="zbll-table-wrap">
+        <div class="zbll-table-wrap" id="zbllTableWrap">
             <table class="zbll-table">
                 <thead>
                     <tr>
                         <th scope="col">编号</th>
                         <th scope="col">编码</th>
-                        <th scope="col">类</th>
-                        <th scope="col">角</th>
-                        <th scope="col">棱</th>
+                        <th scope="col">角动作</th>
+                        <th scope="col">棱动作</th>
+                        <th scope="col">状态</th>
                         <th scope="col">公式</th>
                     </tr>
                 </thead>

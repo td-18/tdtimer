@@ -865,6 +865,9 @@ twisty-player[data-td-fallback] {
     .zbll-hero h1 { font-size: 25px; }
     .zbll-table { font-size: 12px; }
     .zbll-table td, .zbll-table thead th { padding: 8px 9px; }
+    .zbll-plain { font-size: 14px; }
+    .zbll-picks { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .zbll-cell-act { min-width: 0; }
 }
 .zbll-palette {
     display: flex; gap: 8px; margin-top: 12px; padding: 8px 10px; width: fit-content;
@@ -902,6 +905,83 @@ twisty-player[data-td-fallback] {
     color: var(--color-blue-22); font-family: ui-monospace, Menlo, Consolas, monospace;
     word-break: break-word;
 }
+
+/* 位置显示开关（中文 / 官方字母）：切换只改 <main> 上的 data-pos，两套标签由 CSS 决定显示哪套 */
+.zbll-pos-en { display: none; }
+.zbll-page[data-pos="en"] .zbll-pos-zh { display: none; }
+.zbll-page[data-pos="en"] .zbll-pos-en { display: inline; }
+.zbll-pos {
+    display: inline-flex; align-items: center; gap: 2px; margin-bottom: 6px; padding: 3px;
+    border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface);
+}
+.zbll-pos-btn {
+    padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--color-muted);
+    font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.zbll-pos-btn[aria-pressed="true"] { background: var(--color-ink); color: var(--color-surface); }
+
+/* 结果里的白话与两张图 */
+.zbll-plain { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; color: var(--color-ink); font-size: 15px; line-height: 1.6; }
+.zbll-plain b { flex: none; padding: 1px 7px; border-radius: 6px; background: var(--color-blue-14); color: var(--color-blue-23); font-size: 12px; }
+.zbll-plain i { flex: none; color: var(--color-neutral-04); font-size: 12px; font-style: normal; }
+.zbll-figures { display: flex; flex-wrap: wrap; gap: 14px; }
+.zbll-figure { display: grid; justify-items: center; gap: 4px; margin: 0; }
+.zbll-figure figcaption { color: var(--color-neutral-04); font-size: 11px; }
+
+/* 动作箭头图 */
+.zbll-act-face { fill: var(--color-blue-01); stroke: var(--color-border); stroke-width: 1; }
+.zbll-act-center { fill: var(--color-blue-14); }
+.zbll-act-slot { fill: var(--color-surface); stroke: var(--color-blue-18); stroke-width: 0.9; }
+.zbll-act-slot.on { fill: var(--color-blue-15); stroke: var(--color-accent); stroke-width: 1.4; }
+.zbll-act-label { fill: var(--color-ink); }
+.zbll-act-line { stroke: var(--color-accent); stroke-width: 1.6; stroke-linecap: round; }
+.zbll-act-head { fill: var(--color-accent); }
+
+/* 编码输入行：按钮和输入框底边对齐 */
+.zbll-code-row .zbll-btn { align-self: end; }
+
+/* 出码向导（可折叠） */
+.zbll-fold > summary { list-style: none; cursor: pointer; }
+.zbll-fold > summary::-webkit-details-marker { display: none; }
+.zbll-fold > summary:hover h2 { color: var(--color-accent); }
+.zbll-fold-state { flex: none; color: var(--color-muted); font-size: 12px; font-weight: 800; }
+.zbll-fold-state::before { content: "展开 ▾"; }
+.zbll-fold[open] > summary .zbll-fold-state::before { content: "收起 ▴"; }
+.zbll-step { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--color-blue-15); }
+.zbll-step-head { display: flex; align-items: center; gap: 8px; }
+.zbll-step-num {
+    display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%;
+    background: var(--color-ink); color: var(--color-surface); font-size: 12px; font-weight: 800;
+}
+.zbll-step h3 { color: var(--color-ink); font-size: 15px; line-height: 1.5; }
+.zbll-step p { margin-top: 6px; color: var(--color-muted); font-size: 12px; line-height: 1.7; }
+.zbll-align { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+.zbll-align p { margin: 0; flex: 1; min-width: 220px; }
+.zbll-class-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; margin-top: 8px; }
+.zbll-class-pick, .zbll-pick {
+    border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface);
+    color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.zbll-class-pick:hover, .zbll-pick:hover { border-color: var(--color-blue-19); background: var(--color-blue-01); }
+.zbll-class-pick.active, .zbll-pick.active { border-color: var(--color-ink); background: var(--color-blue-07); box-shadow: 0 0 0 1px var(--color-ink) inset; }
+.zbll-class-pick { display: grid; justify-items: center; gap: 4px; padding: 8px; }
+.zbll-class-pick b { color: var(--color-ink); font-size: 15px; }
+.zbll-class-pick span { color: var(--color-muted); font-size: 11px; line-height: 1.5; text-align: center; }
+.zbll-pick-group { margin-top: 12px; }
+.zbll-pick-group-title { color: var(--color-muted); font-size: 12px; font-weight: 800; }
+.zbll-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 8px; margin-top: 6px; }
+.zbll-pick { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; align-items: center; padding: 8px; }
+.zbll-pick svg { display: block; }
+.zbll-pick-body { display: grid; gap: 2px; min-width: 0; }
+.zbll-pick-letter { color: var(--color-ink); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 18px; font-weight: 900; line-height: 1.2; }
+.zbll-pick-type { color: var(--color-blue-23); font-size: 11px; font-weight: 800; }
+.zbll-pick-text { color: var(--color-muted); font-size: 11px; line-height: 1.5; }
+
+/* 表格里的动作列与状态缩略图 */
+.zbll-cell-act { min-width: 120px; font-size: 12px; line-height: 1.5; }
+.zbll-cell-act b { display: block; color: var(--color-ink); font-size: 11px; }
+.zbll-cell-thumb { width: 52px; }
+.zbll-cell-thumb svg { display: block; }
 
 /* ===== ZBLL 编码说明页 ===== */
 .zbll-guide-page { max-width: 900px; }

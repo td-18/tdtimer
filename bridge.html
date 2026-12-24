@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>TDtimer · 桥式</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+    .rouxBoardTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+    .rouxViewTabs,.rouxLevelTabs{display:inline-flex;gap:6px;padding:4px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface)}
+    .rouxViewTabs button,.rouxLevelTabs button{border:none;background:transparent;color:var(--color-subtle);font-size:13px;font-weight:800;padding:8px 16px;border-radius:9px;cursor:pointer}
+    .rouxViewTabs button.active{background:var(--color-accent);color:var(--color-surface)}
+    .rouxLevelTabs button.active{background:var(--color-ink);color:var(--color-surface)}
+    .rouxBoardIntro{font-size:13px;color:var(--color-subtle);line-height:1.65;margin:0 0 12px}
+    .rouxFormulaSection{border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);padding:14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,35,65,0.04)}
+    .rouxFormulaHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:8px}
+    .rouxFormulaHead h3{font-size:16px;font-weight:800;color:var(--color-ink);margin:0}
+    .rouxFormulaCount{font-size:12px;color:var(--color-dim);font-weight:700}
+    .rouxTrainJump{margin-left:auto;border:1px solid var(--color-border);background:var(--color-blue-01);color:var(--color-accent);font-size:12px;font-weight:800;padding:6px 11px;border-radius:9px;cursor:pointer}
+    .rouxFormulaNote{font-size:12px;color:var(--color-subtle);line-height:1.65;margin:0 0 8px}
+    .rouxFormulaSection h4{font-size:13px;font-weight:800;color:var(--color-ink);margin:12px 0 7px}
+    .rouxFormulaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+    .rouxFormulaItem{display:flex;align-items:baseline;gap:8px;padding:6px 9px;border:1px solid var(--color-panel);border-radius:8px;background:var(--color-blue-01);min-width:0}
+    .rouxFormulaName{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--color-subtle)}
+    .rouxFormulaItem code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--color-ink);word-break:break-word}
+    .rouxFormulaEmpty{font-size:12px;color:var(--color-dim)}
+    .rouxSlotPicker{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
+    .rouxSlotPicker label{font-size:12px;font-weight:800;color:var(--color-subtle)}
+    .rouxSlotPicker select{max-width:280px;padding:7px 10px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface);color:var(--color-ink);font-size:13px}
+    .rouxSlotDetail{margin-top:6px}
+    .rouxTrainerPanel{flex-wrap:wrap}
+    .rouxTrainerPanel select{min-width:200px}
+    .rouxTrainingHint{font-size:12px;color:var(--color-subtle);line-height:1.6;margin:0 0 10px}
+    @media (max-width:720px){
+        .rouxFormulaGrid{grid-template-columns:1fr}
+        .rouxTrainJump{margin-left:0}
+    }
+</style>
+<script src="data/cuberoot.js"></script>
+<script src="formulas.js"></script>
+</head>
+<body>
+<header class="app-header">
+    <a class="module-exit" href="index.html" aria-label="退出桥式并返回首页">‹ 退出</a>
+    <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · 桥式</span></span>
+</header>
+
+<main class="page">
+    <div class="rouxBoardTop">
+        <div class="rouxViewTabs" role="tablist" aria-label="桥式板块视图">
+            <button type="button" class="active" data-roux-view="formula" role="tab" aria-selected="true">公式</button>
+            <button type="button" data-roux-view="training" role="tab" aria-selected="false">训练</button>
+        </div>
+        <div class="rouxLevelTabs" role="tablist" aria-label="桥式难度">
+            <button type="button" class="active" data-roux-level="basic" role="tab" aria-selected="true">基础</button>
+            <button type="button" data-roux-level="advanced" role="tab" aria-selected="false">进阶</button>
+        </div>
+    </div>
+
+    <section id="rouxFormulaPanel" aria-label="桥式公式">
+        <p id="rouxFormulaIntro" class="rouxBoardIntro"></p>
+        <div id="rouxFormulaContent"></div>
+    </section>
+
+    <section id="rouxTrainingPanel" aria-label="桥式训练" hidden>
+        <p class="rouxTrainingHint">选一个基础或进阶分类开始训练：打乱为公式逆序加随机 AUF，按住空格或点计时区开始，停表后自动出下一题；成绩沿用原桥式训练记录。</p>
+        <div class="trainerPanel rouxTrainerPanel">
+            <span class="trainer-label">桥式训练</span>
+            <select id="rouxTrainCat" aria-label="选择桥式训练分类"></select>
+            <button type="button" id="btnStartTrain">开始训练</button>
+            <button type="button" id="btnStopTrain" class="stop-btn" style="display:none">停止训练</button>
+        </div>
+
+        <div class="timer-layout">
+            <div class="left-col">
+                <div class="panel-toggle">
+                    <button type="button" id="btnStatTab" class="active">统计</button>
+                    <button type="button" id="btnHistoryTab">成绩</button>
+                </div>
+
+                <div id="statPanel">
+                    <table>
+                        <tr><th>单次</th><th>当前</th><th>最佳</th></tr>
+                        <tr><td>单次</td><td id="curSingle">-</td><td id="bestSingle">-</td></tr>
+                        <tr><td>mo3</td><td id="mo3">-</td><td id="bestMo3">-</td></tr>
+                        <tr><td>ao5</td><td id="ao5">-</td><td id="bestAo5">-</td></tr>
+                        <tr><td>ao12</td><td id="ao12">-</td><td id="bestAo12">-</td></tr>
+                        <tr><td>ao50</td><td id="ao50">-</td><td id="bestAo50">-</td></tr>
+                        <tr><td>ao100</td><td id="ao100">-</td><td id="bestAo100">-</td></tr>
+                    </table>
+                    <div id="recordChart" class="record-chart" aria-live="polite"></div>
+                    <div id="statSummary" class="stat-summary"></div>
+                    <div id="statWindowMean" class="stat-summary"></div>
+                    <div id="statDispersion" class="stat-summary"></div>
+                    <div id="statDaily" class="stat-summary"></div>
+                    <div id="statSparkline" class="stat-chart"></div>
+                    <div id="statHistogram" class="stat-chart"></div>
+                </div>
+
+                <div id="historyPanel">
+                    <div class="history-head">
+                        <span class="history-hint">点击记录查看打乱</span>
+                        <div class="history-actions">
+                            <button type="button" id="exportRecordsBtn">导出</button>
+                            <button type="button" id="importRecordsBtn">导入</button>
+                            <button type="button" id="manualRecordBtn">补录</button>
+                            <button type="button" id="clearRecordsBtn">清空</button>
+                        </div>
+                    </div>
+                    <input type="file" id="importRecordsInput" accept="application/json,.json" hidden>
+                    <div id="historyList"></div>
+                </div>
+            </div>
+
+            <div class="right-col">
+                <div class="scramble-wrap">
+                    <div id="scrambleText" class="scramble">请选择桥式训练分类</div>
+                    <button type="button" id="newScrambleBtn">next</button>
+                    <div id="warnMsg" class="warn-text"></div>
+                </div>
+
+                <div id="timerWrap">
+                    <div id="timeDisplay">0.00</div>
+                </div>
+
+                <div id="scrambleViewer">
+                    <div id="scrambleCube" class="flatCubeStage"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="detailModal">
+            <button class="detail-close" id="closeDetailBtn">×</button>
+            <h3>成绩详情</h3>
+            <div class="detail-scramble" id="detailScramble">打乱公式...</div>
+            <div class="detail-date" id="detailDate">日期...</div>
+            <label class="detail-comment-label" for="detailComment">备注</label>
+            <textarea id="detailComment" maxlength="200" rows="3" placeholder="可选备注，最多 200 字"></textarea>
+            <button type="button" id="saveDetailCommentBtn" class="penalty-btn">保存备注</button>
+            <div id="detailPenaltyBtns">
+                <button type="button" class="penalty-btn" data-act="p2">+2</button>
+                <button type="button" class="penalty-btn" data-act="dnf">DNF</button>
+                <button type="button" class="penalty-btn" data-act="clear">清除</button>
+                <button type="button" class="del-btn" data-act="del">删除</button>
+            </div>
+        </div>
+
+        <div id="manualRecordModal" class="modal-card-overlay" role="dialog" aria-modal="true" aria-labelledby="manualRecordTitle">
+            <div class="modal-card">
+                <button type="button" class="modal-card-close" id="closeManualRecordBtn" aria-label="关闭补录">×</button>
+                <h3 id="manualRecordTitle">补录成绩</h3>
+                <label class="bt-field" for="manualRecordTime">
+                    <span>成绩（秒，如 12.34 或 1:02.34）</span>
+                    <input id="manualRecordTime" type="text" inputmode="decimal" autocomplete="off">
+                </label>
+                <label class="bt-field" for="manualRecordPenalty">
+                    <span>判罚</span>
+                    <select id="manualRecordPenalty">
+                        <option value="">无</option>
+                        <option value="+2">+2</option>
+                        <option value="DNF">DNF</option>
+                    </select>
+                </label>
+                <button type="button" id="saveManualRecordBtn" class="penalty-btn">保存补录</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script type="module" src="./src/roux-board-entry.js"></script>
+</body>
+</html>

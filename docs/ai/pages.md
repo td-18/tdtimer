@@ -18,6 +18,7 @@
 | `zbll.html` | `TDtimer · ZB 编码` | 生产 | ZB 编码页 |
 | `zbll-guide.html` | `TDtimer · ZB 编码逻辑` | 生产 | ZB 编码逻辑说明 |
 | `arch.html` | `TDtimer · 架构与依赖` | 生产 | 板块级连线架构导图与依赖清单，首页固定排最后 |
+| `bridge.html` | `TDtimer · 桥式` | 生产 | 桥式板块：基础 / 进阶公式与训练，含双桥成套、2-Look CMLL、CMLL、OH CMLL、SBLS、EO4A、LSE-EOLR |
 | `solver.html` | `公式候选生成 · TDtimer` | 开发 | 公式候选生成器 |
 | `roux.html` | `桥式量化 · TDtimer` | 开发 | 桥式解法分段量化与双桥逐槽公式生成 |
 | `sq1-preview.html` | `SQ1 3D 缩略图预览` | 开发 | SQ1 3D 调试预览 |

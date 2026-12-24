@@ -1765,3 +1765,29 @@
   `tests/roux-alg-sets.test.mjs`、`tests/roux-slots.test.mjs`、`knip-entry.mjs`、
   `docs/ai/data-assets.json`、`docs/ai/capabilities.json`、`docs/ai/architecture.md`、
   `tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`。
+
+## 2026-12-24 新增桥式独立板块（基础 / 进阶公式与训练）
+
+- 状态：已采纳
+- 背景：用户要求桥式单独成板块，包含公式与训练，板块内分基础与进阶，并把 CMLL、LSE
+  等桥式公式拉进桥式板块。
+- 决定：
+  - 新增生产页 `bridge.html`（标题 `TDtimer · 桥式`），首页训练与工具组第 09 个入口
+    （架构与依赖顺延为 10），装配 `src/roux-board-entry.js` + `src/roux/board.js`。
+  - 板块顶部切「公式 / 训练」与「基础 / 进阶」。基础：双桥成套公式（四槽 F2L 41 +
+    抽块触发 + AUF，可切槽位查看）、2-Look CMLL、EO4A；进阶：CMLL、OH CMLL、SBLS、
+    LSE-EOLR（按家族分组）。公式区带「训练此分类」入口。
+  - 训练复用计时、成绩与平面展开图，打乱为公式逆序加随机 AUF，记录键沿用
+    `td_records_3x3x3_桥式_<分类>`；训练分类由当前基础 / 进阶切换，包含「双桥成套公式」。
+  - `src/formulaSets.js` 新增 `ROUX_CATEGORY_GROUPS` / `ROUX_CATS`；桥式分类从三阶
+    通用分组移除，`normalizeCategories("3x3", data)` 默认过滤，`includeRoux: true` 才包含，
+    因此通用公式库和通用训练不再展示桥式分类，统一进桥式板块；桥式分类数据仍在
+    `data/cuberoot.js`。
+  - 新增 `tests/roux-board-catalog.test.mjs` 校验分类覆盖、数据存在与通用视图隐藏；
+    浏览器验证桥式页公式切换、分类切换与训练流程。
+- 影响：首页新增桥式板块，通用公式 / 训练页不再出现桥式分组；开发工具 `roux.html`
+  保持不变；旧桥式训练记录键兼容。
+- 相关文件：`bridge.html`、`index.html`、`src/roux-board-entry.js`、`src/roux/board.js`、
+  `src/formulaSets.js`、`knip-entry.mjs`、`tests/roux-board-catalog.test.mjs`、
+  `docs/ai/pages.md`、`docs/ai/capabilities.json`、`docs/ai/architecture.md`、
+  `tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`。

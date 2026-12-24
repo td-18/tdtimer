@@ -7,6 +7,7 @@ import "./src/eventAssist-entry.js";
 import "./src/fmc-entry.js";
 import "./src/formula-entry.js";
 import "./src/roux-entry.js";
+import "./src/roux-board-entry.js";
 import "./src/timer-entry.js";
 import "./src/training-entry.js";
 import "./src/zbll/main.js";

@@ -3,20 +3,20 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-24",
-    "srcCount": 152,
-    "srcLoc": 35541,
-    "testCount": 101,
+    "srcCount": 154,
+    "srcLoc": 35960,
+    "testCount": 102,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 152 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 154 个 src 模块",
     "kind": "root",
     "children": [
       {
         "label": "页面入口",
-        "note": "14 个 HTML 页面、首页 9 个板块分上下两组，功能页用普通链接跳转",
+        "note": "15 个 HTML 页面、首页 10 个板块分上下两组，功能页用普通链接跳转",
         "kind": "pages",
         "children": [
           {
@@ -70,6 +70,12 @@ export const ARCH_MAP_DATA = {
           {
             "label": "bld.html",
             "note": "盲拧页 → src/bld-entry.js",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "bridge.html",
+            "note": "桥式板块（基础 / 进阶公式与训练）→ src/roux-board-entry.js",
             "kind": "pages",
             "children": null
           },
@@ -1468,9 +1474,27 @@ export const ARCH_MAP_DATA = {
       },
       {
         "label": "桥式量化",
-        "note": "桥式记号、阶段判定与双桥逐槽查表公式（P0 / P1）",
+        "note": "桥式板块与开发工具：记号、阶段判定、双桥公式、成套公式与训练",
         "kind": "roux",
         "children": [
+          {
+            "label": "roux-board-entry.js",
+            "note": "桥式板块页装配（公式 / 训练）",
+            "kind": "roux",
+            "children": null,
+            "meta": {
+              "file": "src/roux-board-entry.js"
+            }
+          },
+          {
+            "label": "board.js",
+            "note": "桥式基础 / 进阶公式浏览与训练控制",
+            "kind": "roux",
+            "children": null,
+            "meta": {
+              "file": "src/roux/board.js"
+            }
+          },
           {
             "label": "roux-entry.js",
             "note": "桥式量化开发工具页装配",
@@ -1835,13 +1859,13 @@ export const ARCH_MAP_DATA = {
       "file": "src/algInverse.js",
       "size": 739,
       "out": [],
-      "inDegree": 6
+      "inDegree": 7
     },
     {
       "file": "src/algNotation.js",
       "size": 4870,
       "out": [],
-      "inDegree": 4
+      "inDegree": 5
     },
     {
       "file": "src/archMap.js",
@@ -2037,7 +2061,7 @@ export const ARCH_MAP_DATA = {
         "src/pyraFlatView.js",
         "src/minxFlatView.js"
       ],
-      "inDegree": 6
+      "inDegree": 7
     },
     {
       "file": "src/fmc-entry.js",
@@ -2094,13 +2118,13 @@ export const ARCH_MAP_DATA = {
       "file": "src/formulaFamilies.js",
       "size": 5662,
       "out": [],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/formulaSets.js",
-      "size": 3729,
+      "size": 4166,
       "out": [],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/hardware/aes.js",
@@ -2271,7 +2295,15 @@ export const ARCH_MAP_DATA = {
         "src/recordChart.js",
         "src/recordBackup.js"
       ],
-      "inDegree": 4
+      "inDegree": 5
+    },
+    {
+      "file": "src/roux-board-entry.js",
+      "size": 67,
+      "out": [
+        "src/roux/board.js"
+      ],
+      "inDegree": 0
     },
     {
       "file": "src/roux-entry.js",
@@ -2292,7 +2324,23 @@ export const ARCH_MAP_DATA = {
         "src/roux/slotDefs.js",
         "src/roux/stages.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
+    },
+    {
+      "file": "src/roux/board.js",
+      "size": 15345,
+      "out": [
+        "src/state.js",
+        "src/timer.js",
+        "src/records.js",
+        "src/algInverse.js",
+        "src/algNotation.js",
+        "src/flatCubeView.js",
+        "src/formulaFamilies.js",
+        "src/formulaSets.js",
+        "src/roux/algSets.js"
+      ],
+      "inDegree": 1
     },
     {
       "file": "src/roux/moves.js",
@@ -3060,7 +3108,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/state.js",
       "size": 4250,
       "out": [],
-      "inDegree": 13
+      "inDegree": 14
     },
     {
       "file": "src/stats.js",
@@ -3100,7 +3148,7 @@ export const ARCH_MAP_DATA = {
         "src/stats.js",
         "src/timerPrefs.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/timerPrefs.js",
@@ -3199,11 +3247,11 @@ export const ARCH_MAP_DATA = {
       14
     ],
     [
-      "src/cubeThumb.js",
-      13
+      "src/state.js",
+      14
     ],
     [
-      "src/state.js",
+      "src/cubeThumb.js",
       13
     ],
     [
@@ -3219,16 +3267,16 @@ export const ARCH_MAP_DATA = {
       9
     ],
     [
-      "src/storage.js",
+      "src/algInverse.js",
       7
     ],
     [
-      "src/algInverse.js",
-      6
+      "src/flatCubeView.js",
+      7
     ],
     [
-      "src/flatCubeView.js",
-      6
+      "src/storage.js",
+      7
     ],
     [
       "src/leaveGuard.js",

@@ -15,6 +15,16 @@ export const RENAMED_CATS = {
     "Pseudo F2L": "伪槽",
 };
 
+// 桥式板块分类：分基础 / 进阶；从通用三阶公式库与训练分组中移出，统一在 bridge.html 展示与训练。
+export const ROUX_CATEGORY_GROUPS = Object.freeze({
+    basic: Object.freeze(["2-Look CMLL", "EO4A"]),
+    advanced: Object.freeze(["CMLL", "OH CMLL", "SBLS", "LSE-EOLR"]),
+});
+export const ROUX_CATS = Object.freeze([
+    ...ROUX_CATEGORY_GROUPS.basic,
+    ...ROUX_CATEGORY_GROUPS.advanced,
+]);
+
 // 大类划分：按解法/学习路径把 CubeRoot 的分类归组
 export const GROUP_DEFS = {
     "3x3": [
@@ -22,7 +32,6 @@ export const GROUP_DEFS = {
         { name: "CFOP 进阶", cats: ["COLL", "OLLCP", "1LLL", "ELL", "Anti-PLL", "CLS", "WV", "VLS", "SV", "FRUF"] },
         { name: "ZB", cats: ["ZBLS", "ZBLL"] },
         { name: "LSLL", cats: ["LSLL 两步", "LSLL 一步"] },
-        { name: "桥式", cats: ["SBLS", "CMLL", "2-Look CMLL", "OH CMLL", "LSE-EOLR", "EO4A"] },
     ],
     "2x2": [
         { name: "Ortega", cats: ["OLL", "PBL"] },
@@ -63,8 +72,9 @@ export const GROUP_DEFS = {
 };
 
 // 过滤/更名后保留原始顺序
-export function normalizeCategories(puzzleKey, data) {
-    const removed = REMOVED_CATS[puzzleKey] || [];
+export function normalizeCategories(puzzleKey, data, options = {}) {
+    const removed = [...(REMOVED_CATS[puzzleKey] || [])];
+    if (puzzleKey === "3x3" && !options.includeRoux) removed.push(...ROUX_CATS);
     const out = [];
     Object.keys(data).forEach((catKey) => {
         if (removed.indexOf(catKey) !== -1) return;

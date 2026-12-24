@@ -39,6 +39,7 @@ zbll.html             ZB 编码页：状态出码 + 出码向导 + 全量编码�
 zbll-guide.html       ZB 编码逻辑说明页（静态）
 arch.html             架构与依赖：板块级连线导图、依赖清单与技术栈分工
 bld.html              盲拧页：编码块（编码表 / 编码练习）+ 公式块
+bridge.html           桥式板块：基础 / 进阶公式浏览与训练（含 CMLL、SBLS、LSE 等）
 solver.html           开发工具：公式候选生成与自检
 roux.html             开发工具：桥式解法分段量化与双桥逐槽公式生成
 sq1-preview.html      开发工具：SQ1 3D 缩略图调试预览
@@ -101,6 +102,7 @@ src/
   fmcTraining.js      FMC 分步识别 UI：cubing.js 3D 视图（拖空白切视角）、坏棱按钮、答题与判分
   fmc/stages.js       FMC 阶段判定与出题：EO / DR / HTR 与随机状态生成
   roux-entry.js       桥式量化开发工具页装配
+  roux-board-entry.js 桥式板块页装配（公式 / 训练）
   formulaSets.js      项目分组 / 套的元数据
   formulaFamilies.js  家族分类规则（ZBLL、COLL 等）
   algNotation.js      公式记号、视角与项目映射
@@ -139,6 +141,7 @@ src/
     slotDefs.js       双桥五槽定义（完成块与自身 case 索引块）
     slots.js          双桥逐槽查表、补充公式入口与块级复核
     algSets.js        四槽可背诵成套公式：抽块 → AUF → F2L 41 执行与公式清单
+    board.js          桥式板块：基础 / 进阶公式浏览与训练控制
   hardware/           蓝牙设备（M1：GAN 计时器 + GAN 魔方）
     transport.js      Web Bluetooth 封装：请求 / 连接 / 订阅 / 写队列
     profiles.js       设备画像：服务、特征、编解码器工厂、初始命令
@@ -165,8 +168,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (51)
-  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-entry.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
+src/ (52)
+  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/fmc/ (1)
@@ -177,8 +180,8 @@ src/hardware/codec/ (2)
   bit-reader.js  crc.js
 src/hardware/protocols/ (2)
   gan-timer.js  gan.js
-src/roux/ (5)
-  algSets.js  moves.js  slotDefs.js  slots.js  stages.js
+src/roux/ (6)
+  algSets.js  board.js  moves.js  slotDefs.js  slots.js  stages.js
 src/scramble/wca/ (10)
   client.js  events.js  index.js  legacy.js  notation.js  protocol.js  providers.js  rng.js  rules.js  worker.js
 src/scramble/wca/puzzles/222/ (3)
@@ -245,6 +248,11 @@ src/zbll/ (3)
   `roux/slots.js`、`roux/algSets.js`、`roux/moves.js`、`roux/slotDefs.js`、
   `data/roux-slot-formulas.js`、`data/roux-slot-alg-sets.js` 与三阶块模型，不加载其他
   公式数据、计时、成绩、WCA worker 或 cubing.js；不写 localStorage。
+- 桥式板块页 `bridge.html` 加载 `data/cuberoot.js`、`formulas.js`、`src/roux-board-entry.js`
+  （`roux/board.js`、`roux/algSets.js`、`data/roux-slot-alg-sets.js`）以及计时 / 成绩
+  共用模块；公式视图按基础 / 进阶切换，训练视图复用计时、成绩与平面展开图，不加载
+  WCA worker 或 cubing.js。通用公式库与训练分组不再展示桥式分类（由 `formulaSets.js`
+  的 `ROUX_CATEGORY_GROUPS` 统一在桥式板块提供）。
 
 ## 关键数据流
 
@@ -553,9 +561,18 @@ src/zbll/ (3)
   参照 CubeRoot：离线预计算、线上按需发数据；原生表可实验默认加载，不在计时首屏拉取；
   不默认引入上游 WASM 求解器本体。
 
-### 桥式量化（P0 / P1）
+### 桥式板块与桥式量化（P0 / P1）
 
-- 页面：`roux.html` 开发工具页，装配在 `src/roux-entry.js`；不加入首页板块，不写成绩或 localStorage。
+- 桥式板块页：`bridge.html`，首页「训练与工具」组第 09 个入口（架构与依赖顺延为 10），
+  装配在 `src/roux-board-entry.js` + `src/roux/board.js`。顶部切「公式 / 训练」与「基础 / 进阶」：
+  - 基础：双桥成套公式（四槽 F2L 41 + 抽块触发 + AUF，可切换槽位查看）+ 2-Look CMLL + EO4A；
+  - 进阶：CMLL、OH CMLL、SBLS、LSE-EOLR（按家族分组）。
+  - 训练复用计时、成绩、平面展开图；打乱为公式逆序加随机 AUF，记录键沿用
+    `td_records_3x3x3_桥式_<分类>`；「双桥成套公式」训练包含四槽 41 条公式。
+  - 通用公式库与通用训练不再展示桥式分类：`formulaSets.js` 导出 `ROUX_CATEGORY_GROUPS`
+    / `ROUX_CATS`，`normalizeCategories("3x3", data)` 默认过滤，`{ includeRoux: true }`
+    才包含；桥式分类数据仍在 `data/cuberoot.js`。
+- 量化开发工具页：`roux.html`，装配在 `src/roux-entry.js`；不加入首页板块，不写成绩或 localStorage。
 - 记号与步数：`src/roux/moves.js` 在现有 18 面转外补齐 `M / E / S`，共 27 个基础动作；
   宽层（`r / l / u / d / f / b`）和转体（`x / y / z`）按标准规则展开成基础动作，但 STM
   仍按原记号计：面转 / 中层 / 宽层各 1 步，转体 0 步。原 `cubie.js` 的 18 动作表与二阶段

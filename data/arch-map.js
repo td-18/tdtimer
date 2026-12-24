@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-24",
     "srcCount": 146,
-    "srcLoc": 34137,
+    "srcLoc": 34155,
     "testCount": 97,
     "guardCount": 21,
     "lockDeps": 138
@@ -1871,7 +1871,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/cubeThumb.js",
       "size": 26314,
       "out": [],
-      "inDegree": 12
+      "inDegree": 13
     },
     {
       "file": "src/dualZbllTraining.js",
@@ -1979,8 +1979,9 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/fmcTraining.js",
-      "size": 18179,
+      "size": 18713,
       "out": [
+        "src/cubeThumb.js",
         "src/twistyView.js",
         "src/fmc/stages.js"
       ],
@@ -3061,12 +3062,12 @@ export const ARCH_MAP_DATA = {
       14
     ],
     [
-      "src/state.js",
+      "src/cubeThumb.js",
       13
     ],
     [
-      "src/cubeThumb.js",
-      12
+      "src/state.js",
+      13
     ],
     [
       "src/scramble/wca/rng.js",

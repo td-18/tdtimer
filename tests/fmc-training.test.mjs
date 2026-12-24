@@ -14,7 +14,11 @@ import {
     analyzeFmcCube,
     createFmcQuestionPicker,
 } from "../src/fmc/stages.js";
-import { FMC_CAMERA_DEFAULT, fmcCubePlayerAttributes } from "../src/fmcTraining.js";
+import {
+    FMC_CAMERA_DEFAULT,
+    fmcCubePlayerAttributes,
+    renderFmcFallbackSVG,
+} from "../src/fmcTraining.js";
 
 function seededRandom(seed) {
     let state = seed >>> 0;
@@ -174,4 +178,19 @@ test("3D 视图使用 cubing.js twisty-player，拖动切视角且不转体", ()
 
     assert.ok(FMC_CAMERA_DEFAULT.latitude > 0 && FMC_CAMERA_DEFAULT.latitude < 90);
     assert.ok(Number.isFinite(FMC_CAMERA_DEFAULT.longitude));
+});
+
+test("3D 降级为完整六面平面展开图（U/L/F/R/B/D 共 54 格）", () => {
+    const svg = renderFmcFallbackSVG("R U R' U' F2 D L2 B' R");
+    assert.equal((svg.match(/<rect /g) || []).length, 54);
+    assert.equal((svg.match(/<g data-face=/g) || []).length, 6);
+    assert.equal((svg.match(/data-layout="cube-net"/g) || []).length, 1);
+    for (const face of ["u", "l", "f", "r", "b", "d"]) {
+        assert.ok(svg.includes(`<g data-face="${face}"`), `缺少 ${face.toUpperCase()} 面`);
+    }
+    assert.equal(svg.includes("FMC 3D 视图降级"), true);
+    // 公式打乱后的展开图必须与纯面片模拟一致，而不是只画顶面 + 一圈。
+    const puzzleSvg = renderFmcFallbackSVG("F");
+    assert.notEqual(puzzleSvg, renderFmcFallbackSVG(""));
+    assert.equal((puzzleSvg.match(/<rect /g) || []).length, 54);
 });

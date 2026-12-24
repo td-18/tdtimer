@@ -4,7 +4,12 @@
 // CDN 超时或失败时降级平面图）、按步骤出题/判分、以及展示每步的即时正确率。
 // 阶段判定与出题都在 fmc/stages.js。
 
-import { fallbackSVGFor, loadTwisty } from "./twistyView.js";
+import {
+    WCA_NET_COLORS,
+    applyAlgToFaceletsForPuzzle,
+    cubeNetSVG,
+} from "./cubeThumb.js";
+import { loadTwisty } from "./twistyView.js";
 import {
     DR_CONDITIONS,
     FMC_EDGES,
@@ -20,6 +25,19 @@ export const FMC_CAMERA_DEFAULT = Object.freeze({
 });
 
 const EDGE_NAMES = FMC_EDGES.map((edge) => edge.key);
+
+// 3D 加载中 / 失败时的保底：三阶六面完整平面展开图（U/L/F/R/B/D 54 格）。
+export function renderFmcFallbackSVG(alg, size = 300) {
+    try {
+        const facelets = applyAlgToFaceletsForPuzzle("3x3", alg || "");
+        return cubeNetSVG(facelets, size, {
+            colors: WCA_NET_COLORS,
+            label: "FMC 3D 视图降级：三阶六面完整平面展开图",
+        });
+    } catch {
+        return "";
+    }
+}
 
 // 透传给 twisty-player 的配置；movePressInput 设为 none，避免点击带动魔方面转。
 export function fmcCubePlayerAttributes(alg, label) {
@@ -160,7 +178,7 @@ export function initFmcTrainingUI() {
     const showCubeFallback = (noteText) => {
         const fallback = document.createElement("div");
         fallback.className = "fmcCubeFallback";
-        const svg = current ? fallbackSVGFor("3x3x3", current.alg, 300) : "";
+        const svg = current ? renderFmcFallbackSVG(current.alg, 300) : "";
         fallback.innerHTML = `<div class="fmcFallbackSvg">${svg}</div>`
             + `<span class="twistyFallbackNote">${noteText}</span>`;
         cubeView.replaceChildren(fallback);

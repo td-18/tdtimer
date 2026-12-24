@@ -1642,3 +1642,17 @@
 - 相关文件：`fmc.html`、`src/fmcTraining.js`、`src/fmc/stages.js`、`styles.css`、
   `tests/fmc-training.test.mjs`、`README.md`、`docs/ai/architecture.md`、
   `docs/ai/capabilities.json`。
+
+## 2026-12-24 FMC 3D 降级改为六面完整平面展开图
+
+- 状态：已采纳
+- 背景：用户要求「降级需要六面的完整平面图保底」；原先 `fallbackSVGFor` 对 3x3
+  使用 `flatTopSVG`，只画顶面 + 相邻一圈，不是六面完整状态。
+- 决定：
+  - FMC 页面新增 `renderFmcFallbackSVG(alg, size)`：用 `applyAlgToFaceletsForPuzzle`
+    算出当前打乱的面片，再用 `cubeNetSVG(facelets, size, { colors: WCA_NET_COLORS })`
+    画 U/L/F/R/B/D 六个面共 54 格；加载中和 CDN 失败都显示该完整展开图与提示。
+  - 不改 `twistyView.fallbackSVGFor` 的全局行为，避免影响公式卡片等其他页面；
+    `tests/fmc-training.test.mjs` 增加降级图 54 格、6 个面、cube-net 布局与打乱后
+    状态变化断言。
+- 影响：仅 FMC 训练页降级显示、对应测试与文档；不改判定、出题和 3D 主路径。

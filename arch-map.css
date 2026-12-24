@@ -603,6 +603,7 @@ body.arch-page {
 .arch-kind-bld { --arch-kind: #ea580c; }
 .arch-kind-zbll { --arch-kind: #ca8a04; }
 .arch-kind-solver { --arch-kind: #4f46e5; }
+.arch-kind-roux { --arch-kind: #9333ea; }
 .arch-kind-hardware { --arch-kind: #0891b2; }
 .arch-kind-data { --arch-kind: #16a34a; }
 .arch-kind-tests { --arch-kind: #475569; }

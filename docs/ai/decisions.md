@@ -1656,3 +1656,29 @@
     `tests/fmc-training.test.mjs` 增加降级图 54 格、6 个面、cube-net 布局与打乱后
     状态变化断言。
 - 影响：仅 FMC 训练页降级显示、对应测试与文档；不改判定、出题和 3D 主路径。
+
+## 2026-12-24 新增桥式量化 P0 与双桥逐槽 P1
+
+- 状态：已采纳
+- 背景：用户询问桥式量化解法需要补什么支持，确认先完成 P0（记号、阶段判定、
+  解法分段与步数统计），P1 先做逐槽公式化且只到双桥搭完，CMLL / LSE 以后直接接
+  社区资料。
+- 决定：
+  - 新增 `src/roux/moves.js`：在 18 面转外补 `M / E / S`（共 27 基础动作），
+    展开宽层与 `x / y / z` 转体；STM 中面转 / 中层 / 宽层各 1 步、转体 0 步。
+    不改 `cubie.js` 的 18 动作表。
+  - 新增 `src/roux/stages.js`：按块模型判定 FB / SB / 双桥 / 顶层四角（CMLL）/
+    LSE 六棱 / 整颗复原，并按累积阶段对已有解法自动分段、统计各段 STM 与占比。
+  - 新增 `src/roux/slots.js`：双桥拆成左后、左前、右后、右前四槽；第一桥用
+    18 面转，第二桥只用 `<R, U, M>`；槽内双向 BFS 生成并复核公式，只解到双桥。
+    `options.formulas` 预留 `${slot.id}:${caseKey}` 公式表入口，命中且复核通过
+    时优先于搜索，后续可逐步增加公式体量。
+  - 新增开发工具页 `roux.html` 与 `src/roux-entry.js`，不加入首页板块、不写成绩
+    或 localStorage；README / 架构 / 能力索引 / 页面登记 / 架构快照同步更新。
+  - 复用检索：桥式 / Roux / CMLL；公式库现有桥式分组和 `cubeThumb` 可复用，
+    但求解侧没有 M / 宽层解析与桥式阶段判定，故新增 `roux` 能力模块。
+- 影响：新增页面与 `roux` 能力；不改计时、成绩、训练、打乱与既有两个求解器入口。
+- 相关文件：`roux.html`、`src/roux-entry.js`、`src/roux/moves.js`、
+  `src/roux/stages.js`、`src/roux/slots.js`、`tests/roux-*.test.mjs`、
+  `docs/ai/architecture.md`、`docs/ai/capabilities.json`、`docs/ai/pages.md`、
+  `knip-entry.mjs`、`tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`。

@@ -55,7 +55,7 @@ function buildTree(srcFiles) {
         note: "纯静态 · 无构建 · 原生 ES Module · " + srcFiles.length + " 个 src 模块",
         kind: "root",
         children: [
-            node("页面入口", "13 个 HTML 页面、首页 9 个板块分上下两组，功能页用普通链接跳转", "pages", [
+            node("页面入口", "14 个 HTML 页面、首页 9 个板块分上下两组，功能页用普通链接跳转", "pages", [
                 node("index.html", "首页：上下两组功能入口", "pages", null),
                 node("timer.html", "计时页 → src/timer-entry.js", "pages", null),
                 node("formula.html", "公式页 → src/formula-entry.js", "pages", null),
@@ -67,6 +67,7 @@ function buildTree(srcFiles) {
                 node("bld.html", "盲拧页 → src/bld-entry.js", "pages", null),
                 node("arch.html", "架构与依赖 → src/archMap.js", "pages", null),
                 node("solver.html", "开发工具：求解器候选与自检", "pages", null),
+                node("roux.html", "开发工具：桥式解法量化与双桥逐槽公式", "pages", null),
                 node("sq1-preview.html", "开发工具：SQ1 3D 缩略图调试", "pages", null),
                 node("main.js", "旧入口兼容，转发到 timer-entry", "pages", null, { file: "src/main.js" }),
                 node("archMap.js", "架构与依赖页装配与渲染", "pages", null, { file: "src/archMap.js" }),
@@ -201,6 +202,12 @@ function buildTree(srcFiles) {
                 node("cases.js", "公式与状态互转", "solver", null, { file: "src/solver/cases.js" }),
                 node("llcases.js", "OLL / PLL / COLL / ELL 类别", "solver", null, { file: "src/solver/llcases.js" }),
                 node("selftest.js", "solver.html 自检", "solver", null, { file: "src/solver/selftest.js" }),
+            ]),
+            node("桥式量化", "桥式记号、阶段判定与双桥逐槽公式（P0 / P1）", "roux", [
+                node("roux-entry.js", "桥式量化开发工具页装配", "roux", null, { file: "src/roux-entry.js" }),
+                node("moves.js", "27 个基础动作、M / E / S 与宽层 / 转体展开、STM 口径", "roux", null, { file: "src/roux/moves.js" }),
+                node("stages.js", "FB / SB / CMLL / LSE 判定与解法分段量化", "roux", null, { file: "src/roux/stages.js" }),
+                node("slots.js", "双桥逐槽公式生成与公式表入口", "roux", null, { file: "src/roux/slots.js" }),
             ]),
             node("蓝牙硬件", "GAN 计时器 / 魔方，按需加载", "hardware", [
                 node("ui.js", "蓝牙弹窗与计时联动", "hardware", null, { file: "src/hardware/ui.js" }),

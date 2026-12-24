@@ -19,6 +19,7 @@
 | `zbll-guide.html` | `TDtimer · ZB 编码逻辑` | 生产 | ZB 编码逻辑说明 |
 | `arch.html` | `TDtimer · 架构与依赖` | 生产 | 板块级连线架构导图与依赖清单，首页固定排最后 |
 | `solver.html` | `公式候选生成 · TDtimer` | 开发 | 公式候选生成器 |
+| `roux.html` | `桥式量化 · TDtimer` | 开发 | 桥式解法分段量化与双桥逐槽公式生成 |
 | `sq1-preview.html` | `SQ1 3D 缩略图预览` | 开发 | SQ1 3D 调试预览 |
 | `tools/alg-search-check.html` | `求解器自检` | 开发 | 求解器冒烟检查 |
 | `tools/sq1-ref-check.html` | `SQ1 参考：twisty-player` | 开发 | SQ1 参考实现对照 |

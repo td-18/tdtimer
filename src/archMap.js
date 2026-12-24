@@ -13,6 +13,7 @@ const KIND_TAGS = {
     bld: "BLD",
     zbll: "ZBLL",
     solver: "SOLVER",
+    roux: "ROUX",
     hardware: "HARDWARE",
     data: "DATA",
     tests: "TESTS",
@@ -22,7 +23,7 @@ const KIND_TAGS = {
 const LAYERS = [
     { title: "访问入口", kinds: ["pages"] },
     { title: "产品功能", kinds: ["timer", "formula", "bld", "zbll", "hardware"] },
-    { title: "引擎与数据", kinds: ["scramble", "solver", "data"] },
+    { title: "引擎与数据", kinds: ["scramble", "solver", "roux", "data"] },
     { title: "工程与外部", kinds: ["tests", "tools", "external"] },
 ];
 

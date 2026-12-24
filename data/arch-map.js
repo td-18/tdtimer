@@ -3,20 +3,20 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-24",
-    "srcCount": 146,
-    "srcLoc": 34155,
-    "testCount": 97,
+    "srcCount": 150,
+    "srcLoc": 35242,
+    "testCount": 100,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 146 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 150 个 src 模块",
     "kind": "root",
     "children": [
       {
         "label": "页面入口",
-        "note": "13 个 HTML 页面、首页 9 个板块分上下两组，功能页用普通链接跳转",
+        "note": "14 个 HTML 页面、首页 9 个板块分上下两组，功能页用普通链接跳转",
         "kind": "pages",
         "children": [
           {
@@ -82,6 +82,12 @@ export const ARCH_MAP_DATA = {
           {
             "label": "solver.html",
             "note": "开发工具：求解器候选与自检",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "roux.html",
+            "note": "开发工具：桥式解法量化与双桥逐槽公式",
             "kind": "pages",
             "children": null
           },
@@ -1461,6 +1467,49 @@ export const ARCH_MAP_DATA = {
         ]
       },
       {
+        "label": "桥式量化",
+        "note": "桥式记号、阶段判定与双桥逐槽公式（P0 / P1）",
+        "kind": "roux",
+        "children": [
+          {
+            "label": "roux-entry.js",
+            "note": "桥式量化开发工具页装配",
+            "kind": "roux",
+            "children": null,
+            "meta": {
+              "file": "src/roux-entry.js"
+            }
+          },
+          {
+            "label": "moves.js",
+            "note": "27 个基础动作、M / E / S 与宽层 / 转体展开、STM 口径",
+            "kind": "roux",
+            "children": null,
+            "meta": {
+              "file": "src/roux/moves.js"
+            }
+          },
+          {
+            "label": "stages.js",
+            "note": "FB / SB / CMLL / LSE 判定与解法分段量化",
+            "kind": "roux",
+            "children": null,
+            "meta": {
+              "file": "src/roux/stages.js"
+            }
+          },
+          {
+            "label": "slots.js",
+            "note": "双桥逐槽公式生成与公式表入口",
+            "kind": "roux",
+            "children": null,
+            "meta": {
+              "file": "src/roux/slots.js"
+            }
+          }
+        ]
+      },
+      {
         "label": "蓝牙硬件",
         "note": "GAN 计时器 / 魔方，按需加载",
         "kind": "hardware",
@@ -1766,7 +1815,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/archMap.js",
-      "size": 19652,
+      "size": 19678,
       "out": [],
       "inDegree": 0
     },
@@ -2195,6 +2244,42 @@ export const ARCH_MAP_DATA = {
       "inDegree": 4
     },
     {
+      "file": "src/roux-entry.js",
+      "size": 9257,
+      "out": [
+        "src/roux/stages.js",
+        "src/roux/slots.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/roux/moves.js",
+      "size": 8531,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/roux/slots.js",
+      "size": 14057,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/roux/moves.js",
+        "src/roux/stages.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/roux/stages.js",
+      "size": 7132,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/roux/moves.js"
+      ],
+      "inDegree": 2
+    },
+    {
       "file": "src/scramble.js",
       "size": 9801,
       "out": [
@@ -2304,7 +2389,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 25
+      "inDegree": 28
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -3055,7 +3140,7 @@ export const ARCH_MAP_DATA = {
   "topDepended": [
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      25
+      28
     ],
     [
       "src/scramble/wca/protocol.js",

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>桥式量化 · TDtimer</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+    body{background:linear-gradient(135deg,var(--color-bg-start) 0%,var(--color-surface) 50%,var(--color-bg-end) 100%);color:var(--color-neutral-12);min-height:100vh;padding:24px 16px 48px}
+    .wrap{max-width:860px;margin:0 auto}
+    h1{font-size:22px;font-weight:800;color:var(--color-ink);margin-bottom:6px;text-align:center;letter-spacing:1px}
+    h2{font-size:15px;font-weight:800;color:var(--color-ink);margin-bottom:10px}
+    .hint{font-size:13px;color:var(--color-subtle);text-align:center;margin-bottom:18px;line-height:1.6}
+    .card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,35,65,0.04)}
+    label{display:block;font-size:12px;font-weight:700;color:var(--color-subtle);letter-spacing:.5px;margin-bottom:6px}
+    textarea,input[type=number]{width:100%;padding:9px 10px;border:1px solid var(--color-border);border-radius:9px;font-size:14px;color:var(--color-ink);background:var(--color-surface);outline:none}
+    textarea{resize:vertical;font-family:ui-monospace,Consolas,monospace;line-height:1.5}
+    textarea:focus,input:focus{border-color:var(--color-accent)}
+    .field{margin-bottom:12px}
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    button{padding:12px;border:none;border-radius:10px;background:var(--color-accent);color:var(--color-surface);font-size:15px;font-weight:800;cursor:pointer;letter-spacing:1px}
+    button.secondary{background:var(--color-ink)}
+    .status{font-size:13px;color:var(--color-subtle);margin-top:12px;line-height:1.7;min-height:20px}
+    .status.ok{color:var(--color-ok)}
+    .status.warn{color:var(--color-warn)}
+    .summary{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:var(--color-panel);color:var(--color-subtle);font-size:12px;line-height:1.4}
+    .chip b{color:var(--color-ink)}
+    .chip.ok{background:var(--color-green-01);color:var(--color-ok)}
+    .chip.ok b{color:var(--color-ok)}
+    .chip.warn{background:var(--color-amber-01);color:var(--color-warn)}
+    .chip.warn b{color:var(--color-warn)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--color-panel);vertical-align:top}
+    th{font-size:11px;letter-spacing:.5px;color:var(--color-dim);font-weight:700}
+    td small{display:block;font-size:11px;color:var(--color-dim);margin-top:2px}
+    td.moves{font-family:ui-monospace,Consolas,monospace;color:var(--color-ink);word-break:break-word;line-height:1.55}
+    td.num{width:58px;font-weight:800;color:var(--color-accent);white-space:nowrap}
+    .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap;background:var(--color-panel);color:var(--color-subtle)}
+    .tag.ok{background:var(--color-green-01);color:var(--color-ok)}
+    .tag.warn{background:var(--color-amber-01);color:var(--color-warn)}
+    .slot{padding:10px 0;border-bottom:1px dashed var(--color-panel)}
+    .slot:last-child{border-bottom:none}
+    .slot-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;font-size:13px}
+    .slot-head strong{color:var(--color-ink)}
+    .slot-hint{color:var(--color-dim);font-size:12px}
+    .slot-meta{margin-left:auto;color:var(--color-dim);font-size:11px;font-family:ui-monospace,Consolas,monospace}
+    .slot-formula{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--color-ink);word-break:break-word;line-height:1.55}
+    .slot-formula.dim{color:var(--color-dim)}
+    @media (max-width:640px){
+        .grid,.actions{grid-template-columns:1fr}
+        .slot-meta{margin-left:0}
+    }
+</style>
+</head>
+<body>
+<main class="wrap">
+    <h1>桥式量化</h1>
+    <p class="hint">P0：给打乱与解法，按 FB / SB / CMLL / LSE 自动分段并统计 STM。<br>
+    P1：按「左后 → 左前 → 右后 → 右前」逐槽生成双桥公式，只到双桥搭完；CMLL 与 LSE 暂未接入。</p>
+
+    <section class="card">
+        <div class="field">
+            <label for="rouxScramble">打乱（支持面转、M / E / S、宽层与 x / y / z 转体）</label>
+            <textarea id="rouxScramble" rows="2" spellcheck="false" placeholder="例如：R U F' L2 D B' ..."></textarea>
+        </div>
+        <div class="field">
+            <label for="rouxSolution">已有解法（P0 量化用；P1 生成后也会填入这里）</label>
+            <textarea id="rouxSolution" rows="3" spellcheck="false" placeholder="例如：U' M' R U2 R' ..."></textarea>
+        </div>
+        <div class="grid">
+            <div class="field">
+                <label for="rouxTime">用时（毫秒，可选，用于 TPS）</label>
+                <input id="rouxTime" type="number" min="0" step="1" placeholder="例如 12000">
+            </div>
+            <div class="actions">
+                <button id="btnMeasure" type="button">量化解法</button>
+                <button id="btnSolveBlocks" class="secondary" type="button">逐槽生成双桥解法</button>
+            </div>
+        </div>
+        <div class="status" id="rouxStatus" role="status"></div>
+    </section>
+
+    <section class="card" id="rouxSummaryCard" hidden>
+        <h2>解法汇总</h2>
+        <div class="summary" id="rouxSummary"></div>
+    </section>
+
+    <section class="card" id="rouxStagesCard" hidden>
+        <h2>阶段分段</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>阶段</th>
+                    <th>公式</th>
+                    <th>STM</th>
+                    <th>占比</th>
+                    <th>状态</th>
+                </tr>
+            </thead>
+            <tbody id="rouxStagesBody"></tbody>
+            <tfoot id="rouxStagesFoot"></tfoot>
+        </table>
+    </section>
+
+    <section class="card" id="rouxSlotsCard" hidden>
+        <h2>逐槽公式（双桥）</h2>
+        <div id="rouxSlots"></div>
+        <div class="field" style="margin-top:12px">
+            <label for="rouxGenerated">生成的双桥解法</label>
+            <textarea id="rouxGenerated" rows="2" readonly spellcheck="false"></textarea>
+        </div>
+    </section>
+</main>
+<script type="module" src="./src/roux-entry.js"></script>
+</body>
+</html>

@@ -151,6 +151,25 @@
       ]
     },
     {
+      "id": "roux-slot-formulas",
+      "title": "桥式双桥逐槽公式表",
+      "summary": "桥式双桥四个槽位的状态码到公式预计算表，运行时查表解码并复核，不再现场搜索。",
+      "keywords": ["桥式", "Roux", "公式表", "双桥", "槽位", "slot"],
+      "entry": ["src/roux/slots.js", "src/roux/slotDefs.js", "tools/build-roux-slot-formulas.mjs"],
+      "reuseWhen": "需要补或替换双桥槽位公式时，改 tools/build-roux-slot-formulas.mjs 并重跑生成表；单条覆盖可经 solveRouxSlot 的 formulas 入口注入。",
+      "doNotRebuild": "不要另存第二份槽位公式表，也不要手改 data/roux-slot-formulas.js；不要恢复运行时槽内搜索作为默认路径。",
+      "variants": [
+        {
+          "path": "data/roux-slot-formulas.js",
+          "purpose": "四个槽位的公式表（覆盖 18,486 个可达状态，含 18,482 条非空公式；单字符紧凑动作编码）",
+          "source": "generated",
+          "generator": "tools/build-roux-slot-formulas.mjs",
+          "size": 131999,
+          "sha256": "9d616bbcbfeb5434793f424f4183304ef8ccd372d010c1a37977725ed2c18e17"
+        }
+      ]
+    },
+    {
       "id": "arch-map-snapshot",
       "title": "架构与依赖快照",
       "summary": "「架构与依赖」页的数据快照：模块清单、import 关系与体积，由脚本从 src 推导。",

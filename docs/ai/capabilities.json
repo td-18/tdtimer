@@ -176,15 +176,15 @@
     {
       "id": "roux",
       "title": "桥式量化",
-      "summary": "桥式记号（面转 / M / E / S / 宽层 / 转体）、FB / SB / CMLL / LSE 阶段判定、解法自动分段统计，以及双桥逐槽公式生成（P1 只到双桥）。",
+      "summary": "桥式记号（面转 / M / E / S / 宽层 / 转体）、FB / SB / CMLL / LSE 阶段判定、解法自动分段统计，以及双桥逐槽查表公式（P1 只到双桥）。",
       "modules": [
         "src/roux-entry.js",
         "src/roux/**"
       ],
-      "dataDomains": [],
-      "singleSource": "桥式动作、宽层 / 转体展开与 STM 口径只在 src/roux/moves.js；阶段判定与解法量化只在 src/roux/stages.js；双桥槽位、公式表入口与槽内搜索只在 src/roux/slots.js。",
-      "reuseWhen": "改桥式记号或步数口径先改 moves.js；改阶段判定 / 量化先改 stages.js；补双桥公式表条目时按 `${slot.id}:${caseKey}` 通过 slots.js 的 formulas 入口注入；页面只经 roux-entry.js 调用。",
-      "doNotRebuild": "不要在页面或新模块里另写一套 M / 宽层解析、STM 计数或块判定；不要改 cubie.js 的 18 动作表来塞中层动作；CMLL / LSE 后续直接接社区公式，不要现在另造求解器。"
+      "dataDomains": ["roux-slot-formulas"],
+      "singleSource": "桥式动作、宽层 / 转体展开、紧凑动作编码与 STM 口径只在 src/roux/moves.js；阶段判定与解法量化只在 src/roux/stages.js；双桥槽位定义只在 src/roux/slotDefs.js；查表、补充公式入口与块级复核只在 src/roux/slots.js；公式表数据由 tools/build-roux-slot-formulas.mjs 生成到 data/roux-slot-formulas.js。",
+      "reuseWhen": "改桥式记号或步数口径先改 moves.js；改阶段判定 / 量化先改 stages.js；改槽位定义先改 slotDefs.js 并重跑公式表生成器；单条补充 / 替换公式按 `${slot.id}:${caseKey}` 通过 slots.js 的 formulas 入口注入；页面只经 roux-entry.js 调用。",
+      "doNotRebuild": "不要在页面或新模块里另写一套 M / 宽层解析、STM 计数或块判定；不要改 cubie.js 的 18 动作表来塞中层动作；不要恢复运行时槽内搜索作为默认路径，也不要手改 data/roux-slot-formulas.js；CMLL / LSE 后续直接接社区公式，不要现在另造求解器。"
     },
     {
       "id": "solver-optimal",

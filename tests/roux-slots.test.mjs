@@ -6,7 +6,13 @@ import {
     solveRouxBlocks,
     solveRouxSlot,
 } from "../src/roux/slots.js";
-import { parseRouxAlg, applyRouxMoves, ROUX_MOVE_NAMES } from "../src/roux/moves.js";
+import { ROUX_SLOT_FORMULA_DATA } from "../data/roux-slot-formulas.js";
+import {
+    ROUX_MOVE_NAMES,
+    applyRouxMoves,
+    decodeRouxCompactMoves,
+    parseRouxAlg,
+} from "../src/roux/moves.js";
 import { measureRouxSolution, rouxCubeFromAlg } from "../src/roux/stages.js";
 import { CubieCube } from "../src/scramble/wca/puzzles/333/cubie.js";
 
@@ -44,6 +50,33 @@ test("空打乱时双桥已就位，四个槽都返回 0 步", () => {
     assert.equal(result.final.blocks, true);
 });
 
+test("预计算公式表覆盖四个槽位且字段数与状态空间一致", () => {
+    // 可达状态数各含一个“已就位”空公式状态，所以非空公式条目比可达状态少 1。
+    const expectedFilled = {
+        "fb-back": 12671,
+        "fb-front": 419,
+        "sb-back": 5183,
+        "sb-front": 209,
+    };
+    for (const slot of ROUX_SLOTS) {
+        const raw = ROUX_SLOT_FORMULA_DATA[slot.id];
+        assert.equal(typeof raw, "string", `${slot.id} 缺少公式表`);
+        const fields = raw.split("|");
+        assert.equal(fields.length, 24 ** slot.ownPieces.length, `${slot.id} 字段数应与 ownPieces 状态空间一致`);
+        let filled = 0;
+        for (const field of fields) {
+            if (!field) continue;
+            filled += 1;
+            const moves = decodeRouxCompactMoves(field);
+            assert.ok(moves.length > 0);
+            for (const move of moves) {
+                assert.ok(slot.moveSet.includes(move), `${slot.id} 公式表出现动作范围外的 ${ROUX_MOVE_NAMES[move]}`);
+            }
+        }
+        assert.equal(filled, expectedFilled[slot.id], `${slot.id} 可达状态数应与生成器一致`);
+    }
+});
+
 test("逐槽生成的双桥解法可复核并在量化中到达 FB / SB", () => {
     const random = seededRandom(20261224);
     for (let sample = 0; sample < 5; sample += 1) {
@@ -68,6 +101,7 @@ test("逐槽生成的双桥解法可复核并在量化中到达 FB / SB", () => 
         assert.equal(measured.final.full, result.final.full);
 
         for (const [slotIndex, stage] of result.stages.entries()) {
+            assert.ok(stage.source === "table" || stage.source === "solved");
             const parsed = parseRouxAlg(stage.formula);
             const slot = ROUX_SLOTS[slotIndex];
             for (const move of parsed.moves) {
@@ -79,32 +113,34 @@ test("逐槽生成的双桥解法可复核并在量化中到达 FB / SB", () => 
                 }
             }
         }
+        assert.ok(result.stages.some((stage) => stage.source === "table"));
     }
 });
 
-test("公式表优先于槽内搜索，坏公式会自动回退", () => {
+test("默认查公式表，补充公式优先且坏公式回退默认表", () => {
     const cube = rouxCubeFromAlg("L");
     const slot = ROUX_SLOTS[0];
-    const searched = solveRouxSlot(cube, slot);
-    assert.equal(searched.solved, true);
-    assert.equal(searched.source, "search");
+    const fromTable = solveRouxSlot(cube, slot);
+    assert.equal(fromTable.solved, true);
+    assert.equal(fromTable.source, "table");
+    assert.ok(fromTable.formula.length > 0);
 
     const fromFormula = solveRouxSlot(cube, slot, {
-        formulas: { [searched.caseKey]: searched.formula },
+        formulas: { [fromTable.caseKey]: fromTable.formula },
     });
     assert.equal(fromFormula.solved, true);
     assert.equal(fromFormula.source, "formula");
-    assert.equal(fromFormula.formula, searched.formula);
-    assert.equal(fromFormula.stm, searched.stm);
+    assert.equal(fromFormula.formula, fromTable.formula);
+    assert.equal(fromFormula.stm, fromTable.stm);
 
     const fallback = solveRouxSlot(cube, slot, {
-        formulas: { [searched.caseKey]: "R" },
+        formulas: { [fromTable.caseKey]: "R" },
     });
     assert.equal(fallback.solved, true);
-    assert.equal(fallback.source, "search");
+    assert.equal(fallback.source, "table");
 
     const wideFormula = solveRouxSlot(cube, slot, {
-        formulas: { [searched.caseKey]: `x x' ${searched.formula}` },
+        formulas: { [fromTable.caseKey]: `x x' ${fromTable.formula}` },
     });
     assert.equal(wideFormula.solved, true);
     assert.equal(wideFormula.source, "formula");

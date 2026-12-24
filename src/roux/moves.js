@@ -22,6 +22,30 @@ export const ROUX_MOVE_NAMES = Object.freeze([
 
 export const ROUX_FACE_MOVES = Object.freeze(Array.from({ length: 18 }, (_, index) => index));
 
+// 公式表用的紧凑单字符编码：每个基础动作对应一个字符（下标即动作下标）。
+export const ROUX_COMPACT_MOVE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZa";
+
+export function encodeRouxCompactMoves(moves) {
+    let out = "";
+    for (const move of moves || []) {
+        assertMoveIndex(move);
+        out += ROUX_COMPACT_MOVE_ALPHABET[move];
+    }
+    return out;
+}
+
+export function decodeRouxCompactMoves(text) {
+    const out = [];
+    for (const char of String(text || "")) {
+        const move = ROUX_COMPACT_MOVE_ALPHABET.indexOf(char);
+        if (move < 0 || move >= ROUX_MOVE_NAMES.length) {
+            throw new Error(`非法紧凑动作字符: ${char}`);
+        }
+        out.push(move);
+    }
+    return out;
+}
+
 // 中层动作与 cubeThumb 的贴纸模拟保持同一方向；块模型只跟踪角块与棱块。
 const SLICE_DEFS = Object.freeze({
     M: Object.freeze({

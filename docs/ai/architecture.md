@@ -52,6 +52,7 @@ data/
   cuberoot-bld.js     CubeRoot 三盲三循环公式库（角 378 / 棱 440，tools/build-cuberoot-bld.mjs 生成）
   lsll.js             LSLL 两步数据与分类元数据
   zbll-codes.js       ZBLL 编码表数据
+  roux-slot-formulas.js 桥式双桥四槽公式表（18,486 条可达状态；tools/build-roux-slot-formulas.mjs 生成）
   arch-map.js         「架构与依赖」数据快照，由 tools/build-arch-map.mjs 生成
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
   333-reference-pdb/  参考口径三张投影表（角排列+朝向 88,179,840；双六棱+朝向各 42,577,920）
@@ -132,9 +133,10 @@ src/
     selftest.js       solver.html 自检
     optimal/          HTM 最优搜索、分层下界与参考 / 对称 PDB（实验工具）
   roux/               桥式量化：记号、阶段判定与双桥逐槽公式
-    moves.js          27 个基础动作、M / E / S 与宽层 / 转体展开、STM 口径
+    moves.js          27 个基础动作、M / E / S 与宽层 / 转体展开、STM 口径与紧凑动作编码
     stages.js         FB / SB / CMLL / LSE 判定与解法分段量化
-    slots.js          双桥逐槽公式生成与公式表入口
+    slotDefs.js       双桥四槽定义（完成块与自身 case 索引块）
+    slots.js          双桥逐槽查表、补充公式入口与块级复核
   hardware/           蓝牙设备（M1：GAN 计时器 + GAN 魔方）
     transport.js      Web Bluetooth 封装：请求 / 连接 / 订阅 / 写队列
     profiles.js       设备画像：服务、特征、编解码器工厂、初始命令
@@ -149,6 +151,7 @@ src/
 tests/                node:test 纯逻辑测试
 tools/                本地静态服务器、数据抓取、浏览器冒烟页
   build-arch-map.mjs    生成 data/arch-map.js 架构导图快照
+  build-roux-slot-formulas.mjs 离线生成桥式双桥四槽公式表
   find-reuse.mjs        按关键词检索能力索引、数据资产领域与现有模块，新增前先跑
 docs/                 项目文档与 AI 文档库
 ```
@@ -171,8 +174,8 @@ src/hardware/codec/ (2)
   bit-reader.js  crc.js
 src/hardware/protocols/ (2)
   gan-timer.js  gan.js
-src/roux/ (3)
-  moves.js  slots.js  stages.js
+src/roux/ (4)
+  moves.js  slotDefs.js  slots.js  stages.js
 src/scramble/wca/ (10)
   client.js  events.js  index.js  legacy.js  notation.js  protocol.js  providers.js  rng.js  rules.js  worker.js
 src/scramble/wca/puzzles/222/ (3)
@@ -236,8 +239,8 @@ src/zbll/ (3)
   成绩、WCA worker 或 cubing.js；首页固定把它排在所有板块之后。
 - 六个功能页通过普通链接互相跳转，不保留旧的单页 Tab 状态。
 - 桥式量化开发工具页 `roux.html` 只加载 `src/roux-entry.js`、`roux/stages.js`、
-  `roux/slots.js`、`roux/moves.js` 与三阶块模型，不加载公式数据、计时、成绩、
-  WCA worker 或 cubing.js；不写 localStorage。
+  `roux/slots.js`、`roux/moves.js`、`roux/slotDefs.js`、`data/roux-slot-formulas.js`
+  与三阶块模型，不加载其他公式数据、计时、成绩、WCA worker 或 cubing.js；不写 localStorage。
 
 ## 关键数据流
 
@@ -558,12 +561,19 @@ src/zbll/ (3)
 - P0 解法量化：`measureRouxSolution({ scramble, solution, timeMs })` 逐记号执行解法，按
   FB → SB → CMLL → LSE 找最早到达边界，输出每段公式 / STM / 占比与总 STM、展开步数、
   转体数、可选 TPS；只到双桥的解法会把 CMLL / LSE 标为未到达，末尾多余动作单独提示。
-- P1 双桥逐槽：`src/roux/slots.js` 把双桥拆成左后 1×2×2、左前槽、右后 1×2×2、右前槽
-  四个槽位；第一桥用 18 面转，第二桥只用 `<R, U, M>` 以保持第一桥。每个槽在当前块状态上
-  做槽内双向 BFS 得到并复核公式，只解到双桥搭完，不继续 CMLL / LSE。
-- 公式体量扩展：`solveRouxSlot()` / `solveRouxBlocks()` 接受 `options.formulas`，按
-  `${slot.id}:${caseKey}` 命中公式文本并复核；命中则优先于搜索，坏公式自动回退搜索。
-  后续补公式表只需加条目，不改槽判定与量化。
+- P1 双桥逐槽公式化：`src/roux/slotDefs.js` 把双桥拆成左后 1×2×2、左前槽、右后
+  1×2×2、右前槽四个槽位；第一桥用 18 面转，第二桥只用 `<R, U, M>` 以保持第一桥。
+  运行时 `src/roux/slots.js` 只按当前槽自身块算出 stateCode，从
+  `data/roux-slot-formulas.js` 查表、解码单字符紧凑动作编码并用块模型复核，不再现场搜索；
+  只解到双桥搭完，不继续 CMLL / LSE。
+- 公式表：`tools/build-roux-slot-formulas.mjs` 离线生成四槽公式表（合计覆盖 18,486 个
+  可达状态：fb-back 12,672 / fb-front 420 / sb-back 5,184 / sb-front 210，其中已就位态
+  为空公式，非空公式 18,482 条；单槽最长 7 / 7 / 11 / 10 STM，平均 4.86 / 4.38 /
+  7.32 / 6.83 STM）。三块槽用反向 BFS，两块槽对每个状态用跟踪前槽块的双向 BFS。
+  数据约 132 KB，按需只在 `roux.html` 加载。
+- 公式体量扩展：`solveRouxSlot()` / `solveRouxBlocks()` 仍接受 `options.formulas`，按
+  `${slot.id}:${caseKey}` 传入补充 / 替换公式文本并复核；命中优先于默认公式表，坏公式
+  自动回退默认表。后续替换或新增社区公式只需注入条目或调整生成器，不改量化口径。
 - 单元测试：`tests/roux-moves.test.mjs`、`tests/roux-stages.test.mjs`、`tests/roux-slots.test.mjs`。
 
 ### 蓝牙设备（M1）

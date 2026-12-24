@@ -5,6 +5,8 @@ import { CubieCube } from "../src/scramble/wca/puzzles/333/cubie.js";
 import {
     ROUX_MOVE_NAMES,
     applyRouxMoves,
+    decodeRouxCompactMoves,
+    encodeRouxCompactMoves,
     formatRouxMoves,
     parseRouxAlg,
     simplifyRouxMoves,
@@ -92,6 +94,14 @@ test("动作化简会跨抵消合并同组动作", () => {
         simplifyRouxMoves(parseRouxAlg("r M").moves),
         parseRouxAlg("R").moves
     );
+});
+
+test("紧凑单字符动作编码可往返", () => {
+    const moves = [0, 5, 17, 18, 20, 26];
+    const compact = encodeRouxCompactMoves(moves);
+    assert.equal(compact.length, moves.length);
+    assert.deepEqual(decodeRouxCompactMoves(compact), moves);
+    assert.throws(() => decodeRouxCompactMoves("!"), /非法紧凑动作字符/);
 });
 
 test("未知或超范围记号给出明确错误", () => {

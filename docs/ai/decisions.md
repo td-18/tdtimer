@@ -1682,3 +1682,30 @@
   `src/roux/stages.js`、`src/roux/slots.js`、`tests/roux-*.test.mjs`、
   `docs/ai/architecture.md`、`docs/ai/capabilities.json`、`docs/ai/pages.md`、
   `knip-entry.mjs`、`tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`。
+
+## 2026-12-24 桥式双桥逐槽改为预计算公式表
+
+- 状态：已采纳（取代同日“槽内双向 BFS”作为运行时默认路径）
+- 背景：用户明确要求 P1 需要公式化；首版运行时现场做槽内双向 BFS，虽输出公式，
+  但属于搜索而非查公式表。
+- 决定：
+  - 新增 `tools/build-roux-slot-formulas.mjs` 离线生成 `data/roux-slot-formulas.js`：
+    四槽共覆盖 18,486 个可达状态（fb-back 12,672 / fb-front 420 / sb-back 5,184 /
+    sb-front 210；已就位态为空公式，非空公式 18,482 条），用单字符紧凑动作编码按槽位
+    ownPieces 状态码索引；三块槽用反向 BFS，两块槽逐状态用跟踪前槽块的双向 BFS。
+    文件约 132 KB，低于 256 KB 阈值。
+  - 槽位定义拆到 `src/roux/slotDefs.js`，区分完成块 `pieces` 与 case 索引块
+    `ownPieces`；`src/roux/slots.js` 运行时只做状态码 → 查表 → 解码 → 块模型复核，
+    不再现场搜索，公式表缺项或复核失败会明确报错。
+  - `options.formulas` 补充 / 替换公式入口保留，按 `${slot.id}:${caseKey}` 注入，
+    命中且复核通过优先于默认表，坏公式回退默认表；后续可逐步替换社区或更顺手公式。
+  - `roux-entry.js` 文案改为公式表查得；数据资产台账新增 `roux-slot-formulas` 领域。
+  - 复用检索：桥式 / Roux / 槽位公式表；复用原有 `moves.js` / `stages.js` 与槽位定义，
+    公式表由生成器产出，不另建运行时搜索实现。
+- 影响：`roux.html` 首次加载多约 132 KB 公式表；200 例随机 22 步打乱平均 23.61 STM、
+  最长 31 STM、最慢 4 ms、0 失败，不改量化口径与 CMLL / LSE 范围。
+- 相关文件：`tools/build-roux-slot-formulas.mjs`、`data/roux-slot-formulas.js`、
+  `src/roux/slotDefs.js`、`src/roux/slots.js`、`src/roux/moves.js`、
+  `src/roux-entry.js`、`tests/roux-slots.test.mjs`、`tests/roux-moves.test.mjs`、
+  `docs/ai/data-assets.json`、`docs/ai/capabilities.json`、`docs/ai/architecture.md`、
+  `knip-entry.mjs`、`tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`。

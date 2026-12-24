@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-24",
-    "srcCount": 150,
-    "srcLoc": 35242,
+    "srcCount": 151,
+    "srcLoc": 35155,
     "testCount": 100,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 150 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 151 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1468,7 +1468,7 @@ export const ARCH_MAP_DATA = {
       },
       {
         "label": "桥式量化",
-        "note": "桥式记号、阶段判定与双桥逐槽公式（P0 / P1）",
+        "note": "桥式记号、阶段判定与双桥逐槽查表公式（P0 / P1）",
         "kind": "roux",
         "children": [
           {
@@ -1482,7 +1482,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "moves.js",
-            "note": "27 个基础动作、M / E / S 与宽层 / 转体展开、STM 口径",
+            "note": "27 个基础动作、M / E / S 与宽层 / 转体展开、STM 口径与紧凑动作编码",
             "kind": "roux",
             "children": null,
             "meta": {
@@ -1499,8 +1499,17 @@ export const ARCH_MAP_DATA = {
             }
           },
           {
+            "label": "slotDefs.js",
+            "note": "双桥四槽定义（完成块与自身 case 索引块）",
+            "kind": "roux",
+            "children": null,
+            "meta": {
+              "file": "src/roux/slotDefs.js"
+            }
+          },
+          {
             "label": "slots.js",
-            "note": "双桥逐槽公式生成与公式表入口",
+            "note": "双桥逐槽公式查表、补充公式入口与块级复核",
             "kind": "roux",
             "children": null,
             "meta": {
@@ -1664,6 +1673,12 @@ export const ARCH_MAP_DATA = {
           {
             "label": "data/zbll-codes.js",
             "note": "ZBLL 编码表",
+            "kind": "data",
+            "children": null
+          },
+          {
+            "label": "data/roux-slot-formulas.js",
+            "note": "桥式双桥四槽公式表（18,486 条可达状态）",
             "kind": "data",
             "children": null
           },
@@ -2245,7 +2260,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux-entry.js",
-      "size": 9257,
+      "size": 9306,
       "out": [
         "src/roux/stages.js",
         "src/roux/slots.js"
@@ -2254,18 +2269,27 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux/moves.js",
-      "size": 8531,
+      "size": 9281,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
+    },
+    {
+      "file": "src/roux/slotDefs.js",
+      "size": 2314,
+      "out": [
+        "src/roux/moves.js"
+      ],
+      "inDegree": 1
     },
     {
       "file": "src/roux/slots.js",
-      "size": 14057,
+      "size": 7523,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/roux/moves.js",
+        "src/roux/slotDefs.js",
         "src/roux/stages.js"
       ],
       "inDegree": 1

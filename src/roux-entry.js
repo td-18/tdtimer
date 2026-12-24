@@ -155,9 +155,9 @@ function renderSlots(result) {
         hint.className = "slot-hint";
         hint.textContent = stage.hint || "";
         head.appendChild(hint);
-        const sourceLabel = stage.source === "formula"
+        const sourceLabel = stage.source === "formula" || stage.source === "table"
             ? "公式表"
-            : stage.source === "solved" ? "已就位" : "槽内搜索";
+            : stage.source === "solved" ? "已就位" : "缺少公式";
         const meta = document.createElement("span");
         meta.className = "slot-meta";
         meta.textContent = `${sourceLabel} · ${stage.stm} STM · ${stage.caseKey}`;
@@ -221,7 +221,7 @@ function onSolveBlocks() {
         });
         renderMeasure(measured);
         setStatus(
-            `双桥生成完成：${result.stages.length} 个槽位共 ${result.totalStm} STM（${result.elapsedMs} ms）。`
+            `双桥生成完成：${result.stages.length} 个槽位按公式表查得，共 ${result.totalStm} STM（${result.elapsedMs} ms）。`
             + "当前 P1 只到双桥搭完，CMLL / LSE 待接社区公式。",
             "ok"
         );

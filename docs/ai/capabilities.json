@@ -94,8 +94,8 @@
         "src/dualZbllTraining.js"
       ],
       "dataDomains": ["formula-library"],
-      "singleSource": "公式数据只在 window.FormulaDB / window.LSLLDB；分类与家族规则在 formulaSets.js / formulaFamilies.js；公式求逆在 algInverse.js。",
-      "reuseWhen": "加公式、分组或训练模式时先确认能否并进现有 FormulaDB / LSLLDB 分类；出题复用公式求逆。",
+      "singleSource": "公式数据只在 window.FormulaDB / window.LSLLDB；分类与家族规则在 formulaSets.js / formulaFamilies.js；公式求逆在 algInverse.js；状态卡片 / 家族 → 公式 + 3D 演示的排版只在 formula.js 的 renderFormulaList（formula.js 与桥式板块共用）。",
+      "reuseWhen": "加公式、分组或训练模式时先确认能否并进现有 FormulaDB / LSLLDB 分类；出题复用公式求逆；其他页面展示公式列表复用 renderFormulaList，不要另写状态卡片或 3D 演示排版。",
       "doNotRebuild": "不要为单个页面或训练模式复制公式数据、分类规则或求逆实现。"
     },
     {
@@ -183,8 +183,8 @@
         "src/roux/**"
       ],
       "dataDomains": ["roux-slot-formulas"],
-      "singleSource": "桥式动作、宽层 / 转体展开、紧凑动作编码与 STM 口径只在 src/roux/moves.js；阶段判定与解法量化只在 src/roux/stages.js；双桥槽位定义只在 src/roux/slotDefs.js；最短公式表查表、补充公式入口与块级复核只在 src/roux/slots.js；可背诵成套公式（F2L 41 映射 + 抽块 + AUF）只在 src/roux/algSets.js；桥式基础 / 进阶分类只在 src/formulaSets.js 的 ROUX_CATEGORY_GROUPS；桥式板块公式浏览与训练在 src/roux/board.js（装配 src/roux-board-entry.js）；量化开发工具在 src/roux-entry.js。",
-      "reuseWhen": "改桥式记号或步数口径先改 moves.js；改阶段判定 / 量化先改 stages.js；改槽位定义先改 slotDefs.js 并重跑公式表生成器；改可背诵成套公式时改 alg-sets 生成器并重跑；改桥式基础 / 进阶分类改 formulaSets.js 的 ROUX_CATEGORY_GROUPS；页面只经 roux-entry.js（开发工具）与 roux-board-entry.js（板块页）调用。",
+      "singleSource": "桥式动作、宽层 / 转体展开、紧凑动作编码与 STM 口径只在 src/roux/moves.js；阶段判定与解法量化只在 src/roux/stages.js；双桥槽位定义只在 src/roux/slotDefs.js；最短公式表查表、补充公式入口与块级复核只在 src/roux/slots.js；可背诵成套公式（F2L 41 映射 + 抽块 + AUF）只在 src/roux/algSets.js；桥式基础 / 进阶分类只在 src/formulaSets.js 的 ROUX_CATEGORY_GROUPS；桥式板块公式区排版复用 src/formula.js 的 renderFormulaList（上下分基础 / 进阶），板块交互与训练在 src/roux/board.js（装配 src/roux-board-entry.js）；量化开发工具在 src/roux-entry.js。",
+      "reuseWhen": "改桥式记号或步数口径先改 moves.js；改阶段判定 / 量化先改 stages.js；改槽位定义先改 slotDefs.js 并重跑公式表生成器；改可背诵成套公式时改 alg-sets 生成器并重跑；改桥式基础 / 进阶分类改 formulaSets.js 的 ROUX_CATEGORY_GROUPS；公式状态图与点开演示排版改 formula.js 的 renderFormulaList；页面只经 roux-entry.js（开发工具）与 roux-board-entry.js（板块页）调用。",
       "doNotRebuild": "不要在页面或新模块里另写一套 M / 宽层解析、STM 计数或块判定；不要改 cubie.js 的 18 动作表来塞中层动作；不要恢复运行时槽内搜索作为默认路径，也不要手改 data/roux-slot-formulas.js / data/roux-slot-alg-sets.js；CMLL / LSE 后续直接接社区公式，不要现在另造求解器。"
     },
     {

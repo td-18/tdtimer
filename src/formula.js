@@ -1303,7 +1303,8 @@ function renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzl
     };
 }
 
-function renderFormulaList(raw, containerDiv, puzzleKey, puzzleType, catKey = "") {
+// 桥式板块等页面复用公式库的「状态卡片 / 家族 → 公式 + 3D 演示」renderer。
+export function renderFormulaList(raw, containerDiv, puzzleKey, puzzleType, catKey = "") {
     if (catKey === "LSLL 一步") {
         renderLsllOneStep(raw, containerDiv, puzzleKey, puzzleType);
         return null;

@@ -1791,3 +1791,24 @@
   `src/formulaSets.js`、`knip-entry.mjs`、`tests/roux-board-catalog.test.mjs`、
   `docs/ai/pages.md`、`docs/ai/capabilities.json`、`docs/ai/architecture.md`、
   `tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`。
+
+## 2026-12-24 桥式板块公式区改用公式库排版（上下分基础 / 进阶）
+
+- 状态：已采纳
+- 背景：用户要求桥式板块公式区与公式库同一排版，上下区分基础公式与进阶公式，
+  每个情况与公式都配平面图或 3D 图，处理方式沿用原公式板块。
+- 决定：
+  - `src/formula.js` 导出 `renderFormulaList`，桥式板块 `src/roux/board.js` 直接复用；
+    公式区按「状态卡片 / 家族 → 点击状态看公式 + 3D 演示」展示，缩略图沿用公式库的
+    分类规则（CMLL / 2-Look CMLL / OH CMLL 平面图，LSE-EOLR、SBLS、EO4A 与双桥 3D）。
+  - 页面不再用「基础 / 进阶」页签，公式区按「成套公式」「基础公式」「进阶公式」三块
+    纵向展示，其中双桥成套公式单列并可切换四槽，抽块触发与标准公式各自按状态卡片展示。
+  - 训练分类下拉改用「成套公式 / 基础 / 进阶」optgroup 分组，公式区「训练此分类」可跨分区直接定位；
+    训练计时、成绩与记录键保持不变。
+  - 新增样式只复用 `tokens.css` 现有设计令牌（颜色、边框、阴影均走 `var(--color-*)`），不新增令牌或硬编码色值。
+  - 浏览器验证公式区上下分区、卡片 / 家族 / 槽位切换、公式详情 3D 与控制台无报错。
+- 影响：桥式页公式浏览与原公式库排版一致；`formula.js` 增加一个复用的导出；
+  训练逻辑与旧记录键不变。
+- 相关文件：`bridge.html`、`src/formula.js`、`src/roux/board.js`、
+  `docs/ai/capabilities.json`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、
+  `data/arch-map.js`、`README.md`。

@@ -564,11 +564,17 @@ src/zbll/ (3)
 ### 桥式板块与桥式量化（P0 / P1）
 
 - 桥式板块页：`bridge.html`，首页「训练与工具」组第 09 个入口（架构与依赖顺延为 10），
-  装配在 `src/roux-board-entry.js` + `src/roux/board.js`。顶部切「公式 / 训练」与「基础 / 进阶」：
-  - 基础：双桥成套公式（四槽 F2L 41 + 抽块触发 + AUF，可切换槽位查看）+ 2-Look CMLL + EO4A；
-  - 进阶：CMLL、OH CMLL、SBLS、LSE-EOLR（按家族分组）。
+  装配在 `src/roux-board-entry.js` + `src/roux/board.js`。顶部切「公式 / 训练」。
+  - 公式区复用 `src/formula.js` 导出的 `renderFormulaList`，与公式库同一套排版：
+    状态卡片（平面图 / 3D 图）或家族卡片 → 点击状态看公式与 3D 演示；成套公式单独成块，
+    其下上下依次为基础公式与进阶公式，不再用难度页签切换。
+  - 成套公式：双桥成套公式单列（四槽 F2L 41 + 抽块触发 + AUF，可切换槽位查看；每个槽位
+    的抽块触发与标准公式都按状态卡片展示）。
+  - 基础公式：2-Look CMLL、EO4A；
+  - 进阶公式：CMLL、OH CMLL、SBLS、LSE-EOLR（按家族分组，缩略图沿用公式库的分类规则：
+    CMLL 系列平面图、LSE-EOLR 3D）。
   - 训练复用计时、成绩、平面展开图；打乱为公式逆序加随机 AUF，记录键沿用
-    `td_records_3x3x3_桥式_<分类>`；「双桥成套公式」训练包含四槽 41 条公式。
+    `td_records_3x3x3_桥式_<分类>`；训练分类下拉按成套公式 / 基础 / 进阶分组，包含「双桥成套公式」四槽公式。
   - 通用公式库与通用训练不再展示桥式分类：`formulaSets.js` 导出 `ROUX_CATEGORY_GROUPS`
     / `ROUX_CATS`，`normalizeCategories("3x3", data)` 默认过滤，`{ includeRoux: true }`
     才包含；桥式分类数据仍在 `data/cuberoot.js`。

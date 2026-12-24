@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-24",
     "srcCount": 154,
-    "srcLoc": 35960,
+    "srcLoc": 35955,
     "testCount": 102,
     "guardCount": 21,
     "lockDeps": 138
@@ -2100,7 +2100,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formula.js",
-      "size": 62482,
+      "size": 62593,
       "out": [
         "src/formulaSets.js",
         "src/formulaFamilies.js",
@@ -2112,13 +2112,13 @@ export const ARCH_MAP_DATA = {
         "src/twistyView.js",
         "src/lsllLoader.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/formulaFamilies.js",
       "size": 5662,
       "out": [],
-      "inDegree": 2
+      "inDegree": 1
     },
     {
       "file": "src/formulaSets.js",
@@ -2328,7 +2328,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux/board.js",
-      "size": 15345,
+      "size": 14824,
       "out": [
         "src/state.js",
         "src/timer.js",
@@ -2336,7 +2336,8 @@ export const ARCH_MAP_DATA = {
         "src/algInverse.js",
         "src/algNotation.js",
         "src/flatCubeView.js",
-        "src/formulaFamilies.js",
+        "src/formula.js",
+        "src/twistyView.js",
         "src/formulaSets.js",
         "src/roux/algSets.js"
       ],
@@ -3197,7 +3198,7 @@ export const ARCH_MAP_DATA = {
         "src/loadGuard.js",
         "src/cubeThumb.js"
       ],
-      "inDegree": 4
+      "inDegree": 5
     },
     {
       "file": "src/ui.js",

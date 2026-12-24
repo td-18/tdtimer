@@ -9,23 +9,20 @@
 <link rel="stylesheet" href="styles.css">
 <style>
     .rouxBoardTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
-    .rouxViewTabs,.rouxLevelTabs{display:inline-flex;gap:6px;padding:4px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface)}
-    .rouxViewTabs button,.rouxLevelTabs button{border:none;background:transparent;color:var(--color-subtle);font-size:13px;font-weight:800;padding:8px 16px;border-radius:9px;cursor:pointer}
+    .rouxViewTabs{display:inline-flex;gap:6px;padding:4px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface)}
+    .rouxViewTabs button{border:none;background:transparent;color:var(--color-subtle);font-size:13px;font-weight:800;padding:8px 16px;border-radius:9px;cursor:pointer}
     .rouxViewTabs button.active{background:var(--color-accent);color:var(--color-surface)}
-    .rouxLevelTabs button.active{background:var(--color-ink);color:var(--color-surface)}
     .rouxBoardIntro{font-size:13px;color:var(--color-subtle);line-height:1.65;margin:0 0 12px}
-    .rouxFormulaSection{border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);padding:14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,35,65,0.04)}
+    .rouxFormulaSection{border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);padding:14px;margin-bottom:14px;box-shadow:0 2px 10px var(--color-blue-14)}
     .rouxFormulaHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:8px}
     .rouxFormulaHead h3{font-size:16px;font-weight:800;color:var(--color-ink);margin:0}
     .rouxFormulaCount{font-size:12px;color:var(--color-dim);font-weight:700}
     .rouxTrainJump{margin-left:auto;border:1px solid var(--color-border);background:var(--color-blue-01);color:var(--color-accent);font-size:12px;font-weight:800;padding:6px 11px;border-radius:9px;cursor:pointer}
     .rouxFormulaNote{font-size:12px;color:var(--color-subtle);line-height:1.65;margin:0 0 8px}
     .rouxFormulaSection h4{font-size:13px;font-weight:800;color:var(--color-ink);margin:12px 0 7px}
-    .rouxFormulaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
-    .rouxFormulaItem{display:flex;align-items:baseline;gap:8px;padding:6px 9px;border:1px solid var(--color-panel);border-radius:8px;background:var(--color-blue-01);min-width:0}
-    .rouxFormulaName{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--color-subtle)}
-    .rouxFormulaItem code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--color-ink);word-break:break-word}
-    .rouxFormulaEmpty{font-size:12px;color:var(--color-dim)}
+    .rouxLevelBlock{margin-bottom:22px}
+    .rouxLevelBlock + .rouxLevelBlock{border-top:1px solid var(--color-border);padding-top:18px}
+    .rouxLevelTitle{font-size:20px;font-weight:800;color:var(--color-ink);margin:0 0 4px}
     .rouxSlotPicker{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
     .rouxSlotPicker label{font-size:12px;font-weight:800;color:var(--color-subtle)}
     .rouxSlotPicker select{max-width:280px;padding:7px 10px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface);color:var(--color-ink);font-size:13px}
@@ -34,7 +31,6 @@
     .rouxTrainerPanel select{min-width:200px}
     .rouxTrainingHint{font-size:12px;color:var(--color-subtle);line-height:1.6;margin:0 0 10px}
     @media (max-width:720px){
-        .rouxFormulaGrid{grid-template-columns:1fr}
         .rouxTrainJump{margin-left:0}
     }
 </style>
@@ -52,10 +48,6 @@
         <div class="rouxViewTabs" role="tablist" aria-label="桥式板块视图">
             <button type="button" class="active" data-roux-view="formula" role="tab" aria-selected="true">公式</button>
             <button type="button" data-roux-view="training" role="tab" aria-selected="false">训练</button>
-        </div>
-        <div class="rouxLevelTabs" role="tablist" aria-label="桥式难度">
-            <button type="button" class="active" data-roux-level="basic" role="tab" aria-selected="true">基础</button>
-            <button type="button" data-roux-level="advanced" role="tab" aria-selected="false">进阶</button>
         </div>
     </div>
 

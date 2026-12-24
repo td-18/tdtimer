@@ -105,6 +105,21 @@ function isF2LPairOnly(puzzleKey, catKey) {
         && (catKey === "F2L" || catKey === "非标" || catKey === "伪槽" || catKey === "FRUF");
 }
 
+// 只给指定角块 / 棱块上色、其余块隐藏的遮罩：用于「只看这一对角棱」的缩略图与演示。
+// 角块、棱块按 Kociemba 块序号（角 URF…DRB，棱 UR…BR），与 F2L_PAIR_MASK 同一口径。
+export function createPairMask(cornerIndex, edgeIndex) {
+    const only = (length, keep) => Array.from({ length }, (_, i) => ({
+        facelets: Array(5).fill(i === keep ? "regular" : "ignored"),
+    }));
+    return {
+        orbits: {
+            CORNERS: { pieces: only(8, cornerIndex) },
+            EDGES: { pieces: only(12, edgeIndex) },
+            CENTERS: { pieces: Array.from({ length: 6 }, () => ({ facelets: Array(5).fill("regular") })) },
+        },
+    };
+}
+
 // SQ1 状态卡片改用自绘 3D：CS 只看形状，CO/EO/OBL 只看顶面朝向，
 // 其余分类显示完整颜色。黑顶由外层 .sq1BlackTop 的 CSS 只覆盖顶面。
 const SQ1_THUMB_SIZE = 96;
@@ -870,6 +885,22 @@ function keepSolvedStickers(player) {
     }).catch(() => {});
 }
 
+// 调用方自带的遮罩与相机要等 twisty-player 升级后再写入：升级前写入的属性会被覆盖。
+function applyPlayerView(player, mask, cameraLongitude) {
+    if (typeof customElements === "undefined") return;
+    if (!mask && !Number.isFinite(cameraLongitude)) return;
+    const apply = () => {
+        customElements.upgrade(player);
+        if (mask) player.experimentalStickeringMaskOrbits = mask;
+        if (Number.isFinite(cameraLongitude)) player.cameraLongitude = cameraLongitude;
+    };
+    if (customElements.get("twisty-player")) {
+        apply();
+        return;
+    }
+    customElements.whenDefined("twisty-player").then(apply, () => {});
+}
+
 function makeTwistyPlayer(puzzleType, setup, alg, options = {}) {
     const player = document.createElement("twisty-player");
     player.setAttribute("puzzle", puzzleType);
@@ -892,7 +923,8 @@ function makeTwistyPlayer(puzzleType, setup, alg, options = {}) {
 
 // 通用「单分类状态」列表：先用 2D 状态卡片展示每个 case，点卡片再看公式。
 // options.paginate 默认沿用旧规则（只有 LSLL 分页）；options.header 用于家族视图的返回栏；
-// options.introTitle / introNote 改标题行文案，options.intro === false 不画标题行（调用方自带）。
+// options.introTitle / introNote 改标题行文案，options.intro === false 不画标题行（调用方自带）；
+// options.mask 只给指定块上色（createPairMask），options.cameraLongitude 指定相机经度。
 function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, options = {}) {
     // 只有 LSLL 一步 / 两步保留分页；其他分类一次性展示全部状态。
     const paginate = options.paginate !== undefined
@@ -914,6 +946,8 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
         const yellowOnly = yellowOnlyCategory(puzzleKey, catKey);
         const pairOnly = isF2LPairOnly(puzzleKey, catKey);
         const stickering = stateStickering(puzzleKey, catKey);
+        // 调用方自带遮罩（只看指定角棱）时固定 3D，并可指定相机经度。
+        const mask = options.mask || (pairOnly ? F2L_PAIR_MASK : null);
         if (useLsllThumb) card.classList.add("lsllStateCard");
 
         const thumb = document.createElement("span");
@@ -992,14 +1026,15 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
                 }
 
                 // CMLL 系列固定平面图：只关心顶层，不看底层。
-                if (viewMode === "flat" && stateFacelets) {
+                if (!mask && viewMode === "flat" && stateFacelets) {
                     drawFlat();
                     return;
                 }
 
                 // 2x2 / 3x3 / 4x4 / 6x6 / 7x7：只有顶层未还原时用平面图；PBL / EG、5x5 保持 3D。
                 // LSE、ZBLS 固定 3D，避免平面图漏掉中层/最后一组的信息。
-                if (viewMode !== "3d"
+                if (!mask
+                    && viewMode !== "3d"
                     && FLAT_CUBE_PUZZLES.indexOf(puzzleKey) !== -1
                     && !keepCategory3D(puzzleKey, catKey)
                     && stateFacelets
@@ -1014,6 +1049,7 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
                         stickering,
                         mask: pairOnly ? F2L_PAIR_MASK : null,
                     });
+                    if (options.mask) applyPlayerView(player, options.mask, Number(options.cameraLongitude));
                     player.className = "caseStatePlayer";
                     player.style.width = `${THUMB_3D_SIZE}px`;
                     player.style.height = `${THUMB_3D_SIZE}px`;
@@ -1074,7 +1110,10 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
         const displayAlg = normalizeFormulaAlg(puzzleKey, alg);
         if (displayAlg) {
             try {
-                const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), displayAlg, { controlPanel: "bottom-row" });
+                const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), displayAlg, {
+                    controlPanel: "bottom-row",
+                });
+                if (options.mask) applyPlayerView(player, options.mask, Number(options.cameraLongitude));
                 player.className = "formulaDetailPlayer";
                 viewer.appendChild(player);
                 watchPlayerForErrors(player, viewer, detail);
@@ -1311,7 +1350,8 @@ function renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzl
 }
 
 // 桥式板块等页面复用公式库的「状态卡片 / 家族 → 公式 + 3D 演示」renderer。
-// options 透传给状态列表：introTitle / introNote 改标题行文案，intro: false 不画标题行。
+// options 透传给状态列表：introTitle / introNote 改标题行文案，intro: false 不画标题行；
+// mask / cameraLongitude 让缩略图与演示只显示指定块并转到指定一侧。
 export function renderFormulaList(raw, containerDiv, puzzleKey, puzzleType, catKey = "", options = {}) {
     if (catKey === "LSLL 一步") {
         renderLsllOneStep(raw, containerDiv, puzzleKey, puzzleType);

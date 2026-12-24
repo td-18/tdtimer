@@ -1834,3 +1834,22 @@
 - 相关文件：`bridge.html`、`src/roux/board.js`、`src/formula.js`、`README.md`、
   `docs/ai/architecture.md`、`docs/ai/capabilities.json`、`docs/ai/pages.md`、
   `tools/build-arch-map.mjs`、`data/arch-map.js`。
+
+## 2026-12-24 桥式槽位卡片只显示本槽角棱并取消抽块分类
+
+- 状态：已采纳
+- 背景：用户指出槽位卡片看不出角棱和槽的位置关系，并问「抽块是什么意思」；在三个方案里选了
+  「只显示本槽的角和棱」，并要求取消抽块分类。
+- 决定：
+  - 桥式公式区的槽位只列 41 条标准公式，不再展示「抽块触发」；顶部按钮数量相应改为 41。
+  - 标题行写明「本槽 = DLF 角 + FL 棱」；缩略图与点开的 3D 演示只给本槽的角和棱上色
+    （其余灰色），相机转到槽位所在一侧（FL −45° / LB −135° / FR 45° / RB 135°）。
+  - `src/formula.js` 导出 `createPairMask(cornerIndex, edgeIndex)`；`renderFormulaList` 的
+    `options` 新增 `mask` / `cameraLongitude`，在 twisty-player 升级完成后再写入（升级前写入会被
+    自定义元素覆盖）。公式库原有调用与 F2L 遮罩路径不变。
+  - 训练区、训练分类下拉与记录键不变；`roux.html` 的抽块触发与求解逻辑不变。
+- 待确认：公式库 F2L / 非标 / 伪槽 / FRUF 的缩略图在 twisty-player 加载完成前创建时遮罩会丢失
+  （首屏是整颗魔方，往下滚才变成只看角棱）；本次未改，是否一并修复等用户确认。
+- 影响：`bridge.html`、`src/roux/board.js`、`src/formula.js`；文档同步。
+- 相关文件：`bridge.html`、`src/roux/board.js`、`src/formula.js`、`README.md`、
+  `docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。

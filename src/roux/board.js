@@ -10,11 +10,12 @@ import { initRecordsUI, renderHist } from "../records.js";
 import { invertAlg } from "../algInverse.js";
 import { normalizeFormulaAlg, supportsRandomAUF } from "../algNotation.js";
 import { renderFlatCube } from "../flatCubeView.js";
-import { renderFormulaList } from "../formula.js";
+import { createPairMask, renderFormulaList } from "../formula.js";
 import { getFormulaFamilies } from "../formulaFamilies.js";
 import { loadTwisty } from "../twistyView.js";
 import { ROUX_CATEGORY_GROUPS } from "../formulaSets.js";
 import { getRouxSlotAlgSet } from "./algSets.js";
+import { ROUX_SLOTS } from "./slotDefs.js";
 
 const SLOT_CATEGORY_KEY = "双桥成套公式";
 const SLOT_IDS = Object.freeze(["fb-fl", "fb-lb", "sb-fr", "sb-rb"]);
@@ -23,6 +24,13 @@ const SLOT_SHORT_TITLES = Object.freeze({
     "fb-lb": "LB 槽",
     "sb-fr": "FR 槽",
     "sb-rb": "RB 槽",
+});
+// 槽位缩略图与演示的相机经度：转到槽位所在的一侧，LB / RB 在背面，默认视角看不到。
+const SLOT_CAMERA_LONGITUDE = Object.freeze({
+    "fb-fl": -45,
+    "fb-lb": -135,
+    "sb-fr": 45,
+    "sb-rb": 135,
 });
 const LEVEL_DEFS = Object.freeze([
     { key: "slot", label: "成套公式" },
@@ -76,28 +84,28 @@ function clearNode(node) {
     while (node.firstChild) node.removeChild(node.firstChild);
 }
 
-// 公式区顶部选择的条目：槽位带两块（抽块触发 / 标准公式），分类只有一组公式。
+// 公式区顶部选择的条目：槽位只列本槽的 41 条标准公式，并只给本槽的角和棱上色；
+// 分类只有一组公式。
 function selectorEntries() {
     const entries = [];
     for (const slotId of SLOT_IDS) {
         const set = getRouxSlotAlgSet(slotId);
-        if (!set) continue;
-        const triggers = set.triggers.map((trigger) => [
-            `${trigger.piece === "corner" ? "角" : "棱"} ${trigger.positionName}`,
-            trigger.alg,
-        ]);
-        const formulas = set.formulas.map((formula) => [formula.name, formula.alg]);
+        const slot = ROUX_SLOTS.find((item) => item.id === slotId);
+        if (!set || !slot) continue;
+        const corner = slot.ownPieces.find((piece) => piece.type === "corner");
+        const edge = slot.ownPieces.find((piece) => piece.type === "edge");
+        const rows = set.formulas.map((formula) => [formula.name, formula.alg]);
         entries.push({
             key: slotId,
             level: "slot",
             short: SLOT_SHORT_TITLES[slotId] || set.title,
             title: set.title,
+            note: `本槽 = ${corner.name} 角 + ${edge.name} 棱`,
             trainKey: SLOT_CATEGORY_KEY,
-            blocks: [
-                { title: "抽块触发", rows: triggers },
-                { title: "标准公式", rows: formulas },
-            ],
-            count: triggers.length + formulas.length,
+            rows,
+            count: rows.length,
+            mask: createPairMask(corner.id, edge.id),
+            cameraLongitude: SLOT_CAMERA_LONGITUDE[slotId],
         });
     }
     for (const level of ["basic", "advanced"]) {
@@ -155,8 +163,9 @@ function createPanelHead(entry) {
     head.className = "caseStateIntro rouxPanelHead";
     const title = document.createElement("b");
     const note = document.createElement("span");
-    if (entry.blocks) {
+    if (entry.note) {
         title.textContent = entry.title;
+        note.textContent = entry.note;
     } else {
         const families = getFormulaFamilies("3x3", entry.key, entry.rows);
         title.textContent = families.length > 1 ? `${entry.key} · 分类` : entry.key;
@@ -167,7 +176,7 @@ function createPanelHead(entry) {
     const trainBtn = document.createElement("button");
     trainBtn.type = "button";
     trainBtn.className = "rouxTrainJump";
-    trainBtn.textContent = entry.blocks ? "训练双桥成套公式" : "训练此分类";
+    trainBtn.textContent = entry.mask ? "训练双桥成套公式" : "训练此分类";
     trainBtn.addEventListener("click", () => selectTrainingCategory(entry.trainKey));
     head.appendChild(title);
     if (note.textContent) head.appendChild(note);
@@ -179,18 +188,16 @@ function renderPanel(panel, entry) {
     clearNode(panel);
     if (!entry) return;
     panel.appendChild(createPanelHead(entry));
-    if (entry.blocks) {
-        for (const block of entry.blocks) {
-            if (!block.rows.length) continue;
-            const mount = document.createElement("div");
-            mount.className = "rouxPanelBlock";
-            renderFormulaList(block.rows, mount, "3x3", "3x3x3", SLOT_CATEGORY_KEY, { introTitle: block.title });
-            panel.appendChild(mount);
-        }
-        return;
-    }
     const mount = document.createElement("div");
-    renderFormulaList(entry.rows, mount, "3x3", "3x3x3", entry.key, { intro: false });
+    if (entry.mask) {
+        renderFormulaList(entry.rows, mount, "3x3", "3x3x3", SLOT_CATEGORY_KEY, {
+            intro: false,
+            mask: entry.mask,
+            cameraLongitude: entry.cameraLongitude,
+        });
+    } else {
+        renderFormulaList(entry.rows, mount, "3x3", "3x3x3", entry.key, { intro: false });
+    }
     panel.appendChild(mount);
 }
 

@@ -573,9 +573,11 @@ src/zbll/ (3)
     内容区标题行由板块页自绘（标题 + 数量 + 「训练此分类」），进入家族 / 状态后由
     renderer 自己的返回栏接管。公式区不加说明性注释，只保留选择按钮、标题、数量和公式 / 状态图。
   - `renderFormulaList` 的 `options` 透传给状态列表：`introTitle` / `introNote` 改标题行文案，
-    `intro: false` 不画标题行；公式库原有调用不带 `options`，行为不变。
-  - 双桥槽位（FL / LB / FR / RB）：每个槽位分「抽块触发」与「标准公式」两块（F2L 41 +
-    抽块触发 + AUF），都按状态卡片展示；槽位的「训练」入口进训练页的「双桥成套公式」。
+    `intro: false` 不画标题行，`mask`（`createPairMask` 生成的角棱遮罩）与 `cameraLongitude`
+    让缩略图和演示只给指定块上色并转到指定一侧；公式库原有调用不带 `options`，行为不变。
+  - 双桥槽位（FL / LB / FR / RB）：每个槽位只列 41 条标准公式（F2L 41 按 y 转体映射），不展示
+    抽块触发；标题行写明「本槽 = DLF 角 + FL 棱」，缩略图与演示只给本槽的角和棱上色、视角转到
+    槽位一侧；槽位的「训练」入口进训练页的「双桥成套公式」。
   - 基础分类：2-Look CMLL、EO4A；
   - 进阶分类：CMLL、OH CMLL、SBLS、LSE-EOLR（按家族分组，缩略图沿用公式库的分类规则：
     CMLL 系列平面图、LSE-EOLR 3D）。

@@ -1815,3 +1815,22 @@
 - 相关文件：`bridge.html`、`src/formula.js`、`src/roux/board.js`、
   `docs/ai/capabilities.json`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、
   `data/arch-map.js`、`README.md`。
+
+## 2026-12-24 桥式公式区改为顶部一排选择 + 单个内容区
+
+- 状态：已采纳（取代同日「上下三块分区」排版）
+- 背景：用户要求桥式板块「简洁干净、清楚」，指出四个槽位挤在一个下拉里、顶部没有板块选择、
+  全部内容挤在一列；在三个方案里选定「顶部一排选择」。
+- 决定：
+  - 公式区顶部按「双桥 / 基础 / 进阶」一排列出四个槽位与六个分类，按钮带数量并复用公式库
+    `.subTab` 样式；点哪个下面只显示哪个，四个槽位各自独立，不再用槽位下拉。
+  - 内容区标题行由板块页自绘（标题 + 数量 + 「训练此分类」），进入家族 / 状态后由 renderer
+    自己的返回栏接管；槽位内容分「抽块触发」「标准公式」两块，槽位的训练入口进「双桥成套公式」。
+  - `renderFormulaList` 新增 `options` 透传（`introTitle` / `introNote` / `intro: false`），
+    公式库原有调用不带 `options`，行为不变。
+  - 训练区、训练分类下拉与记录键不变。
+- 影响：`bridge.html`（样式）、`src/roux/board.js`（公式区渲染）、`src/formula.js`（可选参数）；
+  文档与架构快照同步。
+- 相关文件：`bridge.html`、`src/roux/board.js`、`src/formula.js`、`README.md`、
+  `docs/ai/architecture.md`、`docs/ai/capabilities.json`、`docs/ai/pages.md`、
+  `tools/build-arch-map.mjs`、`data/arch-map.js`。

@@ -891,7 +891,8 @@ function makeTwistyPlayer(puzzleType, setup, alg, options = {}) {
 }
 
 // 通用「单分类状态」列表：先用 2D 状态卡片展示每个 case，点卡片再看公式。
-// options.paginate 默认沿用旧规则（只有 LSLL 分页）；options.header 用于家族视图的返回栏。
+// options.paginate 默认沿用旧规则（只有 LSLL 分页）；options.header 用于家族视图的返回栏；
+// options.introTitle / introNote 改标题行文案，options.intro === false 不画标题行（调用方自带）。
 function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, options = {}) {
     // 只有 LSLL 一步 / 两步保留分页；其他分类一次性展示全部状态。
     const paginate = options.paginate !== undefined
@@ -1109,16 +1110,19 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
             containerDiv.appendChild(bar);
         }
 
-        const intro = document.createElement("div");
-        intro.className = "caseStateIntro";
-        const introTitle = document.createElement("b");
-        introTitle.textContent = options.introTitle || "单分类状态";
-        const introNote = document.createElement("span");
-        introNote.textContent = options.introNote
-            || `共 ${raw.length.toLocaleString()} 个 case · 点击状态查看公式`;
-        intro.appendChild(introTitle);
-        intro.appendChild(introNote);
-        containerDiv.appendChild(intro);
+        let intro = null;
+        if (options.intro !== false) {
+            intro = document.createElement("div");
+            intro.className = "caseStateIntro";
+            const introTitle = document.createElement("b");
+            introTitle.textContent = options.introTitle || "单分类状态";
+            const introNote = document.createElement("span");
+            introNote.textContent = options.introNote
+                || `共 ${raw.length.toLocaleString()} 个 case · 点击状态查看公式`;
+            intro.appendChild(introTitle);
+            intro.appendChild(introNote);
+            containerDiv.appendChild(intro);
+        }
 
         if (!raw.length) {
             const empty = document.createElement("div");
@@ -1140,7 +1144,7 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
             footer.appendChild(buildPager(page, totalPages, raw.length, (next) => drawGrid(next, true), "个 case"));
             containerDiv.appendChild(footer);
         }
-        if (scroll) requestAnimationFrame(() => intro.scrollIntoView({ block: "start", behavior: "smooth" }));
+        if (scroll && intro) requestAnimationFrame(() => intro.scrollIntoView({ block: "start", behavior: "smooth" }));
     };
 
     // 供两步 LSLL 跳转使用：切到对应页并直接打开公式详情。
@@ -1158,29 +1162,32 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
 
 // 分类入口：名称里带家族信息的分类先展示「家族卡片」（ZBLL → AS/H/L…），
 // 点进家族后再列出该家族的所有 case；没有家族信息的分类保持原来的平铺列表。
-function renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey) {
+function renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey, options = {}) {
     const families = getFormulaFamilies(puzzleKey, catKey, raw);
     if (families.length > 1) {
-        return renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzleType, catKey);
+        return renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzleType, catKey, options);
     }
-    return renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey);
+    return renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, options);
 }
 
-function renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzleType, catKey) {
+function renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzleType, catKey, options = {}) {
     let activeApi = null;
 
     const showGrid = (scroll = false) => {
         activeApi = null;
         while (containerDiv.firstChild) containerDiv.removeChild(containerDiv.firstChild);
 
-        const intro = document.createElement("div");
-        intro.className = "caseStateIntro";
-        const introTitle = document.createElement("b");
-        introTitle.textContent = `${catKey} · 分类`;
-        const introNote = document.createElement("span");
-        introNote.textContent = `共 ${families.length} 组 / ${raw.length.toLocaleString()} 个 case · 点击分类查看公式`;
-        intro.appendChild(introTitle);
-        intro.appendChild(introNote);
+        let intro = null;
+        if (options.intro !== false) {
+            intro = document.createElement("div");
+            intro.className = "caseStateIntro";
+            const introTitle = document.createElement("b");
+            introTitle.textContent = `${catKey} · 分类`;
+            const introNote = document.createElement("span");
+            introNote.textContent = `共 ${families.length} 组 / ${raw.length.toLocaleString()} 个 case · 点击分类查看公式`;
+            intro.appendChild(introTitle);
+            intro.appendChild(introNote);
+        }
 
         const viewMode = categoryViewMode(puzzleKey, catKey);
         const thumbMode = familyThumbMode(puzzleKey, catKey);
@@ -1265,9 +1272,9 @@ function renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzl
             grid.appendChild(card);
         });
 
-        containerDiv.appendChild(intro);
+        if (intro) containerDiv.appendChild(intro);
         containerDiv.appendChild(grid);
-        if (scroll) requestAnimationFrame(() => intro.scrollIntoView({ block: "start" }));
+        if (scroll && intro) requestAnimationFrame(() => intro.scrollIntoView({ block: "start" }));
     };
 
     const showCases = (family, scroll = false) => {
@@ -1304,7 +1311,8 @@ function renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzl
 }
 
 // 桥式板块等页面复用公式库的「状态卡片 / 家族 → 公式 + 3D 演示」renderer。
-export function renderFormulaList(raw, containerDiv, puzzleKey, puzzleType, catKey = "") {
+// options 透传给状态列表：introTitle / introNote 改标题行文案，intro: false 不画标题行。
+export function renderFormulaList(raw, containerDiv, puzzleKey, puzzleType, catKey = "", options = {}) {
     if (catKey === "LSLL 一步") {
         renderLsllOneStep(raw, containerDiv, puzzleKey, puzzleType);
         return null;
@@ -1313,7 +1321,7 @@ export function renderFormulaList(raw, containerDiv, puzzleKey, puzzleType, catK
         renderLsllTwoStep(raw, containerDiv, puzzleKey, puzzleType);
         return null;
     }
-    return renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey);
+    return renderCaseStateList(raw, containerDiv, puzzleKey, puzzleType, catKey, options);
 }
 
 function renderFormulaRows(raw, containerDiv, puzzleKey, puzzleType, catKey = "", options = {}) {

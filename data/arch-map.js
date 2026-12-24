@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-24",
     "srcCount": 154,
-    "srcLoc": 35908,
+    "srcLoc": 35976,
     "testCount": 102,
     "guardCount": 21,
     "lockDeps": 138
@@ -75,7 +75,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "bridge.html",
-            "note": "桥式板块（基础 / 进阶公式与训练）→ src/roux-board-entry.js",
+            "note": "桥式板块（公式 / 训练）→ src/roux-board-entry.js",
             "kind": "pages",
             "children": null
           },
@@ -1488,7 +1488,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "board.js",
-            "note": "桥式基础 / 进阶公式浏览与训练控制",
+            "note": "桥式公式浏览（顶部选择 + 单内容区）与训练控制",
             "kind": "roux",
             "children": null,
             "meta": {
@@ -2100,7 +2100,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formula.js",
-      "size": 62593,
+      "size": 63131,
       "out": [
         "src/formulaSets.js",
         "src/formulaFamilies.js",
@@ -2118,7 +2118,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/formulaFamilies.js",
       "size": 5662,
       "out": [],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/formulaSets.js",
@@ -2328,7 +2328,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux/board.js",
-      "size": 13077,
+      "size": 15603,
       "out": [
         "src/state.js",
         "src/timer.js",
@@ -2337,6 +2337,7 @@ export const ARCH_MAP_DATA = {
         "src/algNotation.js",
         "src/flatCubeView.js",
         "src/formula.js",
+        "src/formulaFamilies.js",
         "src/twistyView.js",
         "src/formulaSets.js",
         "src/roux/algSets.js"

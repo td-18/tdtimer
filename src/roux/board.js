@@ -1,8 +1,8 @@
-// 桥式板块页面：基础 / 进阶的公式浏览与训练。
+// 桥式板块页面：公式浏览与训练。
 //
-// 公式区复用公式库（src/formula.js）的「状态卡片 / 家族 → 公式 + 3D 演示」排版，
-// 页面上下依次展示基础公式与进阶公式；训练复用计时、成绩与平面状态图，记录键沿用
-// td_records_3x3x3_桥式_<分类>。
+// 公式区复用公式库（src/formula.js）的「状态卡片 / 家族 → 公式 + 3D 演示」排版：
+// 顶部按 双桥 / 基础 / 进阶 一排列出四个槽位与六个分类，点哪个下面只显示哪个；
+// 训练复用计时、成绩与平面状态图，记录键沿用 td_records_3x3x3_桥式_<分类>。
 
 import { getRandomAUF, randomOf, state } from "../state.js";
 import { initTimer } from "../timer.js";
@@ -11,16 +11,29 @@ import { invertAlg } from "../algInverse.js";
 import { normalizeFormulaAlg, supportsRandomAUF } from "../algNotation.js";
 import { renderFlatCube } from "../flatCubeView.js";
 import { renderFormulaList } from "../formula.js";
+import { getFormulaFamilies } from "../formulaFamilies.js";
 import { loadTwisty } from "../twistyView.js";
 import { ROUX_CATEGORY_GROUPS } from "../formulaSets.js";
 import { getRouxSlotAlgSet } from "./algSets.js";
 
 const SLOT_CATEGORY_KEY = "双桥成套公式";
 const SLOT_IDS = Object.freeze(["fb-fl", "fb-lb", "sb-fr", "sb-rb"]);
+const SLOT_SHORT_TITLES = Object.freeze({
+    "fb-fl": "FL 槽",
+    "fb-lb": "LB 槽",
+    "sb-fr": "FR 槽",
+    "sb-rb": "RB 槽",
+});
 const LEVEL_DEFS = Object.freeze([
-    { key: "slot", label: "成套公式", title: "成套公式" },
-    { key: "basic", label: "基础", title: "基础公式" },
-    { key: "advanced", label: "进阶", title: "进阶公式" },
+    { key: "slot", label: "成套公式" },
+    { key: "basic", label: "基础" },
+    { key: "advanced", label: "进阶" },
+]);
+// 公式区顶部选择的分组：四个双桥槽位各自独立，再按基础 / 进阶列六个分类。
+const SELECTOR_GROUPS = Object.freeze([
+    { level: "slot", label: "双桥" },
+    { level: "basic", label: "基础" },
+    { level: "advanced", label: "进阶" },
 ]);
 
 function categoryList(level) {
@@ -37,6 +50,13 @@ function allCategories() {
     return LEVEL_DEFS.flatMap((level) => categoryList(level.key));
 }
 
+function categoryRows(categoryKey) {
+    const db = window.FormulaDB && window.FormulaDB["3x3"];
+    const rows = db && db[categoryKey];
+    return Array.isArray(rows) ? rows : [];
+}
+
+// 训练用的公式行：双桥成套公式合并四个槽位的标准公式，其余按分类取。
 function rawRows(categoryKey) {
     if (categoryKey === SLOT_CATEGORY_KEY) {
         const rows = [];
@@ -49,115 +69,155 @@ function rawRows(categoryKey) {
         }
         return rows;
     }
-    const db = window.FormulaDB && window.FormulaDB["3x3"];
-    const rows = db && db[categoryKey];
-    return Array.isArray(rows) ? rows : [];
+    return categoryRows(categoryKey);
 }
 
-function makeCaseBlock(rows, catKey) {
-    const mount = document.createElement("div");
-    renderFormulaList(rows, mount, "3x3", "3x3x3", catKey);
-    return mount;
+function clearNode(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
 }
 
-function renderSlotAlgSet(container, slotId) {
-    const detail = getRouxSlotAlgSet(slotId);
-    while (container.firstChild) container.removeChild(container.firstChild);
-    if (!detail) return;
-
-    const triggerTitle = document.createElement("h4");
-    triggerTitle.textContent = `抽块触发（${detail.triggers.length}）`;
-    container.appendChild(triggerTitle);
-    if (detail.triggers.length) {
-        const triggerRows = detail.triggers.map((trigger) => [
+// 公式区顶部选择的条目：槽位带两块（抽块触发 / 标准公式），分类只有一组公式。
+function selectorEntries() {
+    const entries = [];
+    for (const slotId of SLOT_IDS) {
+        const set = getRouxSlotAlgSet(slotId);
+        if (!set) continue;
+        const triggers = set.triggers.map((trigger) => [
             `${trigger.piece === "corner" ? "角" : "棱"} ${trigger.positionName}`,
             trigger.alg,
         ]);
-        container.appendChild(makeCaseBlock(triggerRows, SLOT_CATEGORY_KEY));
+        const formulas = set.formulas.map((formula) => [formula.name, formula.alg]);
+        entries.push({
+            key: slotId,
+            level: "slot",
+            short: SLOT_SHORT_TITLES[slotId] || set.title,
+            title: set.title,
+            trainKey: SLOT_CATEGORY_KEY,
+            blocks: [
+                { title: "抽块触发", rows: triggers },
+                { title: "标准公式", rows: formulas },
+            ],
+            count: triggers.length + formulas.length,
+        });
     }
-
-    const formulaTitle = document.createElement("h4");
-    formulaTitle.textContent = `标准公式（${detail.formulas.length}）`;
-    container.appendChild(formulaTitle);
-    const formulaRows = detail.formulas.map((formula) => [formula.name, formula.alg]);
-    container.appendChild(makeCaseBlock(formulaRows, SLOT_CATEGORY_KEY));
+    for (const level of ["basic", "advanced"]) {
+        for (const key of ROUX_CATEGORY_GROUPS[level]) {
+            const rows = categoryRows(key);
+            entries.push({ key, level, short: key, title: key, trainKey: key, rows, count: rows.length });
+        }
+    }
+    return entries;
 }
 
-function createFormulaSection(entry) {
-    const section = document.createElement("section");
-    section.className = "rouxFormulaSection";
+function createSelectorBar(entries, onPick) {
+    const bar = document.createElement("div");
+    bar.className = "subTab rouxCatBar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "桥式公式分类");
+    for (const group of SELECTOR_GROUPS) {
+        const list = entries.filter((entry) => entry.level === group.level);
+        if (!list.length) continue;
+        const wrap = document.createElement("div");
+        wrap.className = "rouxCatGroup";
+        const label = document.createElement("span");
+        label.className = "rouxCatGroupLabel";
+        label.textContent = group.label;
+        wrap.appendChild(label);
+        for (const entry of list) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.dataset.entryKey = entry.key;
+            button.title = entry.title;
+            button.textContent = entry.short;
+            const count = document.createElement("span");
+            count.className = "catCount";
+            count.textContent = String(entry.count);
+            button.appendChild(count);
+            button.addEventListener("click", () => onPick(entry.key));
+            wrap.appendChild(button);
+        }
+        bar.appendChild(wrap);
+    }
+    return bar;
+}
 
+function syncSelectorBar(bar, activeKey) {
+    for (const button of bar.querySelectorAll("button[data-entry-key]")) {
+        const active = button.dataset.entryKey === activeKey;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+}
+
+// 内容区标题行：标题 + 数量说明 + 训练入口；进入家族 / 状态后由 renderer 自己的返回栏接管。
+function createPanelHead(entry) {
     const head = document.createElement("div");
-    head.className = "rouxFormulaHead";
-    const title = document.createElement("h3");
-    title.textContent = entry.title;
-    head.appendChild(title);
-    const rows = rawRows(entry.key);
-    const count = document.createElement("span");
-    count.className = "rouxFormulaCount";
-    count.textContent = `${rows.length} 条`;
-    head.appendChild(count);
+    head.className = "caseStateIntro rouxPanelHead";
+    const title = document.createElement("b");
+    const note = document.createElement("span");
+    if (entry.blocks) {
+        title.textContent = entry.title;
+    } else {
+        const families = getFormulaFamilies("3x3", entry.key, entry.rows);
+        title.textContent = families.length > 1 ? `${entry.key} · 分类` : entry.key;
+        note.textContent = families.length > 1
+            ? `共 ${families.length} 组 / ${entry.count.toLocaleString()} 个 case · 点击分类查看公式`
+            : `共 ${entry.count.toLocaleString()} 个 case · 点击状态查看公式`;
+    }
     const trainBtn = document.createElement("button");
     trainBtn.type = "button";
     trainBtn.className = "rouxTrainJump";
-    trainBtn.textContent = "训练此分类";
-    trainBtn.addEventListener("click", () => {
-        selectTrainingCategory(entry.key);
-    });
+    trainBtn.textContent = entry.blocks ? "训练双桥成套公式" : "训练此分类";
+    trainBtn.addEventListener("click", () => selectTrainingCategory(entry.trainKey));
+    head.appendChild(title);
+    if (note.textContent) head.appendChild(note);
     head.appendChild(trainBtn);
-    section.appendChild(head);
+    return head;
+}
 
-    if (entry.key === SLOT_CATEGORY_KEY) {
-        const picker = document.createElement("div");
-        picker.className = "rouxSlotPicker";
-        const label = document.createElement("label");
-        label.textContent = "槽位";
-        label.htmlFor = "rouxBoardAlgSlot";
-        const select = document.createElement("select");
-        select.id = "rouxBoardAlgSlot";
-        for (const slotId of SLOT_IDS) {
-            const set = getRouxSlotAlgSet(slotId);
-            if (!set) continue;
-            const option = document.createElement("option");
-            option.value = slotId;
-            option.textContent = set.title;
-            select.appendChild(option);
+function renderPanel(panel, entry) {
+    clearNode(panel);
+    if (!entry) return;
+    panel.appendChild(createPanelHead(entry));
+    if (entry.blocks) {
+        for (const block of entry.blocks) {
+            if (!block.rows.length) continue;
+            const mount = document.createElement("div");
+            mount.className = "rouxPanelBlock";
+            renderFormulaList(block.rows, mount, "3x3", "3x3x3", SLOT_CATEGORY_KEY, { introTitle: block.title });
+            panel.appendChild(mount);
         }
-        picker.appendChild(label);
-        picker.appendChild(select);
-        section.appendChild(picker);
-        const detail = document.createElement("div");
-        detail.className = "rouxSlotDetail";
-        section.appendChild(detail);
-        if (select.value) renderSlotAlgSet(detail, select.value);
-        select.addEventListener("change", () => renderSlotAlgSet(detail, select.value));
-        return section;
+        return;
     }
-
-    section.appendChild(makeCaseBlock(rows, entry.key));
-    return section;
+    const mount = document.createElement("div");
+    renderFormulaList(entry.rows, mount, "3x3", "3x3x3", entry.key, { intro: false });
+    panel.appendChild(mount);
 }
 
 let currentView = "formula";
+let currentEntryKey = "";
 let rouxTimer = null;
 let dom = {};
 
 function renderFormulaView() {
     if (!dom.formulaContent) return;
-    while (dom.formulaContent.firstChild) dom.formulaContent.removeChild(dom.formulaContent.firstChild);
-    for (const level of LEVEL_DEFS) {
-        const block = document.createElement("section");
-        block.className = "rouxLevelBlock";
-        block.dataset.rouxLevelBlock = level.key;
-        const title = document.createElement("h2");
-        title.className = "rouxLevelTitle";
-        title.textContent = level.title;
-        block.appendChild(title);
-        for (const entry of categoryList(level.key)) {
-            block.appendChild(createFormulaSection(entry));
-        }
-        dom.formulaContent.appendChild(block);
+    clearNode(dom.formulaContent);
+    const entries = selectorEntries();
+    if (!entries.some((entry) => entry.key === currentEntryKey)) {
+        currentEntryKey = entries.length ? entries[0].key : "";
     }
+    const panel = document.createElement("section");
+    panel.className = "rouxPanel";
+    const bar = createSelectorBar(entries, (key) => {
+        if (key === currentEntryKey) return;
+        currentEntryKey = key;
+        syncSelectorBar(bar, key);
+        renderPanel(panel, entries.find((entry) => entry.key === key));
+    });
+    syncSelectorBar(bar, currentEntryKey);
+    renderPanel(panel, entries.find((entry) => entry.key === currentEntryKey));
+    dom.formulaContent.appendChild(bar);
+    dom.formulaContent.appendChild(panel);
 }
 
 function populateTrainCategories(selected = "") {

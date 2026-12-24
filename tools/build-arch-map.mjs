@@ -65,7 +65,7 @@ function buildTree(srcFiles) {
                 node("event-assist.html", "赛事辅助 → src/eventAssist-entry.js", "pages", null),
                 node("zbll.html", "ZB 编码 → src/zbll/main.js", "pages", null),
                 node("bld.html", "盲拧页 → src/bld-entry.js", "pages", null),
-                node("bridge.html", "桥式板块（基础 / 进阶公式与训练）→ src/roux-board-entry.js", "pages", null),
+                node("bridge.html", "桥式板块（公式 / 训练）→ src/roux-board-entry.js", "pages", null),
                 node("arch.html", "架构与依赖 → src/archMap.js", "pages", null),
                 node("solver.html", "开发工具：求解器候选与自检", "pages", null),
                 node("roux.html", "开发工具：桥式解法量化与双桥逐槽公式", "pages", null),
@@ -206,7 +206,7 @@ function buildTree(srcFiles) {
             ]),
             node("桥式量化", "桥式板块与开发工具：记号、阶段判定、双桥公式、成套公式与训练", "roux", [
                 node("roux-board-entry.js", "桥式板块页装配（公式 / 训练）", "roux", null, { file: "src/roux-board-entry.js" }),
-                node("board.js", "桥式基础 / 进阶公式浏览与训练控制", "roux", null, { file: "src/roux/board.js" }),
+                node("board.js", "桥式公式浏览（顶部选择 + 单内容区）与训练控制", "roux", null, { file: "src/roux/board.js" }),
                 node("roux-entry.js", "桥式量化开发工具页装配", "roux", null, { file: "src/roux-entry.js" }),
                 node("moves.js", "27 个基础动作、M / E / S 与宽层 / 转体展开、STM 口径与紧凑动作编码", "roux", null, { file: "src/roux/moves.js" }),
                 node("stages.js", "FB / SB / CMLL / LSE 判定与解法分段量化", "roux", null, { file: "src/roux/stages.js" }),

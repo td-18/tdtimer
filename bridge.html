@@ -12,24 +12,20 @@
     .rouxViewTabs{display:inline-flex;gap:6px;padding:4px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface)}
     .rouxViewTabs button{border:none;background:transparent;color:var(--color-subtle);font-size:13px;font-weight:800;padding:8px 16px;border-radius:9px;cursor:pointer}
     .rouxViewTabs button.active{background:var(--color-accent);color:var(--color-surface)}
-    .rouxFormulaSection{border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);padding:14px;margin-bottom:14px;box-shadow:0 2px 10px var(--color-blue-14)}
-    .rouxFormulaHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:8px}
-    .rouxFormulaHead h3{font-size:16px;font-weight:800;color:var(--color-ink);margin:0}
-    .rouxFormulaCount{font-size:12px;color:var(--color-dim);font-weight:700}
-    .rouxTrainJump{margin-left:auto;border:1px solid var(--color-border);background:var(--color-blue-01);color:var(--color-accent);font-size:12px;font-weight:800;padding:6px 11px;border-radius:9px;cursor:pointer}
-    .rouxFormulaSection h4{font-size:13px;font-weight:800;color:var(--color-ink);margin:12px 0 7px}
-    .rouxLevelBlock{margin-bottom:22px}
-    .rouxLevelBlock + .rouxLevelBlock{border-top:1px solid var(--color-border);padding-top:18px}
-    .rouxLevelTitle{font-size:20px;font-weight:800;color:var(--color-ink);margin:0 0 4px}
-    .rouxSlotPicker{display:flex;align-items:center;gap:8px;margin:8px 0 10px}
-    .rouxSlotPicker label{font-size:12px;font-weight:800;color:var(--color-subtle)}
-    .rouxSlotPicker select{max-width:280px;padding:7px 10px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface);color:var(--color-ink);font-size:13px}
-    .rouxSlotDetail{margin-top:6px}
+    .rouxCatBar{gap:8px 18px;align-items:center}
+    .rouxCatGroup{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+    .rouxCatGroupLabel{font-size:12px;font-weight:800;color:var(--color-dim)}
+    .rouxPanelHead{flex-wrap:wrap}
+    .rouxPanelHead>span{margin-left:auto}
+    .rouxPanel:has(.lsllFamilyBar)>.rouxPanelHead{display:none}
+    .rouxPanelBlock + .rouxPanelBlock{margin-top:18px}
+    .rouxTrainJump{border:1px solid var(--color-border);background:var(--color-blue-01);color:var(--color-accent);font-size:12px;font-weight:800;padding:6px 11px;border-radius:9px;cursor:pointer}
     .rouxTrainerPanel{flex-wrap:wrap}
     .rouxTrainerPanel select{min-width:200px}
     .rouxTrainingHint{font-size:12px;color:var(--color-subtle);line-height:1.6;margin:0 0 10px}
-    @media (max-width:720px){
-        .rouxTrainJump{margin-left:0}
+    @media (max-width:640px){
+        .rouxPanelHead .rouxTrainJump{order:1;margin-left:auto}
+        .rouxPanelHead>span{order:2;margin-left:0;flex-basis:100%}
     }
 </style>
 <script src="data/cuberoot.js"></script>

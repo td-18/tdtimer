@@ -76,7 +76,6 @@ body{
 .module-card-icon svg { width: 22px; height: 22px; display: block; }
 .module-card-body { display: flex; flex-direction: column; gap: 3px; }
 .module-card strong { color: var(--color-ink); font-size: 20px; line-height: 1.2; }
-.module-card-desc { color: var(--color-muted); font-size: 12px; line-height: 1.35; }
 .home-sections { display: flex; flex-direction: column; gap: 22px; }
 .home-section { display: flex; flex-direction: column; gap: 10px; }
 .home-section-title {
@@ -749,7 +748,6 @@ twisty-player[data-td-fallback] {
     .module-card-icon { width: 30px; height: 30px; border-radius: 8px; }
     .module-card-icon svg { width: 18px; height: 18px; }
     .module-card strong { font-size: 17px; }
-    .module-card-desc { font-size: 11px; }
     .sixStickerTraining { padding: 16px; }
     .sixStickerHeader { flex-direction: column; gap: 12px; }
     .sixStickerHeader h2 { font-size: 24px; }

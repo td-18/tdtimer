@@ -21,7 +21,6 @@
             <div class="zbll-hero-copy">
                 <h1>ZB 编码</h1>
                 <p>把每条 ZBLL 状态写成三段短码：<b>类 + 角码 + 棱码</b>，再按方向定行。共 <span id="zbllTotal">0</span> 条。</p>
-                <p class="zbll-hint">角码用 24 种角块排列，替代原文的 6 个视觉子形（纯文字无法复现原图）；棱码 O–Z 的 12 种对应原文「两棱一角」。</p>
                 <p class="zbll-hint">码旁边配了「动作」读法：一句白话加一张箭头图，位置可以切换中文或官方字母；下面的「出码」区按四步教看着魔方读码。</p>
             </div>
             <a class="zbll-btn zbll-btn-primary zbll-guide-link" href="zbll-guide.html">编码逻辑说明 <span aria-hidden="true">→</span></a>
@@ -37,7 +36,6 @@
     <section class="zbll-card" id="zbllTool">
         <div class="zbll-card-head">
             <h2>状态出码</h2>
-            <span class="zbll-hint">从公式、编码或编码表载入状态，也可以手动填涂；按 WCA 配色显示，不用填贴纸。</span>
         </div>
         <div class="zbll-alg-row">
             <label class="zbll-field">
@@ -85,7 +83,6 @@
             <button type="button" id="zbllClear" class="zbll-btn zbll-btn-ghost">清空</button>
         </div>
         <div id="zbllPalette" class="zbll-palette" hidden aria-label="填涂颜色"></div>
-        <p class="zbll-note" id="zbllOrientNote">默认黄顶绿前；顶面 / 前面颜色按 WCA 官方配色切换。换颜色只改显示，不改变编码；换方向只改观察角度，编码也不变。</p>
         <div id="zbllResult" class="zbll-result" hidden></div>
     </section>
 

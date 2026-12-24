@@ -3,7 +3,6 @@ import { renderFlatCube } from "./flatCubeView.js";
 import { getEvent } from "./scramble/wca/events.js";
 import { checkScrambleState } from "./eventAssistState.js";
 import {
-    NEAR_OFFICIAL_DISCLAIMER,
     OFFICIAL_TNOODLE_VERSION,
     filterPackRowIndexes,
     listPackFacets,
@@ -61,7 +60,6 @@ export function initEventAssist(root = document) {
     };
 
     const eventNames = fillEventSelect(els.genEvent);
-    setHint(NEAR_OFFICIAL_DISCLAIMER);
 
     /** @type {{ pack: object, report: object, index: number, visible: number[], facets: object } | null} */
     let session = null;
@@ -453,7 +451,7 @@ export function initEventAssist(root = document) {
         setPasswordPrompt(false);
         clearPdfPanel();
         adoptPack(parsed.pack, typeof normalized === "string" ? normalized : interchangeToPrettyJson(normalized));
-        setHint(NEAR_OFFICIAL_DISCLAIMER);
+        setHint("");
         return true;
     }
 
@@ -485,7 +483,7 @@ export function initEventAssist(root = document) {
         const loaded = loadPackFromText(extracted.text);
         if (loaded && extracted.source === "zip") {
             const name = extracted.entryName ? `（${extracted.entryName}）` : "";
-            setHint(`已从 ZIP 读取 Interchange JSON${name}。${NEAR_OFFICIAL_DISCLAIMER}`);
+            setHint(`已从 ZIP 读取 Interchange JSON${name}。`);
         }
         if (loaded) await loadDisplayPdfs(bytes, password, token);
     }
@@ -552,7 +550,7 @@ export function initEventAssist(root = document) {
         pendingZipBytes = null;
         setPasswordPrompt(false);
         resetView("已清空");
-        setHint(NEAR_OFFICIAL_DISCLAIMER);
+        setHint("");
     });
 
     els.prev?.addEventListener("click", () => {
@@ -654,7 +652,7 @@ export function initEventAssist(root = document) {
             }
             clearPdfPanel();
             adoptPack(parsed.pack, json);
-            setHint(pack.disclaimer || NEAR_OFFICIAL_DISCLAIMER);
+            setHint("");
         } catch (error) {
             if (token !== stageToken) return;
             const message = error.message || String(error);

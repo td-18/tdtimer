@@ -363,7 +363,7 @@ export function initCompetition() {
             } else if (resultUnit === UNIT_MOVES) {
                 dom.setupDesc.textContent = "按 WCA 最少步赛制出 3 条打乱；开始计时后才显示打乱，60 分钟内填写步数计算 mo3。";
             } else if (fmt === FORMAT_AO5) {
-                dom.setupDesc.textContent = "按 WCA 赛制出 5 条打乱，去掉最快和最慢计算 ao5。请先选择计时方式。";
+                dom.setupDesc.textContent = "";
             } else if (fmt === FORMAT_BO3) {
                 dom.setupDesc.textContent = "按 WCA 盲拧赛制出 3 条打乱，取三次中的最佳成绩。记忆时间计入成绩，无单独观察。";
             } else if (fmt === FORMAT_MO3) {

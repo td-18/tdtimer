@@ -109,6 +109,7 @@
   - B：页内近官方生成，只读调用 `scramble/wca`，导出带 `TDtimer-near-*` /
     `tdtimer.nearOfficial` 的 JSON，可再送回 A 核对；盲拧朝向项目首版不做。
   - 文案固定「非 WCA 官方 scramble program」；不改 `src/scramble.js`。
+  - 2026-12-24 按用户要求删除页面说明性注释；导出数据仍保留 disclaimer 字段。
   - 复用检索关键词：`event-assist` / `interchange` / `赛事辅助` → 无命中，新建
     能力 `event-assist`。
 - 影响：首页板块 +1；新增能力与页面登记；ZIP / 深度状态证明 / 盲拧近官方生成

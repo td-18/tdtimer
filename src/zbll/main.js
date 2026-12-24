@@ -197,7 +197,11 @@ function cardParts(info, opts = {}) {
         <figure class="zbll-figure">
             ${posSwitchHTML()}
             ${actionSVG(actions.cp, actions.ep, 168)}
-            <figcaption>动作箭头图（标准朝向）：箭头 = 这块去了哪</figcaption>
+            <figcaption>
+                <span>动作箭头图（标准朝向）</span>
+                <span><i class="zbll-act-key is-corner">蓝色实线 = 角块</i> · <i class="zbll-act-key is-edge">橙色虚线 = 棱块</i></span>
+                <span>箭头 = 这块去了哪</span>
+            </figcaption>
         </figure>
         <figure class="zbll-figure">
             ${opts.svg || ""}

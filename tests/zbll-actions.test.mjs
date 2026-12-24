@@ -101,12 +101,16 @@ test("动作读法：轮换方向只有顺 / 逆 / 混合三种", () => {
     assert.equal(direction(toMoves(cornerPermOf("A"))), "");
 });
 
-test("动作读法：箭头图同时画出中文和官方字母两套标签", () => {
+test("动作读法：箭头图同时画出中文和官方字母两套标签，角块和棱块分开标记", () => {
     const svg = actionSVG([0, 1, 3, 2], [0, 2, 1, 3], 100);
     assert.ok(svg.includes("zbll-pos-zh") && svg.includes("zbll-pos-en"));
     assert.ok(svg.includes(">左后<") && svg.includes(">ULB<"));
     assert.ok(svg.includes(">前<") && svg.includes(">UF<"));
     assert.equal((svg.match(/zbll-act-line/g) || []).length, 2);
+    assert.equal((svg.match(/zbll-act-line is-corner/g) || []).length, 1);
+    assert.equal((svg.match(/zbll-act-line is-edge/g) || []).length, 1);
+    assert.equal((svg.match(/zbll-act-slot is-corner/g) || []).length, 4);
+    assert.equal((svg.match(/zbll-act-slot is-edge/g) || []).length, 4);
 });
 
 test("由码拼状态：472 条标准状态都能逐字还原", () => {

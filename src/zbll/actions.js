@@ -104,8 +104,8 @@ export function describeActions(facelets) {
     };
 }
 
-// 一条箭头：both 为真时两端都有箭头（两两互换）。
-function arrow(a, b, both) {
+// 一条箭头：both 为真时两端都有箭头（两两互换）。kind 决定角块 / 棱块的配色与线型。
+function arrow(a, b, both, kind) {
     const dx = b[0] - a[0];
     const dy = b[1] - a[1];
     const len = Math.hypot(dx, dy) || 1;
@@ -121,14 +121,14 @@ function arrow(a, b, both) {
         const by = point[1] - dir[1] * head;
         const nx = -dir[1] * half;
         const ny = dir[0] * half;
-        return `<polygon class="zbll-act-head" points="${point[0].toFixed(1)},${point[1].toFixed(1)} ${(bx + nx).toFixed(1)},${(by + ny).toFixed(1)} ${(bx - nx).toFixed(1)},${(by - ny).toFixed(1)}"/>`;
+        return `<polygon class="zbll-act-head is-${kind}" points="${point[0].toFixed(1)},${point[1].toFixed(1)} ${(bx + nx).toFixed(1)},${(by + ny).toFixed(1)} ${(bx - nx).toFixed(1)},${(by - ny).toFixed(1)}"/>`;
     };
     const cut = both ? head * 0.8 : 0;
     const x1 = start[0] + ux * cut;
     const y1 = start[1] + uy * cut;
     const x2 = end[0] - ux * head * 0.8;
     const y2 = end[1] - uy * head * 0.8;
-    let out = `<line class="zbll-act-line" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+    let out = `<line class="zbll-act-line is-${kind}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
     out += tip(end, [ux, uy]);
     if (both) out += tip(start, [-ux, -uy]);
     return out;
@@ -147,6 +147,7 @@ function shifted(a, b, amount) {
 
 // 动作箭头图：四角四棱的俯视示意，箭头从「原位」指向「现在在哪」。
 // cornerPerm / edgePerm 可以只给一个，另一个的格子留白。
+// 角块和棱块用不同颜色与线型区分（角块 is-corner，棱块 is-edge，样式在 styles.css）。
 // 每个格子同时放中文名和官方字母两套标签，由页面上的「位置显示」开关决定显示哪套。
 export function actionSVG(cornerPerm, edgePerm, size) {
     const moved = { corner: new Set(), edge: new Set() };
@@ -162,7 +163,7 @@ export function actionSVG(cornerPerm, edgePerm, size) {
                 if (key === "corner" && isAdjacent(cycle[0], cycle[1])) {
                     [a, b] = shifted(a, b, 13);
                 }
-                arrows.push(arrow(a, b, true));
+                arrows.push(arrow(a, b, true, key));
                 continue;
             }
             for (let i = 0; i < cycle.length; i++) {
@@ -173,17 +174,17 @@ export function actionSVG(cornerPerm, edgePerm, size) {
                 if (key === "corner" && isAdjacent(from, to)) {
                     [a, b] = shifted(a, b, 13);
                 }
-                arrows.push(arrow(a, b, false));
+                arrows.push(arrow(a, b, false, key));
             }
         }
     };
     collect(cornerPerm, CORNER_SLOTS, "corner");
     collect(edgePerm, EDGE_SLOTS, "edge");
 
-    const slotParts = (points, names, official, set, box) => points.map((p, i) => {
+    const slotParts = (points, names, official, set, box, kind) => points.map((p, i) => {
         const on = set.has(i);
         const label = (cls, text, fontSize) => `<text class="zbll-act-label ${cls}" x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central" font-size="${fontSize}">${text}</text>`;
-        return `<rect class="zbll-act-slot${on ? " on" : ""}" x="${p[0] - box / 2}" y="${p[1] - box / 2}" width="${box}" height="${box}" rx="3"/>`
+        return `<rect class="zbll-act-slot is-${kind}${on ? " on" : ""}" x="${p[0] - box / 2}" y="${p[1] - box / 2}" width="${box}" height="${box}" rx="3"/>`
             + label("zbll-pos-zh", names[i], names[i].length > 1 ? 6.4 : 8)
             + label("zbll-pos-en", official[i], 5.6);
     }).join("");
@@ -191,8 +192,8 @@ export function actionSVG(cornerPerm, edgePerm, size) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="顶层动作箭头图">`
         + `<rect class="zbll-act-face" x="20" y="20" width="60" height="60" rx="4"/>`
         + `<rect class="zbll-act-center" x="42" y="42" width="16" height="16" rx="2"/>`
-        + slotParts(CORNER_SLOTS, CORNER_NAMES, CORNER_OFFICIAL, moved.corner, 18)
-        + slotParts(EDGE_SLOTS, EDGE_NAMES, EDGE_OFFICIAL, moved.edge, 14)
+        + slotParts(CORNER_SLOTS, CORNER_NAMES, CORNER_OFFICIAL, moved.corner, 18, "corner")
+        + slotParts(EDGE_SLOTS, EDGE_NAMES, EDGE_OFFICIAL, moved.edge, 14, "edge")
         + arrows.join("")
         + `</svg>`;
 }

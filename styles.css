@@ -925,17 +925,26 @@ twisty-player[data-td-fallback] {
 .zbll-plain b { flex: none; padding: 1px 7px; border-radius: 6px; background: var(--color-blue-14); color: var(--color-blue-23); font-size: 12px; }
 .zbll-plain i { flex: none; color: var(--color-neutral-04); font-size: 12px; font-style: normal; }
 .zbll-figures { display: flex; flex-wrap: wrap; gap: 14px; }
-.zbll-figure { display: grid; justify-items: center; gap: 4px; margin: 0; }
-.zbll-figure figcaption { color: var(--color-neutral-04); font-size: 11px; }
+.zbll-figure { display: grid; justify-items: center; gap: 4px; margin: 0; max-width: 190px; }
+.zbll-figure figcaption { color: var(--color-neutral-04); font-size: 11px; line-height: 1.5; text-align: center; }
+.zbll-figure figcaption span { display: block; }
+.zbll-edit .zbll-figure { max-width: 230px; }
 
-/* 动作箭头图 */
+/* 动作箭头图：角块蓝色实线，棱块橙色虚线 */
 .zbll-act-face { fill: var(--color-blue-01); stroke: var(--color-border); stroke-width: 1; }
 .zbll-act-center { fill: var(--color-blue-14); }
 .zbll-act-slot { fill: var(--color-surface); stroke: var(--color-blue-18); stroke-width: 0.9; }
-.zbll-act-slot.on { fill: var(--color-blue-15); stroke: var(--color-accent); stroke-width: 1.4; }
+.zbll-act-slot.is-corner.on { fill: var(--color-blue-15); stroke: var(--color-accent); stroke-width: 1.4; }
+.zbll-act-slot.is-edge.on { fill: var(--color-amber-01); stroke: var(--color-warn); stroke-width: 1.4; }
 .zbll-act-label { fill: var(--color-ink); }
-.zbll-act-line { stroke: var(--color-accent); stroke-width: 1.6; stroke-linecap: round; }
-.zbll-act-head { fill: var(--color-accent); }
+.zbll-act-line { stroke-width: 1.6; stroke-linecap: round; }
+.zbll-act-line.is-corner { stroke: var(--color-accent); }
+.zbll-act-line.is-edge { stroke: var(--color-warn); stroke-dasharray: 3 2.4; }
+.zbll-act-head.is-corner { fill: var(--color-accent); }
+.zbll-act-head.is-edge { fill: var(--color-warn); }
+.zbll-act-key { font-weight: 800; }
+.zbll-act-key.is-corner { color: var(--color-accent); }
+.zbll-act-key.is-edge { color: var(--color-warn); }
 
 /* 编码输入行：按钮和输入框底边对齐 */
 .zbll-code-row .zbll-btn { align-self: end; }

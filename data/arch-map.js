@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-24",
     "srcCount": 143,
-    "srcLoc": 33312,
+    "srcLoc": 33317,
     "testCount": 96,
     "guardCount": 21,
     "lockDeps": 138
@@ -2957,7 +2957,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/zbll/actions.js",
-      "size": 8686,
+      "size": 8920,
       "out": [
         "src/zbll/code.js"
       ],
@@ -2975,7 +2975,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/zbll/main.js",
-      "size": 31721,
+      "size": 31941,
       "out": [
         "src/cubeThumb.js",
         "src/scramble/wca/puzzles/lib/perm.js",

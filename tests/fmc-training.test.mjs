@@ -14,7 +14,7 @@ import {
     analyzeFmcCube,
     createFmcQuestionPicker,
 } from "../src/fmc/stages.js";
-import { FMC_DEFAULT_VIEW, renderFmcCube3D } from "../src/fmcTraining.js";
+import { FMC_CAMERA_DEFAULT, fmcCubePlayerAttributes } from "../src/fmcTraining.js";
 
 function seededRandom(seed) {
     let state = seed >>> 0;
@@ -159,50 +159,19 @@ test("出题器：EO / DR / HTR 题面与答案自洽，类别均衡", () => {
     assert.ok((htrSeen.get("not-dr") || 0) >= 12);
 });
 
-test("3D 视图：默认显示三个面，切视角不改状态且能覆盖全部棱", () => {
-    const facelets = "uuuuuuuuurrrrrrrrrfffffffffdddddddddlllllllllbbbbbbbbb";
-    const plain = renderFmcCube3D(facelets);
-    // 默认能看到 U / F / R 三个面，共 27 格；其中 12 格属于棱贴纸。
-    assert.equal((plain.match(/<polygon /g) || []).length, 27);
-    assert.equal((plain.match(/data-fmc-edge=/g) || []).length, 12);
-    assert.equal((plain.match(/fmcEdgeStickerClickable/g) || []).length, 0);
-    assert.equal((plain.match(/viewBox="-1.85 -1.85 3.7 3.7"/g) || []).length, 1);
+test("3D 视图使用 cubing.js twisty-player，拖动切视角且不转体", () => {
+    const alg = "R U R' U'";
+    const attrs = fmcCubePlayerAttributes(alg, "FMC 3D 魔方视图");
+    assert.equal(attrs.puzzle, "3x3x3");
+    assert.equal(attrs.visualization, "3D");
+    assert.equal(attrs["control-panel"], "none");
+    assert.equal(attrs["hint-facelets"], "none");
+    assert.equal(attrs["experimental-setup-alg"], alg);
+    assert.equal(attrs["experimental-drag-input"], "auto");
+    assert.equal(attrs["experimental-move-press-input"], "none");
+    assert.equal(attrs.autoplay, "false");
+    assert.equal(attrs["aria-label"], "FMC 3D 魔方视图");
 
-    const seenEdges = new Set();
-    const views = [
-        [FMC_DEFAULT_VIEW.yaw, FMC_DEFAULT_VIEW.pitch],
-        [FMC_DEFAULT_VIEW.yaw + Math.PI / 2, FMC_DEFAULT_VIEW.pitch],
-        [FMC_DEFAULT_VIEW.yaw + Math.PI, FMC_DEFAULT_VIEW.pitch],
-        [FMC_DEFAULT_VIEW.yaw - Math.PI / 2, FMC_DEFAULT_VIEW.pitch],
-        [FMC_DEFAULT_VIEW.yaw, -FMC_DEFAULT_VIEW.pitch],
-        [FMC_DEFAULT_VIEW.yaw + Math.PI, -FMC_DEFAULT_VIEW.pitch],
-    ];
-    for (const [yaw, pitch] of views) {
-        const svg = renderFmcCube3D(facelets, { yaw, pitch });
-        assert.equal((svg.match(/<polygon /g) || []).length, 27);
-        for (const match of svg.matchAll(/data-fmc-edge="(\d+)"/g)) {
-            seenEdges.add(Number(match[1]));
-        }
-    }
-    assert.deepEqual([...seenEdges].sort((a, b) => a - b), Array.from({ length: 12 }, (_, i) => i));
-
-    const interactive = renderFmcCube3D(facelets, {
-        interactive: true,
-        edgeMarks: { 0: "selected", 1: "correct", 8: "wrong", 6: "missed" },
-    });
-    assert.equal((interactive.match(/fmcEdgeStickerClickable/g) || []).length, 12);
-    // 默认视角 U/F/R 下，UR(0) / UF(1) / FR(8) 各在两个可见面上有两张贴纸；
-    // DL(6) 在不可见的 D/L 面，不应出现标记。
-    assert.equal((interactive.match(/fmcEdge-selected/g) || []).length, 2);
-    assert.equal((interactive.match(/fmcEdge-correct/g) || []).length, 2);
-    assert.equal((interactive.match(/fmcEdge-wrong/g) || []).length, 2);
-    assert.equal((interactive.match(/fmcEdge-missed/g) || []).length, 0);
-
-    const rotated = renderFmcCube3D(facelets, {
-        yaw: FMC_DEFAULT_VIEW.yaw + Math.PI,
-        edgeMarks: { 6: "missed" },
-    });
-    assert.equal((rotated.match(/fmcEdge-missed/g) || []).length, 1);
-    // 切视角只是重新投影同一份 facelets，棱贴纸仍可继续点击标记。
-    assert.equal((rotated.match(/data-fmc-edge=/g) || []).length, 12);
+    assert.ok(FMC_CAMERA_DEFAULT.latitude > 0 && FMC_CAMERA_DEFAULT.latitude < 90);
+    assert.ok(Number.isFinite(FMC_CAMERA_DEFAULT.longitude));
 });

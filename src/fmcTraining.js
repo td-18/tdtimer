@@ -1,10 +1,10 @@
 // FMC 分步识别与训练页面 UI
 //
-// 负责三件事：渲染可旋转视角的 3D 魔方（EO 可点击选坏棱；拖空白处切换
-// 观察角度但不做转体动作）、按步骤出题/判分、以及展示每步的即时正确率。
+// 负责三件事：渲染 cubing.js twisty-player 3D 魔方（拖动切换视角但不转体；
+// CDN 超时或失败时降级平面图）、按步骤出题/判分、以及展示每步的即时正确率。
 // 阶段判定与出题都在 fmc/stages.js。
 
-import { WCA_NET_COLORS } from "./cubeThumb.js";
+import { fallbackSVGFor, loadTwisty } from "./twistyView.js";
 import {
     DR_CONDITIONS,
     FMC_EDGES,
@@ -13,94 +13,28 @@ import {
     createFmcQuestionPicker,
 } from "./fmc/stages.js";
 
-// 与 facelets 的六面顺序一致，几何沿用 cubeThumb 的 3x3 贴纸坐标。
-const CUBE_FACES = [
-    { key: "u", normal: [0, 1, 0], point: (r, c) => [(2 * c - 2) / 3, 2 / 3, (2 * r - 2) / 3] },
-    { key: "r", normal: [1, 0, 0], point: (r, c) => [2 / 3, -(2 * r - 2) / 3, -(2 * c - 2) / 3] },
-    { key: "f", normal: [0, 0, 1], point: (r, c) => [(2 * c - 2) / 3, -(2 * r - 2) / 3, 2 / 3] },
-    { key: "d", normal: [0, -1, 0], point: (r, c) => [(2 * c - 2) / 3, -2 / 3, -(2 * r - 2) / 3] },
-    { key: "l", normal: [-1, 0, 0], point: (r, c) => [-2 / 3, -(2 * r - 2) / 3, (2 * c - 2) / 3] },
-    { key: "b", normal: [0, 0, -1], point: (r, c) => [-(2 * c - 2) / 3, -(2 * r - 2) / 3, -2 / 3] },
-];
-
-// 默认视角：白顶绿前，能同时看到 U / F / R 三个面。
-export const FMC_DEFAULT_VIEW = Object.freeze({
-    yaw: (-35 * Math.PI) / 180,
-    pitch: (25 * Math.PI) / 180,
-});
-
-const STICKER_EDGE = new Map();
-FMC_EDGES.forEach((edge) => {
-    edge.stickers.forEach((sticker) => STICKER_EDGE.set(sticker, edge.index));
+// 默认相机视角：白顶绿前，能同时看到 U / F / R 三个面。
+export const FMC_CAMERA_DEFAULT = Object.freeze({
+    latitude: 35.264,
+    longitude: 45,
 });
 
 const EDGE_NAMES = FMC_EDGES.map((edge) => edge.key);
 
-function rotatePoint(point, yaw, pitch) {
-    const [x, y, z] = point;
-    const cosYaw = Math.cos(yaw);
-    const sinYaw = Math.sin(yaw);
-    const x1 = x * cosYaw + z * sinYaw;
-    const z1 = -x * sinYaw + z * cosYaw;
-    const cosPitch = Math.cos(pitch);
-    const sinPitch = Math.sin(pitch);
-    return [
-        x1,
-        y * cosPitch - z1 * sinPitch,
-        y * sinPitch + z1 * cosPitch,
-    ];
-}
-
-// 正交投影 3D 视图。只画朝向观察者的三个面；拖视角只改 yaw / pitch，
-// 不改 cube 状态，也不产生 x / y / z 转体。
-export function renderFmcCube3D(facelets, options = {}) {
-    const marks = options.edgeMarks || {};
-    const interactive = Boolean(options.interactive);
-    const yaw = Number.isFinite(options.yaw) ? options.yaw : FMC_DEFAULT_VIEW.yaw;
-    const pitch = Number.isFinite(options.pitch) ? options.pitch : FMC_DEFAULT_VIEW.pitch;
-    const polygons = [];
-
-    CUBE_FACES.forEach((face, faceIndex) => {
-        if (rotatePoint(face.normal, yaw, pitch)[2] <= 0.001) return;
-        for (let row = 0; row < 3; row += 1) {
-            for (let col = 0; col < 3; col += 1) {
-                const faceletIndex = faceIndex * 9 + row * 3 + col;
-                const value = facelets[faceletIndex] || "o";
-                const fill = WCA_NET_COLORS[value] || "#cfd8e3";
-                const corners = [
-                    [row - 0.5, col - 0.5],
-                    [row - 0.5, col + 0.5],
-                    [row + 0.5, col + 0.5],
-                    [row + 0.5, col - 0.5],
-                ].map(([r, c]) => rotatePoint(face.point(r, c), yaw, pitch));
-                const depth = corners.reduce((sum, point) => sum + point[2], 0) / corners.length;
-                const edgeIndex = STICKER_EDGE.get(faceletIndex);
-                const classes = ["fmcSticker", "fmcFaceSticker"];
-                if (edgeIndex !== undefined) {
-                    classes.push("fmcEdgeSticker");
-                    if (interactive) classes.push("fmcEdgeStickerClickable");
-                    const mark = marks[edgeIndex];
-                    if (mark) classes.push(`fmcEdge-${mark}`);
-                }
-                const edgeAttr = edgeIndex !== undefined ? ` data-fmc-edge="${edgeIndex}"` : "";
-                const points = corners
-                    .map(([x, y]) => `${x.toFixed(4)},${(-y).toFixed(4)}`)
-                    .join(" ");
-                polygons.push({
-                    depth,
-                    markup: `<polygon class="${classes.join(" ")}"${edgeAttr}`
-                        + ` points="${points}" fill="${fill}" stroke="#17253b"`
-                        + ` stroke-width="0.02" stroke-linejoin="round"/>`,
-                });
-            }
-        }
-    });
-
-    polygons.sort((a, b) => a.depth - b.depth);
-    const label = options.label || "FMC 3D 魔方视图";
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.85 -1.85 3.7 3.7"`
-        + ` class="fmcCube3DSvg" role="img" aria-label="${label}">`
-        + `${polygons.map((item) => item.markup).join("")}</svg>`;
+// 透传给 twisty-player 的配置；movePressInput 设为 none，避免点击带动魔方面转。
+export function fmcCubePlayerAttributes(alg, label) {
+    return {
+        puzzle: "3x3x3",
+        visualization: "3D",
+        "control-panel": "none",
+        background: "none",
+        "hint-facelets": "none",
+        "experimental-drag-input": "auto",
+        "experimental-move-press-input": "none",
+        "experimental-setup-alg": alg,
+        autoplay: "false",
+        "aria-label": label,
+    };
 }
 
 function formatBadEdges(indices) {
@@ -173,16 +107,12 @@ export function initFmcTrainingUI() {
     let selectedConditions = new Set();
     let selectedHtrChoice = null;
     let locked = false;
-    let currentMarks = {};
-    let viewYaw = FMC_DEFAULT_VIEW.yaw;
-    let viewPitch = FMC_DEFAULT_VIEW.pitch;
-    let dragging = false;
-    let dragPointerId = null;
-    let dragLastX = 0;
-    let dragLastY = 0;
+    let cubePlayer = null;
+    let twistyReady = false;
+    let cubeRenderToken = 0;
 
     const promptText = {
-        eo: "图中哪些棱是坏棱？",
+        eo: "3D 魔方中哪些棱是坏棱？",
         dr: "当前状态已经满足哪些 DR 条件？",
         htr: "当前状态属于哪一类？",
     };
@@ -208,7 +138,7 @@ export function initFmcTrainingUI() {
         rules.textContent = meta.rules;
         const netHint = document.createElement("p");
         netHint.className = "fmcNetHint";
-        netHint.textContent = "3D 视图为白顶绿前；拖动空白区域切换视角，只改变观察角度，不转动魔方。";
+        netHint.textContent = "3D 视图由 cubing.js 提供；拖动空白区域切换视角，只改变观察角度，不转动魔方。";
         infoBox.replaceChildren(heading, summary, rules, netHint);
     };
 
@@ -220,25 +150,59 @@ export function initFmcTrainingUI() {
         });
     };
 
-    const renderCube = () => {
-        if (!current || !cubeView) return;
-        const marks = {};
-        if (step === "eo") {
-            if (locked) {
-                Object.assign(marks, currentMarks);
-            } else {
-                selectedEdges.forEach((edgeIndex) => { marks[edgeIndex] = "selected"; });
-            }
-        }
-        cubeView.innerHTML = renderFmcCube3D(current.facelets, {
-            yaw: viewYaw,
-            pitch: viewPitch,
-            interactive: step === "eo" && !locked,
-            edgeMarks: marks,
-            label: step === "eo"
-                ? "FMC 3D 魔方视图，点击棱贴纸标记坏棱；拖动空白处切换视角"
-                : "FMC 3D 魔方视图，拖动空白处切换视角",
+    const cubeLabel = "FMC 3D 魔方视图，拖动空白处切换视角";
+    const resetPlayerCamera = () => {
+        if (!cubePlayer) return;
+        cubePlayer.cameraLatitude = FMC_CAMERA_DEFAULT.latitude;
+        cubePlayer.cameraLongitude = FMC_CAMERA_DEFAULT.longitude;
+    };
+
+    const showCubeFallback = (noteText) => {
+        const fallback = document.createElement("div");
+        fallback.className = "fmcCubeFallback";
+        const svg = current ? fallbackSVGFor("3x3x3", current.alg, 300) : "";
+        fallback.innerHTML = `<div class="fmcFallbackSvg">${svg}</div>`
+            + `<span class="twistyFallbackNote">${noteText}</span>`;
+        cubeView.replaceChildren(fallback);
+        return fallback;
+    };
+
+    const createCubePlayer = () => {
+        const player = document.createElement("twisty-player");
+        const attrs = fmcCubePlayerAttributes(current.alg, cubeLabel);
+        Object.entries(attrs).forEach(([name, value]) => {
+            player.setAttribute(name, value);
         });
+        player.cameraLatitude = FMC_CAMERA_DEFAULT.latitude;
+        player.cameraLongitude = FMC_CAMERA_DEFAULT.longitude;
+        cubeView.replaceChildren(player);
+        return player;
+    };
+
+    const renderCube = async () => {
+        if (!current || !cubeView) return;
+        if (cubePlayer && twistyReady) {
+            cubePlayer.setAttribute("experimental-setup-alg", current.alg);
+            resetPlayerCamera();
+            return;
+        }
+        const token = ++cubeRenderToken;
+        const fallback = showCubeFallback("3D 加载中，暂以平面图显示");
+        const ready = await loadTwisty();
+        if (token !== cubeRenderToken) return;
+        twistyReady = ready;
+        if (!ready) {
+            cubePlayer = null;
+            const note = fallback.querySelector(".twistyFallbackNote");
+            if (note) note.textContent = "3D 加载失败，已显示平面图";
+            return;
+        }
+        // 等面板完成一次布局再创建 3D 播放器，避免以 0 尺寸初始化。
+        await new Promise((resolve) => {
+            requestAnimationFrame(() => requestAnimationFrame(resolve));
+        });
+        if (token !== cubeRenderToken) return;
+        cubePlayer = createCubePlayer();
     };
 
     const applyEoMarks = () => {
@@ -251,8 +215,6 @@ export function initFmcTrainingUI() {
             else if (selected && !isBad) marks[index] = "wrong";
             else if (!selected && isBad) marks[index] = "missed";
         }
-        currentMarks = marks;
-        renderCube();
         Array.from(answerArea.querySelectorAll("[data-fmc-edge-toggle]")).forEach((button) => {
             const index = Number(button.dataset.fmcEdgeToggle);
             button.disabled = true;
@@ -266,7 +228,6 @@ export function initFmcTrainingUI() {
         if (locked || step !== "eo") return;
         if (selectedEdges.has(edgeIndex)) selectedEdges.delete(edgeIndex);
         else selectedEdges.add(edgeIndex);
-        renderCube();
         const button = answerArea.querySelector(`[data-fmc-edge-toggle="${edgeIndex}"]`);
         if (button) {
             const selected = selectedEdges.has(edgeIndex);
@@ -295,7 +256,7 @@ export function initFmcTrainingUI() {
             });
             const hint = document.createElement("p");
             hint.className = "fmcHint";
-            hint.textContent = "转动视角后点击 3D 魔方上的棱贴纸，或下面的位置按钮来标记坏棱（可多选）。";
+            hint.textContent = "拖动 3D 视图空白处切换视角（不转体），点击下面的位置按钮标记坏棱（可多选）。";
             answerArea.append(list, hint);
         } else if (step === "dr") {
             const list = document.createElement("div");
@@ -360,9 +321,6 @@ export function initFmcTrainingUI() {
         selectedConditions = new Set();
         selectedHtrChoice = null;
         locked = false;
-        currentMarks = {};
-        viewYaw = FMC_DEFAULT_VIEW.yaw;
-        viewPitch = FMC_DEFAULT_VIEW.pitch;
         if (prompt) prompt.textContent = promptText[step];
         if (feedback) {
             feedback.textContent = "";
@@ -481,81 +439,10 @@ export function initFmcTrainingUI() {
         button.addEventListener("click", () => switchStep(button.dataset.fmcStep));
     });
 
-    const PITCH_LIMIT = 1.3;
-    const DRAG_ROTATE_SPEED = 0.008;
-
-    const endDrag = (event) => {
-        if (!dragging) return;
-        if (event && dragPointerId !== null && event.pointerId !== dragPointerId) return;
-        dragging = false;
-        dragPointerId = null;
-        if (cubeView) cubeView.classList.remove("dragging");
-        if (cubeView && event && typeof cubeView.releasePointerCapture === "function") {
-            try {
-                cubeView.releasePointerCapture(event.pointerId);
-            } catch {
-                // 指针已释放时忽略。
-            }
-        }
-    };
-
-    if (cubeView) {
-        cubeView.addEventListener("click", (event) => {
-            if (locked || step !== "eo") return;
-            const target = event.target;
-            if (!target || typeof target.getAttribute !== "function") return;
-            const edgeAttr = target.getAttribute("data-fmc-edge");
-            if (edgeAttr === null) return;
-            toggleEdge(Number(edgeAttr));
-        });
-
-        cubeView.addEventListener("pointerdown", (event) => {
-            if (event.pointerType === "mouse" && event.button !== 0) return;
-            const target = event.target;
-            if (target && typeof target.getAttribute === "function"
-                && target.getAttribute("data-fmc-edge") !== null) {
-                return;
-            }
-            dragging = true;
-            dragPointerId = event.pointerId;
-            dragLastX = event.clientX;
-            dragLastY = event.clientY;
-            cubeView.classList.add("dragging");
-            try {
-                cubeView.setPointerCapture(event.pointerId);
-            } catch {
-                // 不支持指针捕获时仍可通过冒泡拖动。
-            }
-            event.preventDefault();
-        });
-
-        cubeView.addEventListener("pointermove", (event) => {
-            if (!dragging || event.pointerId !== dragPointerId) return;
-            const dx = event.clientX - dragLastX;
-            const dy = event.clientY - dragLastY;
-            dragLastX = event.clientX;
-            dragLastY = event.clientY;
-            if (!dx && !dy) return;
-            viewYaw += dx * DRAG_ROTATE_SPEED;
-            viewPitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, viewPitch + dy * DRAG_ROTATE_SPEED));
-            renderCube();
-            event.preventDefault();
-        });
-
-        cubeView.addEventListener("pointerup", endDrag);
-        cubeView.addEventListener("pointercancel", endDrag);
-        cubeView.addEventListener("lostpointercapture", () => {
-            dragging = false;
-            dragPointerId = null;
-            cubeView.classList.remove("dragging");
-        });
-    }
-
     if (resetViewBtn) {
         resetViewBtn.addEventListener("click", () => {
-            viewYaw = FMC_DEFAULT_VIEW.yaw;
-            viewPitch = FMC_DEFAULT_VIEW.pitch;
-            renderCube();
+            if (!cubePlayer || !twistyReady) return;
+            resetPlayerCamera();
         });
     }
 

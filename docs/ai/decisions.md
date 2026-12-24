@@ -1621,3 +1621,24 @@
   与 FMC 相关文档；不改 `fmc/stages.js` 判定、出题逻辑与成绩存储。
 - 相关文件：`fmc.html`、`src/fmcTraining.js`、`styles.css`、`tests/fmc-training.test.mjs`、
   `README.md`、`docs/ai/architecture.md`、`docs/ai/capabilities.json`。
+
+## 2026-12-24 FMC 训练页 3D 视图改用 cubing.js
+
+- 状态：已采纳（取代同日自绘 SVG 正交投影方案）
+- 背景：用户要求「用cubing的3D图吧」。
+- 决定：
+  - FMC 页 3D 视图改用 `src/twistyView.js` 的 `loadTwisty()` + cubing.js
+    `twisty-player`（`visualization=3D`、`control-panel=none`、
+    `experimental-drag-input=auto`、`experimental-move-press-input=none`）。
+  - 拖动视图空白区域由 cubing 内置 drag tracker 旋转相机 `orbitCoordinates`，
+    只改观察角度，不触发面转或转体；默认 camera latitude 35.264 / longitude 45，
+    「复位视角」重新设置这两个值。
+  - CDN 加载中或失败时继续用 `fallbackSVGFor` 显示平面降级图与提示（复用现有
+    `twistyView` 5 秒超时降级契约，不弱化降级逻辑）。
+  - EO 改为观察 3D 视图后用 12 个位置按钮选择坏棱并给出选对 / 选错 / 漏选反馈；
+    移除自绘 SVG 渲染器与自定义拖动逻辑，判定与出题仍在 `fmc/stages.js` 未改。
+- 影响：`fmc.html`、`src/fmcTraining.js`、`src/fmc/stages.js`（文案）、`styles.css`、
+  `tests/fmc-training.test.mjs` 与 FMC 相关文档；不改计时、成绩与其他训练页。
+- 相关文件：`fmc.html`、`src/fmcTraining.js`、`src/fmc/stages.js`、`styles.css`、
+  `tests/fmc-training.test.mjs`、`README.md`、`docs/ai/architecture.md`、
+  `docs/ai/capabilities.json`。

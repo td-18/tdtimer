@@ -109,7 +109,7 @@
       ],
       "dataDomains": [],
       "singleSource": "EO / DR / HTR 判定与出题只在 src/fmc/stages.js；页面渲染、点击选坏棱与判分在 src/fmcTraining.js。",
-      "reuseWhen": "扩展 FMC 识别或训练步骤时复用 stages.js 的块模型判定与 picker；新格式化画面复用 fmcTraining.js 的 3D 视图渲染与拖视角逻辑。",
+      "reuseWhen": "扩展 FMC 识别或训练步骤时复用 stages.js 的块模型判定与 picker；3D 展示统一走 twistyView.js / cubing.js twisty-player，不要另写渲染器。",
       "doNotRebuild": "不要另写一套 EO / DR / HTR 判定或三阶块模型；不要在页面内复制随机出题与步骤说明数据。"
     },
     {

@@ -95,7 +95,7 @@ src/
   cornerRecognitionTraining.js 角块识别专项训练
   dualZbllTraining.js 双面 ZBLL 专项训练
   fmc-entry.js        FMC 训练页装配
-  fmcTraining.js      FMC 分步识别 UI：3D 魔方视图（拖空白切视角）、坏棱点击、答题与判分
+  fmcTraining.js      FMC 分步识别 UI：cubing.js 3D 视图（拖空白切视角）、坏棱按钮、答题与判分
   fmc/stages.js       FMC 阶段判定与出题：EO / DR / HTR 与随机状态生成
   formulaSets.js      项目分组 / 套的元数据
   formulaFamilies.js  家族分类规则（ZBLL、COLL 等）
@@ -220,7 +220,7 @@ src/zbll/ (3)
 - 公式页加载 `data/cuberoot.js`、`data/lsll.js`、`formulas.js` 和公式浏览模块，
   不加载计时、成绩或蓝牙。
 - 训练页加载公式数据、训练、计时和成绩，不加载 WCA worker；训练题由公式求逆生成。
-- FMC 训练页只加载 `src/fmc-entry.js`、`fmcTraining.js`、`fmc/stages.js` 与三阶块模型 / 本地 SVG 3D 渲染，不加载计时、成绩、WCA worker 或 cubing.js；出题在本地用随机转动生成状态，不写 localStorage。
+- FMC 训练页只加载 `src/fmc-entry.js`、`fmcTraining.js`、`fmc/stages.js` 与三阶块模型，不加载计时、成绩或 WCA worker；3D 视图按需加载 cubing.js `twisty-player`（CDN 超时 5 秒或失败时降级平面图），出题在本地用随机转动生成状态，不写 localStorage。
 - 盲拧页加载编码、公式数据（含 `data/cuberoot-bld.js`）与本地块模型，不加载
   计时、成绩或 WCA worker；公式查询的 3D 预览按需加载 cubing.js twisty（CDN
   5 秒超时降级平面图），未点击预览时不发起。
@@ -380,10 +380,10 @@ src/zbll/ (3)
 ### FMC 训练
 
 - 页面：`fmc.html`，首页「训练与工具」组第 08 个入口（在「架构与依赖」之前）；不写成绩或 localStorage，只在页面内按步骤累计已答、正确率与连对。
-- 三步识别：EO 找坏棱（点击 3D 魔方棱贴纸或 12 个位置按钮多选）；DR 判定三项条件（角朝向归零、棱朝向归零、E 层棱在中层）；HTR 分类（HTR / DR 但非 HTR 假 HTR / 尚未 DR）。
+- 三步识别：EO 找坏棱（观察 3D 视图，用 12 个位置按钮多选）；DR 判定三项条件（角朝向归零、棱朝向归零、E 层棱在中层）；HTR 分类（HTR / DR 但非 HTR 假 HTR / 尚未 DR）。
 - 判定与出题在 `src/fmc/stages.js`：EO 坏棱直接取块模型 `eo`；DR 为 `co`、`eo` 全 0 且 E-slice 四棱位于 8–11 位；HTR 在 DR 基础上检查角排列 96 种（两个四角 tetrad 保持且限制差一个 V4 置换）与棱排列 6,912 种（保持三个 4 元轨道且三轨道排列奇偶异或为 0），合计 663,552 个半转群状态。
 - 出题：EO 用 20–24 步随机转动；DR 与 HTR 用洗牌牌堆平衡类别（DR 题含 DR / DR 加一步破坏 / 随机状态；HTR 题含半转群 / DR 非 HTR / 非 DR），保证正反样本都出现。
-- 3D 视图按白顶绿前正交投影，默认显示 U / F / R 三个可见面；拖动空白区域调整 yaw / pitch 切换视角，只改相机角度、不做 x / y / z 转体，也不会改变题目状态；被遮挡的棱可转到另一面查看和点击。EO 题提交后同时标出选对（绿）、选错（红）与漏选（琥珀）的坏棱，并显示本题目打乱供复盘。cubing.js 不参与本页。
+- 3D 视图使用 cubing.js `twisty-player`（`visualization=3D`、`control-panel=none`、`experimental-drag-input=auto`、`experimental-move-press-input=none`），拖动视图空白区域只旋转相机视角，不做面转或 x / y / z 转体，也不会改变题目状态；默认相机白顶绿前看 U / F / R，可复位。加载中或 CDN 失败时由 `fallbackSVGFor` 降级为平面图并提示。EO 题提交后按钮标出选对（绿）、选错（红）与漏选（琥珀）的坏棱，并显示本题目打乱供复盘。
 - 后续扩展优先保持本页纯本地状态生成与判定，不引入 333.fm 数据或外部教程内容。
 
 ### 盲拧

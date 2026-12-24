@@ -41,7 +41,7 @@ export const FMC_STEPS = Object.freeze([
         id: "eo",
         title: "EO 识别",
         short: "找坏棱",
-        summary: "按 U/D 轴找坏棱：点击图中所有定向错误的棱。",
+        summary: "按 U/D 轴找坏棱：观察 3D 魔方，在下方点选所有定向错误的棱。",
         rules: "每个棱有一个主色：含 U/D 色的棱取 U/D 色，不含 U/D 色的中层棱取 F/B 色。"
             + "U/D 层位置的主面是 U/D 面，中层位置（FR/FL/BL/BR）的主面是 F/B 面；"
             + "主色不在当前位置的主面上就是坏棱。",

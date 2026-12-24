@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-24",
     "srcCount": 146,
-    "srcLoc": 34250,
+    "srcLoc": 34137,
     "testCount": 97,
     "guardCount": 21,
     "lockDeps": 138
@@ -1871,7 +1871,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/cubeThumb.js",
       "size": 26314,
       "out": [],
-      "inDegree": 13
+      "inDegree": 12
     },
     {
       "file": "src/dualZbllTraining.js",
@@ -1970,7 +1970,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/fmc/stages.js",
-      "size": 13195,
+      "size": 13217,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/cubeThumb.js"
@@ -1979,9 +1979,9 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/fmcTraining.js",
-      "size": 23113,
+      "size": 18179,
       "out": [
-        "src/cubeThumb.js",
+        "src/twistyView.js",
         "src/fmc/stages.js"
       ],
       "inDegree": 1
@@ -3011,7 +3011,7 @@ export const ARCH_MAP_DATA = {
         "src/loadGuard.js",
         "src/cubeThumb.js"
       ],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/ui.js",
@@ -3061,12 +3061,12 @@ export const ARCH_MAP_DATA = {
       14
     ],
     [
-      "src/cubeThumb.js",
+      "src/state.js",
       13
     ],
     [
-      "src/state.js",
-      13
+      "src/cubeThumb.js",
+      12
     ],
     [
       "src/scramble/wca/rng.js",

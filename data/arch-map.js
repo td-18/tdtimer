@@ -2,9 +2,9 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-24",
+    "generated": "2026-12-25",
     "srcCount": 154,
-    "srcLoc": 36023,
+    "srcLoc": 36024,
     "testCount": 102,
     "guardCount": 21,
     "lockDeps": 138
@@ -2328,7 +2328,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux/board.js",
-      "size": 15820,
+      "size": 15917,
       "out": [
         "src/state.js",
         "src/timer.js",

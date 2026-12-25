@@ -1853,3 +1853,14 @@
 - 影响：`bridge.html`、`src/roux/board.js`、`src/formula.js`；文档同步。
 - 相关文件：`bridge.html`、`src/roux/board.js`、`src/formula.js`、`README.md`、
   `docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
+## 2026-12-25 桥式 FL 槽视角再偏向正面
+
+- 状态：已采纳
+- 背景：用户确认当前看的是 FL 槽后，要求视角再偏一点，让绿色更接近画面中心。
+- 决定：
+  - `src/roux/board.js` 的 FL 槽相机经度由 −45° 改为 −30°；LB / FR / RB 不变。
+  - 缩略图与点开的 3D 演示共用这一经度。
+- 影响：只改 FL 槽 3D 视角，公式、遮罩与训练不变。
+- 相关文件：`src/roux/board.js`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、
+  `data/arch-map.js`。

@@ -1864,3 +1864,15 @@
 - 影响：只改 FL 槽 3D 视角，公式、遮罩与训练不变。
 - 相关文件：`src/roux/board.js`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、
   `data/arch-map.js`。
+
+## 2026-12-25 桥式其余三槽视角同样偏向起手面
+
+- 状态：已采纳
+- 背景：用户确认 FL 槽偏转后，要求其余槽位也按同样方式改视角。
+- 决定：
+  - 四槽都从原来的正对角视角再偏 15°，让外侧主色更靠近画面中心：
+    FL −30°、LB −120°、FR 30°、RB 150°。
+  - 缩略图与点开的 3D 演示共用这一经度。
+- 影响：只改四槽 3D 视角，公式、遮罩与训练不变。
+- 相关文件：`src/roux/board.js`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、
+  `data/arch-map.js`。

@@ -2328,7 +2328,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux/board.js",
-      "size": 15890,
+      "size": 15917,
       "out": [
         "src/state.js",
         "src/timer.js",

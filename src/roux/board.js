@@ -26,12 +26,12 @@ const SLOT_SHORT_TITLES = Object.freeze({
     "sb-rb": "RB 槽",
 });
 // 槽位缩略图与演示的相机经度：转到槽位所在的一侧，LB / RB 在背面，默认视角看不到。
-// FL 再往正面偏一点，让绿色 F 面更靠近画面中心。
+// 各槽再偏 15°，让外侧主色更靠近画面中心：FL / FR 看绿，LB / RB 看蓝。
 const SLOT_CAMERA_LONGITUDE = Object.freeze({
     "fb-fl": -30,
-    "fb-lb": -135,
-    "sb-fr": 45,
-    "sb-rb": 135,
+    "fb-lb": -120,
+    "sb-fr": 30,
+    "sb-rb": 150,
 });
 const LEVEL_DEFS = Object.freeze([
     { key: "slot", label: "成套公式" },

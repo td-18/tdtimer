@@ -19,6 +19,11 @@
 - GitHub 仓库（部署）：https://github.com/td-18/tdtimer.git
 - GitHub Pages：https://td-18.github.io/tdtimer/
 - Cloudflare Worker 生产服务名：`tdtimer-gitee`（从 Gitee 拉取）
+- 自有域名：`tdtimer.cn`、`www.tdtimer.cn`，解析到北京云主机 `49.232.39.190`。
+- 云主机已用 Nginx 部署静态站点，目录 `/var/www/tdtimer`；
+  IP `http://49.232.39.190/` 仅作服务器自检，不作为公开入口。
+- 备案未完成：用域名访问会被拦截。备案完成前，对外入口仍使用 GitHub Pages；
+  不把 `tdtimer.cn` 当作公开入口，也不为该域名申请 HTTPS。
 - 两个 Git 远端名分别为 `gitee`、`github`，默认分支为 `main`。
 - 本地默认跟踪 `gitee/main`；日常开发分支只在 Gitee。
 - **参考资料（私有知识库）**：https://gitee.com/td-18/tdtimer-zhishi-cankao

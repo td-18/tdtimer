@@ -1853,3 +1853,18 @@
 - 影响：`bridge.html`、`src/roux/board.js`、`src/formula.js`；文档同步。
 - 相关文件：`bridge.html`、`src/roux/board.js`、`src/formula.js`、`README.md`、
   `docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
+## 2026-12-26 备案完成前对外入口仍用 GitHub Pages
+
+- 状态：已采纳
+- 背景：已准备自有域名 `tdtimer.cn` / `www.tdtimer.cn`，并在北京云主机
+  `49.232.39.190` 用 Nginx 部署静态站点。用户确认页面可通过 IP 打开，但备案
+  尚未完成；用域名访问会被拦截到未备案提示页。
+- 决定：
+  - 备案完成前，对外入口仍使用 GitHub Pages。
+  - 不把 `tdtimer.cn` 当作公开入口，也不为该域名申请 HTTPS。
+  - 云主机 IP 仅作服务器自检，不替代 GitHub Pages。
+  - 备案完成后再决定是否把公开入口切到该域名，并配置 HTTPS。
+- 影响：`AGENTS.md`、`docs/ai/architecture.md` 写明当前域名与入口状态；
+  不改变现有 Pages / Worker 线上 URL，也不改仓库同步规则。
+- 相关文件：`AGENTS.md`、`docs/ai/architecture.md`、`docs/ai/decisions.md`。

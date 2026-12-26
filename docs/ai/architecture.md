@@ -7,6 +7,11 @@
 - 部署：用户点名同步 / 部署某 Gitee 分支时，将该内容直接落到 GitHub `main`
   （Pages 构建），不在 GitHub 建开发分支；未点名的 Gitee 分支不同步。
   另有 Cloudflare Worker `tdtimer-gitee` 备用（从 Gitee 拉取）。
+- 自有域名与云主机：`tdtimer.cn` / `www.tdtimer.cn` 指向北京云主机
+  `49.232.39.190`（Ubuntu 24.04，Nginx，站点目录 `/var/www/tdtimer`）。
+  备案未完成，域名访问会被拦截。备案完成前，对外入口仍使用 GitHub Pages；
+  IP `http://49.232.39.190/` 仅作服务器自检，不作为公开入口。备案完成前
+  不为该域名申请 HTTPS。
 - 外部能力：cubing.js 通过 CDN 提供盲拧随机朝向打乱、部分项目兜底、公式 3D
   和 SQ1 状态计算；
   打乱和 3D 加载均有 5 秒超时，公式 3D 失败时降级为平面图。

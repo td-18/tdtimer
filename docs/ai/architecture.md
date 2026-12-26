@@ -4,8 +4,10 @@
 
 - 纯静态站点：入口 HTML + `tokens.css` + `styles.css` + 原生 ES Module，无打包、无构建。
 - 仓库角色：Gitee 主仓；GitHub 只部署。
-- 部署：用户点名同步 / 部署某 Gitee 分支时，将该内容直接落到 GitHub `main`
-  （Pages 构建），不在 GitHub 建开发分支；未点名的 Gitee 分支不同步。
+- 部署：推送等用户确认。确认后双推 Gitee 与 GitHub，或仅推 GitHub，然后更新
+  网站内容；仅推 Gitee 时不更新网站。GitHub 部署直接落到 `main`（Pages 构建），
+  不在 GitHub 建开发分支；未点名的 Gitee 分支不同步。云主机
+  `/var/www/tdtimer` 在 GitHub 推送后一并更新。
   另有 Cloudflare Worker `tdtimer-gitee` 备用（从 Gitee 拉取）。
 - 外部能力：cubing.js 通过 CDN 提供盲拧随机朝向打乱、部分项目兜底、公式 3D
   和 SQ1 状态计算；

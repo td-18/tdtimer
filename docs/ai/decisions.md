@@ -1853,3 +1853,16 @@
 - 影响：`bridge.html`、`src/roux/board.js`、`src/formula.js`；文档同步。
 - 相关文件：`bridge.html`、`src/roux/board.js`、`src/formula.js`、`README.md`、
   `docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
+## 2026-12-26 确认后推 GitHub 才更新网站
+
+- 状态：已采纳
+- 背景：用户确认网站交由 AI 维护，并要求把推送和网站更新绑在一起：推到
+  GitHub 默认更新网站；只推 Gitee 不更新。
+- 决定：
+  - 推送仍须用户确认。
+  - 确认后只做双推 Gitee 与 GitHub，或仅推 GitHub，然后更新网站内容。
+  - 仅推 Gitee 时不更新网站。
+  - 网站更新包括 GitHub `main` 的 Pages，以及云主机 `/var/www/tdtimer`。
+- 影响：`AGENTS.md`、`docs/ai/architecture.md` 的推送与部署规则改按此执行。
+- 相关文件：`AGENTS.md`、`docs/ai/architecture.md`、`docs/ai/decisions.md`。

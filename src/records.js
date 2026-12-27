@@ -74,11 +74,19 @@ function display(key, data) {
     showRecords(loadRecords());
 }
 
+// 数据库被浏览器拒绝并降级后，历史直接来自旧数组，去掉读取失败提示并按旧数组重绘。
+function showLocalHistory(key) {
+    document.getElementById("retryLoadRecords")?.remove();
+    if (key === recordsKey()) showRecords(loadRecords());
+}
+
 async function refresh(key) {
+    if (!useDatabase) return showLocalHistory(key);
     try {
         const data = await historyTransaction(key, { cache: cache.get(key) });
         display(key, data);
     } catch {
+        if (!useDatabase) return showLocalHistory(key);
         if (key !== recordsKey() || document.getElementById("retryLoadRecords")) return;
         const button = document.createElement("button");
         button.id = "retryLoadRecords";
@@ -110,6 +118,8 @@ async function commitPending(key) {
         }
     } finally {
         saving.delete(key);
+        // 数据库被拒绝且已降级时，把滞留的成绩改走 localStorage。
+        if (!useDatabase) for (const pendingKey of pending.keys()) flushRecords(pendingKey);
         updateRetry();
     }
 }

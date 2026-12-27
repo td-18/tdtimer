@@ -102,12 +102,24 @@ export const safeLS = {
 
 // 已启用数据库的页面不能在打开失败时悄悄写回旧备份。
 const databaseMarker = "td_history_indexeddb_v1";
-export const useDatabase = typeof window !== "undefined" && (() => {
+export let useDatabase = typeof window !== "undefined" && (() => {
     try { return !!window.indexedDB || localStorage.getItem(databaseMarker) !== null; }
     catch { return true; }
 })();
 let connection;
+
+// 浏览器拒绝访问数据库（如隐私模式）且本机从未启用过时，改回 localStorage 数组。
+// 已启用过的页面不降级：旧数组只是迁移前备份，写回去会把过期成绩当成最新数据。
+function downgradeIfBlocked(error) {
+    if (!useDatabase || error?.name !== "SecurityError") return;
+    let enabled = true;
+    try { enabled = localStorage.getItem(databaseMarker) !== null; } catch { /* 读失败按已启用处理 */ }
+    if (!enabled) useDatabase = false;
+}
+
 function openDatabase() {
+    // 降级后不再尝试数据库，避免写入落到数据库而读取仍来自旧数组。
+    if (!useDatabase) return Promise.reject(new Error("数据库不可用"));
     if (!connection) connection = new Promise((resolve, reject) => {
         const request = indexedDB.open("tdtimer-history", 1);
         request.onupgradeneeded = () => {
@@ -131,7 +143,11 @@ function openDatabase() {
             db.onclose = () => { connection = null; };
             resolve(db);
         };
-    }).catch(error => { connection = null; throw error; });
+    }).catch(error => {
+        connection = null;
+        downgradeIfBlocked(error);
+        throw error;
+    });
     return connection;
 }
 

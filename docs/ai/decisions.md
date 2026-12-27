@@ -1852,4 +1852,17 @@
   （首屏是整颗魔方，往下滚才变成只看角棱）；本次未改，是否一并修复等用户确认。
 - 影响：`bridge.html`、`src/roux/board.js`、`src/formula.js`；文档同步。
 - 相关文件：`bridge.html`、`src/roux/board.js`、`src/formula.js`、`README.md`、
-  `docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
+  `docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`
+
+## 2026-12-27 数据库被浏览器拒绝时的降级
+
+- 状态：已采纳
+- 背景：外部评审指出隐私模式下 `window.indexedDB` 存在但 `open()` 抛 `SecurityError`，
+  成绩永久滞留 `pending`；而“打开失败就回写 localStorage”会违反“已启用数据库不回写旧快照”。
+- 决定：
+  - 仅当本机没有 `td_history_indexeddb_v1` 标记（从未启用过）且错误为 `SecurityError` 时，
+    `storage.js` 把 `useDatabase` 置为 false，页面内降级回 localStorage 数组，之后不再打开数据库。
+  - `records.js` 在写入失败后发现已降级，自动把滞留成绩改走旧路径；读取失败提示随之撤销。
+  - 已启用过数据库的页面保持原行为：提示失败、等待重试，不写回旧数组。
+- 影响：`src/storage.js`、`src/records.js`、`tests/storage-degrade.test.mjs`、`docs/ai/architecture.md`。
+- 相关文件：`src/storage.js`、`src/records.js`、`tests/storage-degrade.test.mjs`。。

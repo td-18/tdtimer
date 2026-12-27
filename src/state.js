@@ -60,6 +60,7 @@ export const state = {
     observe: false,
 };
 
+// 训练题用弱随机源即可：只决定下一道题和 AUF，没有密码学需求，不必接入打乱引擎的加密随机。
 export function getRandomAUF() {
     const aufs = ["", "U ", "U' ", "U2 "];
     return aufs[Math.floor(Math.random() * aufs.length)];

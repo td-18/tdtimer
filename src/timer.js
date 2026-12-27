@@ -75,10 +75,18 @@ export function initTimer(options = {}) {
         beepTimers = [];
         const elapsed = performance.now() - obsAt;
         if (!beeped8) {
-            beepTimers.push(setTimeout(() => { beeped8 = true; beep(660, 90); }, Math.max(0, 8000 - elapsed)));
+            beepTimers.push(setTimeout(() => {
+                if (beeped8) return;
+                beeped8 = true;
+                beep(660, 90);
+            }, Math.max(0, 8000 - elapsed)));
         }
         if (!beeped12) {
-            beepTimers.push(setTimeout(() => { beeped12 = true; beep(520, 120); }, Math.max(0, 12000 - elapsed)));
+            beepTimers.push(setTimeout(() => {
+                if (beeped12) return;
+                beeped12 = true;
+                beep(520, 120);
+            }, Math.max(0, 12000 - elapsed)));
         }
     }
 

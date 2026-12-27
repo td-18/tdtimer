@@ -17,6 +17,8 @@ import {
     resolveStatePair,
     solveBetween,
 } from "../src/solver/index.js";
+import { encodeCube } from "../src/solver/bidirectional.js";
+import { isRedundant } from "../src/solver/moveset.js";
 
 const rng = createSeededRng(20261124);
 const randomState = () => randomCube((max) => rng.nextInt(max));
@@ -89,4 +91,39 @@ test("resolveStatePair 把动作串解析成同一对状态", () => {
     assert.equal(cubesEqual(pair.toCube, stateOf("U")), true);
     assert.equal(pair.fromSource, "R");
     assert.equal(pair.toSource, "U");
+});
+
+test("动作冗余过滤覆盖同面与同轴对面", () => {
+    const move = (text) => stringToMoves(text)[0];
+    assert.equal(isRedundant(-1, move("U")), false);
+    assert.equal(isRedundant(move("U"), move("U'")), true);
+    assert.equal(isRedundant(move("D"), move("U")), true);
+    assert.equal(isRedundant(move("U"), move("D")), false);
+    assert.equal(isRedundant(move("L"), move("R")), true);
+    assert.equal(isRedundant(move("R"), move("L")), false);
+    assert.equal(isRedundant(move("F"), move("B")), false);
+    assert.equal(isRedundant(move("B"), move("F")), true);
+});
+
+test("状态编码支持偏移布局且与完整状态一致", () => {
+    const cube = randomState();
+    const full = encodeCube(cube);
+    assert.equal(full.length, 20);
+    const cornerOffset = 24;
+    const edgeOffset = 36;
+    const shifted = {
+        cp: new Uint8Array(cornerOffset + 8).fill(255),
+        co: new Uint8Array(cornerOffset + 8).fill(255),
+        ep: new Uint8Array(edgeOffset + 12).fill(255),
+        eo: new Uint8Array(edgeOffset + 12).fill(255),
+    };
+    for (let i = 0; i < 8; i++) {
+        shifted.cp[cornerOffset + i] = cube.cp[i];
+        shifted.co[cornerOffset + i] = cube.co[i];
+    }
+    for (let i = 0; i < 12; i++) {
+        shifted.ep[edgeOffset + i] = cube.ep[i];
+        shifted.eo[edgeOffset + i] = cube.eo[i];
+    }
+    assert.equal(encodeCube(shifted, cornerOffset, edgeOffset), full);
 });

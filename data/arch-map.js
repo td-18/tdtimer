@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-27",
     "srcCount": 154,
-    "srcLoc": 36078,
+    "srcLoc": 36086,
     "testCount": 103,
     "guardCount": 21,
     "lockDeps": 138
@@ -3109,7 +3109,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/state.js",
-      "size": 4384,
+      "size": 4378,
       "out": [],
       "inDegree": 14
     },
@@ -3144,7 +3144,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer.js",
-      "size": 13632,
+      "size": 13795,
       "out": [
         "src/state.js",
         "src/records.js",

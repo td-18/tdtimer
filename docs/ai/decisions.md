@@ -1865,4 +1865,4 @@
   - `records.js` 在写入失败后发现已降级，自动把滞留成绩改走旧路径；读取失败提示随之撤销。
   - 已启用过数据库的页面保持原行为：提示失败、等待重试，不写回旧数组。
 - 影响：`src/storage.js`、`src/records.js`、`tests/storage-degrade.test.mjs`、`docs/ai/architecture.md`。
-- 相关文件：`src/storage.js`、`src/records.js`、`tests/storage-degrade.test.mjs`。。
+- 相关文件：`src/storage.js`、`src/records.js`、`tests/storage-degrade.test.mjs`。

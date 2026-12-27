@@ -25,7 +25,7 @@ import { isRedundant, resolveMoveSet, simplifyToFixed } from "./moveset.js";
 const CORNER_SLOTS = 8;
 const EDGE_SLOTS = 12;
 
-// 40 个字符唯一编码一个状态：前 8 个是角块（下标*4+朝向），后 12 个是棱块（下标*2+朝向）。
+// 20 个字符唯一编码一个状态：前 8 个是角块（下标*4+朝向），后 12 个是棱块（下标*2+朝向）。
 // 传入偏移量时按 StatePool 的紧凑布局读取，避免两处各写一份编码规则。
 export function encodeCube(cube, cornerOffset = 0, edgeOffset = 0) {
     let text = "";

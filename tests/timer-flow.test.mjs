@@ -255,6 +255,67 @@ test("观察误触、跨阈值松手、快照和存储重试", t => {
     assert.equal(control.disabled, false);
 });
 
+test("观察蜂鸣定点与轮询同时到点时只响一次", t => {
+    let now = 0;
+    const store = new Map([[
+        "td_timer_prefs_v1",
+        JSON.stringify([{ observe: true, hideRunningTime: false, sound: true }]),
+    ]]);
+    const nodes = { timeDisplay: {}, historyPanel: { style: {} }, curSingle: {} };
+    const doc = Object.assign(new EventTarget(), {
+        getElementById: id => nodes[id], querySelector: () => null, querySelectorAll: () => [],
+        createElement: () => ({ style: {}, remove() {} }),
+        body: { append() {} },
+    });
+    let beeps = 0;
+    class FakeAudioContext {
+        constructor() {
+            this.state = "running";
+            this.currentTime = 0;
+            this.destination = {};
+        }
+        createOscillator() {
+            return { frequency: {}, connect() {}, start() { beeps++; }, stop() {} };
+        }
+        createGain() { return { gain: {}, connect() {} }; }
+    }
+    install(t, {
+        document: doc, window: new EventTarget(), AudioContext: FakeAudioContext,
+        requestAnimationFrame: () => 1, cancelAnimationFrame() {},
+        localStorage: {
+            getItem: key => store.get(key) ?? null,
+            setItem(key, value) { store.set(key, value); },
+        },
+    });
+    t.mock.method(performance, "now", () => now);
+    const timeouts = [];
+    let intervalFn = null;
+    t.mock.method(globalThis, "setTimeout", (fn, ms) => {
+        timeouts.push({ fn, ms });
+        return timeouts.length;
+    });
+    t.mock.method(globalThis, "setInterval", (fn) => { intervalFn = fn; return 1; });
+    const timer = initTimer();
+    state.observe = true;
+    state.trainMode = null;
+    state.scramble = "R U";
+    const press = type => doc.dispatchEvent(Object.assign(new Event(type), { code: "Space" }));
+    press("keydown");
+    press("keyup");
+    assert.equal(nodes.timeDisplay.textContent, "15");
+    const fire = (ms) => timeouts.filter(item => item.ms === ms).forEach(item => item.fn());
+
+    now = 8000;
+    intervalFn();
+    fire(8000);
+    assert.equal(beeps, 1);
+    now = 12000;
+    intervalFn();
+    fire(12000);
+    assert.equal(beeps, 2);
+    assert.equal(timer.isRunning(), false);
+});
+
 test("旧成绩没有备注时仍可改判、写备注和删除", t => {
     const row = { time: 10000, scramble: "R", penalty: "", date: "2026/12/22 11:00:00" };
     const target = { key: recordsKey(), index: 0, row };

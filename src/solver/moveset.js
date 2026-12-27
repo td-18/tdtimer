@@ -16,6 +16,15 @@ export function faceOf(move) {
     return Math.floor(move / 3);
 }
 
+// 与 333 搜索器相同的冗余规则：同面连转互相抵消；同轴对面（U/D、R/L、F/B）交换顺序
+// 结果相同，只保留面序靠前的一种（面顺序 U R F D L B）。
+export function isRedundant(lastMove, move) {
+    if (lastMove < 0) return false;
+    const lastFace = faceOf(lastMove);
+    const face = faceOf(move);
+    return face === lastFace || (face % 3 === lastFace % 3 && lastFace >= face);
+}
+
 // simplifyMoves 是单趟的：`R U U' R2` 会先输出 R，之后 U U' 抵消掉，
 // 但已经输出的 R 不会再和新露出来的 R2 合并。这里反复化简到长度不再变化。
 export function simplifyToFixed(moves) {

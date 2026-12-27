@@ -12,7 +12,7 @@
 // 另一侧直接跳过，结果反而变少（这不是“更多动作更好”该有的行为）。
 //
 // 注意：搜索的中间态会打散 F2L，所以不能只在“最后一层状态”上搜；
-// 这里搜的是完整魔方状态，靠双向把 18^10 压成 2 × 15^5。
+// 这里搜的是完整魔方状态，靠双向把 18^10 压成约 2 × 13.5^5。
 
 import {
     CubieCube,
@@ -20,16 +20,21 @@ import {
     moveInto,
     movesToString,
 } from "../scramble/wca/puzzles/333/cubie.js";
-import { faceOf, resolveMoveSet, simplifyToFixed } from "./moveset.js";
+import { isRedundant, resolveMoveSet, simplifyToFixed } from "./moveset.js";
 
 const CORNER_SLOTS = 8;
 const EDGE_SLOTS = 12;
 
-// 40 个字符唯一编码一个状态：前 8 个是角块（下标*3+朝向），后 12 个是棱块（下标*2+朝向）
-export function encodeCube(cube) {
+// 40 个字符唯一编码一个状态：前 8 个是角块（下标*4+朝向），后 12 个是棱块（下标*2+朝向）。
+// 传入偏移量时按 StatePool 的紧凑布局读取，避免两处各写一份编码规则。
+export function encodeCube(cube, cornerOffset = 0, edgeOffset = 0) {
     let text = "";
-    for (let i = 0; i < CORNER_SLOTS; i++) text += String.fromCharCode(cube.cp[i] * 4 + cube.co[i]);
-    for (let i = 0; i < EDGE_SLOTS; i++) text += String.fromCharCode(cube.ep[i] * 2 + cube.eo[i]);
+    for (let i = 0; i < CORNER_SLOTS; i++) {
+        text += String.fromCharCode(cube.cp[cornerOffset + i] * 4 + cube.co[cornerOffset + i]);
+    }
+    for (let i = 0; i < EDGE_SLOTS; i++) {
+        text += String.fromCharCode(cube.ep[edgeOffset + i] * 2 + cube.eo[edgeOffset + i]);
+    }
     return text;
 }
 
@@ -104,12 +109,7 @@ class StatePool {
     }
 
     key(index) {
-        const c8 = index * CORNER_SLOTS;
-        const e12 = index * EDGE_SLOTS;
-        let text = "";
-        for (let i = 0; i < CORNER_SLOTS; i++) text += String.fromCharCode(this.cp[c8 + i] * 4 + this.co[c8 + i]);
-        for (let i = 0; i < EDGE_SLOTS; i++) text += String.fromCharCode(this.ep[e12 + i] * 2 + this.eo[e12 + i]);
-        return text;
+        return encodeCube(this, index * CORNER_SLOTS, index * EDGE_SLOTS);
     }
 }
 
@@ -170,8 +170,8 @@ export function findSolutions(startCube, options = {}) {
             backward.copyInto(index, scratchA);
             const last = backward.move[index];
             for (const move of moveList) {
-                // 同面连续没有意义（会互相抵消），直接跳过
-                if (last >= 0 && faceOf(last) === faceOf(move)) continue;
+                // 同面连转 / 同轴逆序没有意义（会抵消或等价），直接跳过
+                if (isRedundant(last, move)) continue;
                 // 反向搜索用逆动作，这样回溯出来的就是解的后缀
                 moveInto(scratchA, invertMove(move), scratchB);
                 const key = encodeCube(scratchB);
@@ -227,7 +227,7 @@ export function findSolutions(startCube, options = {}) {
             forward.copyInto(index, scratchA);
             const last = forward.move[index];
             for (const move of moveList) {
-                if (last >= 0 && faceOf(last) === faceOf(move)) continue;
+                if (isRedundant(last, move)) continue;
                 moveInto(scratchA, move, scratchB);
                 const key = encodeCube(scratchB);
                 if (visited.has(key)) continue;

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calcA, bestA, effectiveTimeMs, renderStats } from "../src/stats.js";
+import { HOLD_MS, calcA, bestA, effectiveTimeMs, renderStats } from "../src/stats.js";
 import { safeLS } from "../src/storage.js";
 import { createRoundSaver } from "../src/competition.js";
 import { initTimer } from "../src/timer.js";
@@ -216,8 +216,9 @@ test("观察误触、跨阈值松手、快照和存储重试", t => {
         } };
     install(t, globals);
     t.mock.method(performance, "now", () => now);
+    const delays = [];
     let ready;
-    t.mock.method(globalThis, "setTimeout", fn => { ready = fn; return 1; });
+    t.mock.method(globalThis, "setTimeout", (fn, ms) => { if (ms === HOLD_MS) ready = fn; else delays.push(ms); return 1; });
     t.mock.method(globalThis, "setInterval", () => 1);
     const timer = initTimer();
     const key = recordsKey();
@@ -231,6 +232,8 @@ test("观察误触、跨阈值松手、快照和存储重试", t => {
     down(); up();
     now = 1200; down(); up();
     assert.equal(nodes.timeDisplay.textContent, "14");
+    // 8 s / 12 s 蜂鸣按剩余时间定点调度，不等 100 ms 轮询
+    assert.deepEqual(delays.splice(0), [8000, 12000]);
     now = 14800; down(); ready(); now = 15400; up();
     assert.ok(timer.isRunning() && control.disabled);
     state.scramble = "F";
@@ -294,7 +297,7 @@ test("隐藏计时数字时计时中显示计时中，停表后仍显示最终�
         } });
     t.mock.method(performance, "now", () => now);
     let ready;
-    t.mock.method(globalThis, "setTimeout", fn => { ready = fn; return 1; });
+    t.mock.method(globalThis, "setTimeout", (fn, ms) => { if (ms === HOLD_MS) ready = fn; return 1; });
     t.mock.method(globalThis, "setInterval", () => 1);
     const timer = initTimer();
     state.observe = false;

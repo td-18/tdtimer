@@ -2,10 +2,10 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-24",
+    "generated": "2026-12-27",
     "srcCount": 154,
-    "srcLoc": 36023,
-    "testCount": 102,
+    "srcLoc": 36078,
+    "testCount": 103,
     "guardCount": 21,
     "lockDeps": 138
   },
@@ -2287,7 +2287,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/records.js",
-      "size": 21830,
+      "size": 22396,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -2823,7 +2823,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/bidirectional.js",
-      "size": 10040,
+      "size": 9974,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/solver/moveset.js"
@@ -2901,7 +2901,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/moveset.js",
-      "size": 1777,
+      "size": 2209,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
@@ -3109,7 +3109,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/state.js",
-      "size": 4250,
+      "size": 4384,
       "out": [],
       "inDegree": 14
     },
@@ -3121,7 +3121,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/storage.js",
-      "size": 18326,
+      "size": 19069,
       "out": [],
       "inDegree": 7
     },
@@ -3144,7 +3144,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer.js",
-      "size": 12749,
+      "size": 13632,
       "out": [
         "src/state.js",
         "src/records.js",

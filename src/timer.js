@@ -36,6 +36,7 @@ export function initTimer(options = {}) {
     let raf = null;
     let readyTimer = null;
     let obsTimer = null;
+    let beepTimers = [];
     let obsAt = 0;
     let over = false;
     let pressAt = 0;
@@ -64,6 +65,21 @@ export function initTimer(options = {}) {
         if (raf) { cancelAnimationFrame(raf); raf = null; }
         if (readyTimer) { clearTimeout(readyTimer); readyTimer = null; }
         if (obsTimer) { clearInterval(obsTimer); obsTimer = null; }
+        for (const timer of beepTimers) clearTimeout(timer);
+        beepTimers = [];
+    }
+
+    // 8 s / 12 s 蜂鸣按剩余时间定点触发，不依赖 100 ms 轮询；倒计时与罚时判定仍走轮询。
+    function armObservationBeeps() {
+        for (const timer of beepTimers) clearTimeout(timer);
+        beepTimers = [];
+        const elapsed = performance.now() - obsAt;
+        if (!beeped8) {
+            beepTimers.push(setTimeout(() => { beeped8 = true; beep(660, 90); }, Math.max(0, 8000 - elapsed)));
+        }
+        if (!beeped12) {
+            beepTimers.push(setTimeout(() => { beeped12 = true; beep(520, 120); }, Math.max(0, 12000 - elapsed)));
+        }
     }
 
     function reset() {
@@ -121,6 +137,7 @@ export function initTimer(options = {}) {
             return false;
         }
         over = elapsed >= OBSERVE_MS;
+        // 轮询兜底：页面降速时定点蜂鸣可能被推迟，这里按同一标记补一次。
         if (elapsed >= 8000 && !beeped8) {
             beeped8 = true;
             beep(660, 90);
@@ -145,6 +162,7 @@ export function initTimer(options = {}) {
         tDom.className = "observe";
         tDom.textContent = "15";
         obsTimer = setInterval(updateObservation, 100);
+        armObservationBeeps();
     }
 
     function press() {
@@ -341,6 +359,7 @@ export function initTimer(options = {}) {
                 obsAt += delta;
                 if (!updateObservation()) return;
                 if (!obsTimer) obsTimer = setInterval(updateObservation, 100);
+                armObservationBeeps();
                 return;
             }
             if ((savedState === "ready" || savedState === "readyCount")

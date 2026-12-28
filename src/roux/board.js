@@ -35,21 +35,16 @@ const SLOT_CAMERA_LONGITUDE = Object.freeze({
 });
 const LEVEL_DEFS = Object.freeze([
     { key: "perState", label: "逐状态公式" },
-    { key: "f2l", label: "F2L" },
     { key: "basic", label: "基础" },
     { key: "advanced", label: "进阶" },
 ]);
-// 公式区顶部选择的分组：五个逐状态槽位分类（四槽 + 底棱）单独分出，再列 F2L（非标 / 伪槽）
-// 与基础 / 进阶分类。逐状态分类里一个状态一张卡，点开看该状态的还原公式（备选全在同一状态里）。
+// 公式区顶部选择的分组：五个逐状态槽位分类（四槽 + 底棱）单独分出，再按基础 / 进阶列分类。
+// 逐状态分类与非标 / 伪槽同一套形式：一个状态一张卡，点开看该状态的还原公式。
 const SELECTOR_GROUPS = Object.freeze([
     { level: "perState", label: "逐状态公式" },
-    { level: "f2l", label: "F2L" },
     { level: "basic", label: "基础" },
     { level: "advanced", label: "进阶" },
 ]);
-
-// 桥式板块额外收录的 F2L 分类（数据在 FormulaDB，与公式库同一套状态卡视图）。
-const BRIDGE_F2L_CATS = Object.freeze(["非标", "伪槽"]);
 
 function slotTrainKey(slotId) {
     return `${SLOT_SHORT_TITLES[slotId]}公式`;
@@ -61,9 +56,6 @@ function categoryList(level) {
             ...SLOT_IDS.map((slotId) => ({ key: slotTrainKey(slotId), title: `${SLOT_SHORT_TITLES[slotId]}逐状态公式` })),
             { key: BASE_CATEGORY_KEY, title: "底棱逐状态公式" },
         ];
-    }
-    if (level === "f2l") {
-        return BRIDGE_F2L_CATS.map((key) => ({ key, title: key }));
     }
     if (level === "basic") {
         return ROUX_CATEGORY_GROUPS.basic.map((key) => ({ key, title: key }));
@@ -175,11 +167,6 @@ function selectorEntries() {
             count: rows.length,
             mask: slotMask(baseSlot),
         });
-    }
-    for (const key of BRIDGE_F2L_CATS) {
-        const rows = categoryRows(key);
-        if (!rows.length) continue;
-        entries.push({ key, level: "f2l", short: key, title: key, trainKey: key, rows, count: rows.length });
     }
     for (const level of ["basic", "advanced"]) {
         for (const key of ROUX_CATEGORY_GROUPS[level]) {

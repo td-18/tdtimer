@@ -140,6 +140,10 @@ export function createEdgesMask(edgeIndices) {
 // 相机转到槽位一侧（底棱为纯棱遮罩）。角 / 棱为 Kociemba 块序号（与 slotDefs.js 同口径）。
 const ROUX_SLOT_VIEWS = {
     "桥式底棱": { edges: [6, 4], longitude: 45 },
+    "桥式FL槽": { corner: 5, edge: 9, longitude: -45 },
+    "桥式LB槽": { corner: 6, edge: 10, longitude: -135 },
+    "桥式FR槽": { corner: 4, edge: 8, longitude: 45 },
+    "桥式RB槽": { corner: 7, edge: 11, longitude: 135 },
 };
 function rouxSlotView(catKey) {
     const view = ROUX_SLOT_VIEWS[String(catKey || "")];

@@ -10,6 +10,10 @@ import { ROUX_SLOT_FAST_FORMULA_DATA } from "../data/roux-slot-fast-formulas.js"
 
 export const ROUX_GENERATED_CATS = Object.freeze([
     Object.freeze({ key: "桥式底棱", slotIds: ["base-edges"] }),
+    Object.freeze({ key: "桥式FL槽", slotIds: ["fb-fl"] }),
+    Object.freeze({ key: "桥式LB槽", slotIds: ["fb-lb"] }),
+    Object.freeze({ key: "桥式FR槽", slotIds: ["sb-fr"] }),
+    Object.freeze({ key: "桥式RB槽", slotIds: ["sb-rb"] }),
     Object.freeze({ key: "桥式第一桥", slotIds: ["fb-fl", "fb-lb"] }),
     Object.freeze({ key: "桥式第二桥", slotIds: ["sb-fr", "sb-rb"] }),
 ]);

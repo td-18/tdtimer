@@ -9,14 +9,20 @@ import { decodeRouxCompactMoves, formatRouxMoves } from "./roux/moves.js";
 import { ROUX_SLOT_FAST_FORMULA_DATA } from "../data/roux-slot-fast-formulas.js";
 
 export const ROUX_GENERATED_CATS = Object.freeze([
-    Object.freeze({ key: "桥式底棱", slotId: "base-edges", label: "底棱" }),
-    Object.freeze({ key: "桥式FL槽", slotId: "fb-fl", label: "FL槽" }),
-    Object.freeze({ key: "桥式LB槽", slotId: "fb-lb", label: "LB槽" }),
-    Object.freeze({ key: "桥式FR槽", slotId: "sb-fr", label: "FR槽" }),
-    Object.freeze({ key: "桥式RB槽", slotId: "sb-rb", label: "RB槽" }),
+    Object.freeze({ key: "桥式底棱", slotIds: ["base-edges"] }),
+    Object.freeze({ key: "桥式第一桥", slotIds: ["fb-fl", "fb-lb"] }),
+    Object.freeze({ key: "桥式第二桥", slotIds: ["sb-fr", "sb-rb"] }),
 ]);
 
-// 某个槽的逐状态公式行：[名称, 主解公式]，按状态码排序，名称连续编号保证唯一。
+const SLOT_LABELS = {
+    "base-edges": "底棱",
+    "fb-fl": "FL槽",
+    "fb-lb": "LB槽",
+    "sb-fr": "FR槽",
+    "sb-rb": "RB槽",
+};
+
+// 某个槽的逐状态公式行：[名称, 主解公式]，按公式文本排序，槽内连续编号保证唯一。
 export function rouxGeneratedRows(slotId) {
     const table = typeof ROUX_SLOT_FAST_FORMULA_DATA[slotId] === "string"
         ? ROUX_SLOT_FAST_FORMULA_DATA[slotId].split("|")
@@ -29,18 +35,16 @@ export function rouxGeneratedRows(slotId) {
         if (moves.length) rows.push(formatRouxMoves(moves));
     });
     rows.sort();
-    return rows.map((alg, index) => {
-        const cat = ROUX_GENERATED_CATS.find((item) => item.slotId === slotId);
-        return [`${cat ? cat.label : slotId} ${String(index + 1).padStart(3, "0")}`, alg];
-    });
+    const label = SLOT_LABELS[slotId] || slotId;
+    return rows.map((alg, index) => [`${label} ${String(index + 1).padStart(3, "0")}`, alg]);
 }
 
-// 幂等注册：公式库 / 训练页装配时调用一次，把五个分类并入 FormulaDB。
+// 幂等注册：公式库 / 训练页装配时调用一次，把三个分类并入 FormulaDB。
 export function registerRouxGeneratedCategories() {
     const db = window.FormulaDB && window.FormulaDB["3x3"];
     if (!db) return false;
     for (const cat of ROUX_GENERATED_CATS) {
-        const rows = rouxGeneratedRows(cat.slotId);
+        const rows = cat.slotIds.flatMap((slotId) => rouxGeneratedRows(slotId));
         if (rows.length) db[cat.key] = rows;
     }
     return true;

@@ -33,7 +33,7 @@ export const GROUP_DEFS = {
         { name: "ZB", cats: ["ZBLS", "ZBLL"] },
         { name: "LSLL", cats: ["LSLL 两步", "LSLL 一步"] },
         // 桥式生成器逐状态公式（src/rouxCategories.js 运行时注册进 FormulaDB）
-        { name: "桥式", cats: ["桥式底棱", "桥式FL槽", "桥式LB槽", "桥式FR槽", "桥式RB槽"] },
+        { name: "桥式", cats: ["桥式底棱", "桥式第一桥", "桥式第二桥"] },
     ],
     "2x2": [
         { name: "Ortega", cats: ["OLL", "PBL"] },

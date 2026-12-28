@@ -136,6 +136,20 @@ export function createEdgesMask(edgeIndices) {
     };
 }
 
+// 桥式生成器分类的视图：与非标 / 伪槽同套形式——只给本槽的角棱上色，其余块隐藏，
+// 相机转到槽位一侧（底棱为纯棱遮罩）。角 / 棱为 Kociemba 块序号（与 slotDefs.js 同口径）。
+const ROUX_SLOT_VIEWS = {
+    "桥式底棱": { edges: [6, 4], longitude: 45 },
+};
+function rouxSlotView(catKey) {
+    const view = ROUX_SLOT_VIEWS[String(catKey || "")];
+    if (!view) return null;
+    return {
+        mask: view.edges ? createEdgesMask(view.edges) : createPairMask(view.corner, view.edge),
+        cameraLongitude: view.longitude,
+    };
+}
+
 // SQ1 状态卡片改用自绘 3D：CS 只看形状，CO/EO/OBL 只看顶面朝向，
 // 其余分类显示完整颜色。黑顶由外层 .sq1BlackTop 的 CSS 只覆盖顶面。
 const SQ1_THUMB_SIZE = 96;

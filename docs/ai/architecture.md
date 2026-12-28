@@ -100,6 +100,8 @@ src/
   sixStickerTraining.js 六格 PLL 观察专项训练
   cornerRecognitionTraining.js 角块识别专项训练
   dualZbllTraining.js 双面 ZBLL 专项训练
+  aufTraining.js    提前观察 AUF（PLL）纯逻辑
+  aufTrainingUI.js  提前观察 AUF（PLL）界面
   fmc-entry.js        FMC 训练页装配
   fmcTraining.js      FMC 分步识别 UI：cubing.js 3D 视图（拖空白切视角）、坏棱按钮、答题与判分
   fmc/stages.js       FMC 阶段判定与出题：EO / DR / HTR 与随机状态生成
@@ -171,7 +173,7 @@ docs/                 项目文档与 AI 文档库
 <!-- modules:start -->
 ```text
 src/ (52)
-  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
+  algInverse.js  algNotation.js  archMap.js  aufTraining.js  aufTrainingUI.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/fmc/ (1)

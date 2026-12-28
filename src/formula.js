@@ -8,6 +8,7 @@ import { puzzleIconHTML } from "./puzzleIcons.js";
 import { invertAlg } from "./algInverse.js";
 import { decorateTwistyElement, loadTwisty } from "./twistyView.js";
 import { loadLsllOneStepFamily, lsllOneStepFamilies, lsllOneStepTotal } from "./lsllLoader.js";
+import { deleteAufCustomAlg, loadAufCustomAlgs, saveAufCustomAlg } from "./aufTraining.js";
 
 // LSLL 一步 / 两步的列表统一每页 50 条，翻页只替换列表内容。
 const FORMULA_PAGE_SIZE = 50;
@@ -1124,6 +1125,63 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
 
         detail.appendChild(label);
         detail.appendChild(algEl);
+        if (puzzleKey === "3x3" && (catKey === "PLL" || catKey === "ZBLL")) {
+            const caseKey = `${catKey}:${name}`;
+            const customBox = document.createElement("div");
+            customBox.className = "aufCustomAlgBox";
+            const customLabel = document.createElement("div");
+            customLabel.className = "formulaDetailLabel";
+            customLabel.textContent = "我的自定义公式（仅本机保存，不影响原公式，供提前观察 AUF 训练使用）";
+            const customRow = document.createElement("div");
+            customRow.className = "aufCustomAlgRow";
+            const customInput = document.createElement("input");
+            customInput.type = "text";
+            customInput.className = "aufCustomAlgInput";
+            customInput.placeholder = "输入你顺手的公式，例如 R U R' U' ...";
+            customInput.value = loadAufCustomAlgs()[caseKey] || "";
+            const saveBtn = document.createElement("button");
+            saveBtn.type = "button";
+            saveBtn.className = "aufCustomAlgBtn primary";
+            saveBtn.textContent = "保存";
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "aufCustomAlgBtn";
+            delBtn.textContent = "删除";
+            delBtn.hidden = !customInput.value;
+            const statusEl = document.createElement("div");
+            statusEl.className = "aufCustomAlgStatus";
+            saveBtn.onclick = () => {
+                const res = saveAufCustomAlg(caseKey, customInput.value);
+                if (!res.ok) {
+                    statusEl.textContent = res.error;
+                    statusEl.dataset.tone = "bad";
+                    return;
+                }
+                customInput.value = res.alg;
+                delBtn.hidden = false;
+                statusEl.textContent = "已保存自定义公式（可在提前观察 AUF 训练中选择使用）。";
+                statusEl.dataset.tone = "ok";
+            };
+            delBtn.onclick = () => {
+                const res = deleteAufCustomAlg(caseKey);
+                if (!res.ok) {
+                    statusEl.textContent = res.error;
+                    statusEl.dataset.tone = "bad";
+                    return;
+                }
+                customInput.value = "";
+                delBtn.hidden = true;
+                statusEl.textContent = "已删除自定义公式，训练已自动回退到原公式。";
+                statusEl.dataset.tone = "ok";
+            };
+            customRow.appendChild(customInput);
+            customRow.appendChild(saveBtn);
+            customRow.appendChild(delBtn);
+            customBox.appendChild(customLabel);
+            customBox.appendChild(customRow);
+            customBox.appendChild(statusEl);
+            detail.appendChild(customBox);
+        }
         detail.appendChild(viewer);
         containerDiv.appendChild(detail);
         requestAnimationFrame(() => bar.scrollIntoView({ block: "start" }));

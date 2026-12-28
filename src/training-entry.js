@@ -4,6 +4,7 @@ import { initTrainingUI, nextTrainingScramble, stopTraining } from "./training.j
 import { initSixStickerTrainingUI } from "./sixStickerTraining.js";
 import { initCornerRecognitionTrainingUI } from "./cornerRecognitionTraining.js";
 import { initDualZbllTrainingUI } from "./dualZbllTraining.js";
+import { initAufTrainingUI } from "./aufTrainingUI.js";
 import { renderFlatCube } from "./flatCubeView.js";
 import { state } from "./state.js";
 import { loadTimerPrefs, saveTimerPrefs } from "./timerPrefs.js";
@@ -17,6 +18,7 @@ initTrainingUI({
 initSixStickerTrainingUI();
 initCornerRecognitionTrainingUI();
 initDualZbllTrainingUI();
+initAufTrainingUI();
 installLeaveShell();
 
 const cube = document.getElementById("scrambleCube");

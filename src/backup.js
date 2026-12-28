@@ -9,6 +9,7 @@ export const BACKUP_VERSION = 1;
 export const RECORD_PREFIX = "td_records_";
 export const COMPETITION_PREFIX = "td_competition_";
 export const DUAL_ZBLL_PREFIX = "td_dualzbll_";
+export const AUF_PREFIX = "td_auf_";
 
 export function isRecordKey(key) {
     return typeof key === "string" && key.startsWith(RECORD_PREFIX);
@@ -19,8 +20,12 @@ export function isArrayBackupKey(key) {
         && (key.startsWith(COMPETITION_PREFIX) || key.startsWith(DUAL_ZBLL_PREFIX));
 }
 
+export function isObjectBackupKey(key) {
+    return typeof key === "string" && key.startsWith(AUF_PREFIX);
+}
+
 export function isManagedBackupKey(key) {
-    return isRecordKey(key) || isArrayBackupKey(key);
+    return isRecordKey(key) || isArrayBackupKey(key) || isObjectBackupKey(key);
 }
 
 function isPlainObject(value) {
@@ -46,18 +51,37 @@ function normalizeKeyMap(source, acceptKey) {
     return out;
 }
 
-// 组装可下载的备份文档；records / arrays 均为「key → 数组」。
-export function buildBackupDocument({ records = {}, arrays = {}, exportedAt = new Date().toISOString() } = {}) {
+function normalizeObjectKeyMap(source, acceptKey) {
+    if (!isPlainObject(source)) return null;
+    const out = {};
+    for (const [key, value] of Object.entries(source)) {
+        if (!acceptKey(key)) continue;
+        if (!isPlainObject(value)) return null;
+        out[key] = { ...value };
+    }
+    return out;
+}
+
+// 组装可下载的备份文档；records / arrays 为「key → 数组」，objects 为「key → 对象」（如 AUF 自定义公式与偏好）。
+export function buildBackupDocument({
+    records = {},
+    arrays = {},
+    objects = {},
+    exportedAt = new Date().toISOString(),
+} = {}) {
     const recordMap = normalizeKeyMap(records, isRecordKey);
     const arrayMap = normalizeKeyMap(arrays, isArrayBackupKey);
-    if (!recordMap || !arrayMap) throw new Error("备份数据无效");
-    return {
+    const objectMap = normalizeObjectKeyMap(objects, isObjectBackupKey);
+    if (!recordMap || !arrayMap || !objectMap) throw new Error("备份数据无效");
+    const doc = {
         format: BACKUP_FORMAT,
         version: BACKUP_VERSION,
         exportedAt: typeof exportedAt === "string" ? exportedAt : new Date().toISOString(),
         records: recordMap,
         arrays: arrayMap,
     };
+    if (Object.keys(objectMap).length > 0) doc.objects = objectMap;
+    return doc;
 }
 
 // 接受对象或 JSON 字符串；校验通过后返回规范化文档。
@@ -75,7 +99,8 @@ export function parseBackupDocument(raw) {
     if (data.version !== BACKUP_VERSION) throw new Error(`不支持的备份版本：${data.version}`);
     const records = normalizeKeyMap(data.records ?? {}, isRecordKey);
     const arrays = normalizeKeyMap(data.arrays ?? {}, isArrayBackupKey);
-    if (!records || !arrays) throw new Error("备份内容缺少有效的成绩分组");
+    const objects = normalizeObjectKeyMap(data.objects ?? {}, isObjectBackupKey);
+    if (!records || !arrays || !objects) throw new Error("备份内容缺少有效的成绩分组");
     // 拒绝夹带其它托管前缀之外的字段键，避免误写。
     if (isPlainObject(data.records)) {
         for (const key of Object.keys(data.records)) {
@@ -87,9 +112,15 @@ export function parseBackupDocument(raw) {
             if (!isArrayBackupKey(key)) throw new Error(`备份含有非法数组键：${key}`);
         }
     }
+    if (isPlainObject(data.objects)) {
+        for (const key of Object.keys(data.objects)) {
+            if (!isObjectBackupKey(key)) throw new Error(`备份含有非法对象键：${key}`);
+        }
+    }
     return buildBackupDocument({
         records,
         arrays,
+        objects,
         exportedAt: typeof data.exportedAt === "string" ? data.exportedAt : new Date().toISOString(),
     });
 }
@@ -162,6 +193,10 @@ export async function exportBackupDocument() {
 
 export async function importBackupDocument(raw) {
     const doc = parseBackupDocument(raw);
-    await writeBackupPayload({ records: doc.records, arrays: doc.arrays });
+    await writeBackupPayload({
+        records: doc.records,
+        arrays: doc.arrays,
+        objects: doc.objects || {},
+    });
     return doc;
 }

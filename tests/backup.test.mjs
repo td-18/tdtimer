@@ -90,3 +90,23 @@ test("成绩行快照拒绝非对象", () => {
     assert.throws(() => snapshotRecordRows([null]), /成绩行无效/);
     assert.throws(() => snapshotRecordRows("x"), /成绩行无效/);
 });
+
+test("AUF 自定义公式与偏好对象键支持备份与解析", () => {
+    assert.equal(isManagedBackupKey("td_auf_custom_algs"), true);
+    assert.equal(isManagedBackupKey("td_auf_alg_prefs"), true);
+    const objects = {
+        td_auf_custom_algs: { "PLL:T": "R U R' U' R' F R2 U' R' U' R U R' F'" },
+        td_auf_alg_prefs: { "PLL:T": "custom" },
+    };
+    const doc = buildBackupDocument({ objects, exportedAt: "2026-12-28T06:00:00.000Z" });
+    assert.deepEqual(doc.objects, objects);
+    const parsed = parseBackupDocument(JSON.stringify(doc));
+    assert.deepEqual(parsed.objects, objects);
+    assert.throws(() => parseBackupDocument({
+        format: BACKUP_FORMAT,
+        version: BACKUP_VERSION,
+        records: {},
+        arrays: {},
+        objects: { td_hw_mac_v1: {} },
+    }), /非法对象键/);
+});

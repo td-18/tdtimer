@@ -2,6 +2,7 @@
 const RECORD_PREFIX = "td_records_";
 const COMPETITION_PREFIX = "td_competition_";
 const DUAL_ZBLL_PREFIX = "td_dualzbll_";
+const AUF_PREFIX = "td_auf_";
 
 function isRecordKey(key) {
     return typeof key === "string" && key.startsWith(RECORD_PREFIX);
@@ -12,8 +13,16 @@ function isArrayBackupKey(key) {
         && (key.startsWith(COMPETITION_PREFIX) || key.startsWith(DUAL_ZBLL_PREFIX));
 }
 
+function isObjectBackupKey(key) {
+    return typeof key === "string" && key.startsWith(AUF_PREFIX);
+}
+
 function isManagedBackupKey(key) {
-    return isRecordKey(key) || isArrayBackupKey(key);
+    return isRecordKey(key) || isArrayBackupKey(key) || isObjectBackupKey(key);
+}
+
+function isPlainObjectValue(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
 function cloneRecordRows(rows) {
@@ -317,8 +326,13 @@ function listLocalManagedKeys() {
 function readLocalBackupPayload() {
     const records = {};
     const arrays = {};
+    const objects = {};
     for (const key of listLocalManagedKeys()) {
         const value = safeLS.get(key, null);
+        if (isObjectBackupKey(key)) {
+            if (isPlainObjectValue(value)) objects[key] = { ...value };
+            continue;
+        }
         if (!Array.isArray(value)) continue;
         if (isRecordKey(key)) {
             const rows = cloneRecordRowsLenient(value);
@@ -327,7 +341,7 @@ function readLocalBackupPayload() {
         }
         arrays[key] = value.slice();
     }
-    return { records, arrays };
+    return { records, arrays, objects };
 }
 
 function snapshotManagedLocalRaw() {
@@ -379,7 +393,7 @@ function restoreManagedLocalRaw(raw) {
     }
 }
 
-function writeLocalBackupPayload({ records, arrays }) {
+function writeLocalBackupPayload({ records, arrays, objects = {} }) {
     // 先写入再删多余键；失败时按 raw 快照整包回滚，避免半写入再叠回 pending。
     const previous = snapshotManagedLocalRaw();
     const keep = new Set();
@@ -395,6 +409,13 @@ function writeLocalBackupPayload({ records, arrays }) {
             if (!isArrayBackupKey(key)) continue;
             if (!Array.isArray(rows) || !safeLS.set(key, rows.slice())) {
                 throw new Error(`无法写入数组键 ${key}`);
+            }
+            keep.add(key);
+        }
+        for (const [key, obj] of Object.entries(objects)) {
+            if (!isObjectBackupKey(key)) continue;
+            if (!isPlainObjectValue(obj) || !safeLS.set(key, { ...obj })) {
+                throw new Error(`无法写入对象键 ${key}`);
             }
             keep.add(key);
         }
@@ -419,6 +440,10 @@ function mergeLocalOnlyPayload(target) {
     for (const [key, rows] of Object.entries(local.arrays)) {
         if (!(key in target.arrays)) target.arrays[key] = rows;
     }
+    target.objects = target.objects || {};
+    for (const [key, obj] of Object.entries(local.objects)) {
+        if (!(key in target.objects)) target.objects[key] = obj;
+    }
     return target;
 }
 
@@ -430,13 +455,14 @@ function isHistoryMeta(value) {
         && Number.isFinite(value.revision);
 }
 
-// 导出当前本机托管成绩：普通计时 / 训练、模拟比赛、双面 ZBLL。
-// IndexedDB 优先；尚未迁移、仍只在 localStorage 的分组一并带上。
+// 导出当前本机托管成绩：普通计时 / 训练、模拟比赛、双面 ZBLL、AUF 配置。
+// IndexedDB 优先；尚未迁移、仍只在 localStorage 的分组与 td_auf_* 一并带上。
 export async function readBackupPayload() {
     if (!useDatabase) return readLocalBackupPayload();
     const payload = await transact(async (groups, rows) => {
         const records = {};
         const arrays = {};
+        const objects = {};
         const keys = await result(groups.getAllKeys());
         for (const key of keys) {
             if (!isManagedBackupKey(key)) continue;
@@ -450,13 +476,13 @@ export async function readBackupPayload() {
             const items = (await result(rows.getAll(range))).reverse();
             records[key] = cloneRecordRows(items.map((item) => item.row));
         }
-        return { records, arrays };
+        return { records, arrays, objects };
     });
     return mergeLocalOnlyPayload(payload);
 }
 
 // 整包覆盖写入；只动托管前缀，不影响蓝牙 MAC 等其它 key。
-export async function writeBackupPayload({ records = {}, arrays = {} }) {
+export async function writeBackupPayload({ records = {}, arrays = {}, objects = {} }) {
     for (const key of Object.keys(records)) {
         if (!isRecordKey(key)) throw new Error(`非法成绩键：${key}`);
         cloneRecordRows(records[key]);
@@ -465,8 +491,12 @@ export async function writeBackupPayload({ records = {}, arrays = {} }) {
         if (!isArrayBackupKey(key)) throw new Error(`非法数组键：${key}`);
         if (!Array.isArray(rows)) throw new Error(`数组键不是数组：${key}`);
     }
+    for (const [key, obj] of Object.entries(objects)) {
+        if (!isObjectBackupKey(key)) throw new Error(`非法对象键：${key}`);
+        if (!isPlainObjectValue(obj)) throw new Error(`对象键不是对象：${key}`);
+    }
     if (!useDatabase) {
-        writeLocalBackupPayload({ records, arrays });
+        writeLocalBackupPayload({ records, arrays, objects });
         return;
     }
     // 用墙钟 revision，避免其他标签页缓存的旧 revision 挡住刷新。
@@ -494,6 +524,11 @@ export async function writeBackupPayload({ records = {}, arrays = {} }) {
             groups.add(list.slice(), key);
         }
     });
-    // 清掉迁移前残留，避免缺组时把旧 localStorage 再迁回 IndexedDB。
+    // 清掉迁移前残留，避免缺组时把旧 localStorage 再迁回 IndexedDB；
+    // 然后写回同步读取的 td_auf_* 对象键。
     clearManagedLocalKeys();
+    for (const [key, obj] of Object.entries(objects)) {
+        if (!isObjectBackupKey(key)) continue;
+        safeLS.set(key, { ...obj });
+    }
 }

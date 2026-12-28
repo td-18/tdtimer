@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-28",
     "srcCount": 154,
-    "srcLoc": 36283,
+    "srcLoc": 36249,
     "testCount": 104,
     "guardCount": 21,
     "lockDeps": 138
@@ -2324,11 +2324,11 @@ export const ARCH_MAP_DATA = {
         "src/roux/slotDefs.js",
         "src/roux/stages.js"
       ],
-      "inDegree": 3
+      "inDegree": 2
     },
     {
       "file": "src/roux/board.js",
-      "size": 20751,
+      "size": 19700,
       "out": [
         "src/state.js",
         "src/timer.js",
@@ -2340,7 +2340,6 @@ export const ARCH_MAP_DATA = {
         "src/formulaFamilies.js",
         "src/twistyView.js",
         "src/formulaSets.js",
-        "src/roux/algSets.js",
         "src/roux/slotDefs.js",
         "src/roux/slots.js"
       ],

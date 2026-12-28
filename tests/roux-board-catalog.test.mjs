@@ -11,6 +11,7 @@ import {
     groupCategories,
     normalizeCategories,
 } from "../src/formulaSets.js";
+import { listRouxSlotFastCases, listRouxSlotTableCases } from "../src/roux/slots.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -51,4 +52,44 @@ test("通用公式库与训练默认隐藏桥式分类，桥式板块可显式�
     for (const key of ROUX_CATS) {
         assert.ok(withRoux.includes(key), `includeRoux 应包含 ${key}`);
     }
+});
+
+test("底棱 / 多备选逐状态公式：一个状态一张卡，备选公式挂在同一状态里", () => {
+    const expected = {
+        "base-edges": 527,
+        "fb-fl": 479,
+        "fb-lb": 377,
+        "sb-fr": 287,
+        "sb-rb": 209,
+    };
+    let total = 0;
+    for (const [slotId, count] of Object.entries(expected)) {
+        const cases = listRouxSlotTableCases(slotId);
+        assert.equal(cases.length, count, `${slotId} 最短表逐状态公式数量不符`);
+        const keys = new Set();
+        for (const c of cases) {
+            assert.ok(c.formula && c.stm >= 1, `${slotId} 状态 ${c.stateIndex} 公式为空`);
+            assert.ok(!keys.has(c.caseKey), `${slotId} caseKey 重复：${c.caseKey}`);
+            keys.add(c.caseKey);
+        }
+        total += cases.length;
+    }
+    assert.equal(total, 1879);
+
+    // 多备选：每状态最多 5 条公式，全部属于同一个状态（stateIndex）。
+    const allFast = ["fb-fl", "fb-lb", "sb-fr", "sb-rb"].flatMap((slotId) => listRouxSlotFastCases(slotId));
+    assert.equal(allFast.length, 1352, "多备选表状态数量不符");
+    for (const c of allFast) {
+        assert.ok(c.algs.length >= 1 && c.algs.length <= 5, `状态 ${c.caseKey} 备选数量异常`);
+        for (const alg of c.algs) {
+            assert.ok(alg.formula && alg.stm >= 1 && alg.stm <= 12, `状态 ${c.caseKey} 备选步数异常`);
+        }
+        assert.equal(c.primaryStm, c.algs[0].stm, "主解应为第一条备选");
+    }
+
+    // 底棱分类：每个状态名称唯一，公式只有一条。
+    const baseRows = listRouxSlotTableCases("base-edges")
+        .map((c) => [`底棱 #${String(c.stateIndex).padStart(3, "0")} · ${c.stm}步`, c.formula]);
+    assert.equal(new Set(baseRows.map(([name]) => name)).size, baseRows.length, "底棱状态名称重复");
+    assert.ok(baseRows.every(([, alg]) => alg && !alg.includes(" / ")));
 });

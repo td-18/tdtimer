@@ -41,7 +41,7 @@ zbll.html             ZB 编码页：状态出码 + 出码向导 + 全量编码�
 zbll-guide.html       ZB 编码逻辑说明页（静态）
 arch.html             架构与依赖：板块级连线导图、依赖清单与技术栈分工
 bld.html              盲拧页：编码块（编码表 / 编码练习）+ 公式块
-bridge.html           桥式板块：公式浏览（顶部选择双桥四槽与基础 / 进阶分类）与训练
+bridge.html           桥式板块：公式浏览（顶部选择双桥四槽、逐状态公式与基础 / 进阶分类）与训练
 solver.html           开发工具：公式候选生成与自检
 roux.html             开发工具：桥式解法分段量化与双桥逐槽公式生成
 sq1-preview.html      开发工具：SQ1 3D 缩略图调试预览
@@ -254,8 +254,9 @@ src/zbll/ (3)
   `data/roux-slot-formulas.js`、`data/roux-slot-alg-sets.js` 与三阶块模型，不加载其他
   公式数据、计时、成绩、WCA worker 或 cubing.js；不写 localStorage。
 - 桥式板块页 `bridge.html` 加载 `data/cuberoot.js`、`formulas.js`、`src/roux-board-entry.js`
-  （`roux/board.js`、`roux/algSets.js`、`data/roux-slot-alg-sets.js`）以及计时 / 成绩
-  共用模块；公式视图按基础 / 进阶切换，训练视图复用计时、成绩与平面展开图，不加载
+  （`roux/board.js`、`roux/algSets.js`、`roux/slots.js`、`data/roux-slot-alg-sets.js`、
+  `data/roux-slot-formulas.js`、`data/roux-slot-fast-formulas.js`）以及计时 / 成绩
+  共用模块；公式视图按逐状态公式 / 基础 / 进阶切换，训练视图复用计时、成绩与平面展开图，不加载
   WCA worker 或 cubing.js。通用公式库与训练分组不再展示桥式分类（由 `formulaSets.js`
   的 `ROUX_CATEGORY_GROUPS` 统一在桥式板块提供）。
 
@@ -574,8 +575,10 @@ src/zbll/ (3)
   装配在 `src/roux-board-entry.js` + `src/roux/board.js`。顶部切「公式 / 训练」。
   - 公式区复用 `src/formula.js` 导出的 `renderFormulaList`，与公式库同一套排版：
     状态卡片（平面图 / 3D 图）或家族卡片 → 点击状态看公式与 3D 演示。
-  - 公式区结构：顶部按「双桥 / 基础 / 进阶」一排列出四个槽位与六个分类（按钮带数量，
-    复用公式库 `.subTab` 样式），点哪个下面只显示哪个；四个槽位各自独立，不再用槽位下拉。
+  - 公式区结构：顶部按「双桥 / 逐状态公式 / 基础 / 进阶」一排列出四个槽位、两个逐状态
+    分类与六个分类（按钮带数量，复用公式库 `.subTab` 样式），点哪个下面只显示哪个；四个
+    槽位各自独立，不再用槽位下拉。逐状态公式像非标 / 伪槽一样单独分出：一个状态一张卡，
+    点开看该状态的还原公式（多备选的全部公式都在同一张状态卡里，最多 5 条逐条列出）。
     内容区标题行由板块页自绘（标题 + 数量 + 「训练此分类」），进入家族 / 状态后由
     renderer 自己的返回栏接管。公式区不加说明性注释，只保留选择按钮、标题、数量和公式 / 状态图。
   - `renderFormulaList` 的 `options` 透传给状态列表：`introTitle` / `introNote` 改标题行文案，
@@ -584,11 +587,21 @@ src/zbll/ (3)
   - 双桥槽位（FL / LB / FR / RB）：每个槽位只列 41 条标准公式（F2L 41 按 y 转体映射），不展示
     抽块触发；标题行写明「本槽 = DLF 角 + FL 棱」，缩略图与演示只给本槽的角和棱上色、视角转到
     槽位一侧；槽位的「训练」入口进训练页的「双桥成套公式」。
+  - 逐状态公式（由 `roux/slots.js` 的 `listRouxSlotTableCases` / `listRouxSlotFastCases`
+    从公式表解码生成）：
+    - 「底棱」（527 个状态）：`data/roux-slot-formulas.js` 的 base-edges 槽逐状态最短公式，
+      名称如「底棱 #041 · 3步」，用 `formula.js` 的 `createEdgesMask` 只给 DL / DR 两棱上色；
+    - 「多备选」（1,352 个状态）：`data/roux-slot-fast-formulas.js` 四槽高 TPS 备选，
+      行格式为 `[名称, 主解, 备选数组]`，`renderFormulaList` 的详情页对第三个元素逐条
+      列出（公式 1、公式 2…，各带 3D），缩略图与训练只用主解；多备选合并四槽、不加遮罩。
+    两个分类都不分族（与非标 / 伪槽一致），训练记录键为
+    `td_records_3x3x3_桥式_底棱公式` / `_多备选公式`（训练打乱只用单条主解公式求逆）。
   - 基础分类：2-Look CMLL、EO4A；
   - 进阶分类：CMLL、OH CMLL、SBLS、LSE-EOLR（按家族分组，缩略图沿用公式库的分类规则：
     CMLL 系列平面图、LSE-EOLR 3D）。
   - 训练复用计时、成绩、平面展开图；打乱为公式逆序加随机 AUF，记录键沿用
-    `td_records_3x3x3_桥式_<分类>`；训练分类下拉按成套公式 / 基础 / 进阶分组，包含「双桥成套公式」四槽公式。
+    `td_records_3x3x3_桥式_<分类>`；训练分类下拉按成套公式 / 逐状态公式 / 基础 / 进阶分组，
+    包含「双桥成套公式」四槽公式与「底棱公式」「多备选公式」。
   - 通用公式库与通用训练不再展示桥式分类：`formulaSets.js` 导出 `ROUX_CATEGORY_GROUPS`
     / `ROUX_CATS`，`normalizeCategories("3x3", data)` 默认过滤，`{ includeRoux: true }`
     才包含；桥式分类数据仍在 `data/cuberoot.js`。
@@ -627,7 +640,8 @@ src/zbll/ (3)
   排序为步数 → D / L / B 别扭动作数 → 紧凑编码字典序。档位 1 = ≤10 STM 且别扭动作 ≤3，
   档位 2 = ≤12 STM 且别扭动作 ≤3，档位 3 = ≤12 STM 且不限别扭动作（当前全部状态都落在档位 1）。
   动作集沿用槽位定义，只用基础动作（无转体、无宽层），并剔除对跟踪块无变化的动作、
-  可交换层的重复顺序与可删冗余子序列。运行时与界面尚未接入。
+  可交换层的重复顺序与可删冗余子序列。桥式板块页公式区已通过 `listRouxSlotFastCases`
+  接入（见上文「逐状态公式」）。
 - 单元测试：`tests/roux-moves.test.mjs`、`tests/roux-stages.test.mjs`、`tests/roux-slots.test.mjs`、
   `tests/roux-alg-sets.test.mjs`（逐条覆盖成套公式全部 1,352 个非已就位槽状态）、
   `tests/roux-slot-fast-formulas.test.mjs`（逐条复核高 TPS 备选公式）。

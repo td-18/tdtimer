@@ -120,6 +120,22 @@ export function createPairMask(cornerIndex, edgeIndex) {
     };
 }
 
+// 只给指定棱块上色、其余块隐藏的遮罩：用于底棱等纯棱槽位的缩略图与演示。
+// 棱块按 Kociemba 块序号（UR、UF…BR），与 createPairMask 同一口径。
+export function createEdgesMask(edgeIndices) {
+    const keep = new Set(edgeIndices);
+    const only = (length, predicate) => Array.from({ length }, (_, i) => ({
+        facelets: Array(5).fill(predicate(i) ? "regular" : "ignored"),
+    }));
+    return {
+        orbits: {
+            CORNERS: { pieces: only(8, () => false) },
+            EDGES: { pieces: only(12, (i) => keep.has(i)) },
+            CENTERS: { pieces: Array.from({ length: 6 }, () => ({ facelets: Array(5).fill("regular") })) },
+        },
+    };
+}
+
 // SQ1 状态卡片改用自绘 3D：CS 只看形状，CO/EO/OBL 只看顶面朝向，
 // 其余分类显示完整颜色。黑顶由外层 .sq1BlackTop 的 CSS 只覆盖顶面。
 const SQ1_THUMB_SIZE = 96;
@@ -1077,7 +1093,8 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
     };
 
     const openDetail = (row) => {
-        const [name, alg] = row;
+        const [name, alg, extraAlgs] = row;
+        const alternatives = Array.isArray(extraAlgs) && extraAlgs.length ? extraAlgs : null;
         while (containerDiv.firstChild) containerDiv.removeChild(containerDiv.firstChild);
 
         const bar = document.createElement("div");
@@ -1098,33 +1115,37 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
         detail.className = "formulaDetail";
         detail.dataset.open = "true";
 
-        const label = document.createElement("div");
-        label.className = "formulaDetailLabel";
-        label.textContent = "公式";
-        const algEl = document.createElement("div");
-        algEl.className = "formulaDetailAlg";
-        algEl.textContent = alg;
+        // 一个状态可能带多条公式（如桥式多备选）：extraAlgs 存在时逐条列出，否则只列一条。
+        const algs = alternatives || [alg];
+        algs.forEach((item, index) => {
+            const label = document.createElement("div");
+            label.className = "formulaDetailLabel";
+            label.textContent = alternatives ? `公式 ${index + 1}` : "公式";
+            const algEl = document.createElement("div");
+            algEl.className = "formulaDetailAlg";
+            algEl.textContent = item;
 
-        const viewer = document.createElement("div");
-        viewer.className = "formulaDetailViewer";
-        const displayAlg = normalizeFormulaAlg(puzzleKey, alg);
-        if (displayAlg) {
-            try {
-                const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), displayAlg, {
-                    controlPanel: "bottom-row",
-                });
-                if (options.mask) applyPlayerView(player, options.mask, Number(options.cameraLongitude));
-                player.className = "formulaDetailPlayer";
-                viewer.appendChild(player);
-                watchPlayerForErrors(player, viewer, detail);
-            } catch (err) {
-                viewer.textContent = "⚠️ 当前环境不支持3D渲染";
+            const viewer = document.createElement("div");
+            viewer.className = "formulaDetailViewer";
+            const displayAlg = normalizeFormulaAlg(puzzleKey, item);
+            if (displayAlg) {
+                try {
+                    const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), displayAlg, {
+                        controlPanel: "bottom-row",
+                    });
+                    if (options.mask) applyPlayerView(player, options.mask, Number(options.cameraLongitude));
+                    player.className = "formulaDetailPlayer";
+                    viewer.appendChild(player);
+                    watchPlayerForErrors(player, viewer, detail);
+                } catch (err) {
+                    viewer.textContent = "⚠️ 当前环境不支持3D渲染";
+                }
             }
-        }
 
-        detail.appendChild(label);
-        detail.appendChild(algEl);
-        detail.appendChild(viewer);
+            detail.appendChild(label);
+            detail.appendChild(algEl);
+            detail.appendChild(viewer);
+        });
         containerDiv.appendChild(detail);
         requestAnimationFrame(() => bar.scrollIntoView({ block: "start" }));
     };
@@ -1255,6 +1276,9 @@ function renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzl
                         player.className = "formulaFamilyPlayer";
                         thumb.appendChild(player);
                         if (stickering) keepSolvedStickers(player);
+                        if (options.mask) {
+                            applyPlayerView(player, options.mask, Number(options.cameraLongitude));
+                        }
                     } catch (err) {
                         thumb.textContent = "分类";
                         thumb.classList.add("formulaFamilyThumbEmpty");
@@ -1325,6 +1349,8 @@ function renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzl
                 backLabel: "← 返回分类",
                 onBack: () => showGrid(true),
             },
+            mask: options.mask,
+            cameraLongitude: options.cameraLongitude,
         });
         if (scroll) requestAnimationFrame(() => {
             const bar = containerDiv.querySelector(".lsllFamilyBar");

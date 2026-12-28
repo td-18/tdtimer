@@ -10,6 +10,7 @@
 
 import { CubieCube } from "../scramble/wca/puzzles/333/cubie.js";
 import { ROUX_SLOT_FORMULA_DATA } from "../../data/roux-slot-formulas.js";
+import { ROUX_SLOT_FAST_FORMULA_DATA } from "../../data/roux-slot-fast-formulas.js";
 import {
     applyRouxMoves,
     decodeRouxCompactMoves,
@@ -23,6 +24,17 @@ import { analyzeRouxCube, isRouxCornerSolved, isRouxEdgeSolved, isRouxLeftBlockS
 export { ROUX_SLOTS };
 
 const decodedTables = new Map();
+const decodedFastTables = new Map();
+
+function decodedSlotTable(cache, data, slotId) {
+    let table = cache.get(slotId);
+    if (!table) {
+        const raw = data[slotId];
+        table = typeof raw === "string" ? raw.split("|") : [];
+        cache.set(slotId, table);
+    }
+    return table;
+}
 
 function pieceCode(cube, target) {
     if (target.type === "corner") {
@@ -55,13 +67,51 @@ function slotSatisfied(cube, slot) {
 }
 
 function tableFormula(slot, stateCode) {
-    let table = decodedTables.get(slot.id);
-    if (!table) {
-        const raw = ROUX_SLOT_FORMULA_DATA[slot.id];
-        table = typeof raw === "string" ? raw.split("|") : [];
-        decodedTables.set(slot.id, table);
-    }
+    const table = decodedSlotTable(decodedTables, ROUX_SLOT_FORMULA_DATA, slot.id);
     return table[stateCode] || "";
+}
+
+// 列出某槽位最短公式表的全部非空逐状态公式（已就位态为空公式，自动跳过）。
+export function listRouxSlotTableCases(slotId) {
+    const table = decodedSlotTable(decodedTables, ROUX_SLOT_FORMULA_DATA, slotId);
+    const cases = [];
+    table.forEach((compact, stateIndex) => {
+        if (!compact) return;
+        const moves = decodeRouxCompactMoves(compact);
+        if (!moves.length) return;
+        cases.push({
+            slotId,
+            stateIndex,
+            caseKey: `${slotId}:${stateIndex.toString(36)}`,
+            formula: formatRouxMoves(moves),
+            stm: moves.length,
+        });
+    });
+    return cases;
+}
+
+// 列出某槽位高 TPS 多备选表的全部非空逐状态公式（每状态最多 5 条，首字符为档位）。
+export function listRouxSlotFastCases(slotId) {
+    const table = decodedSlotTable(decodedFastTables, ROUX_SLOT_FAST_FORMULA_DATA, slotId);
+    const cases = [];
+    table.forEach((entry, stateIndex) => {
+        if (!entry) return;
+        const algs = entry.split(",")
+            .map((item) => {
+                const moves = decodeRouxCompactMoves(item.slice(1));
+                return { tier: item[0], formula: formatRouxMoves(moves), stm: moves.length };
+            })
+            .filter((alg) => alg.stm > 0);
+        if (!algs.length) return;
+        cases.push({
+            slotId,
+            stateIndex,
+            caseKey: `${slotId}:${stateIndex.toString(36)}`,
+            algs,
+            primaryStm: algs[0].stm,
+        });
+    });
+    return cases;
 }
 
 export function solveRouxSlot(cube, slot, options = {}) {

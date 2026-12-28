@@ -19,7 +19,6 @@ import { listRouxSlotFastCases } from "./slots.js";
 
 const BASE_SLOT_ID = "base-edges";
 const BASE_CATEGORY_KEY = "底棱公式";
-const SLOT_IDS = Object.freeze(["fb-fl", "fb-lb", "sb-fr", "sb-rb"]);
 const SLOT_SHORT_TITLES = Object.freeze({
     "fb-fl": "FL 槽",
     "fb-lb": "LB 槽",

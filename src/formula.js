@@ -976,8 +976,10 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
         const yellowOnly = yellowOnlyCategory(puzzleKey, catKey);
         const pairOnly = isF2LPairOnly(puzzleKey, catKey);
         const stickering = stateStickering(puzzleKey, catKey);
-        // 调用方自带遮罩（只看指定角棱）时固定 3D，并可指定相机经度。
-        const mask = options.mask || (pairOnly ? F2L_PAIR_MASK : null);
+        const rouxView = rouxSlotView(catKey);
+        // 调用方自带遮罩（只看指定角棱）时固定 3D，并可指定相机经度；桥式底棱分类同套形式。
+        const mask = options.mask || (rouxView && rouxView.mask) || (pairOnly ? F2L_PAIR_MASK : null);
+        const cameraLongitude = options.cameraLongitude ?? (rouxView && rouxView.cameraLongitude);
         if (useLsllThumb) card.classList.add("lsllStateCard");
 
         const thumb = document.createElement("span");
@@ -1079,7 +1081,7 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
                         stickering,
                         mask: pairOnly ? F2L_PAIR_MASK : null,
                     });
-                    if (options.mask) applyPlayerView(player, options.mask, Number(options.cameraLongitude));
+                    if (mask) applyPlayerView(player, mask, Number(cameraLongitude));
                     player.className = "caseStatePlayer";
                     player.style.width = `${THUMB_3D_SIZE}px`;
                     player.style.height = `${THUMB_3D_SIZE}px`;
@@ -1147,7 +1149,7 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
                     const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), displayAlg, {
                         controlPanel: "bottom-row",
                     });
-                    if (options.mask) applyPlayerView(player, options.mask, Number(options.cameraLongitude));
+                    if (mask) applyPlayerView(player, mask, Number(cameraLongitude));
                     player.className = "formulaDetailPlayer";
                     viewer.appendChild(player);
                     watchPlayerForErrors(player, viewer, detail);

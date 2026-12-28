@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-28",
-    "srcCount": 154,
-    "srcLoc": 36249,
+    "srcCount": 155,
+    "srcLoc": 36292,
     "testCount": 104,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 154 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 155 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -2092,8 +2092,9 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formula-entry.js",
-      "size": 64,
+      "size": 170,
       "out": [
+        "src/rouxCategories.js",
         "src/formula.js"
       ],
       "inDegree": 0
@@ -2122,7 +2123,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formulaSets.js",
-      "size": 4166,
+      "size": 4376,
       "out": [],
       "inDegree": 3
     },
@@ -2328,7 +2329,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux/board.js",
-      "size": 19700,
+      "size": 19225,
       "out": [
         "src/state.js",
         "src/timer.js",
@@ -2351,7 +2352,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
-      "inDegree": 4
+      "inDegree": 5
     },
     {
       "file": "src/roux/slotDefs.js",
@@ -2381,6 +2382,14 @@ export const ARCH_MAP_DATA = {
         "src/roux/moves.js"
       ],
       "inDegree": 3
+    },
+    {
+      "file": "src/rouxCategories.js",
+      "size": 2273,
+      "out": [
+        "src/roux/moves.js"
+      ],
+      "inDegree": 2
     },
     {
       "file": "src/scramble.js",
@@ -3163,8 +3172,9 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training-entry.js",
-      "size": 1760,
+      "size": 1867,
       "out": [
+        "src/rouxCategories.js",
         "src/timer.js",
         "src/records.js",
         "src/training.js",

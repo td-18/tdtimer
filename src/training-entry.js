@@ -1,4 +1,7 @@
+import { registerRouxGeneratedCategories } from "./rouxCategories.js";
 import { initTimer } from "./timer.js";
+
+registerRouxGeneratedCategories();
 import { initRecordsUI } from "./records.js";
 import { initTrainingUI, nextTrainingScramble, stopTraining } from "./training.js";
 import { initSixStickerTrainingUI } from "./sixStickerTraining.js";

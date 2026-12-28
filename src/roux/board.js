@@ -15,7 +15,7 @@ import { getFormulaFamilies } from "../formulaFamilies.js";
 import { loadTwisty } from "../twistyView.js";
 import { ROUX_CATEGORY_GROUPS, RENAMED_CATS } from "../formulaSets.js";
 import { ROUX_SLOTS } from "./slotDefs.js";
-import { listRouxSlotFastCases, listRouxSlotTableCases } from "./slots.js";
+import { listRouxSlotFastCases } from "./slots.js";
 
 const BASE_SLOT_ID = "base-edges";
 const BASE_CATEGORY_KEY = "底棱公式";
@@ -84,48 +84,36 @@ function categoryRows(categoryKey) {
 }
 
 // 逐状态公式的行：一个状态一张卡，点开看该状态的还原公式。
-// 四槽用高 TPS 表（主解 + 备选，同一状态的备选都挂在同一张卡里）；底棱用最短表（每状态一条）。
+// 五个槽都用高 TPS 多备选表（主解 + 备选，同一状态的备选都挂在同一张卡里）。
 // 行的第三个元素是备选公式数组（详情里逐条列出）；第二元素是主解，训练与缩略图都用它。
-const baseRowCache = new Map();
-const slotRowCache = new Map();
+const stateRowCache = new Map();
 
-function stateLabel(prefix, stateIndex, suffix) {
-    return `${prefix} #${String(stateIndex).padStart(3, "0")}${suffix ? ` · ${suffix}` : ""}`;
+function stateLabel(prefix, stateIndex) {
+    return `${prefix} #${String(stateIndex).padStart(3, "0")}`;
 }
 
-// 底棱逐状态最短公式：每状态一条，名称带最短步数。
-function baseStateRows() {
-    if (!baseRowCache.has(BASE_SLOT_ID)) {
-        const rows = listRouxSlotTableCases(BASE_SLOT_ID)
-            .map((c) => [stateLabel("底棱", c.stateIndex, `${c.stm}步`), c.formula])
-            .sort((a, b) => a[0].localeCompare(b[0], "en"));
-        baseRowCache.set(BASE_SLOT_ID, rows);
-    }
-    return baseRowCache.get(BASE_SLOT_ID);
-}
-
-// 四槽逐状态公式：一个状态的公式都在同一张卡里（主解在前，最多 5 条）。
+// 槽位逐状态公式：一个状态的公式都在同一张卡里（主解在前，最多 5 条）。
 function slotStateRows(slotId) {
-    if (!slotRowCache.has(slotId)) {
-        const short = SLOT_SHORT_TITLES[slotId] || slotId;
+    if (!stateRowCache.has(slotId)) {
+        const prefix = slotId === BASE_SLOT_ID ? "底棱" : (SLOT_SHORT_TITLES[slotId] || slotId);
         const rows = listRouxSlotFastCases(slotId)
             .map((c) => {
                 const algs = c.algs.map((alg) => alg.formula);
                 return [
-                    stateLabel(short, c.stateIndex),
+                    stateLabel(prefix, c.stateIndex),
                     algs[0],
                     algs.length > 1 ? algs : undefined,
                 ];
             })
             .sort((a, b) => String(a[0]).localeCompare(String(b[0]), "en"));
-        slotRowCache.set(slotId, rows);
+        stateRowCache.set(slotId, rows);
     }
-    return slotRowCache.get(slotId);
+    return stateRowCache.get(slotId);
 }
 
 // 训练用的公式行：逐状态分类直接用状态卡行（打乱只取行里的主解公式），其余按分类取。
 function rawRows(categoryKey) {
-    if (categoryKey === BASE_CATEGORY_KEY) return baseStateRows();
+    if (categoryKey === BASE_CATEGORY_KEY) return slotStateRows(BASE_SLOT_ID);
     if (SLOT_IDS.some((slotId) => slotTrainKey(slotId) === categoryKey)) {
         return slotStateRows(SLOT_IDS.find((slotId) => slotTrainKey(slotId) === categoryKey));
     }
@@ -174,13 +162,13 @@ function selectorEntries() {
     }
     const baseSlot = ROUX_SLOTS.find((item) => item.id === BASE_SLOT_ID);
     if (baseSlot) {
-        const rows = baseStateRows();
+        const rows = slotStateRows(BASE_SLOT_ID);
         entries.push({
             key: BASE_CATEGORY_KEY,
             level: "perState",
             short: "底棱",
             title: "底棱逐状态公式",
-            note: `${slotPieceNote(baseSlot)} · 一个状态一条最短公式`,
+            note: `${slotPieceNote(baseSlot)} · 一个状态的公式都在同一张卡里（最多 5 条）`,
             catKey: BASE_CATEGORY_KEY,
             trainKey: BASE_CATEGORY_KEY,
             rows,

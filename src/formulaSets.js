@@ -32,6 +32,8 @@ export const GROUP_DEFS = {
         { name: "CFOP 进阶", cats: ["COLL", "OLLCP", "1LLL", "ELL", "Anti-PLL", "CLS", "WV", "VLS", "SV", "FRUF"] },
         { name: "ZB", cats: ["ZBLS", "ZBLL"] },
         { name: "LSLL", cats: ["LSLL 两步", "LSLL 一步"] },
+        // 桥式生成器逐状态公式（src/rouxCategories.js 运行时注册进 FormulaDB）
+        { name: "桥式", cats: ["桥式底棱", "桥式FL槽", "桥式LB槽", "桥式FR槽", "桥式RB槽"] },
     ],
     "2x2": [
         { name: "Ortega", cats: ["OLL", "PBL"] },

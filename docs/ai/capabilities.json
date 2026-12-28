@@ -84,6 +84,7 @@
         "src/formula.js",
         "src/formulaSets.js",
         "src/formulaFamilies.js",
+        "src/rouxCategories.js",
         "src/algNotation.js",
         "src/algInverse.js",
         "src/lsllLoader.js",

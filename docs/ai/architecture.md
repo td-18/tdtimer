@@ -56,6 +56,7 @@ data/
   lsll.js             LSLL 两步数据与分类元数据
   zbll-codes.js       ZBLL 编码表数据
   roux-slot-formulas.js 桥式双桥五槽最短公式表（1,884 个可达状态；tools/build-roux-slot-formulas.mjs 生成）
+  roux-slot-fast-formulas.js 桥式五槽高 TPS 多备选公式表（每状态最多 5 条；tools/build-roux-slot-fast-formulas.mjs 生成）
   roux-slot-alg-sets.js 桥式四槽可背诵成套公式（F2L 41 按转体映射 + 抽块触发；tools/build-roux-slot-alg-sets.mjs 生成）
   arch-map.js         「架构与依赖」数据快照，由 tools/build-arch-map.mjs 生成
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
@@ -159,6 +160,7 @@ tests/                node:test 纯逻辑测试
 tools/                本地静态服务器、数据抓取、浏览器冒烟页
   build-arch-map.mjs    生成 data/arch-map.js 架构导图快照
   build-roux-slot-formulas.mjs 离线生成桥式双桥五槽最短公式表
+  build-roux-slot-fast-formulas.mjs 离线生成桥式五槽高 TPS 多备选公式表
   build-roux-slot-alg-sets.mjs 离线生成桥式四槽可背诵成套公式
   find-reuse.mjs        按关键词检索能力索引、数据资产领域与现有模块，新增前先跑
 docs/                 项目文档与 AI 文档库
@@ -620,8 +622,15 @@ src/zbll/ (3)
 - 公式体量扩展：`solveRouxSlot()` / `solveRouxBlocks()` 仍接受 `options.formulas`，按
   `${slot.id}:${caseKey}` 传入补充 / 替换公式文本并复核；命中优先于默认公式表，坏公式
   自动回退默认表。后续替换或新增社区公式只需注入条目或调整生成器，不改量化口径。
+- 高 TPS 多备选公式表：`tools/build-roux-slot-fast-formulas.mjs` 离线生成
+  `data/roux-slot-fast-formulas.js`，覆盖与最短表相同的 1,879 个非已就位状态；每状态最多 5 条，
+  排序为步数 → D / L / B 别扭动作数 → 紧凑编码字典序。档位 1 = ≤10 STM 且别扭动作 ≤3，
+  档位 2 = ≤12 STM 且别扭动作 ≤3，档位 3 = ≤12 STM 且不限别扭动作（当前全部状态都落在档位 1）。
+  动作集沿用槽位定义，只用基础动作（无转体、无宽层），并剔除对跟踪块无变化的动作、
+  可交换层的重复顺序与可删冗余子序列。运行时与界面尚未接入。
 - 单元测试：`tests/roux-moves.test.mjs`、`tests/roux-stages.test.mjs`、`tests/roux-slots.test.mjs`、
-  `tests/roux-alg-sets.test.mjs`（逐条覆盖成套公式全部 1,352 个非已就位槽状态）。
+  `tests/roux-alg-sets.test.mjs`（逐条覆盖成套公式全部 1,352 个非已就位槽状态）、
+  `tests/roux-slot-fast-formulas.test.mjs`（逐条复核高 TPS 备选公式）。
 
 ### 蓝牙设备（M1）
 

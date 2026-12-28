@@ -1879,3 +1879,29 @@
   - 已启用过数据库的页面保持原行为：提示失败、等待重试，不写回旧数组。
 - 影响：`src/storage.js`、`src/records.js`、`tests/storage-degrade.test.mjs`、`docs/ai/architecture.md`。
 - 相关文件：`src/storage.js`、`src/records.js`、`tests/storage-degrade.test.mjs`。
+
+## 2026-12-28 桥式五槽新增高 TPS 多备选公式表（仅数据，未接界面）
+
+- 状态：已采纳
+- 背景：用户要求给桥式量化提供全量公式，「满足可高 TPS 且步数在 10 步内的都显示，
+  没有 10 步内的就延伸到 12 步内」。实测不设上限时规模不可行（第二桥每状态中位数约 250 条，
+  第一桥约 29 万条，底棱约 60 万条），硬性砍动作集又会让大量状态无解
+  （底棱去掉 L / B 后 88/527 无解，去掉 L / B / D 后 508/527 无解）。
+- 决定：
+  - 可高 TPS 判定：保留现有动作集（底棱 / 第一桥 18 面转，第二桥 `<R, U, M>`），
+    不用转体与宽层，剔除对跟踪块无变化的动作、可交换层重复顺序与可删冗余子序列；
+    每条公式 D / L / B 别扭动作不超过 3。
+  - 每状态最多 5 条，排序：步数升序 → 别扭动作数升序 → 紧凑编码字典序。
+  - 档位：1 = ≤10 STM 且别扭动作 ≤3；2 = ≤12 STM 且别扭动作 ≤3；3 = ≤12 STM 且不限别扭动作。
+  - 覆盖状态与 `data/roux-slot-formulas.js` 完全一致（1,879 个非已就位状态），
+    表按 ownPieces 状态码索引，每条公式首字符是档位、其后是紧凑动作编码。
+  - 本次只出生成器、数据与逐条复核测试，不改 `bridge.html` 与运行时。
+- 验证：`node tools/build-roux-slot-fast-formulas.mjs` 约 4 秒生成，73,227 bytes；
+  1,879 个状态全部落在档位 1（各槽最长 6 / 7 / 8 / 10 / 10 STM），共 9,395 条公式，
+  0 截断、0 缺公式；`node --test tests/roux-slot-fast-formulas.test.mjs` 4 项全过。
+- 待确认：是否接入 `bridge.html` 公式区与训练；档位 2 / 3 目前没有状态命中，
+  只有调高别扭动作上限或收紧动作集时才会出现。
+- 影响：新增数据与工具，`docs/ai/data-assets.json` 在 `roux-slot-formulas` 领域登记新 variant。
+- 相关文件：`tools/build-roux-slot-fast-formulas.mjs`、`data/roux-slot-fast-formulas.js`、
+  `tests/roux-slot-fast-formulas.test.mjs`、`docs/ai/data-assets.json`、
+  `docs/ai/architecture.md`、`docs/ai/decisions.md`、`knip-entry.mjs`。

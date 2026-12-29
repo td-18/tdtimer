@@ -135,6 +135,7 @@ function buildTree(srcFiles) {
                 node("formula.js", "公式浏览、状态卡与 3D 演示", "formula", null, { file: "src/formula.js" }),
                 node("formulaSets.js", "项目分组 / 套元数据", "formula", null, { file: "src/formulaSets.js" }),
                 node("formulaFamilies.js", "ZBLL / COLL 等家族分类规则", "formula", null, { file: "src/formulaFamilies.js" }),
+                node("rouxCategories.js", "桥式生成器公式表注册为公式库 / 训练页正式分类", "formula", null, { file: "src/rouxCategories.js" }),
                 node("algNotation.js", "公式记号、视角与项目映射", "formula", null, { file: "src/algNotation.js" }),
                 node("algInverse.js", "不依赖 CDN 的公式求逆", "formula", null, { file: "src/algInverse.js" }),
                 node("lsllLoader.js", "一步 LSLL 按族按需加载", "formula", null, { file: "src/lsllLoader.js" }),

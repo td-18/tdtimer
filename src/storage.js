@@ -2,14 +2,21 @@
 const RECORD_PREFIX = "td_records_";
 const COMPETITION_PREFIX = "td_competition_";
 const DUAL_ZBLL_PREFIX = "td_dualzbll_";
+const TIMER_PREFS_KEY = "td_timer_prefs_v1";
 
 function isRecordKey(key) {
     return typeof key === "string" && key.startsWith(RECORD_PREFIX);
 }
 
+function isTimerPrefsKey(key) {
+    return key === TIMER_PREFS_KEY;
+}
+
 function isArrayBackupKey(key) {
     return typeof key === "string"
-        && (key.startsWith(COMPETITION_PREFIX) || key.startsWith(DUAL_ZBLL_PREFIX));
+        && (key.startsWith(COMPETITION_PREFIX)
+            || key.startsWith(DUAL_ZBLL_PREFIX)
+            || isTimerPrefsKey(key));
 }
 
 function isManagedBackupKey(key) {
@@ -383,6 +390,12 @@ function writeLocalBackupPayload({ records, arrays }) {
     // 先写入再删多余键；失败时按 raw 快照整包回滚，避免半写入再叠回 pending。
     const previous = snapshotManagedLocalRaw();
     const keep = new Set();
+    // 旧版备份没有计时偏好：保留本机现有偏好，不因整包覆盖被清掉。
+    if (!Object.prototype.hasOwnProperty.call(arrays, TIMER_PREFS_KEY)) {
+        for (const key of previous.keys()) {
+            if (isTimerPrefsKey(key)) keep.add(key);
+        }
+    }
     try {
         for (const [key, rows] of Object.entries(records)) {
             if (!isRecordKey(key)) continue;
@@ -407,8 +420,11 @@ function writeLocalBackupPayload({ records, arrays }) {
     }
 }
 
-function clearManagedLocalKeys() {
-    for (const key of listLocalManagedKeys()) safeLS.remove(key);
+function clearManagedLocalKeys(skipKeys = null) {
+    for (const key of listLocalManagedKeys()) {
+        if (skipKeys && skipKeys.has(key)) continue;
+        safeLS.remove(key);
+    }
 }
 
 function mergeLocalOnlyPayload(target) {
@@ -430,8 +446,8 @@ function isHistoryMeta(value) {
         && Number.isFinite(value.revision);
 }
 
-// 导出当前本机托管成绩：普通计时 / 训练、模拟比赛、双面 ZBLL。
-// IndexedDB 优先；尚未迁移、仍只在 localStorage 的分组一并带上。
+// 导出当前本机托管数据：普通计时 / 训练、模拟比赛、双面 ZBLL 与计时偏好。
+// IndexedDB 优先；尚未迁移、仍只在 localStorage 的分组与计时偏好一并带上。
 export async function readBackupPayload() {
     if (!useDatabase) return readLocalBackupPayload();
     const payload = await transact(async (groups, rows) => {
@@ -439,7 +455,7 @@ export async function readBackupPayload() {
         const arrays = {};
         const keys = await result(groups.getAllKeys());
         for (const key of keys) {
-            if (!isManagedBackupKey(key)) continue;
+            if (!isManagedBackupKey(key) || isTimerPrefsKey(key)) continue;
             const meta = await result(groups.get(key));
             if (Array.isArray(meta)) {
                 if (isArrayBackupKey(key)) arrays[key] = meta.slice();
@@ -491,9 +507,18 @@ export async function writeBackupPayload({ records = {}, arrays = {} }) {
             groups.add(meta, key);
         }
         for (const [key, list] of Object.entries(arrays)) {
+            if (isTimerPrefsKey(key)) continue;
             groups.add(list.slice(), key);
         }
     });
-    // 清掉迁移前残留，避免缺组时把旧 localStorage 再迁回 IndexedDB。
-    clearManagedLocalKeys();
+    // 计时偏好只存 localStorage，不进 IndexedDB；导入缺该键时保留本机现有偏好。
+    const localPrefs = new Set();
+    for (const key of listLocalManagedKeys()) {
+        if (isTimerPrefsKey(key)) localPrefs.add(key);
+    }
+    clearManagedLocalKeys(localPrefs);
+    for (const [key, list] of Object.entries(arrays)) {
+        if (!isTimerPrefsKey(key)) continue;
+        if (!safeLS.set(key, list.slice())) throw new Error(`无法写入计时偏好键 ${key}`);
+    }
 }

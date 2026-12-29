@@ -1905,3 +1905,19 @@
 - 相关文件：`tools/build-roux-slot-fast-formulas.mjs`、`data/roux-slot-fast-formulas.js`、
   `tests/roux-slot-fast-formulas.test.mjs`、`docs/ai/data-assets.json`、
   `docs/ai/architecture.md`、`docs/ai/decisions.md`、`knip-entry.mjs`。
+
+## 2026-12-29 全量备份纳入计时偏好并补齐架构登记
+
+- 状态：已采纳
+- 背景：V1.0 差距审视发现全量备份不含计时偏好 `td_timer_prefs_v1`，且
+  `src/rouxCategories.js` 未登记进架构导图树，导致守卫测试与文档检查失败。
+- 决定：
+  - 将 `td_timer_prefs_v1` 纳入 `tdtimer-backup` v1 的 `arrays`，随全量备份导出 / 导入；
+    偏好只存 localStorage，不写入 IndexedDB。
+  - 旧版备份不含该键时仍可导入，并保留本机现有计时偏好。
+  - `src/rouxCategories.js` 登记进 `tools/build-arch-map.mjs` 与 `docs/ai/architecture.md`；
+    README / 架构文档的桥式公式区与备份范围说明同步到当前实现。
+- 影响：只扩展备份托管键与文档登记；既有成绩、比赛、双 ZBLL 数据格式与旧备份兼容。
+- 相关文件：`src/backup.js`、`src/storage.js`、`src/timer-entry.js`、
+  `tests/backup.test.mjs`、`tests/backup-storage.test.mjs`、
+  `tools/build-arch-map.mjs`、`data/arch-map.js`、`docs/ai/architecture.md`、`README.md`。

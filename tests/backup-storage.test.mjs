@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { exportBackupDocument, importBackupDocument, parseBackupDocument } from "../src/backup.js";
 import { readBackupPayload, safeLS } from "../src/storage.js";
+import { TIMER_PREFS_KEY, loadTimerPrefs, saveTimerPrefs } from "../src/timerPrefs.js";
 
 function installLocalStorage(t) {
     const store = new Map();
@@ -31,22 +32,27 @@ test("localStorage 路径导出导入整包覆盖", async (t) => {
     ]);
     safeLS.set("td_competition_3x3x3", [{ date: "d1" }]);
     safeLS.set("td_dualzbll_times", [{ time: 2000 }]);
+    safeLS.set(TIMER_PREFS_KEY, [{ observe: true, hideRunningTime: false, sound: true }]);
     safeLS.set("td_hw_mac_v1", ["should-stay"]);
 
     const doc = await exportBackupDocument();
     assert.equal(doc.records.td_records_3x3x3.length, 1);
     assert.equal(doc.arrays.td_competition_3x3x3.length, 1);
     assert.equal(doc.arrays.td_dualzbll_times.length, 1);
+    assert.deepEqual(doc.arrays[TIMER_PREFS_KEY], [{ observe: true, hideRunningTime: false, sound: true }]);
 
     safeLS.set("td_records_3x3x3", [{ time: 999 }]);
     safeLS.set("td_records_2x2x2", [{ time: 1 }]);
     safeLS.set("td_competition_3x3x3", [{ date: "old" }, { date: "older" }]);
+    saveTimerPrefs({ observe: false, hideRunningTime: true, sound: false });
 
     await importBackupDocument(doc);
     const payload = await readBackupPayload();
     assert.deepEqual(payload.records.td_records_3x3x3, doc.records.td_records_3x3x3);
     assert.equal(payload.records.td_records_2x2x2, undefined);
     assert.deepEqual(payload.arrays.td_competition_3x3x3, [{ date: "d1" }]);
+    assert.deepEqual(payload.arrays[TIMER_PREFS_KEY], doc.arrays[TIMER_PREFS_KEY]);
+    assert.deepEqual(loadTimerPrefs(), { observe: true, hideRunningTime: false, sound: true });
     assert.deepEqual(safeLS.get("td_hw_mac_v1"), ["should-stay"]);
 
     const again = parseBackupDocument(JSON.stringify(doc));
@@ -68,6 +74,25 @@ test("localStorage 导入先写后删，失败时不至于先清空", async (t) 
     await assert.rejects(() => importBackupDocument(doc), /无法写入|quota/);
     // 第一次 set 失败时旧数据仍在（实现改为先写 keep 集）
     assert.equal(safeLS.get("td_records_3x3x3").length, 1);
+});
+
+test("旧版备份不含计时偏好：仍可导入并保留本机现有偏好", async (t) => {
+    installLocalStorage(t);
+    safeLS.set("td_records_3x3x3", [{ time: 111 }]);
+    saveTimerPrefs({ observe: true, hideRunningTime: true, sound: true });
+    const legacyDoc = {
+        format: "tdtimer-backup",
+        version: 1,
+        exportedAt: "2026-12-18T00:00:00.000Z",
+        records: { td_records_3x3x3: [{ time: 222 }] },
+        arrays: { td_competition_3x3x3: [{ date: "legacy" }] },
+    };
+    const parsed = parseBackupDocument(JSON.stringify(legacyDoc));
+    assert.equal(parsed.arrays[TIMER_PREFS_KEY], undefined);
+    await importBackupDocument(legacyDoc);
+    assert.deepEqual(safeLS.get("td_records_3x3x3"), [{ time: 222 }]);
+    assert.deepEqual(safeLS.get("td_competition_3x3x3"), [{ date: "legacy" }]);
+    assert.deepEqual(loadTimerPrefs(), { observe: true, hideRunningTime: true, sound: true });
 });
 
 test("导出跳过 localStorage 中的坏成绩行", async (t) => {

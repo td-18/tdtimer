@@ -12,14 +12,18 @@ import {
     snapshotRecordRows,
     summarizeBackup,
 } from "../src/backup.js";
+import { TIMER_PREFS_KEY } from "../src/timerPrefs.js";
 
 test("备份键前缀判定", () => {
+    assert.equal(TIMER_PREFS_KEY, "td_timer_prefs_v1");
     assert.equal(isRecordKey("td_records_3x3x3"), true);
     assert.equal(isRecordKey("td_records_3x3x3_CFOP_OLL"), true);
     assert.equal(isRecordKey("td_competition_3x3x3"), false);
     assert.equal(isArrayBackupKey("td_competition_3x3x3"), true);
     assert.equal(isArrayBackupKey("td_dualzbll_times"), true);
+    assert.equal(isArrayBackupKey(TIMER_PREFS_KEY), true);
     assert.equal(isArrayBackupKey("td_records_3x3x3"), false);
+    assert.equal(isManagedBackupKey(TIMER_PREFS_KEY), true);
     assert.equal(isManagedBackupKey("td_hw_mac_v1"), false);
 });
 
@@ -30,6 +34,7 @@ test("组装与解析备份文档", () => {
     const arrays = {
         td_competition_3x3x3: [{ date: "2026-12-18", attempts: [] }],
         td_dualzbll_times: [{ case: "H1", time: 2000 }],
+        [TIMER_PREFS_KEY]: [{ observe: true, hideRunningTime: false, sound: true }],
     };
     const doc = buildBackupDocument({ records, arrays, exportedAt: "2026-12-18T06:00:00.000Z" });
     assert.equal(doc.format, BACKUP_FORMAT);

@@ -2,6 +2,7 @@
 // IndexedDB / localStorage 读写只经 storage.js。
 
 import { readBackupPayload, writeBackupPayload } from "./storage.js";
+import { TIMER_PREFS_KEY } from "./timerPrefs.js";
 
 export const BACKUP_FORMAT = "tdtimer-backup";
 export const BACKUP_VERSION = 1;
@@ -16,7 +17,9 @@ export function isRecordKey(key) {
 
 export function isArrayBackupKey(key) {
     return typeof key === "string"
-        && (key.startsWith(COMPETITION_PREFIX) || key.startsWith(DUAL_ZBLL_PREFIX));
+        && (key.startsWith(COMPETITION_PREFIX)
+            || key.startsWith(DUAL_ZBLL_PREFIX)
+            || key === TIMER_PREFS_KEY);
 }
 
 export function isManagedBackupKey(key) {

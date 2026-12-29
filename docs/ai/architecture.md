@@ -108,6 +108,7 @@ src/
   roux-board-entry.js 桥式板块页装配（公式 / 训练）
   formulaSets.js      项目分组 / 套的元数据
   formulaFamilies.js  家族分类规则（ZBLL、COLL 等）
+  rouxCategories.js   桥式生成器公式表注册为公式库 / 训练页正式分类
   algNotation.js      公式记号、视角与项目映射
   zbll/code.js        ZBLL 编码：状态读取、类 / 角码 / 棱码、归一化与由码拼状态
   zbll/actions.js     ZBLL 动作读法：循环分解、动作类型、白话与箭头图
@@ -172,8 +173,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (52)
-  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
+src/ (53)
+  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  rouxCategories.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/fmc/ (1)
@@ -273,9 +274,9 @@ src/zbll/ (3)
   - 普通模式：`td_records_<puzzle.key>`，如 `td_records_3x3x3`
   - 训练模式：`td_records_<puzzle>_<group>[_<cat>]`
 - 记录字段：`time`（毫秒）、`scramble`、`penalty`（`"+2"` / `"DNF"` / 空）、`date`；可选 `comment`（最多 200 字）。旧记录没有该字段时按空备注读取。
-- 当前分组备份只导出 / 导入当前 `recordsKey()`。文件格式 `tdtimer-records-v1`；导入时 key 必须一致，按 `time + scramble + date + penalty` 去重后写入，并按日期从新到旧排列，不覆盖已有历史。确认导入后会重新读取当前分组，避免确认期间新写入的成绩被整组写回盖掉。历史尚未读出时拒绝导出 / 导入。设置里的全量备份另走 `tdtimer-backup`，覆盖计时、训练、模拟比赛与双面 ZBLL。
+- 当前分组备份只导出 / 导入当前 `recordsKey()`。文件格式 `tdtimer-records-v1`；导入时 key 必须一致，按 `time + scramble + date + penalty` 去重后写入，并按日期从新到旧排列，不覆盖已有历史。确认导入后会重新读取当前分组，避免确认期间新写入的成绩被整组写回盖掉。历史尚未读出时拒绝导出 / 导入。设置里的全量备份另走 `tdtimer-backup`，覆盖计时、训练、模拟比赛、双面 ZBLL 与计时偏好。
 - 统计表下方用本地 SVG 画最近最多 100 次有效时间；DNF 断开折线。时间口径仍走 `stats.js`。
-- 计时偏好存在 `td_timer_prefs_v1`（数组包一层）：记住观察开关、计时中隐藏数字、提示音。默认全关。补录走当前打乱，不改自动计时规则。
+- 计时偏好存在 `td_timer_prefs_v1`（数组包一层）：记住观察开关、计时中隐藏数字、提示音。默认全关。补录走当前打乱，不改自动计时规则。该键随全量备份导出；旧版备份不含该键时导入保留本机现有偏好。
 - 修改存储结构必须兼容读取旧数据，不能直接丢历史成绩。
 - `groups` 保存分组序号、版本、比赛历史和训练数组，`records` 用 `[key, 序号]` 作为主键。
   首次访问按分组在事务内导入并回读校验，保留原 localStorage 数组作为迁移前备份。
@@ -288,7 +289,8 @@ src/zbll/ (3)
   统计面板额外展示次数 / DNF·+2 占比、近窗算术均值与总体 σ / 最佳 / 最差
   （12 / 50 / 100）、有效成绩折线、近 100 把等宽直方图与近几日汇总；不改 mo3 / aoN 规则。
 - 成绩备份：`src/backup.js` 定义 `tdtimer-backup` v1 JSON；`storage.readBackupPayload` /
-  `writeBackupPayload` 只动 `td_records_*`、`td_competition_*`、`td_dualzbll_*`。
+  `writeBackupPayload` 只动 `td_records_*`、`td_competition_*`、`td_dualzbll_*` 与计时偏好
+  `td_timer_prefs_v1`（偏好只存 localStorage，不写入 IndexedDB；旧版备份缺该键时保留本机偏好）。
   计时页设置提供导出下载与整包覆盖导入（导入前确认）；导入成功后刷新页面。
 - 模拟比赛保存失败时整轮保留在内存并可重试。双 ZBLL 使用事务保存多个数组，检测到
   其他页面修改时拒绝覆盖。重试前须保留当前页面。
@@ -575,13 +577,13 @@ src/zbll/ (3)
   装配在 `src/roux-board-entry.js` + `src/roux/board.js`。顶部切「公式 / 训练」。
   - 公式区复用 `src/formula.js` 导出的 `renderFormulaList`，与公式库同一套排版：
     状态卡片（平面图 / 3D 图）或家族卡片 → 点击状态看公式与 3D 演示。
-  - 公式区结构：顶部按「逐状态公式 / F2L / 基础 / 进阶」一排列出五个逐状态槽位分类、
-    非标 / 伪槽与六个分类（按钮带数量，复用公式库 `.subTab` 样式），点哪个下面只显示哪个。
-    逐状态公式像非标 / 伪槽一样单独分出：一个状态一张卡，点开看该状态的还原公式
-    （该状态的备选公式都在同一张状态卡里，最多 5 条逐条列出）；不再提供「成套公式（41 条）」
-    与逐状态两套入口。内容区标题行由板块页自绘（标题 + 数量 + 「训练此分类」），进入家族 /
-    状态后由 renderer 自己的返回栏接管。公式区不加说明性注释，只保留选择按钮、标题、数量和
-    公式 / 状态图。
+  - 公式区结构：顶部按「逐状态公式 / 基础 / 进阶」三组排列 7 个逐状态分类（底棱、FL / LB /
+    FR / RB 四个槽位、第一桥 / 第二桥归组分类）、2 个基础分类（2-Look CMLL、EO4A）与 4 个
+    进阶分类（CMLL、OH CMLL、SBLS、LSE-EOLR），按钮带数量并复用公式库 `.subTab` 样式，点哪个
+    下面只显示哪个。逐状态公式一个状态一张卡，点开看该状态的还原公式（该状态的备选公式都在
+    同一张状态卡里，最多 5 条逐条列出）；不再提供「成套公式（41 条）」与逐状态两套入口。
+    内容区标题行由板块页自绘（标题 + 数量 + 「训练此分类」），进入家族 / 状态后由 renderer
+    自己的返回栏接管。公式区不加说明性注释，只保留选择按钮、标题、数量和公式 / 状态图。
   - `renderFormulaList` 的 `options` 透传给状态列表：`introTitle` / `introNote` 改标题行文案，
     `intro: false` 不画标题行，`mask`（`createPairMask` 生成的角棱遮罩）与 `cameraLongitude`
     让缩略图和演示只给指定块上色并转到指定一侧；公式库原有调用不带 `options`，行为不变。
@@ -596,15 +598,15 @@ src/zbll/ (3)
       逐状态高 TPS 公式，行格式为 `[名称, 主解, 备选数组]`，`renderFormulaList` 的详情页对
       第三个元素逐条列出（公式 1、公式 2…，各带 3D），缩略图与训练只用主解；缩略图只给
       本槽的角和棱上色、视角转到槽位一侧。
-    五个逐状态分类都不分族（与非标 / 伪槽一致）。训练记录键为
-    `td_records_3x3x3_桥式_<FL 槽公式 / LB 槽公式 / FR 槽公式 / RB 槽公式 / 底棱公式>`
-    （训练打乱只用单条主解公式求逆）。
+    7 个逐状态分类都不分族（与非标 / 伪槽一致）；第一桥 / 第二桥分别合并对应两个槽位的状态卡。
+    训练记录键为 `td_records_3x3x3_桥式_<FL 槽公式 / LB 槽公式 / FR 槽公式 / RB 槽公式 /
+    第一桥公式 / 第二桥公式 / 底棱公式>`（训练打乱只用单条主解公式求逆）。
   - 基础分类：2-Look CMLL、EO4A；
   - 进阶分类：CMLL、OH CMLL、SBLS、LSE-EOLR（按家族分组，缩略图沿用公式库的分类规则：
     CMLL 系列平面图、LSE-EOLR 3D）。
   - 训练复用计时、成绩、平面展开图；打乱为公式逆序加随机 AUF，记录键沿用
-    `td_records_3x3x3_桥式_<分类>`；训练分类下拉按逐状态公式 / F2L / 基础 / 进阶分组，
-    包含四槽与底棱逐状态公式（打乱只用状态的主解公式求逆）以及非标 / 伪槽。
+    `td_records_3x3x3_桥式_<分类>`；训练分类下拉按逐状态公式 / 基础 / 进阶分组，
+    包含四个槽位、第一桥 / 第二桥与底棱逐状态公式（打乱只用状态的主解公式求逆）。
   - 通用公式库与通用训练不再展示桥式分类：`formulaSets.js` 导出 `ROUX_CATEGORY_GROUPS`
     / `ROUX_CATS`，`normalizeCategories("3x3", data)` 默认过滤，`{ includeRoux: true }`
     才包含；桥式分类数据仍在 `data/cuberoot.js`。

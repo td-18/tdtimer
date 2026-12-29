@@ -189,7 +189,7 @@ importBackupFile?.addEventListener("change", async () => {
         if (!dropPending) return;
     } else {
         const confirmed = confirm(
-            "导入会覆盖本机已有的计时 / 训练成绩、模拟比赛历史与双面 ZBLL 数据。确定继续？",
+            "导入会覆盖本机已有的计时 / 训练成绩、模拟比赛历史、双面 ZBLL 数据与计时偏好。确定继续？",
         );
         if (!confirmed) return;
     }

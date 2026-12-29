@@ -2,9 +2,9 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-28",
+    "generated": "2026-12-29",
     "srcCount": 155,
-    "srcLoc": 36333,
+    "srcLoc": 36361,
     "testCount": 104,
     "guardCount": 21,
     "lockDeps": 138
@@ -922,6 +922,15 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/formulaFamilies.js"
+            }
+          },
+          {
+            "label": "rouxCategories.js",
+            "note": "桥式生成器公式表注册为公式库 / 训练页正式分类",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/rouxCategories.js"
             }
           },
           {
@@ -1875,9 +1884,10 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/backup.js",
-      "size": 5946,
+      "size": 6048,
       "out": [
-        "src/storage.js"
+        "src/storage.js",
+        "src/timerPrefs.js"
       ],
       "inDegree": 1
     },
@@ -3130,13 +3140,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/storage.js",
-      "size": 19069,
+      "size": 20082,
       "out": [],
       "inDegree": 7
     },
     {
       "file": "src/timer-entry.js",
-      "size": 8628,
+      "size": 8643,
       "out": [
         "src/state.js",
         "src/ui.js",
@@ -3168,7 +3178,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/storage.js"
       ],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/training-entry.js",

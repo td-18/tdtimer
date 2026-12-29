@@ -398,8 +398,8 @@ export function megaminxScrambleSVG(alg, size = 220, options = {}) {
                 const points = sticker.poly.map((p) => {
                     const d = subVec(p, center);
                     return [
-                        ox + (dot(d, r) / FACE_CIRCUMRADIUS + 1) * PENT_SCALE,
-                        oy - (dot(d, u) / FACE_CIRCUMRADIUS + 1) * PENT_SCALE,
+                        ox + (dot(d, r) / FACE_CIRCUMRADIUS) * PENT_SCALE,
+                        oy - (dot(d, u) / FACE_CIRCUMRADIUS) * PENT_SCALE,
                     ];
                 }).map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
                 return `<polygon points="${points}" fill="${sticker.colour}"`

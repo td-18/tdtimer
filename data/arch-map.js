@@ -2351,7 +2351,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/minxFlatView.js",
-      "size": 15990,
+      "size": 15982,
       "out": [],
       "inDegree": 1
     },

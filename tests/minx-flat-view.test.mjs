@@ -85,6 +85,22 @@ test("尺寸参数控制 SVG 宽高，比例 5:4", () => {
     assert.match(svg, /height="240"/);
 });
 
+test("所有贴纸坐标都落在 viewBox 内，五列四面不被裁切", () => {
+    for (const alg of ["", SCRAMBLE]) {
+        const svg = megaminxScrambleSVG(alg, 220);
+        const viewBox = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+        assert.ok(viewBox, "缺少 viewBox");
+        const [, width, height] = viewBox.map(Number);
+        const points = [...svg.matchAll(/points="([^"]+)"/g)]
+            .flatMap((match) => match[1].trim().split(/\s+/).map((pair) => pair.split(",").map(Number)));
+        assert.ok(points.length > 132 * 4, "贴纸顶点数量异常");
+        for (const [x, y] of points) {
+            assert.ok(x >= 0 && x <= width, `x=${x} 超出 viewBox 宽 ${width}`);
+            assert.ok(y >= 0 && y <= height, `y=${y} 超出 viewBox 高 ${height}`);
+        }
+    }
+});
+
 test("无法解析的记法抛错", () => {
     assert.throws(() => megaminxScrambleSVG("R+ X", 220));
 });

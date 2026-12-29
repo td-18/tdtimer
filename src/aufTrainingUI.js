@@ -456,7 +456,7 @@ export function initAufTrainingUI() {
             visualBox.innerHTML = `<div class="aufFallbackWrap">${buildFrontStripSVG(q.frontTopColors, {
                 showCenter: false,
                 highlightSlots: options.highlightSlots || [],
-            })}${cubeThumbSVG(q.scrambleFacelets, 132, { forceFlat: true, label: "打乱状态图" })}</div>`;
+            })}${cubeThumbSVG(q.scrambleFacelets, 92, { forceFlat: true, label: "打乱状态图" })}</div>`;
             markQuestionStarted(q);
             return;
         }
@@ -465,7 +465,7 @@ export function initAufTrainingUI() {
                 showCenter: true,
                 centerColor: q.frontCenterColor,
                 highlightSlots: options.highlightSlots || [],
-            })}${cubeThumbSVG(q.scrambleFacelets, 132, { forceFlat: true, label: "打乱状态图" })}</div>`;
+            })}${cubeThumbSVG(q.scrambleFacelets, 92, { forceFlat: true, label: "打乱状态图" })}</div>`;
             markQuestionStarted(q);
             return;
         }

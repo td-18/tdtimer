@@ -2034,3 +2034,19 @@
 - 验证：桥式相关测试、lint / knip / docs:check 与 8906 端口浏览器实测通过（4 个 LS 按钮各 48 张卡）。
 - 相关文件：`src/roux/board.js`、`tests/roux-ls-slots.test.mjs`、`docs/ai/architecture.md`、
   `docs/ai/decisions.md`、`README.md`、`data/arch-map.js`。
+
+## 2026-12-29 桥式 LS 状态遮罩只保留已还原部分与 LS 块
+
+- 状态：已采纳
+- 背景：用户要求 LS 分类中本次还原不需要的色块不显示，只显示已还原的槽和要还原的 LS 块。
+- 决定：
+  - `src/formula.js` 新增 `createPiecesMask(cornerIndices, edgeIndices)`，`createPairMask` /
+    `createEdgesMask` 复用同一实现；状态列表新增 `options.rowView(row, index)`，
+    单条状态可按行返回各自的 `{ mask, cameraLongitude }`，缩略图、详情 3D 演示与相机视角共用。
+  - `src/roux/board.js` 为每个 LS 槽位生成遮罩：保留本槽完成时已还原的块（含底棱、前序槽、
+    右桥槽位补齐左桥）与 `ownPieces` 两块的 LS 角棱，隐藏其余块；同一按钮内 FL / FR 或 BL / BR
+    两槽的行各用自己的遮罩与槽位相机经度。
+- 验证：lint / knip / docs:check 与桥式相关测试；8906 端口浏览器实测四个 LS 按钮状态卡与详情
+  只显示对应已还原部分 + LS 两块，控制台 0 报错。
+- 相关文件：`src/formula.js`、`src/roux/board.js`、`docs/ai/architecture.md`、
+  `docs/formula-thumbnails.md`、`data/arch-map.js`。

@@ -106,35 +106,31 @@ function isF2LPairOnly(puzzleKey, catKey) {
         && (catKey === "F2L" || catKey === "非标" || catKey === "伪槽" || catKey === "FRUF");
 }
 
-// 只给指定角块 / 棱块上色、其余块隐藏的遮罩：用于「只看这一对角棱」的缩略图与演示。
+// 只给指定角块 / 棱块上色、其余块隐藏的遮罩：用于「只看指定块」的缩略图与演示。
 // 角块、棱块按 Kociemba 块序号（角 URF…DRB，棱 UR…BR），与 F2L_PAIR_MASK 同一口径。
-export function createPairMask(cornerIndex, edgeIndex) {
+export function createPiecesMask(cornerIndices = [], edgeIndices = []) {
+    const corners = new Set(cornerIndices);
+    const edges = new Set(edgeIndices);
     const only = (length, keep) => Array.from({ length }, (_, i) => ({
-        facelets: Array(5).fill(i === keep ? "regular" : "ignored"),
+        facelets: Array(5).fill(keep.has(i) ? "regular" : "ignored"),
     }));
     return {
         orbits: {
-            CORNERS: { pieces: only(8, cornerIndex) },
-            EDGES: { pieces: only(12, edgeIndex) },
+            CORNERS: { pieces: only(8, corners) },
+            EDGES: { pieces: only(12, edges) },
             CENTERS: { pieces: Array.from({ length: 6 }, () => ({ facelets: Array(5).fill("regular") })) },
         },
     };
 }
 
+// 只给指定角块 / 棱块上色、其余块隐藏的遮罩：用于「只看这一对角棱」的缩略图与演示。
+export function createPairMask(cornerIndex, edgeIndex) {
+    return createPiecesMask([cornerIndex], [edgeIndex]);
+}
+
 // 只给指定棱块上色、其余块隐藏的遮罩：用于底棱等纯棱槽位的缩略图与演示。
-// 棱块按 Kociemba 块序号（UR、UF…BR），与 createPairMask 同一口径。
 export function createEdgesMask(edgeIndices) {
-    const keep = new Set(edgeIndices);
-    const only = (length, predicate) => Array.from({ length }, (_, i) => ({
-        facelets: Array(5).fill(predicate(i) ? "regular" : "ignored"),
-    }));
-    return {
-        orbits: {
-            CORNERS: { pieces: only(8, () => false) },
-            EDGES: { pieces: only(12, (i) => keep.has(i)) },
-            CENTERS: { pieces: Array.from({ length: 6 }, () => ({ facelets: Array(5).fill("regular") })) },
-        },
-    };
+    return createPiecesMask([], edgeIndices);
 }
 
 // 桥式生成器分类的视图：与非标 / 伪槽同套形式——只给本槽的角棱上色，其余块隐藏，
@@ -972,8 +968,9 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
     // 调用方自带遮罩（只看指定角棱）时固定 3D，并可指定相机经度；桥式底棱分类同套形式。
     const rouxMask = options.mask || (rouxView && rouxView.mask) || (isF2LPairOnly(puzzleKey, catKey) ? F2L_PAIR_MASK : null);
     const rouxCamera = options.cameraLongitude ?? (rouxView && rouxView.cameraLongitude);
+    const rowViewFor = (row, index) => (typeof options.rowView === "function" ? options.rowView(row, index) : null);
 
-    const createCard = (row) => {
+    const createCard = (row, rowIndex) => {
         const [name, alg] = row;
         const card = document.createElement("button");
         card.type = "button";
@@ -985,8 +982,11 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
         const yellowOnly = yellowOnlyCategory(puzzleKey, catKey);
         const pairOnly = isF2LPairOnly(puzzleKey, catKey);
         const stickering = stateStickering(puzzleKey, catKey);
-        const mask = rouxMask;
-        const cameraLongitude = rouxCamera;
+        const rowView = rowViewFor(row, rowIndex);
+        const mask = (rowView && rowView.mask) || rouxMask;
+        const cameraLongitude = rowView && rowView.cameraLongitude !== undefined
+            ? rowView.cameraLongitude
+            : rouxCamera;
         if (useLsllThumb) card.classList.add("lsllStateCard");
 
         const thumb = document.createElement("span");
@@ -1111,13 +1111,18 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
 
         card.appendChild(thumb);
         card.appendChild(nameEl);
-        card.onclick = () => openDetail(row);
+        card.onclick = () => openDetail(row, rowIndex);
         return card;
     };
 
-    const openDetail = (row) => {
+    const openDetail = (row, rowIndex = raw.indexOf(row)) => {
         const [name, alg, extraAlgs] = row;
         const alternatives = Array.isArray(extraAlgs) && extraAlgs.length ? extraAlgs : null;
+        const rowView = rowViewFor(row, rowIndex);
+        const detailMask = (rowView && rowView.mask) || rouxMask;
+        const detailCamera = rowView && rowView.cameraLongitude !== undefined
+            ? rowView.cameraLongitude
+            : rouxCamera;
         while (containerDiv.firstChild) containerDiv.removeChild(containerDiv.firstChild);
 
         const bar = document.createElement("div");
@@ -1173,7 +1178,7 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
                 const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), displayAlg, {
                     controlPanel: "bottom-row",
                 });
-                if (rouxMask) applyPlayerView(player, rouxMask, Number(rouxCamera));
+                if (detailMask) applyPlayerView(player, detailMask, Number(detailCamera));
                 player.className = "formulaDetailPlayer";
                 viewer.appendChild(player);
                 watchPlayerForErrors(player, viewer, detail);
@@ -1390,7 +1395,7 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
         const grid = document.createElement("div");
         grid.className = "caseStateGrid";
         const start = (page - 1) * pageSize;
-        raw.slice(start, start + pageSize).forEach((row) => grid.appendChild(createCard(row)));
+        raw.slice(start, start + pageSize).forEach((row, index) => grid.appendChild(createCard(row, start + index)));
         containerDiv.appendChild(grid);
 
         if (totalPages > 1) {
@@ -1407,7 +1412,7 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
         const index = raw.findIndex(([name]) => name === caseName);
         if (index < 0) return false;
         page = Math.floor(index / pageSize) + 1;
-        openDetail(raw[index]);
+        openDetail(raw[index], index);
         return true;
     };
 
@@ -1572,7 +1577,8 @@ function renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzl
 
 // 桥式板块等页面复用公式库的「状态卡片 / 家族 → 公式 + 3D 演示」renderer。
 // options 透传给状态列表：introTitle / introNote 改标题行文案，intro: false 不画标题行；
-// mask / cameraLongitude 让缩略图与演示只显示指定块并转到指定一侧。
+// mask / cameraLongitude 让缩略图与演示只显示指定块并转到指定一侧；
+// rowView(row, index) 可按状态返回各自的 { mask, cameraLongitude }（桥式 LS 分类混排前后槽）。
 export function renderFormulaList(raw, containerDiv, puzzleKey, puzzleType, catKey = "", options = {}) {
     if (catKey === "LSLL 一步") {
         renderLsllOneStep(raw, containerDiv, puzzleKey, puzzleType);

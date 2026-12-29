@@ -609,8 +609,10 @@ src/zbll/ (3)
     内容区标题行由板块页自绘（标题 + 数量 + 「训练此分类」），进入家族 / 状态后由 renderer
     自己的返回栏接管。公式区不加说明性注释，只保留选择按钮、标题、数量和公式 / 状态图。
   - `renderFormulaList` 的 `options` 透传给状态列表：`introTitle` / `introNote` 改标题行文案，
-    `intro: false` 不画标题行，`mask`（`createPairMask` 生成的角棱遮罩）与 `cameraLongitude`
-    让缩略图和演示只给指定块上色并转到指定一侧；公式库原有调用不带 `options`，行为不变。
+    `intro: false` 不画标题行，`mask`（`createPairMask` / `createPiecesMask` 生成的角棱遮罩）与
+    `cameraLongitude` 让缩略图和演示只给指定块上色并转到指定一侧；`rowView(row, index)` 可按
+    状态返回各自的 `{ mask, cameraLongitude }`（桥式 LS 分类按槽位混排时使用）。公式库原有调用
+    不带 `options`，行为不变。
   - 双桥槽位（FL / BL / FR / BR）：已并入基础组逐状态入口，不再单独提供
     41 条标准公式（F2L 41 按 y 转体映射）的成套公式列表；抽块触发流程仍保留在
     `data/roux-slot-alg-sets.js` 供 `roux.html` 量化工具使用。
@@ -626,7 +628,9 @@ src/zbll/ (3)
       12/槽）、`E-LS-B`（BL / BR）、`C-LS-F`（FL / FR，C = 角在槽内含扭转 + 棱在顶层，角完整定位
       8/槽）、`C-LS-B`（BL / BR）；每组两槽共 48 状态，每槽 24 条按原状态顺序重编 001–024
       （不沿用原槽 stateIndex）。由 `roux/slots.js` 的 `classifyRouxLsSlot` /
-      `listRouxLsFastCases(kind, slotIds)` 从高 TPS 表筛选，不新增公式表；面板无单一槽位遮罩。
+      `listRouxLsFastCases(kind, slotIds)` 从高 TPS 表筛选，不新增公式表；每个状态通过
+      `rowView` 只显示本槽完成时已还原的部分（含前序槽 / 左桥）与要还原的 LS 角棱块，其余色块
+      隐藏，相机转到对应槽位一侧。
     - 左桥 / 右桥归组分类分别合并对应两个槽位的状态卡（训练键沿用旧 `第一桥公式` / `第二桥公式`）。
     逐状态分类都不分族，一个状态一张卡。
     训练记录键为 `td_records_3x3x3_桥式_<FL 槽公式 / LB 槽公式 / FR 槽公式 / RB 槽公式 /

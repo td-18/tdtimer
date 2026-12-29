@@ -10,7 +10,7 @@ import { initRecordsUI, renderHist } from "../records.js";
 import { invertAlg } from "../algInverse.js";
 import { normalizeFormulaAlg, supportsRandomAUF } from "../algNotation.js";
 import { renderFlatCube } from "../flatCubeView.js";
-import { createEdgesMask, createPairMask, renderFormulaList } from "../formula.js";
+import { createEdgesMask, createPairMask, createPiecesMask, renderFormulaList } from "../formula.js";
 import { getFormulaFamilies } from "../formulaFamilies.js";
 import { loadTwisty } from "../twistyView.js";
 import { ROUX_CATEGORY_GROUPS, RENAMED_CATS } from "../formulaSets.js";
@@ -177,6 +177,27 @@ function slotMask(slot) {
     return createPairMask(corner.id, edge.id);
 }
 
+// LS 状态只显示本槽完成时已还原的部分（含前序槽 / 左桥）和要还原的 LS 角棱块，其余色块隐藏。
+const lsViewCache = new Map();
+function lsSlotView(slotId) {
+    if (lsViewCache.has(slotId)) return lsViewCache.get(slotId);
+    const slot = ROUX_SLOTS.find((item) => item.id === slotId);
+    if (!slot || !slot.ownPieces.some((piece) => piece.type === "corner")) return null;
+    const pieces = [...slot.pieces];
+    if (slot.preserveLeft) {
+        const leftBlock = ROUX_SLOTS.find((item) => item.id === "fb-lb");
+        if (leftBlock) pieces.push(...leftBlock.pieces);
+    }
+    const corners = [...new Set(pieces.filter((piece) => piece.type === "corner").map((piece) => piece.id))];
+    const edges = [...new Set(pieces.filter((piece) => piece.type === "edge").map((piece) => piece.id))];
+    const view = {
+        mask: createPiecesMask(corners, edges),
+        cameraLongitude: SLOT_CAMERA_LONGITUDE[slotId],
+    };
+    lsViewCache.set(slotId, view);
+    return view;
+}
+
 function selectorEntries() {
     const entries = [];
     for (const slotId of SLOT_IDS) {
@@ -237,6 +258,11 @@ function selectorEntries() {
     for (const def of LS_CATEGORY_DEFS) {
         const rows = lsSlotRows(def.kind, def.slots);
         if (!rows.length) continue;
+        const perSlot = rows.length / def.slots.length;
+        const rowViews = def.slots.flatMap((slotId) => {
+            const view = lsSlotView(slotId);
+            return Array.from({ length: perSlot }, () => view);
+        });
         entries.push({
             key: def.key,
             level: "advanced",
@@ -246,6 +272,7 @@ function selectorEntries() {
             catKey: def.key,
             trainKey: def.key,
             rows,
+            rowViews,
             count: rows.length,
         });
     }
@@ -328,15 +355,14 @@ function renderPanel(panel, entry) {
     if (!entry) return;
     panel.appendChild(createPanelHead(entry));
     const mount = document.createElement("div");
-    if (entry.mask) {
-        renderFormulaList(entry.rows, mount, "3x3", "3x3x3", entry.catKey || entry.key, {
-            intro: false,
-            mask: entry.mask,
-            cameraLongitude: entry.cameraLongitude,
-        });
-    } else {
-        renderFormulaList(entry.rows, mount, "3x3", "3x3x3", entry.key, { intro: false });
+    const renderOptions = { intro: false };
+    if (entry.rowViews) {
+        renderOptions.rowView = (row, index) => entry.rowViews[index] || null;
+    } else if (entry.mask) {
+        renderOptions.mask = entry.mask;
+        renderOptions.cameraLongitude = entry.cameraLongitude;
     }
+    renderFormulaList(entry.rows, mount, "3x3", "3x3x3", entry.catKey || entry.key, renderOptions);
     panel.appendChild(mount);
 }
 

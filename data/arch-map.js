@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-29",
     "srcCount": 157,
-    "srcLoc": 37671,
+    "srcLoc": 37685,
     "testCount": 105,
     "guardCount": 21,
     "lockDeps": 138
@@ -1007,7 +1007,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "aufTraining.js",
-            "note": "提前观察 AUF（PLL）纯逻辑",
+            "note": "提前观察 AUF（PLL / ZBLL）纯逻辑与本地偏好",
             "kind": "formula",
             "children": null,
             "meta": {
@@ -1016,7 +1016,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "aufTrainingUI.js",
-            "note": "提前观察 AUF（PLL）界面",
+            "note": "提前观察 AUF（PLL / ZBLL）界面",
             "kind": "formula",
             "children": null,
             "meta": {
@@ -1912,7 +1912,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/aufTrainingUI.js",
-      "size": 29784,
+      "size": 30269,
       "out": [
         "src/aufTraining.js",
         "src/state.js",
@@ -3168,7 +3168,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/state.js",
-      "size": 4378,
+      "size": 4392,
       "out": [],
       "inDegree": 15
     },

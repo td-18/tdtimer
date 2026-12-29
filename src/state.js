@@ -71,7 +71,7 @@ export function randomOf(list) {
 }
 
 // 把注入的随机源收敛到 [0, 1)，避免异常值影响洗牌下标。
-export function safeRandom(random) {
+export function safeRandom(random = Math.random) {
     const value = Number(random());
     return Number.isFinite(value) ? Math.min(0.999999, Math.max(0, value)) : 0;
 }

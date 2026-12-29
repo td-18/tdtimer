@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import { safeRandom } from "../src/state.js";
 import {
     STAY_OPTIONS,
     analyzeAufCase,
@@ -23,6 +24,12 @@ function loadCubeRootDB() {
 function loadPllCases() {
     return loadCubeRootDB()["3x3"]["PLL"];
 }
+
+test("safeRandom 省略随机源时回退 Math.random，供 AUF 出题直接调用", () => {
+    const value = safeRandom();
+    assert.equal(Number.isFinite(value), true);
+    assert.equal(value >= 0 && value < 1, true);
+});
 
 test("21 个 PLL 不动贴纸均实时算出且与 AUF 无关", () => {
     const plls = loadPllCases();

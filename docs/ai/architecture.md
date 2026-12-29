@@ -101,8 +101,8 @@ src/
   sixStickerTraining.js 六格 PLL 观察专项训练
   cornerRecognitionTraining.js 角块识别专项训练
   dualZbllTraining.js 双面 ZBLL 专项训练
-  aufTraining.js    提前观察 AUF（PLL）纯逻辑
-  aufTrainingUI.js  提前观察 AUF（PLL）界面
+  aufTraining.js    提前观察 AUF（PLL / ZBLL）纯逻辑与本地偏好
+  aufTrainingUI.js  提前观察 AUF（PLL / ZBLL）界面
   fmc-entry.js        FMC 训练页装配
   fmcTraining.js      FMC 分步识别 UI：cubing.js 3D 视图（拖空白切视角）、坏棱按钮、答题与判分
   fmc/stages.js       FMC 阶段判定与出题：EO / DR / HTR 与随机状态生成
@@ -382,7 +382,7 @@ src/zbll/ (3)
 - 训练页用一个连续页面选择分组、启动训练、计时和记录成绩；功能页之间不再提供跳转按钮。
 - 训练成绩继续使用 `td_records_<puzzle>_<group>[_<cat>]`，计时规则与普通计时相同。
 - 计时器通过回调接入下一步：计时页生成下一把 WCA 打乱，训练页生成下一道训练题。
-- 专项训练包含“六格观察训练”和“角块识别”。
+- 专项训练包含“六格观察训练”“角块识别”“双面 ZBLL 训练”和“提前观察 AUF 训练”。
 - “六格观察训练”从三阶 PLL 的 21 个位次生成状态，先规范化到 PLL 公式卡方向，
   再随机顺时针旋转 0–3 次；只显示 4、3 或 2 个相邻侧面的顶层贴纸。
 - 图形以黄色 3×3 顶面为中心，只在外圈绘制可见侧面的顶行。
@@ -415,6 +415,17 @@ src/zbll/ (3)
   各一个 ZBLL case，进入即待命，支持按单个状态 / 整条打乱计时或只看公式；
   成绩写入独立的 `td_dualzbll_*` 键，不写 `td_records_*`；DNF 和偏慢 case
   会提高出题权重。
+- “提前观察 AUF（PLL / ZBLL）训练”在 `src/aufTraining.js`（纯逻辑与本地偏好）与
+  `src/aufTrainingUI.js`（界面），从训练页「专项训练」进入，不写计时成绩。
+  提供 PLL 21 题与 ZBLL 7 大类 472 题（按大类折叠勾选题池）；三种模式为判断
+  不动贴纸、前面顶排三贴纸 + 中心色判断 AUF、完整 3D 测速。每题的答案与分步
+  贴纸回放由当前公式实时算出（公式取逆后加随机 U^k 出题），答题后可选“下一题”。
+  模式 3 等 cubing.js 就绪后显示 3D，加载失败或 5 秒超时降级为三阶平面图；
+  反应时间从题目画面就绪开始计。
+  公式库的 PLL / ZBLL 详情可保存本机自定义公式，训练中按 case 切换原公式 / 自定义；
+  配置存 localStorage 的 `td_auf_custom_algs` / `td_auf_alg_prefs`，随全量备份的
+  `objects` 字段导出 / 导入。纯逻辑由 `tests/auf-training.test.mjs`、备份由
+  `tests/backup*.test.mjs` 覆盖。
 
 ### FMC 训练
 

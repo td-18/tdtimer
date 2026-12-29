@@ -431,6 +431,12 @@ export function initAufTrainingUI() {
         }
     };
 
+    const markQuestionStarted = (q) => {
+        if (state.question === q && !state.answered && !state.startedAt) {
+            state.startedAt = performance.now();
+        }
+    };
+
     const renderQuestionVisual = async (q, options = {}) => {
         if (!visualBox) return;
         while (visualBox.firstChild) visualBox.removeChild(visualBox.firstChild);
@@ -440,6 +446,7 @@ export function initAufTrainingUI() {
                 showCenter: false,
                 highlightSlots: options.highlightSlots || [],
             });
+            markQuestionStarted(q);
             return;
         }
         if (state.mode === "auf-front") {
@@ -448,12 +455,13 @@ export function initAufTrainingUI() {
                 centerColor: q.frontCenterColor,
                 highlightSlots: options.highlightSlots || [],
             });
+            markQuestionStarted(q);
             return;
         }
 
         // 模式 3：完整 3D（cubing.js 失败或 5s 超时自动降级为平面图）
         const fallback = () => {
-            if (!visualBox.isConnected) return;
+            if (state.question !== q || !visualBox.isConnected) return;
             while (visualBox.firstChild) visualBox.removeChild(visualBox.firstChild);
             const wrap = document.createElement("div");
             wrap.className = "aufFallbackWrap";
@@ -464,11 +472,16 @@ export function initAufTrainingUI() {
             note.textContent = "3D 不可用，已切换平面图";
             wrap.appendChild(note);
             visualBox.appendChild(wrap);
+            markQuestionStarted(q);
         };
 
         try {
-            await loadTwisty({ timeoutMs: 5000 });
+            const ready = await loadTwisty({ timeoutMs: 5000 });
             if (state.question !== q) return;
+            if (!ready) {
+                fallback();
+                return;
+            }
             const player = document.createElement("twisty-player");
             player.className = "aufTwistyPlayer";
             player.setAttribute("puzzle", "3x3x3");
@@ -479,6 +492,7 @@ export function initAufTrainingUI() {
             player.setAttribute("hint-facelets", "none");
             decorateTwistyElement(player, { label: `${q.name} AUF 观察` });
             visualBox.appendChild(player);
+            markQuestionStarted(q);
         } catch {
             fallback();
         }
@@ -500,7 +514,7 @@ export function initAufTrainingUI() {
         const q = state.question;
         if (!q || state.answered) return;
         state.answered = true;
-        const elapsed = Math.max(0, Math.round(performance.now() - state.startedAt));
+        const elapsed = state.startedAt ? Math.max(0, Math.round(performance.now() - state.startedAt)) : 0;
         state.lastReactionMs = elapsed;
         const expected = state.mode === "stay" ? q.stayingKey : q.answerAuf;
         const ok = chosenValue === expected;
@@ -589,9 +603,9 @@ export function initAufTrainingUI() {
         const pickKey = forcedKey || (state.set === "PLL" && state.selectedKey !== "ALL" ? state.selectedKey : "");
         const item = pickKey
             ? pool.find((c) => c.key === pickKey) || pool[0]
-            : pool[Math.floor(safeRandom() * pool.length)];
+            : pool[Math.floor(safeRandom(Math.random) * pool.length)];
         const resolved = getResolvedForCase(item);
-        const aufK = Math.floor(safeRandom() * 4);
+        const aufK = Math.floor(safeRandom(Math.random) * 4);
         const q = buildAufQuestion({
             key: item.key,
             name: item.name,
@@ -604,7 +618,7 @@ export function initAufTrainingUI() {
         state.answered = false;
         state.wrongAnswer = false;
         state.stepIndex = 0;
-        state.startedAt = performance.now();
+        state.startedAt = 0;
 
         updateAlgSourceUI(item);
         if (promptText) {
@@ -632,7 +646,7 @@ export function initAufTrainingUI() {
     };
 
     const openPanel = () => {
-        modal.classList.remove("open");
+        modal.classList.remove("show");
         normalBlocks.forEach((el) => { el.hidden = true; });
         panel.hidden = false;
         renderSetBar();

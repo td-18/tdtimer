@@ -1158,14 +1158,16 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
         // 一个状态可能带多条公式（如桥式多备选）：extraAlgs 存在时逐条列出，否则只列一条。
         const algs = alternatives || [alg];
         const formulaButtons = [];
-        const showFormula = (index) => {
-            formulaButtons.forEach((btn, i) => {
-                const active = i === index;
+        let customBtn = null;
+        const setActiveFormula = (activeBtn) => {
+            formulaButtons.concat(customBtn ? [customBtn] : []).forEach((btn) => {
+                const active = btn === activeBtn;
                 btn.classList.toggle("active", active);
                 btn.setAttribute("aria-pressed", active ? "true" : "false");
             });
+        };
+        const renderFormulaPlayer = (displayAlg) => {
             while (viewer.firstChild) viewer.removeChild(viewer.firstChild);
-            const displayAlg = normalizeFormulaAlg(puzzleKey, algs[index]);
             if (!displayAlg) return;
             try {
                 const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), displayAlg, {
@@ -1178,6 +1180,14 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
             } catch (err) {
                 viewer.textContent = "⚠️ 当前环境不支持3D渲染";
             }
+        };
+        const showFormula = (index) => {
+            setActiveFormula(formulaButtons[index]);
+            renderFormulaPlayer(normalizeFormulaAlg(puzzleKey, algs[index]));
+        };
+        const showCustomFormula = (customAlg) => {
+            setActiveFormula(customBtn);
+            renderFormulaPlayer(normalizeFormulaAlg(puzzleKey, customAlg));
         };
 
         algs.forEach((item, index) => {
@@ -1224,6 +1234,30 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
             delBtn.hidden = !customInput.value;
             const statusEl = document.createElement("div");
             statusEl.className = "aufCustomAlgStatus";
+            // 已保存的自定义公式与原始公式并列显示在右侧公式竖列，点击可切换 3D 演示。
+            const setCustomButton = (customAlg) => {
+                if (customBtn) {
+                    customBtn.remove();
+                    customBtn = null;
+                }
+                const savedAlg = String(customAlg || "").trim();
+                if (!savedAlg) return;
+                customBtn = document.createElement("button");
+                customBtn.type = "button";
+                customBtn.className = "formulaDetailItem";
+                customBtn.setAttribute("aria-pressed", "false");
+                const customBtnLabel = document.createElement("span");
+                customBtnLabel.className = "formulaDetailItemLabel";
+                customBtnLabel.textContent = "我的自定义公式";
+                const customBtnAlg = document.createElement("span");
+                customBtnAlg.className = "formulaDetailItemAlg";
+                customBtnAlg.textContent = savedAlg;
+                customBtn.appendChild(customBtnLabel);
+                customBtn.appendChild(customBtnAlg);
+                customBtn.onclick = () => showCustomFormula(savedAlg);
+                formulaList.appendChild(customBtn);
+            };
+            setCustomButton(customInput.value);
             saveBtn.onclick = () => {
                 const res = saveAufCustomAlg(caseKey, customInput.value);
                 if (!res.ok) {
@@ -1232,6 +1266,8 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
                     return;
                 }
                 customInput.value = res.alg;
+                setCustomButton(res.alg);
+                showCustomFormula(res.alg);
                 delBtn.hidden = false;
                 statusEl.textContent = "已保存自定义公式（可在提前观察 AUF 训练中选择使用）。";
                 statusEl.dataset.tone = "ok";
@@ -1243,6 +1279,9 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
                     statusEl.dataset.tone = "bad";
                     return;
                 }
+                const customWasActive = Boolean(customBtn && customBtn.classList.contains("active"));
+                setCustomButton("");
+                if (customWasActive) showFormula(0);
                 customInput.value = "";
                 delBtn.hidden = true;
                 statusEl.textContent = "已删除自定义公式，训练已自动回退到原公式。";

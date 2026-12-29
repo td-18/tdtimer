@@ -267,7 +267,7 @@ body.arch-page {
 .arch-edges {
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: 2;
     width: 100%;
     height: 100%;
     overflow: visible;
@@ -292,45 +292,158 @@ body.arch-page {
 
 .arch-columns {
     position: relative;
-    z-index: 1;
+    z-index: auto;
+}
+
+.arch-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.arch-layer {
+    min-width: 0;
+    padding: 13px 14px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface);
+}
+
+.arch-layer-access {
+    border-color: var(--color-blue-15);
+    background: var(--color-blue-07);
+}
+
+.arch-layer-storage {
+    background: var(--color-blue-01);
+}
+
+.arch-layer-runtime {
+    border-color: rgba(46, 155, 98, 0.35);
+    background: var(--color-green-01);
+}
+
+.arch-layer-engineering {
+    background: var(--color-panel);
+}
+
+.arch-layer-pair {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 12px;
     align-items: start;
 }
 
-.arch-column {
+.arch-layer-head {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.arch-layer-step {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--color-blue-17);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-accent);
+    font-family: Consolas, "SFMono-Regular", monospace;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.arch-layer-heading {
     min-width: 0;
 }
 
-.arch-column-head {
+.arch-layer-title {
+    margin: 1px 0 0;
+    color: var(--color-ink);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.arch-layer-sub {
+    margin: 3px 0 0;
+    color: var(--color-muted);
+    font-size: 11.5px;
+    line-height: 1.45;
+}
+
+.arch-layer-chips {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: -2px 0 10px;
+}
+
+.arch-layer-chip {
+    padding: 2px 7px;
+    border: 1px solid var(--color-blue-15);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-blue-22);
+    font-size: 10.5px;
+    line-height: 1.5;
+}
+
+.arch-layer-runtime .arch-layer-chip {
+    border-color: rgba(46, 155, 98, 0.25);
+    color: var(--color-green-03);
+}
+
+.arch-layer-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+}
+
+.arch-layer-storage .arch-layer-cards,
+.arch-layer-access .arch-layer-cards {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.arch-layer-engineering .arch-layer-cards {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.arch-layer-arrow {
+    position: relative;
+    z-index: 3;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--color-border);
-    color: var(--color-muted);
-    font-size: 12px;
+    justify-content: center;
+    color: var(--color-blue-19);
+    font-size: 18px;
     font-weight: 700;
-    letter-spacing: 0.5px;
+    line-height: 1;
+    margin: -3px 0;
 }
 
-.arch-column-count {
-    color: var(--color-dim);
+.arch-layer-footnote {
+    position: relative;
+    z-index: 3;
+    margin: 10px 0 0;
+    color: var(--color-green-03);
+    font-size: 11.5px;
     font-weight: 600;
-}
-
-.arch-column-cards {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    line-height: 1.5;
 }
 
 .arch-board-card {
     --arch-kind: #64748b;
     position: relative;
+    z-index: 3;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -425,6 +538,34 @@ body.arch-page {
     line-height: 1.45;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+}
+
+.arch-card-leaves {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+    padding-left: 3px;
+}
+
+.arch-card-leaf {
+    max-width: 100%;
+    overflow: hidden;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--color-panel);
+    color: var(--color-blue-22);
+    font-family: Consolas, "SFMono-Regular", monospace;
+    font-size: 9.5px;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.arch-card-leaf.arch-card-more {
+    background: transparent;
+    color: var(--color-dim);
+    font-weight: 700;
 }
 
 .arch-hint {
@@ -756,6 +897,70 @@ body.arch-page {
     font-size: 12px;
 }
 
+.arch-stack-flow {
+    padding-bottom: 4px;
+}
+
+.arch-step {
+    margin: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-surface);
+}
+
+.arch-step summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    color: var(--color-ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+}
+
+.arch-step summary::-webkit-details-marker {
+    display: none;
+}
+
+.arch-step summary::after {
+    content: "+";
+    flex: none;
+    color: var(--color-muted);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.arch-step[open] summary::after {
+    content: "−";
+}
+
+.arch-step summary:hover {
+    color: var(--color-accent);
+}
+
+.arch-step summary:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+.arch-step p {
+    margin: 0;
+    padding: 0 12px 11px;
+    color: var(--color-blue-22);
+    font-size: 11.5px;
+    line-height: 1.6;
+}
+
+.arch-stack-extra {
+    margin-top: 16px;
+}
+
 .arch-cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -1045,6 +1250,10 @@ body.arch-page {
 
     .arch-cols {
         grid-template-columns: 1fr;
+    }
+
+    .arch-layer-pair {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .arch-map-wrap {

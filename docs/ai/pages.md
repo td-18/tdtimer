@@ -17,7 +17,7 @@
 | `bld.html` | `TDtimer · 盲拧` | 生产 | 盲拧编码与公式 |
 | `zbll.html` | `TDtimer · ZB 编码` | 生产 | ZB 编码页 |
 | `zbll-guide.html` | `TDtimer · ZB 编码逻辑` | 生产 | ZB 编码逻辑说明 |
-| `arch.html` | `TDtimer · 架构与依赖` | 生产 | 板块级连线架构导图与依赖清单，首页固定排最后 |
+| `arch.html` | `TDtimer · 架构与依赖` | 生产 | 分层架构导图、依赖清单与技术栈分工，首页固定排最后 |
 | `bridge.html` | `TDtimer · 桥式` | 生产 | 桥式板块：公式（顶部选择双桥四槽与基础 / 进阶分类）与训练 |
 | `solver.html` | `公式候选生成 · TDtimer` | 开发 | 公式候选生成器 |
 | `roux.html` | `桥式量化 · TDtimer` | 开发 | 桥式解法分段量化与双桥逐槽公式生成 |

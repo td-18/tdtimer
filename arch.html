@@ -62,96 +62,181 @@
         </section>
 
         <section class="arch-view" id="arch-view-stack">
-            <p class="arch-stack-hint">点开条目查看说明</p>
-            <div class="arch-cards">
-                <div class="arch-card">
-                    <h3>前端运行时：HTML + CSS + 原生 ES Module</h3>
-                    <details class="arch-detail">
-                        <summary>页面</summary>
-                        <p>约 11 个页面（含两个开发工具页），每个页面一个入口模块，用普通链接互相跳转。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>模块系统</summary>
-                        <p>用浏览器原生模块装配，直接执行、不经过打包；页面只加载自己需要的数据与逻辑。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>样式</summary>
-                        <p>设计令牌（根变量）最先引入，再叠全站样式与页面专用样式。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>结果</summary>
-                        <p>0 个 npm 运行时包、0 个构建步骤，首页打开即可运行。</p>
-                    </details>
+            <p class="arch-stack-hint">按接入层 → 业务模块 / 本地数据层 → 用户自己的设备 → 工程与外部查看；点开条目看说明</p>
+            <div class="arch-flow arch-stack-flow">
+                <section class="arch-layer arch-layer-access">
+                    <div class="arch-layer-head">
+                        <span class="arch-layer-step">01</span>
+                        <div class="arch-layer-heading">
+                            <h3 class="arch-layer-title">接入层 · TDtimer 响应式网页</h3>
+                            <p class="arch-layer-sub">HTML + CSS + 原生 ES Module，零框架、零构建</p>
+                        </div>
+                    </div>
+                    <div class="arch-layer-chips">
+                        <span class="arch-layer-chip">HTML 页面</span>
+                        <span class="arch-layer-chip">CSS 设计令牌</span>
+                        <span class="arch-layer-chip">原生 ES Module</span>
+                        <span class="arch-layer-chip">无框架 / 无构建</span>
+                    </div>
+                    <div class="arch-layer-cards">
+                        <details class="arch-step">
+                            <summary>页面</summary>
+                            <p>15 个 HTML 页面（含开发工具页），每个页面一个入口模块，用普通链接互相跳转。</p>
+                        </details>
+                        <details class="arch-step">
+                            <summary>模块系统</summary>
+                            <p>用浏览器原生 ES Module 装配，直接执行、不经过打包；页面只加载自己需要的数据与逻辑。</p>
+                        </details>
+                        <details class="arch-step">
+                            <summary>样式</summary>
+                            <p>设计令牌 tokens.css 最先引入，再叠 styles.css 全站样式与页面专用样式（本页为 arch-map.css）。</p>
+                        </details>
+                        <details class="arch-step">
+                            <summary>结果</summary>
+                            <p>0 个 npm 运行时包、0 个构建步骤，首页打开即可运行。</p>
+                        </details>
+                    </div>
+                </section>
+
+                <div class="arch-layer-arrow" aria-hidden="true">↓</div>
+
+                <div class="arch-layer-pair">
+                    <section class="arch-layer arch-layer-business">
+                        <div class="arch-layer-head">
+                            <span class="arch-layer-step">02</span>
+                            <div class="arch-layer-heading">
+                                <h3 class="arch-layer-title">业务模块</h3>
+                                <p class="arch-layer-sub">计时、打乱、训练、统计与专项功能</p>
+                            </div>
+                        </div>
+                        <div class="arch-layer-cards">
+                            <details class="arch-step">
+                                <summary>计时与成绩</summary>
+                                <p>状态机、观察与罚时、成绩记录、成绩卡与统计；计时规则只走 stats.js，不改写既有数据格式。</p>
+                            </details>
+                            <details class="arch-step">
+                                <summary>打乱</summary>
+                                <p>本地 WCA 引擎在 Worker 内按项目求随机状态；四阶走三子阶段求解器与离线兜底池；超时或失败回退 cubing.js。</p>
+                            </details>
+                            <details class="arch-step">
+                                <summary>训练</summary>
+                                <p>普通分组 / 套训练复用公式库；专项训练含六格观察、角块识别、双面 ZBLL、提前观察 AUF；另有 FMC 分步训练与桥式板块训练。</p>
+                            </details>
+                            <details class="arch-step">
+                                <summary>公式与编码</summary>
+                                <p>公式库按分类浏览状态卡与 3D 演示；一步 LSLL 按族按需加载；盲拧彳亍编码、ZBLL 编码与桥式逐状态公式各自复用现有分类体系。</p>
+                            </details>
+                            <details class="arch-step">
+                                <summary>比赛与赛事辅助</summary>
+                                <p>模拟比赛覆盖全 WCA（除 FTO）的线下 / 线上计时；赛事辅助支持 TNoodle 导出核对与页内近官方生成。</p>
+                            </details>
+                            <details class="arch-step">
+                                <summary>蓝牙硬件</summary>
+                                <p>通过 Web Bluetooth 连接 GAN 计时器与 GAN 魔方；解码按传输 → 设备画像 → 编解码 → 协议 → 会话分层，首次使用时按需加载。</p>
+                            </details>
+                        </div>
+                    </section>
+
+                    <section class="arch-layer arch-layer-storage">
+                        <div class="arch-layer-head">
+                            <span class="arch-layer-step">03</span>
+                            <div class="arch-layer-heading">
+                                <h3 class="arch-layer-title">本地数据层</h3>
+                                <p class="arch-layer-sub">IndexedDB 成绩主库、localStorage 设置与静态数据</p>
+                            </div>
+                        </div>
+                        <div class="arch-layer-cards">
+                            <details class="arch-step">
+                                <summary>IndexedDB 成绩主库</summary>
+                                <p>tdtimer-history 保存分组与成绩明细；首次按分组事务内迁移并回读校验，保留旧数组作为迁移前备份；已启用数据库后打开失败不悄悄回写旧快照。</p>
+                            </details>
+                            <details class="arch-step">
+                                <summary>设置与偏好存储</summary>
+                                <p>localStorage 保存计时偏好 td_timer_prefs_v1、AUF 自定义公式 / 偏好 td_auf_*、模拟比赛历史 td_competition_*、双面 ZBLL td_dualzbll_* 与蓝牙 MAC 缓存等小对象。</p>
+                            </details>
+                            <details class="arch-step">
+                                <summary>备份与导入导出</summary>
+                                <p>当前分组备份 tdtimer-records-v1 按 time + scramble + date + penalty 去重；全量备份 tdtimer-backup 覆盖计时、训练、比赛、双面 ZBLL、AUF 与计时偏好，旧版缺键时保留本机现有值。</p>
+                            </details>
+                            <details class="arch-step">
+                                <summary>静态数据文件</summary>
+                                <p>公式表、LSLL 一步族文件、打乱池与求解器数据按页面边界按需加载，不阻塞首屏。</p>
+                            </details>
+                        </div>
+                    </section>
                 </div>
 
-                <div class="arch-card">
-                    <h3>外部能力：cubing.js（CDN）与浏览器 API</h3>
-                    <details class="arch-detail">
-                        <summary>cubing.js（CDN）</summary>
-                        <p>通过 CDN 提供盲拧随机朝向打乱、部分项目打乱兜底、公式与编码的 3D 演示、SQ1 状态计算；统一约 5 秒超时，失败降级成本地平面图。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>Web Worker</summary>
-                        <p>本地 WCA 打乱引擎、四阶求解器、最优搜索在后台线程跑，不阻塞计时与界面。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>本地存储</summary>
-                        <p>成绩、设置、蓝牙设备缓存统一封装读写；失败时静默降级，不打断使用。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>Web Bluetooth</summary>
-                        <p>连接 GAN 计时器与 GAN 魔方；解码按传输 → 设备画像 → 编解码 → 协议 → 会话分层。</p>
-                    </details>
-                </div>
+                <div class="arch-layer-arrow" aria-hidden="true">↓</div>
 
-                <div class="arch-card">
-                    <h3>数据与引擎：打乱、公式、成绩</h3>
-                    <details class="arch-detail">
-                        <summary>本地打乱引擎</summary>
-                        <p>按项目求随机状态，17 个 WCA 项目大多走本地；超时或失败再回退 CDN 能力。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>四阶兜底</summary>
-                        <p>小规模首把池 + 大规模故障兜底池（多分片按需下载），求解器未就绪时不空等。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>公式库</summary>
-                        <p>公式与一步变体按需加载；训练题由公式求逆生成。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>成绩</summary>
-                        <p>成绩与比赛各自独立存储；字段语义改动必须兼容旧数据。</p>
-                    </details>
-                </div>
+                <section class="arch-layer arch-layer-runtime">
+                    <div class="arch-layer-head">
+                        <span class="arch-layer-step">04</span>
+                        <div class="arch-layer-heading">
+                            <h3 class="arch-layer-title">用户自己的设备</h3>
+                            <p class="arch-layer-sub">浏览器原生能力与外部能力降级，不依赖服务器</p>
+                        </div>
+                    </div>
+                    <div class="arch-layer-cards">
+                        <details class="arch-step">
+                            <summary>浏览器运行时</summary>
+                            <p>原生 ES Module 装配模块与样式；IndexedDB / localStorage 保存本机数据；无账号、无云端数据库，数据由用户掌握。</p>
+                        </details>
+                        <details class="arch-step">
+                            <summary>Web Worker</summary>
+                            <p>本地 WCA 打乱引擎、四阶求解器、最优搜索在后台线程跑，不阻塞计时与界面。</p>
+                        </details>
+                        <details class="arch-step">
+                            <summary>Web Bluetooth</summary>
+                            <p>只在用户点击连接时请求权限，连接 GAN 设备并读取状态；不可用时不阻塞手动计时。</p>
+                        </details>
+                        <details class="arch-step">
+                            <summary>外部能力与降级</summary>
+                            <p>cubing.js 通过 CDN 提供盲拧随机朝向打乱、部分项目打乱兜底、公式与编码的 3D 演示、SQ1 状态计算；统一约 5 秒超时，失败降级为本地平面图或本地兜底。</p>
+                        </details>
+                    </div>
+                    <p class="arch-layer-footnote">数据由用户掌握，无需账号和云端数据库。</p>
+                </section>
 
-                <div class="arch-card">
-                    <h3>开发期工具链：Node.js / npm / 检查</h3>
-                    <details class="arch-detail">
-                        <summary>Node.js</summary>
-                        <p>开发期运行时：跑测试、本地服务与数据脚本，不参与前端运行时。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>npm</summary>
-                        <p>开发期包管理与命令入口：安装 ESLint / Knip 等开发依赖并执行检查、测试与数据脚本；线上页面不加载任何 npm 运行时包，也没有构建步骤。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>内置测试</summary>
-                        <p>用 Node 自带测试跑纯逻辑，不装额外测试框架。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>静态检查</summary>
-                        <p>ESLint 只做正确性检查，不参与前端构建。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>未引用检查</summary>
-                        <p>拦未引用文件 / 依赖 / 漏声明；页面入口与暂留公开 API 单独登记，避免误报。</p>
-                    </details>
-                    <details class="arch-detail">
-                        <summary>本地工具脚本</summary>
-                        <p>静态服务、架构快照生成、数据抓取与基准脚本。</p>
-                    </details>
-                </div>
+                <div class="arch-layer-arrow" aria-hidden="true">↓</div>
 
+                <section class="arch-layer arch-layer-engineering">
+                    <div class="arch-layer-head">
+                        <span class="arch-layer-step">05</span>
+                        <div class="arch-layer-heading">
+                            <h3 class="arch-layer-title">工程与外部</h3>
+                            <p class="arch-layer-sub">开发期测试、工具链与外部依赖，不进入前端运行时</p>
+                        </div>
+                    </div>
+                    <div class="arch-layer-cards">
+                        <details class="arch-step">
+                            <summary>Node.js</summary>
+                            <p>开发期运行时：跑测试、本地静态服务、数据生成与校验脚本；不进入浏览器，网站运行不依赖 Node.js。</p>
+                        </details>
+                        <details class="arch-step">
+                            <summary>npm</summary>
+                            <p>开发期包管理与命令入口：安装 ESLint / Knip 等 devDependency 并执行检查、测试与数据脚本；线上不加载任何 npm 运行时包，也没有构建步骤。</p>
+                        </details>
+                        <details class="arch-step">
+                            <summary>内置测试</summary>
+                            <p>用 Node 自带测试 node --test 跑纯逻辑与守卫，不额外安装测试框架。</p>
+                        </details>
+                        <details class="arch-step">
+                            <summary>静态检查</summary>
+                            <p>ESLint 只做正确性检查；Knip 检查未引用文件、依赖与漏声明；两者都不参与前端构建。</p>
+                        </details>
+                        <details class="arch-step">
+                            <summary>本地工具脚本</summary>
+                            <p>静态服务、架构快照生成、数据抓取与基准脚本；四阶池生成 / 校验 / 基准与 LSLL 数据刷新都在开发期离线执行。</p>
+                        </details>
+                        <details class="arch-step">
+                            <summary>部署与数据边界</summary>
+                            <p>Gitee 主仓；GitHub 只部署 main（Pages）；Cloudflare Worker 备用。云端 API 仍是草稿，暂缓，不参与前端构建。</p>
+                        </details>
+                    </div>
+                </section>
+            </div>
+
+            <div class="arch-cards arch-stack-extra">
                 <details class="arch-card arch-card-wide arch-fold">
                     <summary class="arch-fold-head">
                         <h3>关键技术在网站里的作用</h3>

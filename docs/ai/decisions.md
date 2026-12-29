@@ -2050,3 +2050,15 @@
   只显示对应已还原部分 + LS 两块，控制台 0 报错。
 - 相关文件：`src/formula.js`、`src/roux/board.js`、`docs/ai/architecture.md`、
   `docs/formula-thumbnails.md`、`data/arch-map.js`。
+
+## 2026-12-29 架构与依赖改为参考图式分层展示
+
+- 状态：已采纳。
+- 背景：用户贴出「响应式网页 → 业务模块 + 本地数据层 → 用户自己的设备（无账号 / 无云端数据库）」架构图，要求按这种形式再细分化展示。
+- 决定：
+  - 「架构导图」从 4 列平铺改为自上而下分层：接入层（响应式网页）→ 业务模块 / 本地数据层并排 → 用户自己的设备 → 工程与外部；层间用向下箭头，卡片上展示细分模块名。
+  - 顶层板块节点增加 `layer` 字段；`tools/build-arch-map.mjs` 将 `storage.js` / `backup.js` / `timerPrefs.js` 从计时成绩拆到「本机存储与备份」，外部依赖拆为「外部运行时」与「开发依赖」；数据快照由 `npm run arch:map` 重新生成。
+  - 保留板块点击详情、搜索、全屏与板块级 import 连线；`src/archMap.js` 仍只读 `data/arch-map.js`。
+  - 「技术栈与分工」改用同一套分层卡片与细分条目，原「关键技术」「守卫」折叠区保留。
+- 影响：只影响 `arch.html` 的「架构导图」与「技术栈与分工」两个视图；模块依赖、外部依赖与工具链视图不变。
+- 相关文件：`arch.html`、`arch-map.css`、`src/archMap.js`、`tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`、`docs/ai/architecture.md`、`docs/ai/pages.md`、`docs/ai/capabilities.json`。

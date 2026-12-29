@@ -98,7 +98,7 @@ zbll.html          ZB 编码页
 zbll-guide.html    ZB 编码说明页
 bld.html           盲拧页
 fmc.html           FMC 分步识别训练页
-arch.html          架构与依赖（板块导图 / 模块依赖 / 外部依赖）
+arch.html          架构与依赖（分层导图 / 模块依赖 / 技术栈与分工 / 外部依赖）
 solver.html        求解器开发工具
 roux.html          桥式量化开发工具
 sq1-preview.html   SQ1 缩略图调试预览

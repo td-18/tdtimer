@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-29",
     "srcCount": 157,
-    "srcLoc": 38005,
+    "srcLoc": 38066,
     "testCount": 106,
     "guardCount": 21,
     "lockDeps": 138
@@ -130,11 +130,12 @@ export const ARCH_MAP_DATA = {
               "file": "src/leaveGuard.js"
             }
           }
-        ]
+        ],
+        "layer": "access"
       },
       {
         "label": "计时 · 成绩",
-        "note": "状态机、记录、统计与本地存储",
+        "note": "状态机、记录、统计与界面装配",
         "kind": "timer",
         "children": [
           {
@@ -183,30 +184,12 @@ export const ARCH_MAP_DATA = {
             }
           },
           {
-            "label": "backup.js",
-            "note": "全量成绩备份 JSON 格式、校验与导入导出",
-            "kind": "timer",
-            "children": null,
-            "meta": {
-              "file": "src/backup.js"
-            }
-          },
-          {
             "label": "stats.js",
             "note": "WCA 时间规则：+2 / DNF、mo3 / aoN、近窗与按日汇总",
             "kind": "timer",
             "children": null,
             "meta": {
               "file": "src/stats.js"
-            }
-          },
-          {
-            "label": "storage.js",
-            "note": "IndexedDB 事务、旧数组迁移、保存重试与备份读写",
-            "kind": "timer",
-            "children": null,
-            "meta": {
-              "file": "src/storage.js"
             }
           },
           {
@@ -219,15 +202,6 @@ export const ARCH_MAP_DATA = {
             }
           },
           {
-            "label": "timerPrefs.js",
-            "note": "观察、隐藏数字与提示音偏好",
-            "kind": "timer",
-            "children": null,
-            "meta": {
-              "file": "src/timerPrefs.js"
-            }
-          },
-          {
             "label": "ui.js",
             "note": "页签与项目下拉",
             "kind": "timer",
@@ -236,7 +210,8 @@ export const ARCH_MAP_DATA = {
               "file": "src/ui.js"
             }
           }
-        ]
+        ],
+        "layer": "business"
       },
       {
         "label": "模拟比赛",
@@ -279,7 +254,8 @@ export const ARCH_MAP_DATA = {
               "file": "src/competitionScramble.js"
             }
           }
-        ]
+        ],
+        "layer": "business"
       },
       {
         "label": "赛事辅助",
@@ -340,7 +316,8 @@ export const ARCH_MAP_DATA = {
               "file": "src/eventAssistState.js"
             }
           }
-        ]
+        ],
+        "layer": "business"
       },
       {
         "label": "打乱引擎",
@@ -881,7 +858,8 @@ export const ARCH_MAP_DATA = {
               }
             ]
           }
-        ]
+        ],
+        "layer": "business"
       },
       {
         "label": "公式 · 训练",
@@ -1111,7 +1089,8 @@ export const ARCH_MAP_DATA = {
               }
             ]
           }
-        ]
+        ],
+        "layer": "business"
       },
       {
         "label": "FMC 分步训练",
@@ -1145,7 +1124,8 @@ export const ARCH_MAP_DATA = {
               "file": "src/fmc/stages.js"
             }
           }
-        ]
+        ],
+        "layer": "business"
       },
       {
         "label": "盲拧",
@@ -1188,7 +1168,8 @@ export const ARCH_MAP_DATA = {
               "file": "src/bld/commFormulas.js"
             }
           }
-        ]
+        ],
+        "layer": "business"
       },
       {
         "label": "ZB 编码",
@@ -1222,11 +1203,12 @@ export const ARCH_MAP_DATA = {
               "file": "src/zbll/actions.js"
             }
           }
-        ]
+        ],
+        "layer": "business"
       },
       {
         "label": "求解器",
-        "note": "候选生成 / 完整解 / DR / HTM 最优搜索实验",
+        "note": "离线开发工具：候选生成 / 完整解 / DR / HTM 最优搜索实验",
         "kind": "solver",
         "children": [
           {
@@ -1497,7 +1479,8 @@ export const ARCH_MAP_DATA = {
               "file": "src/solver/selftest.js"
             }
           }
-        ]
+        ],
+        "layer": "engineering"
       },
       {
         "label": "桥式量化",
@@ -1576,7 +1559,8 @@ export const ARCH_MAP_DATA = {
               "file": "src/roux/algSets.js"
             }
           }
-        ]
+        ],
+        "layer": "business"
       },
       {
         "label": "蓝牙硬件",
@@ -1705,11 +1689,47 @@ export const ARCH_MAP_DATA = {
               "file": "src/hardware/replay.js"
             }
           }
-        ]
+        ],
+        "layer": "runtime"
       },
       {
-        "label": "数据",
-        "note": "按页面边界按需加载",
+        "label": "本机存储与备份",
+        "note": "IndexedDB 成绩主库 · localStorage 设置 / 偏好 · 全量备份导入导出",
+        "kind": "data",
+        "children": [
+          {
+            "label": "storage.js",
+            "note": "IndexedDB 事务、旧数组迁移、保存重试与备份读写",
+            "kind": "data",
+            "children": null,
+            "meta": {
+              "file": "src/storage.js"
+            }
+          },
+          {
+            "label": "backup.js",
+            "note": "全量成绩备份 JSON 格式、校验与导入导出",
+            "kind": "data",
+            "children": null,
+            "meta": {
+              "file": "src/backup.js"
+            }
+          },
+          {
+            "label": "timerPrefs.js",
+            "note": "观察、隐藏数字与提示音偏好",
+            "kind": "data",
+            "children": null,
+            "meta": {
+              "file": "src/timerPrefs.js"
+            }
+          }
+        ],
+        "layer": "storage"
+      },
+      {
+        "label": "数据文件",
+        "note": "公式、打乱池等静态数据，按页面边界按需加载",
         "kind": "data",
         "children": [
           {
@@ -1760,7 +1780,8 @@ export const ARCH_MAP_DATA = {
             "kind": "data",
             "children": null
           }
-        ]
+        ],
+        "layer": "storage"
       },
       {
         "label": "测试 · 守卫",
@@ -1797,7 +1818,8 @@ export const ARCH_MAP_DATA = {
             "kind": "tests",
             "children": null
           }
-        ]
+        ],
+        "layer": "engineering"
       },
       {
         "label": "工具链",
@@ -1846,11 +1868,12 @@ export const ARCH_MAP_DATA = {
             "kind": "tools",
             "children": null
           }
-        ]
+        ],
+        "layer": "engineering"
       },
       {
-        "label": "外部依赖",
-        "note": "零运行时 npm 依赖",
+        "label": "外部运行时",
+        "note": "cubing.js CDN：打乱兜底 / 3D 演示 / SQ1 状态，5 秒超时降级",
         "kind": "external",
         "children": [
           {
@@ -1858,7 +1881,15 @@ export const ARCH_MAP_DATA = {
             "note": "打乱兜底 / 3D 演示 / SQ1 状态，5 秒超时降级",
             "kind": "external",
             "children": null
-          },
+          }
+        ],
+        "layer": "runtime"
+      },
+      {
+        "label": "开发依赖",
+        "note": "零运行时 npm 依赖；ESLint / Knip 仅开发期使用",
+        "kind": "external",
+        "children": [
           {
             "label": "eslint ^10.15.0",
             "note": "开发期静态检查（devDependency）",
@@ -1876,8 +1907,15 @@ export const ARCH_MAP_DATA = {
             "note": "浏览器全局变量定义（devDependency）",
             "kind": "external",
             "children": null
+          },
+          {
+            "label": "knip",
+            "note": "未引用文件 / 依赖 / 漏声明检查（devDependency）",
+            "kind": "external",
+            "children": null
           }
-        ]
+        ],
+        "layer": "engineering"
       }
     ]
   },
@@ -1896,7 +1934,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/archMap.js",
-      "size": 19678,
+      "size": 22423,
       "out": [],
       "inDegree": 0
     },

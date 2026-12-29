@@ -213,7 +213,7 @@
     {
       "id": "pages-shell",
       "title": "页面装配与架构页",
-      "summary": "页面入口装配、旧入口兼容转发、离开确认守卫，以及「架构与依赖」页的快照渲染。",
+      "summary": "页面入口装配、旧入口兼容转发、离开确认守卫，以及「架构与依赖」页的分层导图与快照渲染。",
       "modules": ["src/main.js", "src/archMap.js", "src/leaveGuard.js"],
       "dataDomains": ["arch-map-snapshot"],
       "singleSource": "页面入口只做装配，业务逻辑放对应能力模块；旧入口 src/main.js 只转发 timer-entry；离开确认统一走 leaveGuard.js；架构页只读 data/arch-map.js 快照。",

@@ -33,6 +33,8 @@ function resolveLocal(fromRel, spec) {
 }
 
 const node = (label, note, kind, children, meta) => ({ label, note, kind, children, meta });
+// 顶层板块节点带 layer，供架构导图按「接入 / 业务 / 本地数据 / 设备运行时 / 工程」分层。
+const board = (layer, label, note, kind, children) => ({ ...node(label, note, kind, children), layer });
 
 function buildTree(srcFiles) {
     function puzzleBranch(dir, label, note) {
@@ -55,7 +57,7 @@ function buildTree(srcFiles) {
         note: "纯静态 · 无构建 · 原生 ES Module · " + srcFiles.length + " 个 src 模块",
         kind: "root",
         children: [
-            node("页面入口", "15 个 HTML 页面、首页 10 个板块分上下两组，功能页用普通链接跳转", "pages", [
+            board("access", "页面入口", "15 个 HTML 页面、首页 10 个板块分上下两组，功能页用普通链接跳转", "pages", [
                 node("index.html", "首页：上下两组功能入口", "pages", null),
                 node("timer.html", "计时页 → src/timer-entry.js", "pages", null),
                 node("formula.html", "公式页 → src/formula-entry.js", "pages", null),
@@ -74,26 +76,23 @@ function buildTree(srcFiles) {
                 node("archMap.js", "架构与依赖页装配与渲染", "pages", null, { file: "src/archMap.js" }),
                 node("leaveGuard.js", "训练 / 比赛进行中离开确认与 beforeunload", "pages", null, { file: "src/leaveGuard.js" }),
             ]),
-            node("计时 · 成绩", "状态机、记录、统计与本地存储", "timer", [
+            board("business", "计时 · 成绩", "状态机、记录、统计与界面装配", "timer", [
                 node("timer-entry.js", "计时页装配", "timer", null, { file: "src/timer-entry.js" }),
                 node("timer.js", "计时状态机：idle → readyCount → running", "timer", null, { file: "src/timer.js" }),
                 node("records.js", "成绩存取 / +2 / DNF / 删除 / 备份与补录", "timer", null, { file: "src/records.js" }),
                 node("recordBackup.js", "当前成绩分组备份校验与去重", "timer", null, { file: "src/recordBackup.js" }),
                 node("recordChart.js", "当前成绩序列折线", "timer", null, { file: "src/recordChart.js" }),
-                node("backup.js", "全量成绩备份 JSON 格式、校验与导入导出", "timer", null, { file: "src/backup.js" }),
                 node("stats.js", "WCA 时间规则：+2 / DNF、mo3 / aoN、近窗与按日汇总", "timer", null, { file: "src/stats.js" }),
-                node("storage.js", "IndexedDB 事务、旧数组迁移、保存重试与备份读写", "timer", null, { file: "src/storage.js" }),
                 node("state.js", "全局状态、17 个项目、常量与兜底公式", "timer", null, { file: "src/state.js" }),
-                node("timerPrefs.js", "观察、隐藏数字与提示音偏好", "timer", null, { file: "src/timerPrefs.js" }),
                 node("ui.js", "页签与项目下拉", "timer", null, { file: "src/ui.js" }),
             ]),
-            node("模拟比赛", "三阶 5 次平均、观察罚时与独立历史", "timer", [
+            board("business", "模拟比赛", "三阶 5 次平均、观察罚时与独立历史", "timer", [
                 node("competition-entry.js", "模拟比赛页装配", "timer", null, { file: "src/competition-entry.js" }),
                 node("competition.js", "比赛状态机、记录与成绩卡", "timer", null, { file: "src/competition.js" }),
                 node("competitionModel.js", "时间解析 / ao5 / 历史归一化", "timer", null, { file: "src/competitionModel.js" }),
                 node("competitionScramble.js", "5 条三阶 WCA 打乱生成", "timer", null, { file: "src/competitionScramble.js" }),
             ]),
-            node("赛事辅助", "近官方生成大字展示与导出核对", "timer", [
+            board("business", "赛事辅助", "近官方生成大字展示与导出核对", "timer", [
                 node("eventAssist-entry.js", "赛事辅助页装配", "timer", null, { file: "src/eventAssist-entry.js" }),
                 node("eventAssist.js", "近官方生成主路径 + 导出核对 UI", "timer", null, { file: "src/eventAssist.js" }),
                 node("eventAssistModel.js", "Interchange 解析与记法校验", "timer", null, { file: "src/eventAssistModel.js" }),
@@ -101,7 +100,7 @@ function buildTree(srcFiles) {
                 node("eventAssistZip.js", "从 TNoodle ZIP 取出 Interchange JSON", "timer", null, { file: "src/eventAssistZip.js" }),
                 node("eventAssistState.js", "打乱状态模型核对", "timer", null, { file: "src/eventAssistState.js" }),
             ]),
-            node("打乱引擎", "本地 WCA 引擎 + cubing.js 兜底", "scramble", [
+            board("business", "打乱引擎", "本地 WCA 引擎 + cubing.js 兜底", "scramble", [
                 node("index.js", "统一 API：generateScramble / capabilities", "scramble", null, { file: "src/scramble/wca/index.js" }),
                 node("client.js", "worker 客户端与请求序号 genToken", "scramble", null, { file: "src/scramble/wca/client.js" }),
                 node("protocol.js", "worker 消息协议", "scramble", null, { file: "src/scramble/wca/protocol.js" }),
@@ -130,7 +129,7 @@ function buildTree(srcFiles) {
                 puzzleBranch("777", "777 七阶", "复用 bigcube provider"),
                 puzzleBranch("minx", "minx 五魔方", "随机状态"),
             ]),
-            node("公式 · 训练", "公式库、按需加载与专项训练", "formula", [
+            board("business", "公式 · 训练", "公式库、按需加载与专项训练", "formula", [
                 node("formula-entry.js", "公式页装配", "formula", null, { file: "src/formula-entry.js" }),
                 node("formula.js", "公式浏览、状态卡与 3D 演示", "formula", null, { file: "src/formula.js" }),
                 node("formulaSets.js", "项目分组 / 套元数据", "formula", null, { file: "src/formulaSets.js" }),
@@ -158,23 +157,23 @@ function buildTree(srcFiles) {
                     node("puzzleIcons.js", "WCA 项目图标", "formula", null, { file: "src/puzzleIcons.js" }),
                 ]),
             ]),
-            node("FMC 分步训练", "EO / DR / HTR 识别与出题", "formula", [
+            board("business", "FMC 分步训练", "EO / DR / HTR 识别与出题", "formula", [
                 node("fmc-entry.js", "FMC 训练页装配", "formula", null, { file: "src/fmc-entry.js" }),
                 node("fmcTraining.js", "六面展开图、坏棱点击与判分 UI", "formula", null, { file: "src/fmcTraining.js" }),
                 node("fmc/stages.js", "EO / DR / HTR 判定与随机状态出题", "formula", null, { file: "src/fmc/stages.js" }),
             ]),
-            node("盲拧", "彳亍编码、公式查询与三循环公式库，不写存储", "bld", [
+            board("business", "盲拧", "彳亍编码、公式查询与三循环公式库，不写存储", "bld", [
                 node("bld-entry.js", "盲拧页装配", "bld", null, { file: "src/bld-entry.js" }),
                 node("letterScheme.js", "位置字母表、循环编码与出题", "bld", null, { file: "src/bld/letterScheme.js" }),
                 node("formulas.js", "基础公式静态数据", "bld", null, { file: "src/bld/formulas.js" }),
                 node("commFormulas.js", "CubeRoot 三循环公式库条目转换", "bld", null, { file: "src/bld/commFormulas.js" }),
             ]),
-            node("ZB 编码", "状态出码、出码向导与全量编码表", "zbll", [
+            board("business", "ZB 编码", "状态出码、出码向导与全量编码表", "zbll", [
                 node("main.js", "页面装配：出码工具、出码向导与编码表", "zbll", null, { file: "src/zbll/main.js" }),
                 node("code.js", "状态读取、角码 / 棱码、归一化与由码拼状态", "zbll", null, { file: "src/zbll/code.js" }),
                 node("actions.js", "动作读法：白话与箭头图", "zbll", null, { file: "src/zbll/actions.js" }),
             ]),
-            node("求解器", "候选生成 / 完整解 / DR / HTM 最优搜索实验", "solver", [
+            board("engineering", "求解器", "离线开发工具：候选生成 / 完整解 / DR / HTM 最优搜索实验", "solver", [
                 node("index.js", "候选生成入口与端点解析", "solver", null, { file: "src/solver/index.js" }),
                 node("bidirectional.js", "动作族内双向 BFS", "solver", null, { file: "src/solver/bidirectional.js" }),
                 node("complete.js", "任意 A→B 完整解", "solver", null, { file: "src/solver/complete.js" }),
@@ -207,7 +206,7 @@ function buildTree(srcFiles) {
                 node("llcases.js", "OLL / PLL / COLL / ELL 类别", "solver", null, { file: "src/solver/llcases.js" }),
                 node("selftest.js", "solver.html 自检", "solver", null, { file: "src/solver/selftest.js" }),
             ]),
-            node("桥式量化", "桥式板块与开发工具：记号、阶段判定、双桥公式、成套公式与训练", "roux", [
+            board("business", "桥式量化", "桥式板块与开发工具：记号、阶段判定、双桥公式、成套公式与训练", "roux", [
                 node("roux-board-entry.js", "桥式板块页装配（公式 / 训练）", "roux", null, { file: "src/roux-board-entry.js" }),
                 node("board.js", "桥式公式浏览（顶部选择 + 单内容区）与训练控制", "roux", null, { file: "src/roux/board.js" }),
                 node("roux-entry.js", "桥式量化开发工具页装配", "roux", null, { file: "src/roux-entry.js" }),
@@ -217,7 +216,7 @@ function buildTree(srcFiles) {
                 node("slots.js", "双桥逐槽公式查表、补充公式入口与块级复核", "roux", null, { file: "src/roux/slots.js" }),
                 node("algSets.js", "四槽可背诵成套公式：抽块 → AUF → F2L 41 执行与公式清单", "roux", null, { file: "src/roux/algSets.js" }),
             ]),
-            node("蓝牙硬件", "GAN 计时器 / 魔方，按需加载", "hardware", [
+            board("runtime", "蓝牙硬件", "GAN 计时器 / 魔方，按需加载", "hardware", [
                 node("ui.js", "蓝牙弹窗与计时联动", "hardware", null, { file: "src/hardware/ui.js" }),
                 node("session.js", "连接流程、事件流、设备状态", "hardware", null, { file: "src/hardware/session.js" }),
                 node("registry.js", "名称前缀 + 服务 UUID → 设备画像", "hardware", null, { file: "src/hardware/registry.js" }),
@@ -235,7 +234,12 @@ function buildTree(srcFiles) {
                 ]),
                 node("replay.js", "fixture 回放，与真机同解码路径", "hardware", null, { file: "src/hardware/replay.js" }),
             ]),
-            node("数据", "按页面边界按需加载", "data", [
+            board("storage", "本机存储与备份", "IndexedDB 成绩主库 · localStorage 设置 / 偏好 · 全量备份导入导出", "data", [
+                node("storage.js", "IndexedDB 事务、旧数组迁移、保存重试与备份读写", "data", null, { file: "src/storage.js" }),
+                node("backup.js", "全量成绩备份 JSON 格式、校验与导入导出", "data", null, { file: "src/backup.js" }),
+                node("timerPrefs.js", "观察、隐藏数字与提示音偏好", "data", null, { file: "src/timerPrefs.js" }),
+            ]),
+            board("storage", "数据文件", "公式、打乱池等静态数据，按页面边界按需加载", "data", [
                 node("data/cuberoot.js", "CubeRoot 公式数据", "data", null),
                 node("data/lsll.js", "LSLL 两步数据与分类元数据", "data", null),
                 node("data/lsll-one-step/", "41 个族文件，按需加载", "data", null),
@@ -245,14 +249,14 @@ function buildTree(srcFiles) {
                 node("formulas.js", "旧公式数据，挂 window.FormulaDB", "data", null),
                 node("data/scramble-pools/444/", "manifest + 20 个 .bin 分片", "data", null),
             ]),
-            node("测试 · 守卫", "node:test 纯逻辑测试 + 防漂移守卫", "tests", [
+            board("engineering", "测试 · 守卫", "node:test 纯逻辑测试 + 防漂移守卫", "tests", [
                 node("纯逻辑测试", "计时、成绩、打乱、求解器、蓝牙解码", "tests", null),
                 node("架构对账", "architecture-tree / module-references / arch-map-drift", "tests", null),
                 node("页面守卫", "标题、菜单名、嵌套链接、假按钮、首页板块顺序", "tests", null),
                 node("视觉守卫", "tokens 漂移、下拉越界、降级图", "tests", null),
                 node("数据对账", "444 manifest / 分片 SHA、LSLL 文件集合", "tests", null),
             ]),
-            node("工具链", "本地服务、数据生成与校验", "tools", [
+            board("engineering", "工具链", "本地服务、数据生成与校验", "tools", [
                 node("serve.ps1 / serve.mjs", "本地静态服务，端口 8903", "tools", null),
                 node("generate-444-pool.mjs", "离线生成四阶随机状态池", "tools", null),
                 node("verify-444-pool.mjs", "校验 manifest / SHA / 指纹", "tools", null),
@@ -261,11 +265,14 @@ function buildTree(srcFiles) {
                 node("build-arch-map.mjs", "重新生成本页数据快照", "tools", null),
                 node("worker/", "云端 API，暂缓，不参与前端构建", "tools", null),
             ]),
-            node("外部依赖", "零运行时 npm 依赖", "external", [
+            board("runtime", "外部运行时", "cubing.js CDN：打乱兜底 / 3D 演示 / SQ1 状态，5 秒超时降级", "external", [
                 node("cubing.js (CDN)", "打乱兜底 / 3D 演示 / SQ1 状态，5 秒超时降级", "external", null),
+            ]),
+            board("engineering", "开发依赖", "零运行时 npm 依赖；ESLint / Knip 仅开发期使用", "external", [
                 node("eslint ^10.15.0", "开发期静态检查（devDependency）", "external", null),
                 node("@eslint/js ^10.0.1", "ESLint 官方配置（devDependency）", "external", null),
                 node("globals ^17.14.0", "浏览器全局变量定义（devDependency）", "external", null),
+                node("knip", "未引用文件 / 依赖 / 漏声明检查（devDependency）", "external", null),
             ]),
         ],
     };

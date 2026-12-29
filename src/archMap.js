@@ -20,12 +20,28 @@ const KIND_TAGS = {
     tools: "TOOLS",
     external: "EXTERNAL",
 };
+// 参考分层图：接入层 → 业务模块 / 本地数据层 → 用户自己的设备 → 工程与外部。
 const LAYERS = [
-    { title: "访问入口", kinds: ["pages"] },
-    { title: "产品功能", kinds: ["timer", "formula", "bld", "zbll", "hardware"] },
-    { title: "引擎与数据", kinds: ["scramble", "solver", "roux", "data"] },
-    { title: "工程与外部", kinds: ["tests", "tools", "external"] },
+    {
+        id: "access",
+        step: "01",
+        title: "接入层 · 响应式网页",
+        subtitle: "HTML + CSS + 原生 ES Module，零框架、零构建",
+        chips: ["HTML 页面", "CSS 设计令牌", "原生 ES Module", "无框架 / 无构建"],
+    },
+    { id: "business", step: "02", title: "业务模块", subtitle: "计时、打乱、训练、统计与专项功能" },
+    { id: "storage", step: "03", title: "本地数据层", subtitle: "IndexedDB 成绩主库、localStorage 设置与静态数据" },
+    {
+        id: "runtime",
+        step: "04",
+        title: "用户自己的设备",
+        subtitle: "浏览器运行时与外部能力降级",
+        chips: ["Web Worker", "Web Bluetooth", "IndexedDB / localStorage", "cubing.js 失败降级", "无账号 · 无云端数据库"],
+        footnote: "数据由用户掌握，无需账号和云端数据库。",
+    },
+    { id: "engineering", step: "05", title: "工程与外部", subtitle: "开发期测试、工具链与外部依赖，不进入前端运行时" },
 ];
+const LAYER_INDEX = new Map(LAYERS.map((layer, index) => [layer.id, index]));
 
 function svgNode(tag, attrs) {
     const node = document.createElementNS(SVG_NS, tag);
@@ -53,13 +69,13 @@ function collectLeaves(node, out = []) {
 const boards = (DATA.tree.children || []).map((node, index) => {
     const leaves = collectLeaves(node);
     const files = leaves.map((leaf) => leaf.meta && leaf.meta.file).filter(Boolean);
-    let layerIndex = LAYERS.findIndex((layer) => layer.kinds.includes(node.kind));
-    if (layerIndex === -1) layerIndex = LAYERS.length - 1;
+    const layerIndex = LAYER_INDEX.has(node.layer) ? LAYER_INDEX.get(node.layer) : LAYERS.length - 1;
     return {
         id: "b" + index,
         label: node.label,
         note: node.note || "",
         kind: node.kind,
+        layerId: LAYERS[layerIndex].id,
         layerIndex,
         leaves,
         files,
@@ -116,39 +132,84 @@ let currentQuery = "";
 const cardEls = new Map();
 let edgeEls = [];
 
+function createBoardCard(board) {
+    const card = el("button", "arch-board-card arch-kind-" + board.kind);
+    card.type = "button";
+    card.dataset.board = board.id;
+    card.setAttribute("aria-pressed", board.id === selectedId ? "true" : "false");
+    const top = el("span", "arch-card-top");
+    top.append(
+        el("span", "arch-card-tag", KIND_TAGS[board.kind] || String(board.kind).toUpperCase()),
+        el("span", "arch-card-num", board.leaves.length + " 项")
+    );
+    card.append(top, el("span", "arch-card-title", board.label), el("span", "arch-card-note", board.note));
+    const leaves = el("span", "arch-card-leaves");
+    const names = board.leaves.map((leaf) => leaf.label);
+    const limit = board.kind === "pages" ? 6 : 4;
+    for (const name of names.slice(0, limit)) leaves.appendChild(el("span", "arch-card-leaf", name));
+    if (names.length > limit) leaves.appendChild(el("span", "arch-card-leaf arch-card-more", "+" + (names.length - limit)));
+    card.appendChild(leaves);
+    card.addEventListener("click", () => selectBoard(board.id, true));
+    card.addEventListener("mouseenter", () => setHover(board.id));
+    card.addEventListener("mouseleave", () => clearHover(board.id));
+    card.addEventListener("focus", () => setHover(board.id));
+    card.addEventListener("blur", () => clearHover(board.id));
+    return card;
+}
+
+function createLayerSection(layer) {
+    const list = boards.filter((board) => board.layerId === layer.id);
+    if (!list.length) return null;
+    const section = el("section", "arch-layer arch-layer-" + layer.id);
+    const head = el("div", "arch-layer-head");
+    const heading = el("div", "arch-layer-heading");
+    heading.append(el("h3", "arch-layer-title", layer.title), el("p", "arch-layer-sub", layer.subtitle));
+    head.append(el("span", "arch-layer-step", layer.step), heading);
+    section.appendChild(head);
+    if (layer.chips && layer.chips.length) {
+        const chips = el("div", "arch-layer-chips");
+        for (const label of layer.chips) chips.appendChild(el("span", "arch-layer-chip", label));
+        section.appendChild(chips);
+    }
+    const cards = el("div", "arch-layer-cards");
+    for (const board of list) {
+        const card = createBoardCard(board);
+        cards.appendChild(card);
+        cardEls.set(board.id, card);
+    }
+    section.appendChild(cards);
+    if (layer.footnote) section.appendChild(el("p", "arch-layer-footnote", layer.footnote));
+    return section;
+}
+
+function createArrow() {
+    const arrow = el("div", "arch-layer-arrow", "↓");
+    arrow.setAttribute("aria-hidden", "true");
+    return arrow;
+}
+
 function renderBoard() {
     columnsEl.textContent = "";
     cardEls.clear();
-    LAYERS.forEach((layer, layerIndex) => {
-        const list = boards.filter((board) => board.layerIndex === layerIndex);
-        if (!list.length) return;
-        const column = el("section", "arch-column");
-        const head = el("div", "arch-column-head");
-        head.append(el("span", "", layer.title), el("span", "arch-column-count", String(list.length)));
-        column.appendChild(head);
-        const cards = el("div", "arch-column-cards");
-        for (const board of list) {
-            const card = el("button", "arch-board-card arch-kind-" + board.kind);
-            card.type = "button";
-            card.dataset.board = board.id;
-            card.setAttribute("aria-pressed", board.id === selectedId ? "true" : "false");
-            const top = el("span", "arch-card-top");
-            top.append(
-                el("span", "arch-card-tag", KIND_TAGS[board.kind] || String(board.kind).toUpperCase()),
-                el("span", "arch-card-num", board.leaves.length + " 项")
-            );
-            card.append(top, el("span", "arch-card-title", board.label), el("span", "arch-card-note", board.note));
-            card.addEventListener("click", () => selectBoard(board.id, true));
-            card.addEventListener("mouseenter", () => setHover(board.id));
-            card.addEventListener("mouseleave", () => clearHover(board.id));
-            card.addEventListener("focus", () => setHover(board.id));
-            card.addEventListener("blur", () => clearHover(board.id));
-            cards.appendChild(card);
-            cardEls.set(board.id, card);
-        }
-        column.appendChild(cards);
-        columnsEl.appendChild(column);
-    });
+    const layerById = new Map(LAYERS.map((layer) => [layer.id, layer]));
+    const flow = el("div", "arch-flow");
+    const access = createLayerSection(layerById.get("access"));
+    if (access) flow.appendChild(access);
+    flow.appendChild(createArrow());
+    const pair = el("div", "arch-layer-pair");
+    for (const id of ["business", "storage"]) {
+        const section = createLayerSection(layerById.get(id));
+        if (section) pair.appendChild(section);
+    }
+    if (pair.childNodes.length) flow.appendChild(pair);
+    flow.appendChild(createArrow());
+    for (const id of ["runtime", "engineering"]) {
+        const section = createLayerSection(layerById.get(id));
+        if (!section) continue;
+        flow.appendChild(section);
+        if (id === "runtime") flow.appendChild(createArrow());
+    }
+    columnsEl.appendChild(flow);
 }
 
 function setHover(id) {

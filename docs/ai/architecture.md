@@ -39,7 +39,7 @@ competition.html      模拟比赛：全 WCA（除 FTO），线下 / 线上计�
 event-assist.html     赛事辅助：近官方生成大字展示与导出核对
 zbll.html             ZB 编码页：状态出码 + 出码向导 + 全量编码表
 zbll-guide.html       ZB 编码逻辑说明页（静态）
-arch.html             架构与依赖：板块级连线导图、依赖清单与技术栈分工
+arch.html             架构与依赖：分层架构导图（接入 / 业务 / 本地数据 / 设备运行时 / 工程）、依赖清单与技术栈分工
 bld.html              盲拧页：编码块（编码表 / 编码练习）+ 公式块
 bridge.html           桥式板块：公式浏览（顶部按基础 / 进阶选择逐状态槽位与 LS 分类）与训练
 solver.html           开发工具：公式候选生成与自检
@@ -119,7 +119,7 @@ src/
   bld/formulas.js     盲拧基础公式数据
   bld/commFormulas.js 三循环公式库：CubeRoot 角 378 / 棱 440 条目转换
   bld-entry.js        盲拧页装配：编码表、编码练习与公式块
-  archMap.js          架构与依赖页装配：板块导图、详情面板、模块依赖与统计
+  archMap.js          架构与依赖页装配：分层架构导图、详情面板、模块依赖与统计
   leaveGuard.js       训练 / 比赛进行中离开确认与 beforeunload
   cubeThumb.js        平面缩略图、六面展开图与贴纸模拟
   sq1Thumb.js         SQ1 自绘缩略图与黑白平面图
@@ -250,7 +250,9 @@ src/zbll/ (3)
   计时、成绩或 WCA worker；公式查询的 3D 预览按需加载 cubing.js twisty（CDN
   5 秒超时降级平面图），未点击预览时不发起。
 - 架构与依赖页只加载 `data/arch-map.js` 快照和 `src/archMap.js`，不加载公式、计时、
-  成绩、WCA worker 或 cubing.js；首页固定把它排在所有板块之后。
+  成绩、WCA worker 或 cubing.js；首页固定把它排在所有板块之后。导图按参考分层展示：
+  接入层（响应式网页）→ 业务模块 / 本地数据层 → 用户自己的设备 → 工程与外部，层内细分卡片
+  并保留板块点击详情、搜索与依赖连线；「技术栈与分工」使用同一套分层卡片，不引入新数据字段。
 - 六个功能页通过普通链接互相跳转，不保留旧的单页 Tab 状态。
 - 桥式量化开发工具页 `roux.html` 只加载 `src/roux-entry.js`、`roux/stages.js`、
   `roux/slots.js`、`roux/algSets.js`、`roux/moves.js`、`roux/slotDefs.js`、

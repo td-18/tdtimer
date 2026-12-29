@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<script>try{var t=localStorage.getItem("td_theme_v1");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}document.documentElement.style.colorScheme=document.documentElement.dataset.theme;</script>
 <title>TDtimer</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="tokens.css">
@@ -11,8 +12,11 @@
 <body>
 <main class="home-main home-main-simple">
     <header class="home-hero">
-        <h1 class="home-title">TDtimer</h1>
-        <p class="home-subtitle">WCA 魔方计时、公式库与专项训练</p>
+        <div>
+            <h1 class="home-title">TDtimer</h1>
+            <p class="home-subtitle">WCA 魔方计时、公式库与专项训练</p>
+        </div>
+        <button type="button" class="theme-toggle" data-theme-toggle>切换到浅色</button>
     </header>
     <div class="home-sections">
     <section class="home-section" aria-labelledby="homeSectionPrimary">
@@ -185,5 +189,6 @@
     </section>
     </div>
 </main>
+<script type="module" src="src/theme.js"></script>
 </body>
 </html>

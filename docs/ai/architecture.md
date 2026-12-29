@@ -67,6 +67,7 @@ data/
   scramble-pools/     四阶 200 条首把池与 10,000 条故障兜底池
 src/
   timer-entry.js      计时页装配
+  theme.js            全站深浅主题：默认深色，读写 td_theme_v1 偏好并绑定切换按钮
   competition-entry.js 模拟比赛页装配
   competition.js      模拟比赛状态机、观察、计时与成绩卡
   competitionModel.js 比赛赛制 / 时间与步数解析 / ao5·mo3·bo3·bo1 / 历史归一化
@@ -175,8 +176,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (55)
-  algInverse.js  algNotation.js  archMap.js  aufTraining.js  aufTrainingUI.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  rouxCategories.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
+src/ (56)
+  algInverse.js  algNotation.js  archMap.js  aufTraining.js  aufTrainingUI.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  rouxCategories.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  theme.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/fmc/ (1)
@@ -230,7 +231,12 @@ src/zbll/ (3)
 
 ### 页面加载边界
 
-- 首页不加载 `data/`、应用模块或 cubing.js；六面展开图是内联 SVG。
+- 首页不加载 `data/`、业务模块或 cubing.js；六面展开图是内联 SVG；只加载主题切换模块
+  `src/theme.js`（约 100 行，无依赖）。
+- 主题默认深色，可通过首页 hero 右侧按钮与计时页设置弹窗切回浅色；偏好存本机
+  localStorage `td_theme_v1`，不纳入全量备份。全部 14 个引入 `tokens.css` 的页面在
+  head 内联同步脚本读取该键并写 `html[data-theme]`，避免首屏闪白；浅色值保留在
+  `tokens.css` 的 `:root`，深色覆盖在 `:root[data-theme="dark"]`。
 - 计时页只加载计时、成绩、打乱与平面状态图，不加载公式数据；蓝牙模块
   在首次点击蓝牙按钮、卡片打开时按需加载，不进入首屏主链路。
 - 模拟比赛页只加载三阶打乱、比赛状态机与平面展开图，不加载公式、训练、

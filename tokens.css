@@ -61,4 +61,103 @@
     --color-green-01: #eaf8f0;
     --color-green-02: #2e9b62;
     --color-green-03: #17613d;
+
+    /* 半透明底色、线条与状态 */
+    --color-surface-veil: #ffffffe6;
+    --color-surface-veil-soft: #ffffffd6;
+    --color-overlay: #0f234147;
+    --color-hover: #0000000d;
+    --color-hover-soft: #00000008;
+    --color-line: #0000000f;
+    --color-line-soft: #0000000a;
+    --color-line-strong: #00000014;
+    --color-accent-ring: #1b5eb51a;
+    --color-switch-off: #7b8ca1;
+    --color-timer-go: #22aa22;
+    --color-timer-observe: #dd2222;
+}
+
+/* 深色主题：默认主题；:root 保留浅色值，切换写入 html[data-theme]。 */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-ink: #e6edf7;
+    --color-muted: #9bacbf;
+    --color-accent: #a78bfa;
+    --color-border: #2b3747;
+    --color-bg-start: #0a0f16;
+    --color-bg-end: #0e1622;
+    --color-surface: #141c27;
+    --color-dim: #6f7f93;
+    --color-subtle: #8d9db0;
+    --color-danger: #f87171;
+    --color-warn: #fbbf24;
+    --color-ok: #4ade80;
+    --color-panel: #1a2432;
+
+    --color-neutral-01: #8a97a8;
+    --color-neutral-02: #8b9bb0;
+    --color-neutral-04: #8b9bb0;
+    --color-neutral-06: #7e8b9c;
+    --color-neutral-07: #9aabc0;
+    --color-neutral-08: #9fb0c4;
+    --color-neutral-09: #a8b6c8;
+    --color-neutral-10: #b4c1d1;
+    --color-neutral-11: #d5deea;
+    --color-neutral-12: #e8eef7;
+
+    --color-blue-01: #0f1722;
+    --color-blue-07: #182231;
+    --color-blue-14: #1d2a3b;
+    --color-blue-15: #263548;
+    --color-surface-alt: #111925;
+    --color-blue-17: #2d3d52;
+    --color-blue-18: #3a4d66;
+    --color-blue-19: #4c6485;
+    --color-blue-20: #5a7699;
+    --color-blue-21: #8fa6c2;
+    --color-blue-22: #c2d0e0;
+    --color-blue-23: #c4b5fd;
+    --color-blue-24: #7c5ce6;
+
+    --color-amber-01: #2a2110;
+    --color-amber-03: #5c4a1f;
+    --color-amber-04: #f5b301;
+    --color-amber-05: #ebc98a;
+    --color-amber-06: #f0c060;
+
+    --color-red-01: #2a1517;
+    --color-red-03: #5c2529;
+    --color-red-04: #e77373;
+    --color-red-05: #ff6b6b;
+    --color-red-06: #ff9a9a;
+
+    --color-green-01: #11261a;
+    --color-green-02: #4ade80;
+    --color-green-03: #7be3a4;
+
+    --color-surface-veil: #141c27f2;
+    --color-surface-veil-soft: #141c27e0;
+    --color-overlay: #000000a6;
+    --color-hover: #ffffff14;
+    --color-hover-soft: #ffffff0d;
+    --color-line: #ffffff14;
+    --color-line-soft: #ffffff0f;
+    --color-line-strong: #ffffff1f;
+    --color-accent-ring: #a78bfa33;
+    --color-switch-off: #3d4b5f;
+    --color-timer-go: #4ade80;
+    --color-timer-observe: #ff6b6b;
+}
+
+/* 打印仍走浅色口径，避免深色主题下正文与纸张同色。 */
+@media print {
+    :root[data-theme="dark"] {
+        color-scheme: light;
+        --color-ink: #0f2341;
+        --color-muted: #52657a;
+        --color-surface: #ffffff;
+        --color-bg-start: #f0f6fc;
+        --color-bg-end: #e6f2fd;
+        --color-neutral-12: #111111;
+    }
 }

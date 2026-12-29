@@ -219,6 +219,15 @@
       "singleSource": "页面入口只做装配，业务逻辑放对应能力模块；旧入口 src/main.js 只转发 timer-entry；离开确认统一走 leaveGuard.js；架构页只读 data/arch-map.js 快照。",
       "reuseWhen": "新增页面时新建 entry 装配文件并引用现有能力模块；训练 / 比赛进行中退出复用 leaveGuard，不要复制 confirm / beforeunload。",
       "doNotRebuild": "不要在入口文件里写状态机或统计，也不要手写第二份依赖清单；不要在各训练模块各自再写一套离开确认。"
+    },
+    {
+      "id": "theme",
+      "title": "主题",
+      "summary": "全站深浅主题令牌与切换：默认深色，可切回浅色并记住选择；主题偏好只存本机 td_theme_v1，不进全量备份。",
+      "modules": ["src/theme.js"],
+      "dataDomains": [],
+      "reuseWhen": "切主题、读写主题偏好或给按钮接入切换时复用 src/theme.js 的 resolveTheme / applyTheme / toggleTheme / initThemeToggle；防首屏闪烁靠各页 head 的先读 td_theme_v1 同步脚本，不要把主题读取挪到模块加载之后。",
+      "doNotRebuild": "不要在页面里再写一套主题键名、切换状态或 localStorage 读写；不要把主题偏好并入备份；不要在 styles.css 里用全局反色替代令牌。"
     }
   ]
 }

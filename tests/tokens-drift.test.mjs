@@ -1,7 +1,7 @@
 // @guard-registry
 // 守卫：设计令牌只允许有一个事实来源。
-// tokens.css 的 :root 与 docs/ai/tokens.md 必须双向一致；
-// 令牌值不能在 :root 之外以字面量出现；页面必须引入 tokens.css；
+// tokens.css 的 :root（浅色）与 :root[data-theme="dark"]（深色覆盖）和 docs/ai/tokens.md 必须双向一致；
+// 令牌值不能在 tokens.css 之外以字面量出现；页面必须引入 tokens.css；
 // 单次出现的 HTML 颜色必须进候选缓存，命中缓存则必须升级为令牌。
 
 import test from "node:test";
@@ -49,14 +49,27 @@ function parseRootTokens(css) {
     return { tokens, rootBody: match[1] };
 }
 
+function parseDarkTokens(css) {
+    const match = css.match(/:root\[data-theme="dark"\]\s*\{([\s\S]*?)\}/);
+    assert.ok(match, `${TOKENS_CSS} 缺少 :root[data-theme="dark"] 深色令牌块`);
+
+    const tokens = new Map();
+    for (const item of match[1].matchAll(/(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\s*;/g)) {
+        const [, name, value] = item;
+        assert.ok(!tokens.has(name), `深色块中令牌重复：${name}`);
+        tokens.set(name, normalizeHex(value));
+    }
+    return { tokens, darkBody: match[1] };
+}
+
 function parseDocTokens() {
     const tokens = new Map();
     for (const line of readRepoFile(TOKENS_DOC).split(/\r?\n/)) {
-        const match = line.match(/^\|\s*`(--[\w-]+)`\s*\|\s*`(#[0-9a-fA-F]{3,8})`\s*\|/);
+        const match = line.match(/^\|\s*`(--[\w-]+)`\s*\|\s*`(#[0-9a-fA-F]{3,8})`\s*\|\s*`(#[0-9a-fA-F]{3,8})`\s*\|/);
         if (!match) continue;
-        const [, name, value] = match;
+        const [, name, light, dark] = match;
         assert.ok(!tokens.has(name), `${TOKENS_DOC} 中令牌重复：${name}`);
-        tokens.set(name, normalizeHex(value));
+        tokens.set(name, { light: normalizeHex(light), dark: normalizeHex(dark) });
     }
     return tokens;
 }
@@ -85,19 +98,21 @@ function collectHex(text) {
 }
 
 const { tokens: rootTokens, rootBody } = parseRootTokens(readRepoFile(TOKENS_CSS));
+const { tokens: darkTokens, darkBody } = parseDarkTokens(readRepoFile(TOKENS_CSS));
 const docTokens = parseDocTokens();
 const candidates = parseCandidates();
 const htmlFiles = listHtmlFiles();
-const tokenValues = new Set(rootTokens.values());
+const effectiveDark = (name) => darkTokens.get(name) || rootTokens.get(name);
+const tokenValues = new Set([...rootTokens.values(), ...[...rootTokens.keys()].map(effectiveDark)]);
 
 test("文档登记的令牌与 :root 完全一致", () => {
     assert.ok(rootTokens.size > 0, `${TOKENS_CSS} 的 :root 没有令牌`);
-    for (const [name, value] of docTokens) {
+    for (const [name, entry] of docTokens) {
         assert.ok(rootTokens.has(name), `${TOKENS_DOC} 登记了 :root 中不存在的令牌：${name}`);
         assert.equal(
             rootTokens.get(name),
-            value,
-            `${name} 的值不一致：:root 为 ${rootTokens.get(name)}，文档为 ${value}`
+            entry.light,
+            `${name} 的浅色值不一致：:root 为 ${rootTokens.get(name)}，文档为 ${entry.light}`
         );
     }
 });
@@ -105,6 +120,21 @@ test("文档登记的令牌与 :root 完全一致", () => {
 test(":root 里的每个令牌都已登记", () => {
     for (const name of rootTokens.keys()) {
         assert.ok(docTokens.has(name), `${name} 在 :root 中存在但未登记到 ${TOKENS_DOC}`);
+    }
+});
+
+test("深色覆盖块只覆盖 :root 已有令牌，文档深色值与实际生效值一致", () => {
+    assert.ok(darkTokens.size > 0, `${TOKENS_CSS} 的深色块没有令牌`);
+    for (const name of darkTokens.keys()) {
+        assert.ok(rootTokens.has(name), `深色块覆盖了 :root 中不存在的令牌：${name}`);
+    }
+    for (const name of rootTokens.keys()) {
+        assert.ok(docTokens.has(name), `${name} 缺少文档登记`);
+        assert.equal(
+            docTokens.get(name).dark,
+            effectiveDark(name),
+            `${name} 的深色值不一致：实际为 ${effectiveDark(name)}，文档为 ${docTokens.get(name).dark}`
+        );
     }
 });
 
@@ -116,7 +146,7 @@ test("每个令牌都至少被 var() 引用一次", () => {
     }
 });
 
-test("令牌值不得在 :root 之外以字面量出现", () => {
+test("令牌值不得在 tokens.css 之外以字面量出现", () => {
     const outside = [
         { file: STYLES, text: readRepoFile(STYLES) },
         ...htmlFiles
@@ -182,5 +212,6 @@ test("候选缓存：单次出现、未过期、不是令牌值", () => {
     }
 });
 
-// 保证 :root 块本身没被意外嵌套；保留引用避免静态检查告警。
+// 保证 :root 与深色块本身没被意外嵌套；保留引用避免静态检查告警。
 void rootBody;
+void darkBody;

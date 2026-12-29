@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
+<script>try{var t=localStorage.getItem("td_theme_v1");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}document.documentElement.style.colorScheme=document.documentElement.dataset.theme;</script>
 <title>公式候选生成 · TDtimer</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-    body{background:linear-gradient(135deg,var(--color-bg-start) 0%,var(--color-surface) 50%,var(--color-bg-end) 100%);color:var(--color-neutral-12);min-height:100vh;padding:24px 16px 48px}
+    html{background:var(--color-bg-start)}body{background:linear-gradient(135deg,var(--color-bg-start) 0%,var(--color-surface) 50%,var(--color-bg-end) 100%);color:var(--color-neutral-12);min-height:100vh;padding:24px 16px 48px}
     .wrap{max-width:780px;margin:0 auto}
     h1{font-size:22px;font-weight:800;color:var(--color-ink);margin-bottom:6px;text-align:center;letter-spacing:1px}
     .hint{font-size:13px;color:var(--color-subtle);text-align:center;margin-bottom:18px;line-height:1.6}
-    .card{background:var(--color-surface);border:1px solid #dbe7f2;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,35,65,0.04)}
+    .card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,35,65,0.04)}
     label{display:block;font-size:12px;font-weight:700;color:var(--color-subtle);letter-spacing:.5px;margin-bottom:6px}
     select,textarea,input[type=number]{width:100%;padding:9px 10px;border:1px solid var(--color-border);border-radius:9px;font-size:14px;color:var(--color-ink);background:var(--color-surface);outline:none}
     textarea{resize:vertical;font-family:ui-monospace,Consolas,monospace;line-height:1.5}
@@ -24,7 +25,7 @@
     .faces.filter label:has(input:checked){background:var(--color-ink);border-color:var(--color-ink)}
     .faces input{accent-color:var(--color-surface)}
     button{width:100%;padding:12px;border:none;border-radius:10px;background:var(--color-accent);color:var(--color-surface);font-size:15px;font-weight:800;cursor:pointer;letter-spacing:1px}
-     button:disabled{background:#9db6d6;cursor:default}
+     button:disabled{background:var(--color-blue-19);cursor:default}
      button.secondary{background:var(--color-ink)}
      button.cancel{background:var(--color-danger);margin-top:8px}
     summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--color-ink);letter-spacing:.5px}
@@ -40,8 +41,8 @@
     .status{font-size:13px;color:var(--color-subtle);margin-top:10px;line-height:1.75;min-height:20px}
     .status b{color:var(--color-ink)}
     .status .dim{color:var(--color-dim)}
-    .status .warn{color:#b45309}
-    .rule{border-top:1px dashed #e3ecf5;margin:14px 0}
+    .status .warn{color:var(--color-warn)}
+    .rule{border-top:1px dashed var(--color-blue-14);margin:14px 0}
     table{width:100%;border-collapse:collapse;font-size:13px}
     th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--color-panel);vertical-align:top}
     th{font-size:11px;letter-spacing:.5px;color:var(--color-dim);font-weight:700}
@@ -51,8 +52,8 @@
     td.why{width:96px;font-size:11px;color:var(--color-danger)}
     .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap}
     .tag-source{background:var(--color-panel);color:var(--color-subtle)}
-    .tag-new{background:#e3f6e8;color:var(--color-ok)}
-    .tag-bad{background:#fde8e8;color:var(--color-danger)}
+    .tag-new{background:var(--color-green-01);color:var(--color-ok)}
+    .tag-bad{background:var(--color-red-01);color:var(--color-danger)}
     .empty{font-size:13px;color:var(--color-dim);text-align:center;padding:18px 0}
 </style>
 </head>

@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
+<script>try{var t=localStorage.getItem("td_theme_v1");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}document.documentElement.style.colorScheme=document.documentElement.dataset.theme;</script>
 <title>桥式量化 · TDtimer</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="tokens.css">
 <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-    body{background:linear-gradient(135deg,var(--color-bg-start) 0%,var(--color-surface) 50%,var(--color-bg-end) 100%);color:var(--color-neutral-12);min-height:100vh;padding:24px 16px 48px}
+    html{background:var(--color-bg-start)}body{background:linear-gradient(135deg,var(--color-bg-start) 0%,var(--color-surface) 50%,var(--color-bg-end) 100%);color:var(--color-neutral-12);min-height:100vh;padding:24px 16px 48px}
     .wrap{max-width:860px;margin:0 auto}
     h1{font-size:22px;font-weight:800;color:var(--color-ink);margin-bottom:6px;text-align:center;letter-spacing:1px}
     h2{font-size:15px;font-weight:800;color:var(--color-ink);margin-bottom:10px}

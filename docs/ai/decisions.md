@@ -2062,3 +2062,15 @@
   - 「技术栈与分工」改用同一套分层卡片与细分条目，原「关键技术」「守卫」折叠区保留。
 - 影响：只影响 `arch.html` 的「架构导图」与「技术栈与分工」两个视图；模块依赖、外部依赖与工具链视图不变。
 - 相关文件：`arch.html`、`arch-map.css`、`src/archMap.js`、`tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`、`docs/ai/architecture.md`、`docs/ai/pages.md`、`docs/ai/capabilities.json`。
+
+## 2026-12-29 全站深色主题与浅色切换（阶段 1 主题部分）
+
+- 状态：已采纳
+- 背景：按已确认的深色主题 + 计时页仪表盘方案，先完成全站主题颜色与切换机制，计时页仪表盘布局留到后续阶段。
+- 决定：
+  - 保留 `tokens.css` 的 `:root` 浅色值，新增 `:root[data-theme="dark"]` 覆盖块（深色底、紫色强调 `#a78bfa`、绿色计时 go、重调计时 go / 观察状态色）；`html` 也设深色底，`color-scheme: dark` 管原生下拉与输入框。
+  - `styles.css`、`arch-map.css`、`roux.html`、`solver.html` 的硬编码浅色 / 半透明白底 / 黑色分隔线改为令牌（新增 `--color-surface-veil*`、`--color-overlay`、`--color-hover*`、`--color-line*`、`--color-accent-ring`、`--color-switch-off`、`--color-timer-go`、`--color-timer-observe`），不在深色层做全局反色。
+  - 新增 `src/theme.js`：默认深色、`td_theme_v1` 本机偏好（不进 `tdtimer-backup`）、切换按钮绑定与文案、存储不可用时才用系统浅色偏好兜底；14 个引入 `tokens.css` 的页面在 head 加同步内联脚本写 `html[data-theme]` 防首屏闪白。
+  - 切换入口只在首页 hero 右侧与计时页设置弹窗内；`tests/tokens-drift.test.mjs` 扩展为浅色 / 深色双向校验并与 `docs/ai/tokens.md` 四列表对齐；`tests/theme.test.mjs` 覆盖纯逻辑。
+- 验证：`node --test tests/*.test.mjs` 656 项 = 645 通过 / 0 失败 / 11 跳过（Opt 表缺失）；lint、knip、docs:check 通过；8903 端口浏览器实测 14 页深色控制台无业务报错，深浅切换与刷新记忆正常，计时页 / 盲拧页深色卡片与输入框正常。
+- 相关文件：`tokens.css`、`styles.css`、`arch-map.css`、14 个 `.html`、`src/theme.js`、`src/timer-entry.js`、`tests/tokens-drift.test.mjs`、`tests/theme.test.mjs`、`docs/ai/tokens.md`、`docs/ai/token-candidates.json`、`docs/ai/capabilities.json`、`docs/ai/architecture.md`、`knip-entry.mjs`、`tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`。

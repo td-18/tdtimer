@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<script>try{var t=localStorage.getItem("td_theme_v1");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}document.documentElement.style.colorScheme=document.documentElement.dataset.theme;</script>
 <title>TDtimer · 计时</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="tokens.css">
@@ -191,6 +192,10 @@
                 <button type="button" class="bool-switch" id="soundCheckbox" role="switch"
                     aria-checked="false" aria-labelledby="soundLabel">
                 </button>
+            </div>
+            <div class="setting-item">
+                <span>主题</span>
+                <button type="button" class="theme-toggle" data-theme-toggle>切换到浅色</button>
             </div>
             <div class="setting-item setting-item-stack">
                 <span>成绩备份</span>

@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-29",
-    "srcCount": 157,
-    "srcLoc": 38066,
-    "testCount": 106,
+    "srcCount": 158,
+    "srcLoc": 38154,
+    "testCount": 107,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 157 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 158 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -128,6 +128,15 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/leaveGuard.js"
+            }
+          },
+          {
+            "label": "theme.js",
+            "note": "全站深浅主题：默认深色、偏好存储与切换按钮",
+            "kind": "pages",
+            "children": null,
+            "meta": {
+              "file": "src/theme.js"
             }
           }
         ],
@@ -3224,8 +3233,14 @@ export const ARCH_MAP_DATA = {
       "inDegree": 8
     },
     {
+      "file": "src/theme.js",
+      "size": 2748,
+      "out": [],
+      "inDegree": 0
+    },
+    {
       "file": "src/timer-entry.js",
-      "size": 8643,
+      "size": 8664,
       "out": [
         "src/state.js",
         "src/ui.js",

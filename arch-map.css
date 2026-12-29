@@ -276,7 +276,7 @@ body.arch-page {
 
 .arch-edge {
     fill: none;
-    stroke: #c3cad6;
+    stroke: var(--color-border);
     stroke-width: 1.3;
     transition: stroke 0.15s, stroke-width 0.15s, opacity 0.15s;
 }
@@ -577,7 +577,7 @@ body.arch-page {
     margin: -34px 0 8px 12px;
     padding: 4px 8px;
     border-radius: 6px;
-    background: rgba(255, 255, 255, 0.88);
+    background: var(--color-surface-veil);
     color: var(--color-muted);
     font-size: 11px;
     pointer-events: none;
@@ -587,7 +587,7 @@ body.arch-page {
     display: inline-block;
     width: 24px;
     height: 0;
-    border-top: 1.5px solid #c3cad6;
+    border-top: 1.5px solid var(--color-border);
 }
 
 /* 右侧详情 */

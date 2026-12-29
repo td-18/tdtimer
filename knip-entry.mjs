@@ -11,6 +11,7 @@ import "./src/roux-board-entry.js";
 import "./src/timer-entry.js";
 import "./src/training-entry.js";
 import "./src/zbll/main.js";
+import "./src/theme.js";
 
 import "./formulas.js";
 import "./data/cuberoot.js";

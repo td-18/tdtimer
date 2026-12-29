@@ -62,8 +62,15 @@ export function toggleLabel(theme) {
 export function updateToggleLabels(root = globalThis.document) {
     if (!root) return;
     const theme = currentTheme();
+    const label = toggleLabel(theme);
     for (const button of root.querySelectorAll("[data-theme-toggle]")) {
-        button.textContent = toggleLabel(theme);
+        // 带太阳 / 月亮图标的按钮只更新无障碍文案，不用文本覆盖图标。
+        if (typeof button.querySelector === "function" && button.querySelector("svg")) {
+            button.setAttribute("aria-label", label);
+            button.setAttribute("title", label);
+        } else {
+            button.textContent = label;
+        }
         button.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
     }
 }

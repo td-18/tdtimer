@@ -237,6 +237,7 @@ src/zbll/ (3)
   localStorage `td_theme_v1`，不纳入全量备份。全部 14 个引入 `tokens.css` 的页面在
   head 内联同步脚本读取该键并写 `html[data-theme]`，避免首屏闪白；浅色值保留在
   `tokens.css` 的 `:root`，深色覆盖在 `:root[data-theme="dark"]`。
+- 计时页桌面仪表盘：打乱通栏 → 计时数字与平面展开图并排 → 下方「历史 | 统计卡片」；取消统计 / 成绩页签，两块同时显示；统计用 6 张卡片（单次 / mo3 / ao5 / ao12 / ao50 / ao100 × 当前 / 最佳）保留折线、趋势、直方图、近窗与近几日；`#historyPanel` 带 `data-always-show="true"`，`records.js` 据此同时渲染统计与历史，训练 / 桥式页仍保留原页签。`isInteractive()` 白名单含 `.tdb-panels` / `#historyPanel` / `#statPanel`，点历史或统计卡片不起表。
 - 计时页只加载计时、成绩、打乱与平面状态图，不加载公式数据；蓝牙模块
   在首次点击蓝牙按钮、卡片打开时按需加载，不进入首屏主链路。
 - 模拟比赛页只加载三阶打乱、比赛状态机与平面展开图，不加载公式、训练、

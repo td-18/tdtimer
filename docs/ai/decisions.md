@@ -2074,3 +2074,16 @@
   - 切换入口只在首页 hero 右侧与计时页设置弹窗内；`tests/tokens-drift.test.mjs` 扩展为浅色 / 深色双向校验并与 `docs/ai/tokens.md` 四列表对齐；`tests/theme.test.mjs` 覆盖纯逻辑。
 - 验证：`node --test tests/*.test.mjs` 656 项 = 645 通过 / 0 失败 / 11 跳过（Opt 表缺失）；lint、knip、docs:check 通过；8903 端口浏览器实测 14 页深色控制台无业务报错，深浅切换与刷新记忆正常，计时页 / 盲拧页深色卡片与输入框正常。
 - 相关文件：`tokens.css`、`styles.css`、`arch-map.css`、14 个 `.html`、`src/theme.js`、`src/timer-entry.js`、`tests/tokens-drift.test.mjs`、`tests/theme.test.mjs`、`docs/ai/tokens.md`、`docs/ai/token-candidates.json`、`docs/ai/capabilities.json`、`docs/ai/architecture.md`、`knip-entry.mjs`、`tools/build-arch-map.mjs`、`data/arch-map.js`、`README.md`。
+
+## 2026-12-29 计时页改为单屏仪表盘
+
+- 状态：已采纳
+- 背景：按深色主题与计时页仪表盘方案，主题颜色完成后继续阶段 1 的计时页桌面仪表盘改造；同时把主题切换按钮改为太阳 / 月亮图标。
+- 决定：
+  - 计时页结构改为：打乱通栏 → 计时数字与平面展开图并排 → 下方「历史 | 统计卡片」两栏；取消统计 / 成绩页签，两块同时显示。
+  - 统计表改 6 张卡片（单次 / mo3 / ao5 / ao12 / ao50 / ao100 × 当前 / 最佳），保留折线、有效成绩趋势、近 100 把分布、近窗、离散度与近几日。
+  - `#historyPanel` 用 `data-always-show="true"` 标记常显；`records.js` 仅在常显或原页签显示历史时兼渲染两块，训练 / 桥式页页签逻辑不变；页签绑定加空值保护。
+  - `timer.js` 的 `isInteractive()` 白名单新增 `.tdb-panels` / `#historyPanel` / `#statPanel`，点击统计或历史不起表；空格与计时区起表路径不变。
+  - 主题切换按钮改为太阳 / 月亮 SVG 图标（深色显示太阳、浅色显示月亮），`theme.js` 只更新 `aria-label` / `title` / `aria-pressed`，不覆盖图标。
+- 验证：`node --test tests/*.test.mjs` 全量通过（含新增仪表盘误触与图标切换用例）；lint、knip、docs:check 通过；浏览器实测桌面与 390px 宽度布局、长按起表 / 停表 / 入列 / 改判、空格起表、点统计与历史不起表、深浅主题切换与图标显示、训练页页签仍正常，控制台 0 报错。
+- 相关文件：`timer.html`、`styles.css`、`src/records.js`、`src/timer.js`、`src/theme.js`、`index.html`、`tests/theme.test.mjs`、`tests/timer-flow.test.mjs`、`docs/ai/architecture.md`、`README.md`。

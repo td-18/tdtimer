@@ -37,79 +37,100 @@
 </header>
 
 <main>
-    <!-- 计时页面 -->
-    <section id="timer" class="page">
-        <div class="timer-layout">
-            <!-- 左侧：观察 + 统计/成绩 (不触发计时) -->
-            <div class="left-col">
-                <div id="observeBadge" class="observe-badge" hidden>15 秒观察已开启</div>
-                <div class="panel-toggle">
-                    <button type="button" id="btnStatTab" class="active">统计</button>
-                    <button type="button" id="btnHistoryTab">成绩</button>
-                </div>
+    <!-- 计时页面：单屏仪表盘 -->
+    <section id="timer" class="page timer-dashboard">
+        <div id="observeBadge" class="observe-badge" hidden>15 秒观察已开启</div>
 
-                <div id="statPanel">
-                    <table>
-                        <tr><th>单次</th><th>当前</th><th>最佳</th></tr>
-                        <tr><td>单次</td><td id="curSingle">-</td><td id="bestSingle">-</td></tr>
-                        <tr><td>mo3</td><td id="mo3">-</td><td id="bestMo3">-</td></tr>
-                        <tr><td>ao5</td><td id="ao5">-</td><td id="bestAo5">-</td></tr>
-                        <tr><td>ao12</td><td id="ao12">-</td><td id="bestAo12">-</td></tr>
-                        <tr><td>ao50</td><td id="ao50">-</td><td id="bestAo50">-</td></tr>
-                        <tr><td>ao100</td><td id="ao100">-</td><td id="bestAo100">-</td></tr>
-                    </table>
-                    <div id="recordChart" class="record-chart" aria-live="polite"></div>
-                    <div class="stat-extras">
-                        <div id="statSummary" class="stat-summary">共 0 次</div>
-                        <div class="stat-window">
-                            <span class="stat-window-label">近窗</span>
-                            <div class="stat-window-btns" role="group" aria-label="近窗长度">
-                                <button type="button" data-stat-window="12" class="active">12</button>
-                                <button type="button" data-stat-window="50">50</button>
-                                <button type="button" data-stat-window="100">100</button>
-                            </div>
-                            <span id="statWindowMean" class="stat-window-value">-</span>
-                        </div>
-                        <div id="statDispersion" class="stat-dispersion">σ - · 最佳 - · 最差 -</div>
-                        <svg id="statSparkline" class="stat-sparkline" role="img" aria-label="有效成绩趋势"></svg>
-                        <div class="stat-daily-title">近 100 把分布</div>
-                        <svg id="statHistogram" class="stat-histogram" role="img" aria-label="近一百把有效成绩分布"></svg>
-                        <div class="stat-daily-title">近几日</div>
-                        <div id="statDaily" class="stat-daily">暂无按日数据</div>
-                    </div>
-                </div>
+        <div class="tdb-scramble-row">
+            <div id="scrambleText" class="scramble">加载中...</div>
+            <button type="button" id="newScrambleBtn">next</button>
+            <div id="warnMsg" class="warn-text" style="color:var(--color-red-05);font-size:12px;margin-top:5px;display:none;"></div>
+        </div>
 
-                <div id="historyPanel">
-                    <div class="history-head">
-                        <span class="history-hint">点击记录查看打乱</span>
-                        <div class="history-actions">
-                            <button type="button" id="exportRecordsBtn">导出</button>
-                            <button type="button" id="importRecordsBtn">导入</button>
-                            <button type="button" id="manualRecordBtn">补录</button>
-                            <button type="button" id="clearRecordsBtn">清空</button>
-                        </div>
-                    </div>
-                    <input type="file" id="importRecordsInput" accept="application/json,.json" hidden>
-                    <div id="historyList"></div>
-                </div>
+        <div class="tdb-timer-row">
+            <div id="timerWrap" class="tdb-clock">
+                <div id="timeDisplay">0.00</div>
+                <p id="tipText"></p>
             </div>
-
-            <!-- 右侧：打乱 + 计时 + 3D -->
-            <div class="right-col">
-                <div class="scramble-wrap">
-                    <div id="scrambleText" class="scramble">加载中...</div>
-                    <button type="button" id="newScrambleBtn">next</button>
-                    <div id="warnMsg" class="warn-text" style="color:var(--color-red-05);font-size:12px;margin-top:5px;display:none;"></div>
-                </div>
-
-                <div id="timerWrap">
-                    <div id="timeDisplay">0.00</div>
-                    <p id="tipText"></p>
-                </div>
-
-            <div id="scrambleViewer">
+            <div id="scrambleViewer" class="tdb-viewer">
                 <div id="scrambleCube" class="flatCubeStage"></div>
             </div>
+        </div>
+
+        <div class="tdb-panels">
+            <div id="historyPanel" class="tdb-panel tdb-history" data-always-show="true">
+                <div class="history-head">
+                    <span class="history-hint">点击记录查看打乱</span>
+                    <div class="history-actions">
+                        <button type="button" id="exportRecordsBtn">导出</button>
+                        <button type="button" id="importRecordsBtn">导入</button>
+                        <button type="button" id="manualRecordBtn">补录</button>
+                        <button type="button" id="clearRecordsBtn">清空</button>
+                    </div>
+                </div>
+                <input type="file" id="importRecordsInput" accept="application/json,.json" hidden>
+                <div id="historyList"></div>
+            </div>
+
+            <div id="statPanel" class="tdb-panel tdb-stats">
+                <div class="stat-cards">
+                    <div class="stat-card">
+                        <span class="stat-card-label">单次</span>
+                        <div class="stat-card-row"><span>当前</span><b id="curSingle">-</b></div>
+                        <div class="stat-card-row"><span>最佳</span><b id="bestSingle">-</b></div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-card-label">mo3</span>
+                        <div class="stat-card-row"><span>当前</span><b id="mo3">-</b></div>
+                        <div class="stat-card-row"><span>最佳</span><b id="bestMo3">-</b></div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-card-label">ao5</span>
+                        <div class="stat-card-row"><span>当前</span><b id="ao5">-</b></div>
+                        <div class="stat-card-row"><span>最佳</span><b id="bestAo5">-</b></div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-card-label">ao12</span>
+                        <div class="stat-card-row"><span>当前</span><b id="ao12">-</b></div>
+                        <div class="stat-card-row"><span>最佳</span><b id="bestAo12">-</b></div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-card-label">ao50</span>
+                        <div class="stat-card-row"><span>当前</span><b id="ao50">-</b></div>
+                        <div class="stat-card-row"><span>最佳</span><b id="bestAo50">-</b></div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-card-label">ao100</span>
+                        <div class="stat-card-row"><span>当前</span><b id="ao100">-</b></div>
+                        <div class="stat-card-row"><span>最佳</span><b id="bestAo100">-</b></div>
+                    </div>
+                </div>
+                <div id="recordChart" class="record-chart" aria-live="polite"></div>
+                <div class="stat-extras">
+                    <div id="statSummary" class="stat-summary">共 0 次</div>
+                    <div class="stat-window">
+                        <span class="stat-window-label">近窗</span>
+                        <div class="stat-window-btns" role="group" aria-label="近窗长度">
+                            <button type="button" data-stat-window="12" class="active">12</button>
+                            <button type="button" data-stat-window="50">50</button>
+                            <button type="button" data-stat-window="100">100</button>
+                        </div>
+                        <span id="statWindowMean" class="stat-window-value">-</span>
+                    </div>
+                    <div id="statDispersion" class="stat-dispersion">σ - · 最佳 - · 最差 -</div>
+                    <div class="tdb-mini-charts">
+                        <div class="tdb-chart-box">
+                            <div class="stat-daily-title">有效成绩趋势</div>
+                            <svg id="statSparkline" class="stat-sparkline" role="img" aria-label="有效成绩趋势"></svg>
+                        </div>
+                        <div class="tdb-chart-box">
+                            <div class="stat-daily-title">近 100 把分布</div>
+                            <svg id="statHistogram" class="stat-histogram" role="img" aria-label="近一百把有效成绩分布"></svg>
+                        </div>
+                    </div>
+                    <div class="stat-daily-title">近几日</div>
+                    <div id="statDaily" class="stat-daily">暂无按日数据</div>
+                </div>
             </div>
         </div>
     </section>
@@ -195,7 +216,10 @@
             </div>
             <div class="setting-item">
                 <span>主题</span>
-                <button type="button" class="theme-toggle" data-theme-toggle>切换到浅色</button>
+                <button type="button" class="theme-toggle" data-theme-toggle aria-label="切换到浅色" title="切换到浅色">
+                    <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                    <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+                </button>
             </div>
             <div class="setting-item setting-item-stack">
                 <span>成绩备份</span>

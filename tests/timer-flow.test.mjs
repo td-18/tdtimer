@@ -378,3 +378,40 @@ test("隐藏计时数字时计时中显示计时中，停表后仍显示最终�
     assert.equal(nodes.timeDisplay.textContent, "1.23");
     assert.equal(loadRecords()[0].time, 1234);
 });
+
+test("仪表盘下方历史与统计区域不触发计时，起表区仍可正常长按", t => {
+    let now = 0;
+    const nodes = { timeDisplay: {}, historyPanel: { style: {} }, curSingle: {} };
+    const doc = Object.assign(new EventTarget(), {
+        getElementById: id => nodes[id] ?? null, querySelector: () => null, querySelectorAll: () => [],
+        createElement: () => ({ style: {}, remove() {} }), body: { append() {} },
+    });
+    install(t, { document: doc, window: new EventTarget(), requestAnimationFrame: () => 1,
+        cancelAnimationFrame() {}, localStorage: { getItem: () => null, setItem() {} } });
+    t.mock.method(performance, "now", () => now);
+    const holdCallbacks = [];
+    t.mock.method(globalThis, "setTimeout", (fn, ms) => { if (ms === HOLD_MS) holdCallbacks.push(fn); return 1; });
+    t.mock.method(globalThis, "setInterval", () => 1);
+    initTimer();
+    state.observe = false;
+    state.trainMode = null;
+    state.scramble = "R U";
+    const pointerDown = (target, pointerId) => {
+        const event = new Event("pointerdown");
+        Object.defineProperties(event, {
+            button: { value: 0 }, isPrimary: { value: true }, pointerId: { value: pointerId }, target: { value: target },
+        });
+        doc.dispatchEvent(event);
+    };
+    const panelTarget = { closest: (selector) => (selector === ".tdb-panels" ? {} : null) };
+    pointerDown(panelTarget, 1);
+    assert.equal(holdCallbacks.length, 0);
+    assert.equal(nodes.timeDisplay.className, undefined);
+    const stageTarget = { closest: () => null };
+    pointerDown(stageTarget, 2);
+    assert.equal(holdCallbacks.length, 1);
+    assert.equal(nodes.timeDisplay.className, "ready");
+    const up = new Event("pointerup");
+    Object.defineProperty(up, "pointerId", { value: 2 });
+    doc.dispatchEvent(up);
+});

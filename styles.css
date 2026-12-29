@@ -55,12 +55,17 @@ body{
 .home-main-simple { margin-top: 24px; }
 .home-hero { margin-bottom: 18px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .theme-toggle {
-    flex: none; padding: 7px 12px; border: 1px solid var(--color-border); border-radius: 9px;
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; padding: 0; border: 1px solid var(--color-border); border-radius: 10px;
     background: var(--color-surface); color: var(--color-muted); font-size: 13px; font-weight: 800;
     cursor: pointer; white-space: nowrap; transition: border-color 0.2s, color 0.2s, background 0.2s;
 }
 .theme-toggle:hover { border-color: var(--color-blue-19); background: var(--color-blue-01); color: var(--color-ink); }
 .theme-toggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.theme-icon { display: none; width: 18px; height: 18px; }
+.theme-icon-moon { display: block; }
+:root[data-theme="dark"] .theme-icon-moon { display: none; }
+:root[data-theme="dark"] .theme-icon-sun { display: block; }
 .home-title { margin: 0; color: var(--color-ink); font-size: 28px; font-weight: 900; letter-spacing: -0.5px; }
 .home-subtitle { margin: 4px 0 0; color: var(--color-muted); font-size: 13px; }
 .module-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -305,6 +310,73 @@ body:has(.modal-card-overlay.show) { overflow: hidden; }
 .flatStateUnavailable span { color: var(--color-ink); font-weight: 800; }
 .flatStateUnavailable small { font-size: 11px; }
 .warn-text { display:none; color:var(--color-red-05); font-size:12px; margin-top:5px; }
+
+/* ===== 计时页仪表盘（桌面） ===== */
+body:has(#timer.timer-dashboard) .app-header { max-width: 1060px; }
+#timer.timer-dashboard {
+    max-width: 1060px;
+    display: flex; flex-direction: column; gap: 12px;
+}
+#timer .observe-badge { align-self: flex-start; }
+.tdb-scramble-row {
+    position: relative; width: 100%; max-width: 780px; margin: 0 auto;
+    padding: 0 46px; text-align: center;
+}
+.tdb-scramble-row .scramble {
+    margin: 0; font-size: 16px; font-weight: 700; color: var(--color-green-02);
+    line-height: 1.5; letter-spacing: 0.5px; white-space: pre-line;
+}
+.tdb-scramble-row #newScrambleBtn { position: absolute; right: 0; bottom: 0; }
+.tdb-scramble-row .warn-text { margin-top: 4px; }
+.tdb-timer-row {
+    display: flex; align-items: center; justify-content: center; gap: 32px;
+    width: 100%; padding: 4px 0;
+}
+.tdb-clock {
+    flex: 1 1 auto; min-width: 0; text-align: center; margin: 0;
+    user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none;
+}
+.tdb-clock #timeDisplay { display: block; line-height: 1.05; }
+.tdb-viewer { flex: none; margin: 0; }
+.tdb-panels {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: 14px; align-items: start;
+}
+#timer .tdb-panel {
+    border: 1px solid var(--color-blue-15); border-radius: 14px;
+    background: var(--color-surface-veil); padding: 12px 14px; min-width: 0;
+}
+#timer #historyPanel {
+    display: flex; flex-direction: column; min-height: 400px; max-height: 470px;
+    overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px;
+}
+#timer #statPanel {
+    max-height: none; overflow: visible; padding: 12px 14px;
+    line-height: 1.5; color: var(--color-neutral-11);
+}
+#timer .stat-cards {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px;
+}
+#timer .stat-card {
+    display: flex; flex-direction: column; gap: 2px; padding: 8px 10px;
+    border: 1px solid var(--color-blue-14); border-radius: 10px;
+    background: var(--color-blue-01); text-align: left;
+}
+#timer .stat-card-label { font-size: 11px; font-weight: 800; color: var(--color-muted); letter-spacing: 0.5px; }
+#timer .stat-card-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#timer .stat-card-row span { color: var(--color-dim); font-size: 11px; }
+#timer .stat-card-row b { color: var(--color-ink); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+#timer #statPanel .stat-extras { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--color-line); gap: 8px; }
+#timer .tdb-mini-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#timer .tdb-chart-box {
+    min-width: 0; padding: 8px 10px; border: 1px solid var(--color-blue-14);
+    border-radius: 10px; background: var(--color-blue-01);
+}
+#timer .tdb-chart-box .stat-daily-title { margin-bottom: 4px; }
+#timer .stat-sparkline { display: block; width: 100%; height: 56px; }
+#timer .stat-histogram { display: block; width: 100%; height: 64px; }
+#timer .record-chart { margin-top: 4px; }
+#timer .record-chart-svg { height: 78px; }
 
 /* ===== 模拟比赛 ===== */
 .competition-sr-only {
@@ -785,6 +857,14 @@ twisty-player[data-td-fallback] {
     .right-col { width: 100%;}
     .scramble { font-size: 15px; padding: 0 10px;}
     #newScrambleBtn { right: 10px;}
+    #timer.timer-dashboard { gap: 8px; }
+    .tdb-scramble-row { padding: 0 34px; }
+    .tdb-scramble-row .scramble { padding: 0; }
+    .tdb-timer-row { flex-direction: column; gap: 10px; }
+    #timer .tdb-viewer { width: 200px; min-height: 200px; }
+    #timer .tdb-panels { grid-template-columns: 1fr; gap: 10px; }
+    #timer #historyPanel { min-height: 260px; max-height: 300px; }
+    #timer .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ===== ZBLL 编码页 ===== */

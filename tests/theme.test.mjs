@@ -10,6 +10,7 @@ import {
     saveTheme,
     toggleLabel,
     toggleTheme,
+    updateToggleLabels,
 } from "../src/theme.js";
 
 function fakeStorage(initial = {}) {
@@ -81,4 +82,27 @@ test("切换主题会同步 html 属性、colorScheme 与存储", () => {
 test("按钮文案指向下一步可切换到的主题", () => {
     assert.equal(toggleLabel("dark"), "切换到浅色");
     assert.equal(toggleLabel("light"), "切换到深色");
+});
+
+test("太阳 / 月亮图标按钮只更新无障碍文案，不覆盖图标", () => {
+    const attrs = {};
+    const iconButton = {
+        textContent: "",
+        querySelector: (selector) => (selector === "svg" ? {} : null),
+        setAttribute: (name, value) => { attrs[name] = value; },
+    };
+    const root = { querySelectorAll: () => [iconButton] };
+    // currentTheme 读取全局 document；这里用假 document 单独验证。
+    const previousDocument = globalThis.document;
+    globalThis.document = { documentElement: { dataset: { theme: "dark" } } };
+    try {
+        updateToggleLabels(root);
+    } finally {
+        if (previousDocument === undefined) delete globalThis.document;
+        else globalThis.document = previousDocument;
+    }
+    assert.equal(iconButton.textContent, "");
+    assert.equal(attrs["aria-label"], "切换到浅色");
+    assert.equal(attrs.title, "切换到浅色");
+    assert.equal(attrs["aria-pressed"], "true");
 });

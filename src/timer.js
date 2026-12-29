@@ -262,7 +262,7 @@ export function initTimer(options = {}) {
         reset();
     }
 
-    // 左侧面板、3D 魔方、弹窗、按钮都不触发计时
+    // 左侧面板、仪表盘下方历史 / 统计、3D 魔方、弹窗、按钮都不触发计时
     function isInteractive(target) {
         if (!target || typeof target.closest !== "function") return false;
         return target.closest("header") ||
@@ -277,6 +277,9 @@ export function initTimer(options = {}) {
             target.closest("#settingsModal") ||
             target.closest("#manualRecordModal") ||
             target.closest(".left-col") ||
+            target.closest(".tdb-panels") ||
+            target.closest("#historyPanel") ||
+            target.closest("#statPanel") ||
             target.closest("#formula") ||
             target.closest("#bluetoothModal") ||
             target.closest("#trainBar") ||

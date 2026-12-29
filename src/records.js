@@ -28,7 +28,8 @@ export function loadRecords() {
 }
 
 function isHistVisible() {
-    return document.getElementById("historyPanel").style.display === "flex";
+    const panel = document.getElementById("historyPanel");
+    return !!panel && (panel.style.display === "flex" || panel.dataset?.alwaysShow === "true");
 }
 
 const pending = new Map();
@@ -535,21 +536,26 @@ export function initRecordsUI() {
     }
     const modal = document.getElementById("detailModal");
 
-    document.getElementById("btnStatTab").onclick = () => {
-        document.getElementById("btnStatTab").classList.add("active");
-        document.getElementById("btnHistoryTab").classList.remove("active");
-        document.getElementById("statPanel").style.display = "block";
-        document.getElementById("historyPanel").style.display = "none";
-        refreshChart(loadRecords());
-    };
+    // 计时页仪表盘取消页签、统计与历史同时常显；训练 / 桥式仍保留页签。
+    const statTab = document.getElementById("btnStatTab");
+    const historyTab = document.getElementById("btnHistoryTab");
+    if (statTab && historyTab) {
+        statTab.onclick = () => {
+            statTab.classList.add("active");
+            historyTab.classList.remove("active");
+            document.getElementById("statPanel").style.display = "block";
+            document.getElementById("historyPanel").style.display = "none";
+            refreshChart(loadRecords());
+        };
 
-    document.getElementById("btnHistoryTab").onclick = () => {
-        document.getElementById("btnHistoryTab").classList.add("active");
-        document.getElementById("btnStatTab").classList.remove("active");
-        document.getElementById("statPanel").style.display = "none";
-        document.getElementById("historyPanel").style.display = "flex";
-        renderHist();
-    };
+        historyTab.onclick = () => {
+            historyTab.classList.add("active");
+            statTab.classList.remove("active");
+            document.getElementById("statPanel").style.display = "none";
+            document.getElementById("historyPanel").style.display = "flex";
+            renderHist();
+        };
+    }
 
     document.getElementById("closeDetailBtn").onclick = () => {
         modal.classList.remove("show");

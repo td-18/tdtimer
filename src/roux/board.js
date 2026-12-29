@@ -519,7 +519,9 @@ function selectTrainingCategory(catKey) {
     if (dom.trainingPanel) dom.trainingPanel.hidden = false;
     if (dom.viewButtons) {
         for (const button of dom.viewButtons) {
-            button.classList.toggle("active", button.dataset.rouxView === "training");
+            const active = button.dataset.rouxView === "training";
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-selected", String(active));
         }
     }
     const entries = allCategories();
@@ -537,7 +539,9 @@ function setView(view) {
     if (dom.trainingPanel) dom.trainingPanel.hidden = view !== "training";
     if (dom.viewButtons) {
         for (const button of dom.viewButtons) {
-            button.classList.toggle("active", button.dataset.rouxView === view);
+            const active = button.dataset.rouxView === view;
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-selected", String(active));
         }
     }
     if (view === "formula") renderFormulaView();

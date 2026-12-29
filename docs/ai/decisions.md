@@ -1921,3 +1921,19 @@
 - 相关文件：`src/backup.js`、`src/storage.js`、`src/timer-entry.js`、
   `tests/backup.test.mjs`、`tests/backup-storage.test.mjs`、
   `tools/build-arch-map.mjs`、`data/arch-map.js`、`docs/ai/architecture.md`、`README.md`。
+
+## 2026-12-29 合并桥式与 AUF 分支：统一备份托管
+
+- 状态：已采纳
+- 背景：本地桥式提交与 Gitee 的 AUF 训练提交分叉，两者同时改动备份、存储、公式详情与架构快照；
+  合并时发现 AUF 对象键走 `safeLS.get(key, {})` 时被数组语义挡回，导致自定义公式 / 偏好无法持久化
+  且导出不进 `objects`。
+- 决定：
+  - `safeLS.get` 在 fallback 为普通对象时按对象读取，数组与 null 调用保持原语义。
+  - 备份同时托管 `arrays`（含 `td_timer_prefs_v1`）与 `objects`（`td_auf_*`）；两类都只存
+    localStorage，不写入 IndexedDB。
+  - 旧版备份缺少计时偏好或 AUF 对象键时，导入保留本机现有值。
+  - 公式详情保留桥式多备选循环，同时只为第一条公式挂载 PLL / ZBLL 自定义公式编辑区。
+- 影响：合并两条分支后备份、AUF 自定义公式与桥式多备选行为都保持；相关测试与实测已补。
+- 相关文件：`src/storage.js`、`src/formula.js`、`src/backup.js`、`tests/backup-storage.test.mjs`、
+  `docs/ai/architecture.md`、`README.md`。

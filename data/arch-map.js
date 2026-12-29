@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-29",
-    "srcCount": 155,
-    "srcLoc": 36361,
-    "testCount": 104,
+    "srcCount": 157,
+    "srcLoc": 37671,
+    "testCount": 105,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 155 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 157 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1006,6 +1006,24 @@ export const ARCH_MAP_DATA = {
             }
           },
           {
+            "label": "aufTraining.js",
+            "note": "提前观察 AUF（PLL）纯逻辑",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/aufTraining.js"
+            }
+          },
+          {
+            "label": "aufTrainingUI.js",
+            "note": "提前观察 AUF（PLL）界面",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/aufTrainingUI.js"
+            }
+          },
+          {
             "label": "视图模块",
             "note": "缩略图、平面图与 3D 降级",
             "kind": "formula",
@@ -1868,7 +1886,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/algInverse.js",
       "size": 739,
       "out": [],
-      "inDegree": 7
+      "inDegree": 8
     },
     {
       "file": "src/algNotation.js",
@@ -1883,8 +1901,29 @@ export const ARCH_MAP_DATA = {
       "inDegree": 0
     },
     {
+      "file": "src/aufTraining.js",
+      "size": 16771,
+      "out": [
+        "src/algInverse.js",
+        "src/formulaFamilies.js",
+        "src/storage.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/aufTrainingUI.js",
+      "size": 29784,
+      "out": [
+        "src/aufTraining.js",
+        "src/state.js",
+        "src/twistyView.js",
+        "src/cubeThumb.js"
+      ],
+      "inDegree": 1
+    },
+    {
       "file": "src/backup.js",
-      "size": 6048,
+      "size": 7192,
       "out": [
         "src/storage.js",
         "src/timerPrefs.js"
@@ -1984,7 +2023,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/cubeThumb.js",
       "size": 26314,
       "out": [],
-      "inDegree": 13
+      "inDegree": 14
     },
     {
       "file": "src/dualZbllTraining.js",
@@ -2111,7 +2150,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formula.js",
-      "size": 67702,
+      "size": 70933,
       "out": [
         "src/formulaSets.js",
         "src/formulaFamilies.js",
@@ -2121,7 +2160,8 @@ export const ARCH_MAP_DATA = {
         "src/puzzleIcons.js",
         "src/algInverse.js",
         "src/twistyView.js",
-        "src/lsllLoader.js"
+        "src/lsllLoader.js",
+        "src/aufTraining.js"
       ],
       "inDegree": 2
     },
@@ -2129,7 +2169,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/formulaFamilies.js",
       "size": 5789,
       "out": [],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/formulaSets.js",
@@ -3130,7 +3170,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/state.js",
       "size": 4378,
       "out": [],
-      "inDegree": 14
+      "inDegree": 15
     },
     {
       "file": "src/stats.js",
@@ -3140,9 +3180,9 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/storage.js",
-      "size": 20082,
+      "size": 22318,
       "out": [],
-      "inDegree": 7
+      "inDegree": 8
     },
     {
       "file": "src/timer-entry.js",
@@ -3182,7 +3222,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training-entry.js",
-      "size": 1867,
+      "size": 1944,
       "out": [
         "src/rouxCategories.js",
         "src/timer.js",
@@ -3191,6 +3231,7 @@ export const ARCH_MAP_DATA = {
         "src/sixStickerTraining.js",
         "src/cornerRecognitionTraining.js",
         "src/dualZbllTraining.js",
+        "src/aufTrainingUI.js",
         "src/flatCubeView.js",
         "src/state.js",
         "src/timerPrefs.js",
@@ -3220,7 +3261,7 @@ export const ARCH_MAP_DATA = {
         "src/loadGuard.js",
         "src/cubeThumb.js"
       ],
-      "inDegree": 5
+      "inDegree": 6
     },
     {
       "file": "src/ui.js",
@@ -3266,16 +3307,16 @@ export const ARCH_MAP_DATA = {
       29
     ],
     [
-      "src/scramble/wca/protocol.js",
-      14
-    ],
-    [
       "src/state.js",
-      14
+      15
     ],
     [
       "src/cubeThumb.js",
-      13
+      14
+    ],
+    [
+      "src/scramble/wca/protocol.js",
+      14
     ],
     [
       "src/scramble/wca/rng.js",
@@ -3291,14 +3332,14 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/algInverse.js",
-      7
-    ],
-    [
-      "src/flatCubeView.js",
-      7
+      8
     ],
     [
       "src/storage.js",
+      8
+    ],
+    [
+      "src/flatCubeView.js",
       7
     ],
     [

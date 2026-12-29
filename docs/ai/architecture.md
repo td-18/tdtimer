@@ -101,6 +101,8 @@ src/
   sixStickerTraining.js 六格 PLL 观察专项训练
   cornerRecognitionTraining.js 角块识别专项训练
   dualZbllTraining.js 双面 ZBLL 专项训练
+  aufTraining.js    提前观察 AUF（PLL）纯逻辑
+  aufTrainingUI.js  提前观察 AUF（PLL）界面
   fmc-entry.js        FMC 训练页装配
   fmcTraining.js      FMC 分步识别 UI：cubing.js 3D 视图（拖空白切视角）、坏棱按钮、答题与判分
   fmc/stages.js       FMC 阶段判定与出题：EO / DR / HTR 与随机状态生成
@@ -173,8 +175,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (53)
-  algInverse.js  algNotation.js  archMap.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  rouxCategories.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
+src/ (55)
+  algInverse.js  algNotation.js  archMap.js  aufTraining.js  aufTrainingUI.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  rouxCategories.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/fmc/ (1)
@@ -274,7 +276,7 @@ src/zbll/ (3)
   - 普通模式：`td_records_<puzzle.key>`，如 `td_records_3x3x3`
   - 训练模式：`td_records_<puzzle>_<group>[_<cat>]`
 - 记录字段：`time`（毫秒）、`scramble`、`penalty`（`"+2"` / `"DNF"` / 空）、`date`；可选 `comment`（最多 200 字）。旧记录没有该字段时按空备注读取。
-- 当前分组备份只导出 / 导入当前 `recordsKey()`。文件格式 `tdtimer-records-v1`；导入时 key 必须一致，按 `time + scramble + date + penalty` 去重后写入，并按日期从新到旧排列，不覆盖已有历史。确认导入后会重新读取当前分组，避免确认期间新写入的成绩被整组写回盖掉。历史尚未读出时拒绝导出 / 导入。设置里的全量备份另走 `tdtimer-backup`，覆盖计时、训练、模拟比赛、双面 ZBLL 与计时偏好。
+- 当前分组备份只导出 / 导入当前 `recordsKey()`。文件格式 `tdtimer-records-v1`；导入时 key 必须一致，按 `time + scramble + date + penalty` 去重后写入，并按日期从新到旧排列，不覆盖已有历史。确认导入后会重新读取当前分组，避免确认期间新写入的成绩被整组写回盖掉。历史尚未读出时拒绝导出 / 导入。设置里的全量备份另走 `tdtimer-backup`，覆盖计时、训练、模拟比赛、双面 ZBLL、AUF 自定义公式 / 偏好（`td_auf_*`）与计时偏好。
 - 统计表下方用本地 SVG 画最近最多 100 次有效时间；DNF 断开折线。时间口径仍走 `stats.js`。
 - 计时偏好存在 `td_timer_prefs_v1`（数组包一层）：记住观察开关、计时中隐藏数字、提示音。默认全关。补录走当前打乱，不改自动计时规则。该键随全量备份导出；旧版备份不含该键时导入保留本机现有偏好。
 - 修改存储结构必须兼容读取旧数据，不能直接丢历史成绩。
@@ -289,8 +291,9 @@ src/zbll/ (3)
   统计面板额外展示次数 / DNF·+2 占比、近窗算术均值与总体 σ / 最佳 / 最差
   （12 / 50 / 100）、有效成绩折线、近 100 把等宽直方图与近几日汇总；不改 mo3 / aoN 规则。
 - 成绩备份：`src/backup.js` 定义 `tdtimer-backup` v1 JSON；`storage.readBackupPayload` /
-  `writeBackupPayload` 只动 `td_records_*`、`td_competition_*`、`td_dualzbll_*` 与计时偏好
-  `td_timer_prefs_v1`（偏好只存 localStorage，不写入 IndexedDB；旧版备份缺该键时保留本机偏好）。
+  `writeBackupPayload` 只动 `td_records_*`、`td_competition_*`、`td_dualzbll_*`、AUF 对象键
+  `td_auf_*`（`objects`）与计时偏好 `td_timer_prefs_v1`（`arrays`）。对象键与计时偏好只存
+  localStorage，不写入 IndexedDB；旧版备份缺对应键时保留本机现有值。
   计时页设置提供导出下载与整包覆盖导入（导入前确认）；导入成功后刷新页面。
 - 模拟比赛保存失败时整轮保留在内存并可重试。双 ZBLL 使用事务保存多个数组，检测到
   其他页面修改时拒绝覆盖。重试前须保留当前页面。

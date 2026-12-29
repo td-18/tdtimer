@@ -1138,94 +1138,124 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
         detail.className = "formulaDetail";
         detail.dataset.open = "true";
 
+        // 一个状态只放一个 3D 演示：左侧舞台，右侧竖列公式按钮，点击公式切换演示。
+        const layout = document.createElement("div");
+        layout.className = "formulaDetailLayout";
+        const stage = document.createElement("div");
+        stage.className = "formulaDetailStage";
+        const viewer = document.createElement("div");
+        viewer.className = "formulaDetailViewer";
+        stage.appendChild(viewer);
+        const side = document.createElement("div");
+        side.className = "formulaDetailSide";
+        const formulaList = document.createElement("div");
+        formulaList.className = "formulaDetailList";
+        side.appendChild(formulaList);
+        layout.appendChild(stage);
+        layout.appendChild(side);
+        detail.appendChild(layout);
+
         // 一个状态可能带多条公式（如桥式多备选）：extraAlgs 存在时逐条列出，否则只列一条。
         const algs = alternatives || [alg];
+        const formulaButtons = [];
+        const showFormula = (index) => {
+            formulaButtons.forEach((btn, i) => {
+                const active = i === index;
+                btn.classList.toggle("active", active);
+                btn.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+            while (viewer.firstChild) viewer.removeChild(viewer.firstChild);
+            const displayAlg = normalizeFormulaAlg(puzzleKey, algs[index]);
+            if (!displayAlg) return;
+            try {
+                const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), displayAlg, {
+                    controlPanel: "bottom-row",
+                });
+                if (rouxMask) applyPlayerView(player, rouxMask, Number(rouxCamera));
+                player.className = "formulaDetailPlayer";
+                viewer.appendChild(player);
+                watchPlayerForErrors(player, viewer, detail);
+            } catch (err) {
+                viewer.textContent = "⚠️ 当前环境不支持3D渲染";
+            }
+        };
+
         algs.forEach((item, index) => {
-            const label = document.createElement("div");
-            label.className = "formulaDetailLabel";
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "formulaDetailItem";
+            btn.setAttribute("aria-pressed", "false");
+            const label = document.createElement("span");
+            label.className = "formulaDetailItemLabel";
             label.textContent = alternatives ? `公式 ${index + 1}` : "公式";
-            const algEl = document.createElement("div");
-            algEl.className = "formulaDetailAlg";
+            const algEl = document.createElement("span");
+            algEl.className = "formulaDetailItemAlg";
             algEl.textContent = item;
-
-            const viewer = document.createElement("div");
-            viewer.className = "formulaDetailViewer";
-            const displayAlg = normalizeFormulaAlg(puzzleKey, item);
-            if (displayAlg) {
-                try {
-                    const player = makeTwistyPlayer(puzzleType, invertAlg(displayAlg), displayAlg, {
-                        controlPanel: "bottom-row",
-                    });
-                    if (rouxMask) applyPlayerView(player, rouxMask, Number(rouxCamera));
-                    player.className = "formulaDetailPlayer";
-                    viewer.appendChild(player);
-                    watchPlayerForErrors(player, viewer, detail);
-                } catch (err) {
-                    viewer.textContent = "⚠️ 当前环境不支持3D渲染";
-                }
-            }
-
-            detail.appendChild(label);
-            detail.appendChild(algEl);
-            if (index === 0 && puzzleKey === "3x3" && (catKey === "PLL" || catKey === "ZBLL")) {
-                const caseKey = `${catKey}:${name}`;
-                const customBox = document.createElement("div");
-                customBox.className = "aufCustomAlgBox";
-                const customLabel = document.createElement("div");
-                customLabel.className = "formulaDetailLabel";
-                customLabel.textContent = "我的自定义公式（仅本机保存，不影响原公式，供提前观察 AUF 训练使用）";
-                const customRow = document.createElement("div");
-                customRow.className = "aufCustomAlgRow";
-                const customInput = document.createElement("input");
-                customInput.type = "text";
-                customInput.className = "aufCustomAlgInput";
-                customInput.placeholder = "输入你顺手的公式，例如 R U R' U' ...";
-                customInput.value = loadAufCustomAlgs()[caseKey] || "";
-                const saveBtn = document.createElement("button");
-                saveBtn.type = "button";
-                saveBtn.className = "aufCustomAlgBtn primary";
-                saveBtn.textContent = "保存";
-                const delBtn = document.createElement("button");
-                delBtn.type = "button";
-                delBtn.className = "aufCustomAlgBtn";
-                delBtn.textContent = "删除";
-                delBtn.hidden = !customInput.value;
-                const statusEl = document.createElement("div");
-                statusEl.className = "aufCustomAlgStatus";
-                saveBtn.onclick = () => {
-                    const res = saveAufCustomAlg(caseKey, customInput.value);
-                    if (!res.ok) {
-                        statusEl.textContent = res.error;
-                        statusEl.dataset.tone = "bad";
-                        return;
-                    }
-                    customInput.value = res.alg;
-                    delBtn.hidden = false;
-                    statusEl.textContent = "已保存自定义公式（可在提前观察 AUF 训练中选择使用）。";
-                    statusEl.dataset.tone = "ok";
-                };
-                delBtn.onclick = () => {
-                    const res = deleteAufCustomAlg(caseKey);
-                    if (!res.ok) {
-                        statusEl.textContent = res.error;
-                        statusEl.dataset.tone = "bad";
-                        return;
-                    }
-                    customInput.value = "";
-                    delBtn.hidden = true;
-                    statusEl.textContent = "已删除自定义公式，训练已自动回退到原公式。";
-                    statusEl.dataset.tone = "ok";
-                };
-                customRow.appendChild(customInput);
-                customRow.appendChild(saveBtn);
-                customRow.appendChild(delBtn);
-                customBox.appendChild(customLabel);
-                customBox.appendChild(customRow);
-                customBox.appendChild(statusEl);
-                detail.appendChild(customBox);
-            }
-            detail.appendChild(viewer);
+            btn.appendChild(label);
+            btn.appendChild(algEl);
+            btn.onclick = () => showFormula(index);
+            formulaButtons.push(btn);
+            formulaList.appendChild(btn);
         });
+        showFormula(0);
+
+        if (puzzleKey === "3x3" && (catKey === "PLL" || catKey === "ZBLL")) {
+            const caseKey = `${catKey}:${name}`;
+            const customBox = document.createElement("div");
+            customBox.className = "aufCustomAlgBox";
+            const customLabel = document.createElement("div");
+            customLabel.className = "formulaDetailLabel";
+            customLabel.textContent = "我的自定义公式（仅本机保存，不影响原公式，供提前观察 AUF 训练使用）";
+            const customRow = document.createElement("div");
+            customRow.className = "aufCustomAlgRow";
+            const customInput = document.createElement("input");
+            customInput.type = "text";
+            customInput.className = "aufCustomAlgInput";
+            customInput.placeholder = "输入你顺手的公式，例如 R U R' U' ...";
+            customInput.value = loadAufCustomAlgs()[caseKey] || "";
+            const saveBtn = document.createElement("button");
+            saveBtn.type = "button";
+            saveBtn.className = "aufCustomAlgBtn primary";
+            saveBtn.textContent = "保存";
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "aufCustomAlgBtn";
+            delBtn.textContent = "删除";
+            delBtn.hidden = !customInput.value;
+            const statusEl = document.createElement("div");
+            statusEl.className = "aufCustomAlgStatus";
+            saveBtn.onclick = () => {
+                const res = saveAufCustomAlg(caseKey, customInput.value);
+                if (!res.ok) {
+                    statusEl.textContent = res.error;
+                    statusEl.dataset.tone = "bad";
+                    return;
+                }
+                customInput.value = res.alg;
+                delBtn.hidden = false;
+                statusEl.textContent = "已保存自定义公式（可在提前观察 AUF 训练中选择使用）。";
+                statusEl.dataset.tone = "ok";
+            };
+            delBtn.onclick = () => {
+                const res = deleteAufCustomAlg(caseKey);
+                if (!res.ok) {
+                    statusEl.textContent = res.error;
+                    statusEl.dataset.tone = "bad";
+                    return;
+                }
+                customInput.value = "";
+                delBtn.hidden = true;
+                statusEl.textContent = "已删除自定义公式，训练已自动回退到原公式。";
+                statusEl.dataset.tone = "ok";
+            };
+            customRow.appendChild(customInput);
+            customRow.appendChild(saveBtn);
+            customRow.appendChild(delBtn);
+            customBox.appendChild(customLabel);
+            customBox.appendChild(customRow);
+            customBox.appendChild(statusEl);
+            detail.appendChild(customBox);
+        }
         containerDiv.appendChild(detail);
         requestAnimationFrame(() => bar.scrollIntoView({ block: "start" }));
     };

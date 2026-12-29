@@ -1961,3 +1961,21 @@
   不改公式表数据、槽位定义、既有分类与成绩结构。
 - 相关文件：`src/roux/slots.js`、`src/roux/board.js`、`tests/roux-pseudo-slots.test.mjs`、
   `docs/ai/architecture.md`、`docs/ai/decisions.md`、`README.md`。
+
+## 2026-12-29 公式详情统一为单个 3D 演示 + 右侧公式竖列
+
+- 状态：已采纳（全量公式库与桥式板块统一，后续新增公式排版沿用）
+- 背景：用户要求「公式库每个公式状态均只显示一个 3D 图，公式在右侧竖列，
+  点击哪个公式就只显示哪个公式的演示」，随后确认「全量应用，以后公式都这么排版」。
+- 决定：
+  - 所有公式浏览统一走 `src/formula.js` 的 `renderFormulaList` → 状态详情：
+    左侧只保留一个 3D 舞台，右侧竖列公式按钮；点击公式只替换当前 3D 演示，
+    不再为多备选状态同时创建多个 twisty-player。
+  - 桥式多备选、PLL / ZBLL 自定义公式区、槽位遮罩 / 相机视角与其他项目分类
+    全部沿用同一排版；公式库与桥式板块不另写一套详情实现。
+  - 后续新增公式页面或分类直接复用 `renderFormulaList`，保持「单 3D + 右侧公式竖列」
+    与移动端上下堆叠布局。
+- 验证：lint / knip / docs:check 通过；浏览器遍历公式库 9 个项目 65 个分类与桥式
+  15 个分类，详情均仅 1 个 3D 舞台、公式在右列，控制台 0 报错。
+- 相关文件：`src/formula.js`、`styles.css`、`docs/formula-thumbnails.md`、
+  `docs/ai/architecture.md`、`docs/ai/decisions.md`、`README.md`、`data/arch-map.js`。

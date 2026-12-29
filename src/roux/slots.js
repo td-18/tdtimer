@@ -114,6 +114,45 @@ export function listRouxSlotFastCases(slotId) {
     return cases;
 }
 
+// 伪槽状态：槽内一块已在槽位（可扭转 / 翻转），另一块在顶层。
+// edge = 棱在槽内 + 角在顶层；corner = 角在槽内 + 棱在顶层。
+export const ROUX_PSEUDO_SLOT_KINDS = Object.freeze(["edge", "corner"]);
+
+export function classifyRouxPseudoSlot(slot, stateIndex) {
+    if (!slot || slot.ownPieces.length !== 2) return null;
+    const corner = slot.ownPieces.find((item) => item.type === "corner");
+    const edge = slot.ownPieces.find((item) => item.type === "edge");
+    if (!corner || !edge) return null;
+    const cornerFirst = slot.ownPieces[0] === corner;
+    const cornerValue = cornerFirst ? Math.floor(stateIndex / 24) : stateIndex % 24;
+    const edgeValue = cornerFirst ? stateIndex % 24 : Math.floor(stateIndex / 24);
+    const cornerPosition = Math.floor(cornerValue / 3);
+    const cornerOrientation = cornerValue % 3;
+    const edgePosition = Math.floor(edgeValue / 2);
+    const edgeOrientation = edgeValue % 2;
+    if (edgePosition === edge.id && cornerPosition < 4) {
+        return { kind: "edge", fullyPositioned: edgeOrientation === 0 };
+    }
+    if (cornerPosition === corner.id && edgePosition < 4) {
+        return { kind: "corner", fullyPositioned: cornerOrientation === 0 };
+    }
+    return null;
+}
+
+// 四个双桥槽的伪槽逐状态案例；kind = "edge" / "corner"。
+export function listRouxPseudoSlotFastCases(kind) {
+    const cases = [];
+    for (const slot of ROUX_SLOTS) {
+        if (!slot.ownPieces.some((item) => item.type === "corner")) continue;
+        for (const item of listRouxSlotFastCases(slot.id)) {
+            const info = classifyRouxPseudoSlot(slot, item.stateIndex);
+            if (!info || info.kind !== kind) continue;
+            cases.push({ ...item, kind, fullyPositioned: info.fullyPositioned });
+        }
+    }
+    return cases;
+}
+
 export function solveRouxSlot(cube, slot, options = {}) {
     const startedAt = Date.now();
     const stateCode = encodePieces(cube, slot.ownPieces);

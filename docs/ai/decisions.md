@@ -1937,3 +1937,27 @@
 - 影响：合并两条分支后备份、AUF 自定义公式与桥式多备选行为都保持；相关测试与实测已补。
 - 相关文件：`src/storage.js`、`src/formula.js`、`src/backup.js`、`tests/backup-storage.test.mjs`、
   `docs/ai/architecture.md`、`README.md`。
+
+## 2026-12-29 桥式新增伪槽·棱定位 / 伪槽·角定位逐状态分类
+
+- 状态：已采纳
+- 背景：用户要求按 CFOP 伪槽的棱 / 角定位思路，给桥式做一套类似公式集，并确认是否适合背诵练习。
+  先比对现有高 TPS 多备选表：四槽「槽内一块 + 另一块在顶层」各有 24 + 24 个状态，
+  主解 ≤9 STM（第二桥全 `<R, U, M>` 5–9 STM，第一桥 3–6 STM），每状态已有 1–5 条备选，
+  无需新搜公式，规模适合背诵练习。
+- 决定：
+  - 复用现有高 TPS 表筛选，不新增数据文件与生成器；`src/roux/slots.js` 新增
+    `classifyRouxPseudoSlot` / `listRouxPseudoSlotFastCases`，`src/roux/board.js` 接入两个分类：
+    - 伪槽·棱定位（`伪槽棱定位公式`）：棱在槽位（含翻转）+ 角在顶层，四槽 96 状态；
+      棱完全定位（位置 + 朝向正确）12/槽为其子集。
+    - 伪槽·角定位（`伪槽角定位公式`）：角在槽位（含扭转）+ 棱在顶层，四槽 96 状态；
+      角完全定位 8/槽为角在槽内的子集。
+  - 两个分类合并四槽展示（行名带槽位前缀）、复用同一套状态卡与训练出题，不新增槽位遮罩；
+    状态卡最多 5 条备选与逐槽分类一致。
+- 验证：`node --test tests/roux-pseudo-slots.test.mjs` 3 项（计数 / 互斥 / 192 状态公式还原）；
+  lint / knip / docs:check 与 8903 端口浏览器实测见当日日记。
+- 影响：`bridge.html` 公式区与训练下拉新增两个逐状态分类，记录键
+  `td_records_3x3x3_桥式_伪槽棱定位公式` / `td_records_3x3x3_桥式_伪槽角定位公式`；
+  不改公式表数据、槽位定义、既有分类与成绩结构。
+- 相关文件：`src/roux/slots.js`、`src/roux/board.js`、`tests/roux-pseudo-slots.test.mjs`、
+  `docs/ai/architecture.md`、`docs/ai/decisions.md`、`README.md`。

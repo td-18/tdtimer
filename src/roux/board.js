@@ -15,7 +15,7 @@ import { getFormulaFamilies } from "../formulaFamilies.js";
 import { loadTwisty } from "../twistyView.js";
 import { ROUX_CATEGORY_GROUPS, RENAMED_CATS } from "../formulaSets.js";
 import { ROUX_SLOTS } from "./slotDefs.js";
-import { listRouxSlotFastCases } from "./slots.js";
+import { listRouxPseudoSlotFastCases, listRouxSlotFastCases } from "./slots.js";
 
 const BASE_SLOT_ID = "base-edges";
 const BASE_CATEGORY_KEY = "底棱公式";
@@ -37,6 +37,25 @@ const SLOT_CAMERA_LONGITUDE = Object.freeze({
 const BRIDGE_GROUP_DEFS = Object.freeze([
     Object.freeze({ key: "第一桥公式", title: "第一桥逐状态公式", slots: ["fb-fl", "fb-lb"] }),
     Object.freeze({ key: "第二桥公式", title: "第二桥逐状态公式", slots: ["sb-fr", "sb-rb"] }),
+]);
+// 伪槽分类：从高 TPS 表筛出槽内一块已定位、另一块在顶层的状态。
+// 棱定位 = 棱在槽内（含翻转）+ 角在顶层；角定位 = 角在槽内（含扭转）+ 棱在顶层，
+// 角完全定位（位置与朝向都对）是角在槽内的子集。
+const PSEUDO_CATEGORY_DEFS = Object.freeze([
+    Object.freeze({
+        key: "伪槽棱定位公式",
+        kind: "edge",
+        short: "伪槽·棱定位",
+        title: "伪槽 · 棱定位逐状态公式",
+        note: "四槽 · 棱在槽内（含翻转）+ 角在顶层 · 一个状态的公式都在同一张卡里（最多 5 条）",
+    }),
+    Object.freeze({
+        key: "伪槽角定位公式",
+        kind: "corner",
+        short: "伪槽·角定位",
+        title: "伪槽 · 角定位逐状态公式",
+        note: "四槽 · 角在槽内（含角完全定位与扭转）+ 棱在顶层 · 一个状态的公式都在同一张卡里（最多 5 条）",
+    }),
 ]);
 const LEVEL_DEFS = Object.freeze([
     { key: "perState", label: "逐状态公式" },
@@ -61,6 +80,7 @@ function categoryList(level) {
             ...SLOT_IDS.map((slotId) => ({ key: slotTrainKey(slotId), title: `${SLOT_SHORT_TITLES[slotId]}逐状态公式` })),
             ...BRIDGE_GROUP_DEFS.map((group) => ({ key: group.key, title: group.title })),
             { key: BASE_CATEGORY_KEY, title: "底棱逐状态公式" },
+            ...PSEUDO_CATEGORY_DEFS.map((def) => ({ key: def.key, title: def.title })),
         ];
     }
     if (level === "basic") {
@@ -109,6 +129,25 @@ function slotStateRows(slotId) {
     return stateRowCache.get(slotId);
 }
 
+// 伪槽逐状态公式：四槽合并，行名带槽位前缀。
+function pseudoSlotRows(kind) {
+    const cacheKey = `pseudo:${kind}`;
+    if (!stateRowCache.has(cacheKey)) {
+        const rows = listRouxPseudoSlotFastCases(kind)
+            .map((c) => {
+                const algs = c.algs.map((alg) => alg.formula);
+                return [
+                    stateLabel(SLOT_SHORT_TITLES[c.slotId] || c.slotId, c.stateIndex),
+                    algs[0],
+                    algs.length > 1 ? algs : undefined,
+                ];
+            })
+            .sort((a, b) => String(a[0]).localeCompare(String(b[0]), "en"));
+        stateRowCache.set(cacheKey, rows);
+    }
+    return stateRowCache.get(cacheKey);
+}
+
 // 训练用的公式行：逐状态分类直接用状态卡行（打乱只取行里的主解公式），其余按分类取。
 function rawRows(categoryKey) {
     if (categoryKey === BASE_CATEGORY_KEY) return slotStateRows(BASE_SLOT_ID);
@@ -117,6 +156,8 @@ function rawRows(categoryKey) {
     }
     const group = BRIDGE_GROUP_DEFS.find((item) => item.key === categoryKey);
     if (group) return group.slots.flatMap((slotId) => slotStateRows(slotId));
+    const pseudo = PSEUDO_CATEGORY_DEFS.find((item) => item.key === categoryKey);
+    if (pseudo) return pseudoSlotRows(pseudo.kind);
     return categoryRows(categoryKey);
 }
 
@@ -190,6 +231,21 @@ function selectorEntries() {
             rows,
             count: rows.length,
             mask: slotMask(baseSlot),
+        });
+    }
+    for (const def of PSEUDO_CATEGORY_DEFS) {
+        const rows = pseudoSlotRows(def.kind);
+        if (!rows.length) continue;
+        entries.push({
+            key: def.key,
+            level: "perState",
+            short: def.short,
+            title: def.title,
+            note: def.note,
+            catKey: def.key,
+            trainKey: def.key,
+            rows,
+            count: rows.length,
         });
     }
     for (const level of ["basic", "advanced"]) {

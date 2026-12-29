@@ -14,13 +14,13 @@ import { applyRouxMoves, parseRouxAlg } from "./moves.js";
 export const ROUX_BLOCK_SPECS = Object.freeze({
     fb: Object.freeze({
         id: "fb",
-        title: "第一桥 FB",
+        title: "左桥 FB",
         corners: Object.freeze([5, 6]), // DLF, DBL
         edges: Object.freeze([6, 9, 10]), // DL, FL, BL
     }),
     sb: Object.freeze({
         id: "sb",
-        title: "第二桥 SB",
+        title: "右桥 SB",
         corners: Object.freeze([4, 7]), // DFR, DRB
         edges: Object.freeze([4, 8, 11]), // DR, FR, BR
     }),
@@ -29,13 +29,13 @@ export const ROUX_BLOCK_SPECS = Object.freeze({
 export const ROUX_STAGE_SPECS = Object.freeze([
     Object.freeze({
         id: "fb",
-        title: "第一桥 FB",
+        title: "左桥 FB",
         short: "FB",
         summary: "左侧 1×2×3 块完成",
     }),
     Object.freeze({
         id: "sb",
-        title: "第二桥 SB",
+        title: "右桥 SB",
         short: "SB",
         summary: "右侧 1×2×3 块完成，双桥搭完",
     }),

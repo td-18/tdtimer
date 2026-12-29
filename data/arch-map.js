@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-29",
     "srcCount": 157,
-    "srcLoc": 37993,
+    "srcLoc": 37974,
     "testCount": 106,
     "guardCount": 21,
     "lockDeps": 138
@@ -2380,7 +2380,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux/board.js",
-      "size": 22852,
+      "size": 22366,
       "out": [
         "src/state.js",
         "src/timer.js",
@@ -2407,7 +2407,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux/slotDefs.js",
-      "size": 2965,
+      "size": 2924,
       "out": [
         "src/roux/moves.js"
       ],
@@ -2415,7 +2415,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux/slots.js",
-      "size": 11631,
+      "size": 11598,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/roux/moves.js",
@@ -2427,7 +2427,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux/stages.js",
-      "size": 7132,
+      "size": 7120,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/roux/moves.js"
@@ -2436,7 +2436,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/rouxCategories.js",
-      "size": 2459,
+      "size": 2465,
       "out": [
         "src/roux/moves.js"
       ],

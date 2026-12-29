@@ -1998,3 +1998,25 @@
   15 个分类，详情均仅 1 个 3D 舞台、公式在右列，控制台 0 报错。
 - 相关文件：`src/formula.js`、`styles.css`、`docs/formula-thumbnails.md`、
   `docs/ai/architecture.md`、`docs/ai/decisions.md`、`README.md`、`data/arch-map.js`。
+
+## 2026-12-29 桥式槽位改用左桥 / 右桥与 LS 分组重排基础 / 进阶
+
+- 状态：已采纳
+- 背景：用户确认桥式官方称法为左桥 / 右桥、底棱不加后缀；桥式槽内单块状态属于 LS（Last Slot）类，
+  与 CFOP 伪槽分开，弃用「伪槽」一词；按 `E/C-槽位-LS` 简称命名，并把常用分类收进基础、其余换行进阶。
+- 决定：
+  - 槽位显示统一为 FL / BL / FR / BR（左桥 FL+BL、右桥 FR+BR），底棱只叫「底棱」；
+    训练记录键沿用旧 `LB 槽公式` / `RB 槽公式` / `第一桥公式` / `第二桥公式` / `底棱公式` 兼容旧成绩。
+  - `roux/slots.js` 的伪槽 API 更名为 `ROUX_LS_KINDS` / `classifyRouxLsSlot` /
+    `listRouxLsFastCases`；LS 分类按单槽拆成 8 组，每组 24 状态：
+    `E-FL-LS` / `E-BL-LS` / `E-FR-LS` / `E-BR-LS` / `C-FL-LS` / `C-BL-LS` / `C-FR-LS` / `C-BR-LS`
+    （E = 棱在槽 + 角在顶层，C = 角在槽 + 棱在顶层），沿用槽位遮罩与相机视角，面板说明留空。
+  - 公式区顶部改为「基础 / 进阶」两行：基础 = FL / BL / FR / BR 四槽逐状态公式、2-Look CMLL、EO4A、
+    底棱；进阶 = 左桥 / 右桥归组、8 个 LS 分类、CMLL、OH CMLL、SBLS、LSE-EOLR。
+    训练下拉同步按基础 / 进阶分组。
+- 验证：`node --test tests/roux-ls-slots.test.mjs tests/roux-board-catalog.test.mjs tests/roux-slots.test.mjs tests/roux-stages.test.mjs`
+  17 项通过；lint / knip / docs:check 通过；8906 端口浏览器实测 `bridge.html` 基础 7 项、进阶 14 项，
+  8 个 LS 分类各 24 张状态卡、标题与槽位遮罩正常，控制台 0 报错。
+- 相关文件：`src/roux/slots.js`、`src/roux/slotDefs.js`、`src/roux/stages.js`、`src/roux/board.js`、
+  `bridge.html`、`roux.html`、`tests/roux-ls-slots.test.mjs`、`docs/ai/architecture.md`、
+  `docs/ai/decisions.md`、`README.md`、`data/arch-map.js`。

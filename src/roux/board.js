@@ -1,7 +1,7 @@
 // 桥式板块页面：公式浏览与训练。
 //
 // 公式区复用公式库（src/formula.js）的「状态卡片 / 家族 → 公式 + 3D 演示」排版：
-// 顶部按 双桥 / 基础 / 进阶 一排列出四个槽位与六个分类，点哪个下面只显示哪个；
+// 顶部按 基础 / 进阶 两行列出分类，点哪个下面只显示哪个；
 // 训练复用计时、成绩与平面状态图，记录键沿用 td_records_3x3x3_桥式_<分类>。
 
 import { getRandomAUF, randomOf, state } from "../state.js";
@@ -15,96 +15,75 @@ import { getFormulaFamilies } from "../formulaFamilies.js";
 import { loadTwisty } from "../twistyView.js";
 import { ROUX_CATEGORY_GROUPS, RENAMED_CATS } from "../formulaSets.js";
 import { ROUX_SLOTS } from "./slotDefs.js";
-import { listRouxPseudoSlotFastCases, listRouxSlotFastCases } from "./slots.js";
+import { listRouxLsFastCases, listRouxSlotFastCases } from "./slots.js";
 
 const BASE_SLOT_ID = "base-edges";
 const BASE_CATEGORY_KEY = "底棱公式";
 const SLOT_IDS = Object.freeze(["fb-fl", "fb-lb", "sb-fr", "sb-rb"]);
 const SLOT_SHORT_TITLES = Object.freeze({
     "fb-fl": "FL 槽",
-    "fb-lb": "LB 槽",
+    "fb-lb": "BL 槽",
     "sb-fr": "FR 槽",
-    "sb-rb": "RB 槽",
+    "sb-rb": "BR 槽",
 });
-// 槽位缩略图与演示的相机经度：转到槽位所在的一侧，LB / RB 在背面，默认视角看不到。
+// 槽位训练记录键沿用旧槽名，避免既有成绩换键丢失。
+const SLOT_TRAIN_KEYS = Object.freeze({
+    "fb-fl": "FL 槽公式",
+    "fb-lb": "LB 槽公式",
+    "sb-fr": "FR 槽公式",
+    "sb-rb": "RB 槽公式",
+});
+// 槽位缩略图与演示的相机经度：转到槽位所在的一侧，BL / BR 在背面，默认视角看不到。
 const SLOT_CAMERA_LONGITUDE = Object.freeze({
     "fb-fl": -45,
     "fb-lb": -135,
     "sb-fr": 45,
     "sb-rb": 135,
 });
-// 四槽按桥归组：第一桥（FL + LB）、第二桥（FR + RB），是在四个槽位分类之外再分出的两个分类。
+// 四槽按桥归组：左桥（FL + BL）、右桥（FR + BR）；key 沿用旧训练记录键。
 const BRIDGE_GROUP_DEFS = Object.freeze([
-    Object.freeze({ key: "第一桥公式", title: "第一桥逐状态公式", slots: ["fb-fl", "fb-lb"] }),
-    Object.freeze({ key: "第二桥公式", title: "第二桥逐状态公式", slots: ["sb-fr", "sb-rb"] }),
+    Object.freeze({ key: "第一桥公式", short: "左桥", title: "左桥逐状态公式", slots: ["fb-fl", "fb-lb"] }),
+    Object.freeze({ key: "第二桥公式", short: "右桥", title: "右桥逐状态公式", slots: ["sb-fr", "sb-rb"] }),
 ]);
-// 伪槽分类：从高 TPS 表筛出槽内一块已定位、另一块在顶层的状态，按前后镜像方向拆分。
-// 棱定位 = 棱在槽内（含翻转）+ 角在顶层；角定位 = 角在槽内（含扭转）+ 棱在顶层，
-// 角完全定位（位置与朝向都对）是角在槽内的子集。
-const PSEUDO_CATEGORY_DEFS = Object.freeze([
-    Object.freeze({
-        key: "伪槽棱定位前公式",
-        kind: "edge",
-        slots: Object.freeze(["fb-fl", "sb-fr"]),
-        short: "伪槽·棱·前",
-        title: "伪槽 · 棱定位（FL / FR）",
-        note: "",
-    }),
-    Object.freeze({
-        key: "伪槽棱定位后公式",
-        kind: "edge",
-        slots: Object.freeze(["fb-lb", "sb-rb"]),
-        short: "伪槽·棱·后",
-        title: "伪槽 · 棱定位（LB / RB）",
-        note: "",
-    }),
-    Object.freeze({
-        key: "伪槽角定位前公式",
-        kind: "corner",
-        slots: Object.freeze(["fb-fl", "sb-fr"]),
-        short: "伪槽·角·前",
-        title: "伪槽 · 角定位（FL / FR）",
-        note: "",
-    }),
-    Object.freeze({
-        key: "伪槽角定位后公式",
-        kind: "corner",
-        slots: Object.freeze(["fb-lb", "sb-rb"]),
-        short: "伪槽·角·后",
-        title: "伪槽 · 角定位（LB / RB）",
-        note: "",
-    }),
+// LS（Last Slot）分类：槽内一块已在槽位（可扭转 / 翻转），另一块在顶层。
+// E = 棱在槽 + 角在顶层，C = 角在槽 + 棱在顶层；8 组按槽位与定位块拆开，每组 24 状态。
+const LS_CATEGORY_DEFS = Object.freeze([
+    Object.freeze({ key: "E-FL-LS", kind: "edge", slotId: "fb-fl" }),
+    Object.freeze({ key: "E-BL-LS", kind: "edge", slotId: "fb-lb" }),
+    Object.freeze({ key: "E-FR-LS", kind: "edge", slotId: "sb-fr" }),
+    Object.freeze({ key: "E-BR-LS", kind: "edge", slotId: "sb-rb" }),
+    Object.freeze({ key: "C-FL-LS", kind: "corner", slotId: "fb-fl" }),
+    Object.freeze({ key: "C-BL-LS", kind: "corner", slotId: "fb-lb" }),
+    Object.freeze({ key: "C-FR-LS", kind: "corner", slotId: "sb-fr" }),
+    Object.freeze({ key: "C-BR-LS", kind: "corner", slotId: "sb-rb" }),
 ]);
 const LEVEL_DEFS = Object.freeze([
-    { key: "perState", label: "逐状态公式" },
     { key: "basic", label: "基础" },
     { key: "advanced", label: "进阶" },
 ]);
-// 公式区顶部选择的分组：底棱 / 第一桥 / 第二桥三个逐状态分类单独分出，再按基础 / 进阶列分类。
-// 逐状态分类与非标 / 伪槽同一套形式：一个状态一张卡，点开看该状态的还原公式。
+// 公式区顶部选择的分组：基础一行、进阶换行；逐状态分类与非标同套状态卡形式。
 const SELECTOR_GROUPS = Object.freeze([
-    { level: "perState", label: "逐状态公式" },
     { level: "basic", label: "基础" },
     { level: "advanced", label: "进阶" },
 ]);
 
 function slotTrainKey(slotId) {
-    return `${SLOT_SHORT_TITLES[slotId]}公式`;
+    return SLOT_TRAIN_KEYS[slotId] || `${SLOT_SHORT_TITLES[slotId]}公式`;
 }
 
 function categoryList(level) {
-    if (level === "perState") {
+    if (level === "basic") {
         return [
             ...SLOT_IDS.map((slotId) => ({ key: slotTrainKey(slotId), title: `${SLOT_SHORT_TITLES[slotId]}逐状态公式` })),
-            ...BRIDGE_GROUP_DEFS.map((group) => ({ key: group.key, title: group.title })),
+            ...ROUX_CATEGORY_GROUPS.basic.map((key) => ({ key, title: key })),
             { key: BASE_CATEGORY_KEY, title: "底棱逐状态公式" },
-            ...PSEUDO_CATEGORY_DEFS.map((def) => ({ key: def.key, title: def.title })),
         ];
     }
-    if (level === "basic") {
-        return ROUX_CATEGORY_GROUPS.basic.map((key) => ({ key, title: key }));
-    }
-    return ROUX_CATEGORY_GROUPS.advanced.map((key) => ({ key, title: key }));
+    return [
+        ...BRIDGE_GROUP_DEFS.map((group) => ({ key: group.key, title: group.title })),
+        ...LS_CATEGORY_DEFS.map((def) => ({ key: def.key, title: def.key })),
+        ...ROUX_CATEGORY_GROUPS.advanced.map((key) => ({ key, title: key })),
+    ];
 }
 
 function allCategories() {
@@ -147,23 +126,20 @@ function slotStateRows(slotId) {
     return stateRowCache.get(slotId);
 }
 
-// 伪槽逐状态公式：按前后方向展示两个槽，每槽 24 条按原状态顺序重编 001–024。
-function pseudoSlotRows(kind, slotIds) {
-    const cacheKey = `pseudo:${kind}:${slotIds.join(",")}`;
+// LS 逐状态公式：单槽 24 条按原状态顺序重编 001–024。
+function lsSlotRows(kind, slotId) {
+    const cacheKey = `ls:${kind}:${slotId}`;
     if (!stateRowCache.has(cacheKey)) {
-        const rows = [];
-        for (const slotId of slotIds) {
-            const cases = listRouxPseudoSlotFastCases(kind, [slotId])
-                .sort((a, b) => a.stateIndex - b.stateIndex);
-            cases.forEach((c, index) => {
-                const algs = c.algs.map((alg) => alg.formula);
-                rows.push([
-                    stateLabel(SLOT_SHORT_TITLES[slotId] || slotId, index + 1),
-                    algs[0],
-                    algs.length > 1 ? algs : undefined,
-                ]);
-            });
-        }
+        const cases = listRouxLsFastCases(kind, [slotId])
+            .sort((a, b) => a.stateIndex - b.stateIndex);
+        const rows = cases.map((c, index) => {
+            const algs = c.algs.map((alg) => alg.formula);
+            return [
+                stateLabel(SLOT_SHORT_TITLES[slotId] || slotId, index + 1),
+                algs[0],
+                algs.length > 1 ? algs : undefined,
+            ];
+        });
         stateRowCache.set(cacheKey, rows);
     }
     return stateRowCache.get(cacheKey);
@@ -177,8 +153,8 @@ function rawRows(categoryKey) {
     }
     const group = BRIDGE_GROUP_DEFS.find((item) => item.key === categoryKey);
     if (group) return group.slots.flatMap((slotId) => slotStateRows(slotId));
-    const pseudo = PSEUDO_CATEGORY_DEFS.find((item) => item.key === categoryKey);
-    if (pseudo) return pseudoSlotRows(pseudo.kind, pseudo.slots);
+    const ls = LS_CATEGORY_DEFS.find((item) => item.key === categoryKey);
+    if (ls) return lsSlotRows(ls.kind, ls.slotId);
     return categoryRows(categoryKey);
 }
 
@@ -186,7 +162,7 @@ function clearNode(node) {
     while (node.firstChild) node.removeChild(node.firstChild);
 }
 
-// 公式区顶部选择的条目：五个逐状态槽位分类（一个状态一张卡），基础 / 进阶各一组公式。
+// 公式区顶部选择的条目：基础 / 进阶两行；逐状态分类一个状态一张卡。
 function slotPieceNote(slot) {
     return `本槽 = ${slot.ownPieces.map((piece) => piece.name).join(" + ")}`;
 }
@@ -210,7 +186,7 @@ function selectorEntries() {
         if (!rows.length) continue;
         entries.push({
             key: slotTrainKey(slotId),
-            level: "perState",
+            level: "basic",
             short: SLOT_SHORT_TITLES[slotId] || slotId,
             title: `${slot.title}逐状态公式`,
             note: `${slotPieceNote(slot)} · 一个状态的公式都在同一张卡里（最多 5 条）`,
@@ -222,28 +198,16 @@ function selectorEntries() {
             cameraLongitude: SLOT_CAMERA_LONGITUDE[slotId],
         });
     }
-    for (const group of BRIDGE_GROUP_DEFS) {
-        const rows = group.slots.flatMap((slotId) => slotStateRows(slotId));
-        if (!rows.length) continue;
-        const slotNames = group.slots.map((slotId) => SLOT_SHORT_TITLES[slotId] || slotId).join(" + ");
-        entries.push({
-            key: group.key,
-            level: "perState",
-            short: group.key.replace("公式", ""),
-            title: group.title,
-            note: `${slotNames} · 一个状态的公式都在同一张卡里（最多 5 条）`,
-            catKey: group.key,
-            trainKey: group.key,
-            rows,
-            count: rows.length,
-        });
+    for (const key of ROUX_CATEGORY_GROUPS.basic) {
+        const rows = categoryRows(key);
+        entries.push({ key, level: "basic", short: key, title: key, trainKey: key, rows, count: rows.length });
     }
     const baseSlot = ROUX_SLOTS.find((item) => item.id === BASE_SLOT_ID);
     if (baseSlot) {
         const rows = slotStateRows(BASE_SLOT_ID);
         entries.push({
             key: BASE_CATEGORY_KEY,
-            level: "perState",
+            level: "basic",
             short: "底棱",
             title: "底棱逐状态公式",
             note: `${slotPieceNote(baseSlot)} · 一个状态的公式都在同一张卡里（最多 5 条）`,
@@ -254,26 +218,43 @@ function selectorEntries() {
             mask: slotMask(baseSlot),
         });
     }
-    for (const def of PSEUDO_CATEGORY_DEFS) {
-        const rows = pseudoSlotRows(def.kind, def.slots);
+    for (const group of BRIDGE_GROUP_DEFS) {
+        const rows = group.slots.flatMap((slotId) => slotStateRows(slotId));
         if (!rows.length) continue;
+        const slotNames = group.slots.map((slotId) => SLOT_SHORT_TITLES[slotId] || slotId).join(" + ");
         entries.push({
-            key: def.key,
-            level: "perState",
-            short: def.short,
-            title: def.title,
-            note: def.note,
-            catKey: def.key,
-            trainKey: def.key,
+            key: group.key,
+            level: "advanced",
+            short: group.short,
+            title: group.title,
+            note: `${slotNames} · 一个状态的公式都在同一张卡里（最多 5 条）`,
+            catKey: group.key,
+            trainKey: group.key,
             rows,
             count: rows.length,
         });
     }
-    for (const level of ["basic", "advanced"]) {
-        for (const key of ROUX_CATEGORY_GROUPS[level]) {
-            const rows = categoryRows(key);
-            entries.push({ key, level, short: key, title: key, trainKey: key, rows, count: rows.length });
-        }
+    for (const def of LS_CATEGORY_DEFS) {
+        const slot = ROUX_SLOTS.find((item) => item.id === def.slotId);
+        const rows = lsSlotRows(def.kind, def.slotId);
+        if (!rows.length) continue;
+        entries.push({
+            key: def.key,
+            level: "advanced",
+            short: def.key,
+            title: def.key,
+            note: "",
+            catKey: def.key,
+            trainKey: def.key,
+            rows,
+            count: rows.length,
+            mask: slot ? slotMask(slot) : undefined,
+            cameraLongitude: SLOT_CAMERA_LONGITUDE[def.slotId],
+        });
+    }
+    for (const key of ROUX_CATEGORY_GROUPS.advanced) {
+        const rows = categoryRows(key);
+        entries.push({ key, level: "advanced", short: key, title: key, trainKey: key, rows, count: rows.length });
     }
     return entries;
 }

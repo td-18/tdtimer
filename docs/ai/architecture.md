@@ -41,7 +41,7 @@ zbll.html             ZB 编码页：状态出码 + 出码向导 + 全量编码�
 zbll-guide.html       ZB 编码逻辑说明页（静态）
 arch.html             架构与依赖：板块级连线导图、依赖清单与技术栈分工
 bld.html              盲拧页：编码块（编码表 / 编码练习）+ 公式块
-bridge.html           桥式板块：公式浏览（顶部选择逐状态槽位、非标 / 伪槽与基础 / 进阶分类）与训练
+bridge.html           桥式板块：公式浏览（顶部按基础 / 进阶选择逐状态槽位与 LS 分类）与训练
 solver.html           开发工具：公式候选生成与自检
 roux.html             开发工具：桥式解法分段量化与双桥逐槽公式生成
 sq1-preview.html      开发工具：SQ1 3D 缩略图调试预览
@@ -595,44 +595,47 @@ src/zbll/ (3)
   装配在 `src/roux-board-entry.js` + `src/roux/board.js`。顶部切「公式 / 训练」。
   - 公式区复用 `src/formula.js` 导出的 `renderFormulaList`，与公式库同一套排版：
     状态卡片（平面图 / 3D 图）或家族卡片 → 点击状态看公式与 3D 演示。
-  - 公式区结构：顶部按「逐状态公式 / 基础 / 进阶」三组排列 11 个逐状态分类（底棱、FL / LB /
-    FR / RB 四个槽位、第一桥 / 第二桥归组分类、伪槽棱 / 角定位的前后四个分类）、2 个基础分类
-    （2-Look CMLL、EO4A）与 4 个进阶分类（CMLL、OH CMLL、SBLS、LSE-EOLR），按钮带数量并复用公式库 `.subTab` 样式，点哪个
-    下面只显示哪个。逐状态公式一个状态一张卡，点开看该状态的还原公式（该状态的备选公式都在
+  - 公式区结构：顶部按「基础 / 进阶」两行分组（`.rouxCatBar` 纵向排列），按钮带数量并复用公式库
+    `.subTab` 样式，点哪个下面只显示哪个：
+    - 基础：FL / BL / FR / BR 四个槽位逐状态公式（479 / 377 / 287 / 209）、2-Look CMLL、EO4A、底棱
+      （527）；
+    - 进阶：左桥 / 右桥归组分类、8 个 LS（Last Slot）分类（`E-FL-LS` / `E-BL-LS` / `E-FR-LS` /
+      `E-BR-LS` / `C-FL-LS` / `C-BL-LS` / `C-FR-LS` / `C-BR-LS`，每组 24 状态）、
+      CMLL、OH CMLL、SBLS、LSE-EOLR。
+    逐状态公式一个状态一张卡，点开看该状态的还原公式（该状态的备选公式都在
     同一张状态卡里，最多 5 条逐条列出）；不再提供「成套公式（41 条）」与逐状态两套入口。
     内容区标题行由板块页自绘（标题 + 数量 + 「训练此分类」），进入家族 / 状态后由 renderer
     自己的返回栏接管。公式区不加说明性注释，只保留选择按钮、标题、数量和公式 / 状态图。
   - `renderFormulaList` 的 `options` 透传给状态列表：`introTitle` / `introNote` 改标题行文案，
     `intro: false` 不画标题行，`mask`（`createPairMask` 生成的角棱遮罩）与 `cameraLongitude`
     让缩略图和演示只给指定块上色并转到指定一侧；公式库原有调用不带 `options`，行为不变。
-  - 双桥槽位（FL / LB / FR / RB）：已并入下方「逐状态公式」入口，不再单独提供
+  - 双桥槽位（FL / BL / FR / BR）：已并入基础组逐状态入口，不再单独提供
     41 条标准公式（F2L 41 按 y 转体映射）的成套公式列表；抽块触发流程仍保留在
     `data/roux-slot-alg-sets.js` 供 `roux.html` 量化工具使用。
   - 逐状态公式（由 `roux/slots.js` 的 `listRouxSlotTableCases` / `listRouxSlotFastCases`
     从公式表解码生成）：
     - 「底棱」（527 个状态）：`data/roux-slot-formulas.js` 的 base-edges 槽逐状态最短公式，
       名称如「底棱 #041 · 3步」，用 `formula.js` 的 `createEdgesMask` 只给 DL / DR 两棱上色；
-    - 「FL / LB / FR / RB 槽」（479 / 377 / 287 / 209 个状态）：`data/roux-slot-fast-formulas.js`
+    - 「FL / BL / FR / BR 槽」（479 / 377 / 287 / 209 个状态）：`data/roux-slot-fast-formulas.js`
       逐状态高 TPS 公式，行格式为 `[名称, 主解, 备选数组]`，`renderFormulaList` 的详情页对
       第三个元素逐条列出（公式 1、公式 2…，各带 3D），缩略图与训练只用主解；缩略图只给
       本槽的角和棱上色、视角转到槽位一侧。
-    - 「伪槽棱 / 角定位」按前后镜像方向拆成四个分类（`伪槽棱定位前公式` / `伪槽棱定位后公式` /
-      `伪槽角定位前公式` / `伪槽角定位后公式`）：由 `roux/slots.js` 的
-      `classifyRouxPseudoSlot` / `listRouxPseudoSlotFastCases(kind, slotIds)` 从高 TPS 表筛选，
-      不新增公式表。前方向取 FL / FR 槽，后方向取 LB / RB 槽，每方向两槽共 48 状态，每槽 24 条
-      按原状态顺序重新编号 001–024（不沿用原槽 stateIndex）。棱定位 = 棱在槽位（含翻转）+
-      角在顶层（完全定位 12/槽）；角定位 = 角在槽位（含扭转）+ 棱在顶层（角完全定位 8/槽，
-      是角在槽内的子集）；面板无单一槽位遮罩。
-    11 个逐状态分类都不分族（与非标 / 伪槽一致）；第一桥 / 第二桥分别合并对应两个槽位的状态卡。
+    - 「LS（Last Slot）」分类 8 组：`E-FL-LS` / `E-BL-LS` / `E-FR-LS` / `E-BR-LS`（E = 棱在槽内
+      含翻转 + 角在顶层，完整定位 12/槽）与 `C-FL-LS` / `C-BL-LS` / `C-FR-LS` / `C-BR-LS`
+      （C = 角在槽内含扭转 + 棱在顶层，角完整定位 8/槽）；每组单槽 24 状态，按原状态顺序重编
+      001–024（不沿用原槽 stateIndex）。由 `roux/slots.js` 的 `classifyRouxLsSlot` /
+      `listRouxLsFastCases(kind, slotIds)` 从高 TPS 表筛选，不新增公式表；沿用槽位遮罩与相机视角。
+    - 左桥 / 右桥归组分类分别合并对应两个槽位的状态卡（训练键沿用旧 `第一桥公式` / `第二桥公式`）。
+    逐状态分类都不分族，一个状态一张卡。
     训练记录键为 `td_records_3x3x3_桥式_<FL 槽公式 / LB 槽公式 / FR 槽公式 / RB 槽公式 /
-    第一桥公式 / 第二桥公式 / 底棱公式 / 伪槽棱定位前公式 / 伪槽棱定位后公式 /
-    伪槽角定位前公式 / 伪槽角定位后公式>`（训练打乱只用单条主解公式求逆）。
-  - 基础分类：2-Look CMLL、EO4A；
-  - 进阶分类：CMLL、OH CMLL、SBLS、LSE-EOLR（按家族分组，缩略图沿用公式库的分类规则：
-    CMLL 系列平面图、LSE-EOLR 3D）。
+    第一桥公式 / 第二桥公式 / 底棱公式 / E-FL-LS / E-BL-LS / E-FR-LS / E-BR-LS /
+    C-FL-LS / C-BL-LS / C-FR-LS / C-BR-LS>`（前四槽与归组键沿用旧记录键，训练打乱只用单条主解公式求逆）。
+  - 基础分类：2-Look CMLL、EO4A、底棱与四个槽位逐状态公式；
+  - 进阶分类：左桥 / 右桥归组、8 个 LS 分类、CMLL、OH CMLL、SBLS、LSE-EOLR（CubeRoot 分类按
+    家族分组，缩略图沿用公式库的分类规则：CMLL 系列平面图、LSE-EOLR 3D）。
   - 训练复用计时、成绩、平面展开图；打乱为公式逆序加随机 AUF，记录键沿用
-    `td_records_3x3x3_桥式_<分类>`；训练分类下拉按逐状态公式 / 基础 / 进阶分组，
-    包含四个槽位、第一桥 / 第二桥、底棱与伪槽前 / 后方向逐状态公式（打乱只用状态的主解公式求逆）。
+    `td_records_3x3x3_桥式_<分类>`；训练分类下拉按基础 / 进阶分组，
+    包含四个槽位、底棱、左桥 / 右桥与 8 个 LS 逐状态公式（打乱只用状态的主解公式求逆）。
   - 通用公式库与通用训练不再展示桥式分类：`formulaSets.js` 导出 `ROUX_CATEGORY_GROUPS`
     / `ROUX_CATS`，`normalizeCategories("3x3", data)` 默认过滤，`{ includeRoux: true }`
     才包含；桥式分类数据仍在 `data/cuberoot.js`。
@@ -646,9 +649,9 @@ src/zbll/ (3)
 - P0 解法量化：`measureRouxSolution({ scramble, solution, timeMs })` 逐记号执行解法，按
   FB → SB → CMLL → LSE 找最早到达边界，输出每段公式 / STM / 占比与总 STM、展开步数、
   转体数、可选 TPS；只到双桥的解法会把 CMLL / LSE 标为未到达，末尾多余动作单独提示。
-- P1 双桥逐槽公式化：`src/roux/slotDefs.js` 按五槽拆分：底棱 LD / RD（DL + DR）
-  → 第一桥 FL 槽（DLF + FL）→ 第一桥 LB 槽（DBL + BL）→ 第二桥 FR 槽
-  （DFR + FR）→ 第二桥 RB 槽（DRB + BR）；前四槽用 18 面转，第二桥两槽只用
+- P1 双桥逐槽公式化：`src/roux/slotDefs.js` 按五槽拆分：底棱（左 DL + 右 DR）
+  → 左桥 FL 槽（DLF + FL）→ 左桥 BL 槽（DBL + BL）→ 右桥 FR 槽
+  （DFR + FR）→ 右桥 BR 槽（DRB + BR）；左桥三槽用 18 面转，右桥两槽只用
   `<R, U, M>` 以保持左桥与底棱。运行时 `src/roux/slots.js` 只按当前槽自身块算出
   stateCode，从 `data/roux-slot-formulas.js` 查表、解码单字符紧凑动作编码并用块模型
   复核，不再现场搜索；只解到双桥搭完，不继续 CMLL / LSE。
@@ -658,7 +661,7 @@ src/zbll/ (3)
   3.39 / 4.65 / 4.98 / 6.73 / 6.83 STM）。每个合法槽状态都用跟踪前序保留块的
   双向 BFS 生成并复核。数据约 12.6 KB，按需只在 `roux.html` 加载。
 - 可背诵成套公式：`src/roux/algSets.js` 与 `data/roux-slot-alg-sets.js` 给四个双桥槽位
-  一套可背的完整流程：41 条 CubeRoot F2L 标准公式按绕 y 轴转体映射到 FL / LB / FR / RB，
+  一套可背的完整流程：41 条 CubeRoot F2L 标准公式按绕 y 轴转体映射到 FL / BL / FR / BR，
   底层或异槽块先用 3–4 步抽块触发抽到顶层（左槽 `R U R' / L U L' / B U B' / M' U M / M U M'`，
   右槽 `R U R' / R' U R / M' U M / M U M'`），再用 AUF + 41 条公式入槽；块模型逐条复核。
   已用最短表状态逐一验证：四个槽位全部 1,352 个非已就位合法状态都能成套解出；页面默认
@@ -676,7 +679,7 @@ src/zbll/ (3)
 - 单元测试：`tests/roux-moves.test.mjs`、`tests/roux-stages.test.mjs`、`tests/roux-slots.test.mjs`、
   `tests/roux-alg-sets.test.mjs`（逐条覆盖成套公式全部 1,352 个非已就位槽状态）、
   `tests/roux-slot-fast-formulas.test.mjs`（逐条复核高 TPS 备选公式）、
-  `tests/roux-pseudo-slots.test.mjs`（伪槽两类与前后方向计数、互斥与 192 个状态主解 / 备选公式还原）。
+  `tests/roux-ls-slots.test.mjs`（LS 两类与槽位分组计数、互斥与 192 个状态主解 / 备选公式还原）。
 
 ### 蓝牙设备（M1）
 

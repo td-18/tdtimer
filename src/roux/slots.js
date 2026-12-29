@@ -1,8 +1,8 @@
 // 桥式双桥逐槽公式求解（P1：只到双桥搭完）
 //
 // 四个槽位的公式来自预计算表 data/roux-slot-formulas.js：
-// - 第一桥每个槽的状态只由当前槽自身的块决定（上一槽已完成的部分作为固定前提）；
-// - 第二桥只用 <R, U, M>，天然保持第一桥。
+// - 左桥每个槽的状态只由当前槽自身的块决定（上一槽已完成的部分作为固定前提）；
+// - 右桥只用 <R, U, M>，天然保持左桥。
 // 运行时只做「状态码 -> 查表 -> 解码公式 -> 块模型复核」，不再现场搜索。
 //
 // 后续补充或替换公式：按 `${slot.id}:${caseKey}` 通过 options.formulas 传入公式文本，
@@ -114,11 +114,11 @@ export function listRouxSlotFastCases(slotId) {
     return cases;
 }
 
-// 伪槽状态：槽内一块已在槽位（可扭转 / 翻转），另一块在顶层。
-// edge = 棱在槽内 + 角在顶层；corner = 角在槽内 + 棱在顶层。
-export const ROUX_PSEUDO_SLOT_KINDS = Object.freeze(["edge", "corner"]);
+// LS 状态：槽内一块已在槽位（可扭转 / 翻转），另一块在顶层。
+// edge（E）= 棱在槽内 + 角在顶层；corner（C）= 角在槽内 + 棱在顶层。
+export const ROUX_LS_KINDS = Object.freeze(["edge", "corner"]);
 
-export function classifyRouxPseudoSlot(slot, stateIndex) {
+export function classifyRouxLsSlot(slot, stateIndex) {
     if (!slot || slot.ownPieces.length !== 2) return null;
     const corner = slot.ownPieces.find((item) => item.type === "corner");
     const edge = slot.ownPieces.find((item) => item.type === "edge");
@@ -139,15 +139,15 @@ export function classifyRouxPseudoSlot(slot, stateIndex) {
     return null;
 }
 
-// 四个双桥槽的伪槽逐状态案例；kind = "edge" / "corner"，slotIds 可选限定槽位方向。
-export function listRouxPseudoSlotFastCases(kind, slotIds) {
+// 四个双桥槽的 LS 逐状态案例；kind = "edge" / "corner"，slotIds 可选限定槽位。
+export function listRouxLsFastCases(kind, slotIds) {
     const allowed = Array.isArray(slotIds) && slotIds.length ? new Set(slotIds) : null;
     const cases = [];
     for (const slot of ROUX_SLOTS) {
         if (!slot.ownPieces.some((item) => item.type === "corner")) continue;
         if (allowed && !allowed.has(slot.id)) continue;
         for (const item of listRouxSlotFastCases(slot.id)) {
-            const info = classifyRouxPseudoSlot(slot, item.stateIndex);
+            const info = classifyRouxLsSlot(slot, item.stateIndex);
             if (!info || info.kind !== kind) continue;
             cases.push({ ...item, kind, fullyPositioned: info.fullyPositioned });
         }

@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 
 import { CubieCube, invertMoves } from "../src/scramble/wca/puzzles/333/cubie.js";
 import {
-    ROUX_PSEUDO_SLOT_KINDS,
-    classifyRouxPseudoSlot,
-    listRouxPseudoSlotFastCases,
+    ROUX_LS_KINDS,
+    classifyRouxLsSlot,
+    listRouxLsFastCases,
     listRouxSlotFastCases,
 } from "../src/roux/slots.js";
 import { ROUX_SLOTS } from "../src/roux/slotDefs.js";
@@ -44,8 +44,8 @@ function slotSatisfied(cube, slot) {
     return true;
 }
 
-test("伪槽逐槽状态计数：棱定位 / 角定位各 24 条，完全定位是子集", () => {
-    assert.deepEqual([...ROUX_PSEUDO_SLOT_KINDS], ["edge", "corner"]);
+test("LS 逐槽状态计数：棱定位 / 角定位各 24 条，完全定位是子集", () => {
+    assert.deepEqual([...ROUX_LS_KINDS], ["edge", "corner"]);
     const totals = { edge: 0, corner: 0 };
     const fully = { edge: 0, corner: 0 };
     for (const slotId of SLOT_IDS) {
@@ -53,12 +53,12 @@ test("伪槽逐槽状态计数：棱定位 / 角定位各 24 条，完全定位�
         const counts = { edge: 0, corner: 0 };
         const fullyByKind = { edge: 0, corner: 0 };
         for (const item of listRouxSlotFastCases(slotId)) {
-            const info = classifyRouxPseudoSlot(slot, item.stateIndex);
+            const info = classifyRouxLsSlot(slot, item.stateIndex);
             if (!info) continue;
             counts[info.kind] += 1;
             if (info.fullyPositioned) fullyByKind[info.kind] += 1;
         }
-        assert.deepEqual(counts, { edge: 24, corner: 24 }, `${slotId} 伪槽状态数`);
+        assert.deepEqual(counts, { edge: 24, corner: 24 }, `${slotId} LS 状态数`);
         assert.deepEqual(fullyByKind, { edge: 12, corner: 8 }, `${slotId} 完全定位子集数`);
         totals.edge += counts.edge;
         totals.corner += counts.corner;
@@ -69,27 +69,27 @@ test("伪槽逐槽状态计数：棱定位 / 角定位各 24 条，完全定位�
     assert.deepEqual(fully, { edge: 48, corner: 32 });
 });
 
-test("伪槽按前后方向拆成两槽一组的 48 条", () => {
-    for (const kind of ROUX_PSEUDO_SLOT_KINDS) {
-        const front = listRouxPseudoSlotFastCases(kind, ["fb-fl", "sb-fr"]);
-        const back = listRouxPseudoSlotFastCases(kind, ["fb-lb", "sb-rb"]);
+test("LS 按槽位分 8 组各 24 条，可按槽位列表筛选", () => {
+    for (const kind of ROUX_LS_KINDS) {
+        const front = listRouxLsFastCases(kind, ["fb-fl", "sb-fr"]);
+        const back = listRouxLsFastCases(kind, ["fb-lb", "sb-rb"]);
         assert.equal(front.length, 48);
         assert.equal(back.length, 48);
         assert.deepEqual([...new Set(front.map((item) => item.slotId))], ["fb-fl", "sb-fr"]);
         assert.deepEqual([...new Set(back.map((item) => item.slotId))], ["fb-lb", "sb-rb"]);
         for (const slotId of SLOT_IDS) {
-            assert.equal(listRouxPseudoSlotFastCases(kind, [slotId]).length, 24);
+            assert.equal(listRouxLsFastCases(kind, [slotId]).length, 24);
         }
     }
 });
 
-test("伪槽两类互斥，且全部来自高 TPS 表的非空状态", () => {
+test("LS 两类互斥，且全部来自高 TPS 表的非空状态", () => {
     for (const slotId of SLOT_IDS) {
         const slot = ROUX_SLOTS.find((item) => item.id === slotId);
         const fastByIndex = new Map(listRouxSlotFastCases(slotId).map((item) => [item.stateIndex, item]));
-        for (const kind of ROUX_PSEUDO_SLOT_KINDS) {
-            for (const item of listRouxPseudoSlotFastCases(kind).filter((entry) => entry.slotId === slotId)) {
-                const info = classifyRouxPseudoSlot(slot, item.stateIndex);
+        for (const kind of ROUX_LS_KINDS) {
+            for (const item of listRouxLsFastCases(kind).filter((entry) => entry.slotId === slotId)) {
+                const info = classifyRouxLsSlot(slot, item.stateIndex);
                 assert.equal(info.kind, kind);
                 assert.equal(fastByIndex.has(item.stateIndex), true, `${slotId}:${item.stateIndex} 不在高 TPS 表`);
                 assert.equal(info.fullyPositioned, item.fullyPositioned);
@@ -98,9 +98,9 @@ test("伪槽两类互斥，且全部来自高 TPS 表的非空状态", () => {
     }
 });
 
-test("伪槽状态的主解公式可还原对应槽位", () => {
-    for (const kind of ROUX_PSEUDO_SLOT_KINDS) {
-        const cases = listRouxPseudoSlotFastCases(kind);
+test("LS 状态的主解公式可还原对应槽位", () => {
+    for (const kind of ROUX_LS_KINDS) {
+        const cases = listRouxLsFastCases(kind);
         assert.equal(cases.length, 96);
         for (const item of cases) {
             const slot = ROUX_SLOTS.find((entry) => entry.id === item.slotId);

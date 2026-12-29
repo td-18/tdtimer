@@ -2,7 +2,7 @@
 //
 // 把 data/roux-slot-fast-formulas.js（tools/build-roux-slot-fast-formulas.mjs 生成）的
 // 五个槽注册进 window.FormulaDB["3x3"]，归到 formulaSets.js 的「桥式」组：
-// 与伪槽 / 非标同一套分类下拉、状态卡视图与训练入口。
+// 与公式库其他分类同一套分类下拉、状态卡视图与训练入口。
 // 一个状态一条公式（高 TPS 表的主解）；全部备选公式在桥式板块页（bridge.html）逐条展示。
 
 import { decodeRouxCompactMoves, formatRouxMoves } from "./roux/moves.js";

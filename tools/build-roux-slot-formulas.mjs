@@ -1,8 +1,8 @@
 // 生成桥式双桥五槽的预计算公式表 data/roux-slot-formulas.js
 //
 // 用法：node tools/build-roux-slot-formulas.mjs
-// 拆分顺序：base-edges（DL / DR 底棱）→ fb-fl（FL 槽）→ fb-lb（LB 槽）
-//          → sb-fr（FR 槽）→ sb-rb（RB 槽）。
+// 拆分顺序：base-edges（底棱）→ fb-fl（左桥 FL 槽）→ fb-lb（左桥 BL 槽）
+//          → sb-fr（右桥 FR 槽）→ sb-rb（右桥 BR 槽）。
 // 每个槽按 ownPieces 的 24^2 状态空间建表；对每个合法状态，用跟踪
 // slot.pieces（含前面槽位必须保留的块）的双向 BFS 求一条公式并复核。
 // 输出是确定性的：同一份源码重复生成应得到逐字节相同的文件。
@@ -22,7 +22,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT = path.join(ROOT, "data/roux-slot-formulas.js");
 const CUBES = getRouxMoveCubes();
 
-// 第二桥只使用 <R, U, M>，天然保持左桥；左桥占用的位置在建表时排除。
+// 右桥只使用 <R, U, M>，天然保持左桥；左桥占用的位置在建表时排除。
 const EXTRA_FORBIDDEN = Object.freeze({
     "sb-fr": Object.freeze({ corner: Object.freeze([5, 6]), edge: Object.freeze([6, 9, 10]) }),
     "sb-rb": Object.freeze({ corner: Object.freeze([5, 6]), edge: Object.freeze([6, 9, 10]) }),

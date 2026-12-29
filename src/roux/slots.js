@@ -139,11 +139,13 @@ export function classifyRouxPseudoSlot(slot, stateIndex) {
     return null;
 }
 
-// 四个双桥槽的伪槽逐状态案例；kind = "edge" / "corner"。
-export function listRouxPseudoSlotFastCases(kind) {
+// 四个双桥槽的伪槽逐状态案例；kind = "edge" / "corner"，slotIds 可选限定槽位方向。
+export function listRouxPseudoSlotFastCases(kind, slotIds) {
+    const allowed = Array.isArray(slotIds) && slotIds.length ? new Set(slotIds) : null;
     const cases = [];
     for (const slot of ROUX_SLOTS) {
         if (!slot.ownPieces.some((item) => item.type === "corner")) continue;
+        if (allowed && !allowed.has(slot.id)) continue;
         for (const item of listRouxSlotFastCases(slot.id)) {
             const info = classifyRouxPseudoSlot(slot, item.stateIndex);
             if (!info || info.kind !== kind) continue;

@@ -38,23 +38,41 @@ const BRIDGE_GROUP_DEFS = Object.freeze([
     Object.freeze({ key: "第一桥公式", title: "第一桥逐状态公式", slots: ["fb-fl", "fb-lb"] }),
     Object.freeze({ key: "第二桥公式", title: "第二桥逐状态公式", slots: ["sb-fr", "sb-rb"] }),
 ]);
-// 伪槽分类：从高 TPS 表筛出槽内一块已定位、另一块在顶层的状态。
+// 伪槽分类：从高 TPS 表筛出槽内一块已定位、另一块在顶层的状态，按前后镜像方向拆分。
 // 棱定位 = 棱在槽内（含翻转）+ 角在顶层；角定位 = 角在槽内（含扭转）+ 棱在顶层，
 // 角完全定位（位置与朝向都对）是角在槽内的子集。
 const PSEUDO_CATEGORY_DEFS = Object.freeze([
     Object.freeze({
-        key: "伪槽棱定位公式",
+        key: "伪槽棱定位前公式",
         kind: "edge",
-        short: "伪槽·棱定位",
-        title: "伪槽 · 棱定位逐状态公式",
-        note: "四槽 · 棱在槽内（含翻转）+ 角在顶层 · 一个状态的公式都在同一张卡里（最多 5 条）",
+        slots: Object.freeze(["fb-fl", "sb-fr"]),
+        short: "伪槽·棱·前",
+        title: "伪槽 · 棱定位（FL / FR）",
+        note: "FL / FR 槽 · 棱在槽内（含翻转）+ 角在顶层 · 每槽 24 条顺序编号（每状态最多 5 条）",
     }),
     Object.freeze({
-        key: "伪槽角定位公式",
+        key: "伪槽棱定位后公式",
+        kind: "edge",
+        slots: Object.freeze(["fb-lb", "sb-rb"]),
+        short: "伪槽·棱·后",
+        title: "伪槽 · 棱定位（LB / RB）",
+        note: "LB / RB 槽 · 棱在槽内（含翻转）+ 角在顶层 · 每槽 24 条顺序编号（每状态最多 5 条）",
+    }),
+    Object.freeze({
+        key: "伪槽角定位前公式",
         kind: "corner",
-        short: "伪槽·角定位",
-        title: "伪槽 · 角定位逐状态公式",
-        note: "四槽 · 角在槽内（含角完全定位与扭转）+ 棱在顶层 · 一个状态的公式都在同一张卡里（最多 5 条）",
+        slots: Object.freeze(["fb-fl", "sb-fr"]),
+        short: "伪槽·角·前",
+        title: "伪槽 · 角定位（FL / FR）",
+        note: "FL / FR 槽 · 角在槽内（含角完全定位与扭转）+ 棱在顶层 · 每槽 24 条顺序编号（每状态最多 5 条）",
+    }),
+    Object.freeze({
+        key: "伪槽角定位后公式",
+        kind: "corner",
+        slots: Object.freeze(["fb-lb", "sb-rb"]),
+        short: "伪槽·角·后",
+        title: "伪槽 · 角定位（LB / RB）",
+        note: "LB / RB 槽 · 角在槽内（含角完全定位与扭转）+ 棱在顶层 · 每槽 24 条顺序编号（每状态最多 5 条）",
     }),
 ]);
 const LEVEL_DEFS = Object.freeze([
@@ -129,20 +147,23 @@ function slotStateRows(slotId) {
     return stateRowCache.get(slotId);
 }
 
-// 伪槽逐状态公式：四槽合并，行名带槽位前缀。
-function pseudoSlotRows(kind) {
-    const cacheKey = `pseudo:${kind}`;
+// 伪槽逐状态公式：按前后方向展示两个槽，每槽 24 条按原状态顺序重编 001–024。
+function pseudoSlotRows(kind, slotIds) {
+    const cacheKey = `pseudo:${kind}:${slotIds.join(",")}`;
     if (!stateRowCache.has(cacheKey)) {
-        const rows = listRouxPseudoSlotFastCases(kind)
-            .map((c) => {
+        const rows = [];
+        for (const slotId of slotIds) {
+            const cases = listRouxPseudoSlotFastCases(kind, [slotId])
+                .sort((a, b) => a.stateIndex - b.stateIndex);
+            cases.forEach((c, index) => {
                 const algs = c.algs.map((alg) => alg.formula);
-                return [
-                    stateLabel(SLOT_SHORT_TITLES[c.slotId] || c.slotId, c.stateIndex),
+                rows.push([
+                    stateLabel(SLOT_SHORT_TITLES[slotId] || slotId, index + 1),
                     algs[0],
                     algs.length > 1 ? algs : undefined,
-                ];
-            })
-            .sort((a, b) => String(a[0]).localeCompare(String(b[0]), "en"));
+                ]);
+            });
+        }
         stateRowCache.set(cacheKey, rows);
     }
     return stateRowCache.get(cacheKey);
@@ -157,7 +178,7 @@ function rawRows(categoryKey) {
     const group = BRIDGE_GROUP_DEFS.find((item) => item.key === categoryKey);
     if (group) return group.slots.flatMap((slotId) => slotStateRows(slotId));
     const pseudo = PSEUDO_CATEGORY_DEFS.find((item) => item.key === categoryKey);
-    if (pseudo) return pseudoSlotRows(pseudo.kind);
+    if (pseudo) return pseudoSlotRows(pseudo.kind, pseudo.slots);
     return categoryRows(categoryKey);
 }
 
@@ -234,7 +255,7 @@ function selectorEntries() {
         });
     }
     for (const def of PSEUDO_CATEGORY_DEFS) {
-        const rows = pseudoSlotRows(def.kind);
+        const rows = pseudoSlotRows(def.kind, def.slots);
         if (!rows.length) continue;
         entries.push({
             key: def.key,

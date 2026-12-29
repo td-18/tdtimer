@@ -69,6 +69,20 @@ test("伪槽逐槽状态计数：棱定位 / 角定位各 24 条，完全定位�
     assert.deepEqual(fully, { edge: 48, corner: 32 });
 });
 
+test("伪槽按前后方向拆成两槽一组的 48 条", () => {
+    for (const kind of ROUX_PSEUDO_SLOT_KINDS) {
+        const front = listRouxPseudoSlotFastCases(kind, ["fb-fl", "sb-fr"]);
+        const back = listRouxPseudoSlotFastCases(kind, ["fb-lb", "sb-rb"]);
+        assert.equal(front.length, 48);
+        assert.equal(back.length, 48);
+        assert.deepEqual([...new Set(front.map((item) => item.slotId))], ["fb-fl", "sb-fr"]);
+        assert.deepEqual([...new Set(back.map((item) => item.slotId))], ["fb-lb", "sb-rb"]);
+        for (const slotId of SLOT_IDS) {
+            assert.equal(listRouxPseudoSlotFastCases(kind, [slotId]).length, 24);
+        }
+    }
+});
+
 test("伪槽两类互斥，且全部来自高 TPS 表的非空状态", () => {
     for (const slotId of SLOT_IDS) {
         const slot = ROUX_SLOTS.find((item) => item.id === slotId);

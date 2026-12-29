@@ -1962,6 +1962,25 @@
 - 相关文件：`src/roux/slots.js`、`src/roux/board.js`、`tests/roux-pseudo-slots.test.mjs`、
   `docs/ai/architecture.md`、`docs/ai/decisions.md`、`README.md`。
 
+## 2026-12-29 伪槽分类按前后镜像方向拆分并重排序号
+
+- 状态：已采纳
+- 背景：用户指出四槽合并展示时仍沿用原槽 stateIndex（如 FL 槽 #360），镜像方向（如 FLD 完全定位
+  对应 FRD 完全定位）没有独立方向编号；要求只按 FL/FR 与 LB/RB 两组前后方向拆分。
+- 决定：
+  - 原「伪槽·棱定位」「伪槽·角定位」两个合并分类改为四个方向分类：
+    `伪槽棱定位前公式`（FL/FR）、`伪槽棱定位后公式`（LB/RB）、`伪槽角定位前公式`（FL/FR）、
+    `伪槽角定位后公式`（LB/RB）；每方向两槽共 48 状态。
+  - 每槽 24 条在原槽内按 stateIndex 升序重新编号 `#001`–`#024`，不沿用原槽 stateIndex；
+    公式与备选仍直接筛自高 TPS 表，不新增数据文件。
+  - `listRouxPseudoSlotFastCases(kind, slotIds)` 增加可选槽位过滤，供方向分类复用。
+- 验证：`node --test tests/roux-pseudo-slots.test.mjs` 4 项通过（新增前后方向 48 条 / 每槽 24 条）；
+  桥式相关 16 项通过；lint / knip / docs:check 与浏览器实测见当日日记。
+- 影响：按钮由 2 个变 4 个（各 48 条），训练记录键改为
+  `td_records_3x3x3_桥式_伪槽棱定位前公式` 等四个键；不改公式数据与既有分类。
+- 相关文件：`src/roux/slots.js`、`src/roux/board.js`、`tests/roux-pseudo-slots.test.mjs`、
+  `docs/ai/architecture.md`、`docs/ai/decisions.md`、`README.md`。
+
 ## 2026-12-29 公式详情统一为单个 3D 演示 + 右侧公式竖列
 
 - 状态：已采纳（全量公式库与桥式板块统一，后续新增公式排版沿用）

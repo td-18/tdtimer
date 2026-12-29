@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-29",
     "srcCount": 157,
-    "srcLoc": 37922,
+    "srcLoc": 37993,
     "testCount": 106,
     "guardCount": 21,
     "lockDeps": 138
@@ -1908,11 +1908,11 @@ export const ARCH_MAP_DATA = {
         "src/formulaFamilies.js",
         "src/storage.js"
       ],
-      "inDegree": 2
+      "inDegree": 4
     },
     {
       "file": "src/aufTrainingUI.js",
-      "size": 32575,
+      "size": 32780,
       "out": [
         "src/aufTraining.js",
         "src/state.js",
@@ -2027,7 +2027,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 39735,
+      "size": 40544,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
@@ -2035,7 +2035,8 @@ export const ARCH_MAP_DATA = {
         "src/storage.js",
         "src/state.js",
         "src/stats.js",
-        "src/leaveGuard.js"
+        "src/leaveGuard.js",
+        "src/aufTraining.js"
       ],
       "inDegree": 1
     },
@@ -2150,7 +2151,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formula.js",
-      "size": 74108,
+      "size": 76458,
       "out": [
         "src/formulaSets.js",
         "src/formulaFamilies.js",
@@ -3241,7 +3242,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training.js",
-      "size": 10568,
+      "size": 11132,
       "out": [
         "src/state.js",
         "src/formulaSets.js",
@@ -3250,7 +3251,8 @@ export const ARCH_MAP_DATA = {
         "src/lsllLoader.js",
         "src/flatCubeView.js",
         "src/algInverse.js",
-        "src/leaveGuard.js"
+        "src/leaveGuard.js",
+        "src/aufTraining.js"
       ],
       "inDegree": 1
     },

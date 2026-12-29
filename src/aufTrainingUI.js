@@ -157,6 +157,7 @@ export function initAufTrainingUI() {
         set: "PLL",
         mode: AUF_MODES[0].id,
         selectedKey: "ALL",
+        currentItem: null,
         cases: [],
         zbllFamilies: [],
         selectedZbllKeys: new Set(),
@@ -419,11 +420,13 @@ export function initAufTrainingUI() {
         }
     };
 
-    const updateAlgSourceUI = (item) => {
+    const updateAlgSourceUI = (item, reveal = true) => {
         if (!algSourceRow || !algSourceText || !algToggleBtn || !item) return;
         const resolved = getResolvedForCase(item);
         const sourceTag = resolved.source === "custom" ? "自定义公式" : "原公式";
-        algSourceText.textContent = `${item.name} · 当前使用${sourceTag}：${resolved.alg}`;
+        algSourceText.textContent = reveal
+            ? `${item.name} · 当前使用${sourceTag}：${resolved.alg}`
+            : `当前使用${sourceTag}`;
         if (resolved.hasCustom) {
             algToggleBtn.hidden = false;
             algToggleBtn.textContent = resolved.source === "custom" ? "切回原公式" : "改用自定义";
@@ -498,7 +501,7 @@ export function initAufTrainingUI() {
             player.setAttribute("control-panel", "none");
             player.setAttribute("background", "none");
             player.setAttribute("hint-facelets", "none");
-            decorateTwistyElement(player, { label: `${q.name} AUF 观察` });
+            decorateTwistyElement(player, { label: "提前观察 AUF 观察图" });
             visualBox.appendChild(player);
             markQuestionStarted(q);
         } catch {
@@ -561,6 +564,7 @@ export function initAufTrainingUI() {
         const q = state.question;
         if (!q || state.answered) return;
         state.answered = true;
+        updateAlgSourceUI(state.currentItem, true);
         const elapsed = state.startedAt ? Math.max(0, Math.round(performance.now() - state.startedAt)) : 0;
         state.lastReactionMs = elapsed;
         const expected = state.mode === "stay" ? q.stayingKey : q.answerAuf;
@@ -634,6 +638,7 @@ export function initAufTrainingUI() {
             : state.cases;
         if (!pool.length) {
             state.question = null;
+            state.currentItem = null;
             if (promptText) promptText.textContent = "请先在上方展开至少一个 ZBLL 大类并勾选题目";
             if (visualBox) while (visualBox.firstChild) visualBox.removeChild(visualBox.firstChild);
             if (optionsBox) while (optionsBox.firstChild) optionsBox.removeChild(optionsBox.firstChild);
@@ -664,18 +669,19 @@ export function initAufTrainingUI() {
             mode: state.mode,
         });
         state.question = q;
+        state.currentItem = item;
         state.answered = false;
         state.wrongAnswer = false;
         state.stepIndex = 0;
         state.startedAt = 0;
 
-        updateAlgSourceUI(item);
+        updateAlgSourceUI(item, false);
         if (promptText) {
             promptText.textContent = state.mode === "stay"
-                ? `${q.name}：下面三张前面顶排贴纸中，哪些在公式做完后还留在前面？`
+                ? "下面三张前面顶排贴纸中，哪些在公式做完后还留在前面？"
                 : state.mode === "auf-front"
-                    ? `${q.name}：根据前面顶排 3 张贴纸和前面中心色，判断做完公式后的 AUF`
-                    : `${q.name}：观察完整 3D 状态，判断做完公式后的 AUF`;
+                    ? "根据前面顶排 3 张贴纸和前面中心色，判断做完公式后的 AUF"
+                    : "观察完整 3D 状态，判断做完公式后的 AUF";
         }
         if (rotationHint) {
             rotationHint.hidden = !q.hasRotation;

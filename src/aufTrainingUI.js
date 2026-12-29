@@ -172,7 +172,15 @@ export function initAufTrainingUI() {
         stepIndex: 0,
         playTimer: null,
         wrongAnswer: false,
+        playbackPlayer: null,
+        playbackToken: 0,
     };
+
+    const playbackAlgEl = document.createElement("p");
+    playbackAlgEl.className = "aufAlgSourceText aufPlaybackAlg";
+    if (playbackBox && playbackVisual) {
+        playbackBox.insertBefore(playbackAlgEl, playbackVisual);
+    }
 
     const stopPlayback = () => {
         if (state.playTimer) {
@@ -498,6 +506,40 @@ export function initAufTrainingUI() {
         }
     };
 
+    const playbackSetupAlg = (q, stepIndex) => {
+        const prefix = q.steps.slice(1, stepIndex + 1).map((s) => s.move).filter(Boolean).join(" ");
+        return [q.scrambleAlg, prefix].filter(Boolean).join(" ").trim();
+    };
+
+    const resetPlaybackVisual = () => {
+        state.playbackToken += 1;
+        state.playbackPlayer = null;
+        if (playbackVisual) playbackVisual.replaceChildren();
+    };
+
+    const preparePlayback3D = (q) => {
+        const token = ++state.playbackToken;
+        state.playbackPlayer = null;
+        if (!playbackVisual) return;
+        playbackVisual.innerHTML = buildPlaybackGridSVG(q.steps[state.stepIndex] || q.steps[0], state.wrongAnswer);
+        loadTwisty({ timeoutMs: 5000 }).then((ready) => {
+            if (token !== state.playbackToken || state.question !== q || !ready) return;
+            if (!playbackVisual.isConnected) return;
+            const player = document.createElement("twisty-player");
+            player.className = "aufTwistyPlayer";
+            player.setAttribute("puzzle", "3x3x3");
+            player.setAttribute("experimental-setup-alg", playbackSetupAlg(q, state.stepIndex));
+            player.setAttribute("alg", "");
+            player.setAttribute("control-panel", "none");
+            player.setAttribute("background", "none");
+            player.setAttribute("hint-facelets", "none");
+            player.setAttribute("autoplay", "false");
+            decorateTwistyElement(player, { label: `${q.name} 分步回放` });
+            state.playbackPlayer = player;
+            playbackVisual.replaceChildren(player);
+        }).catch(() => {});
+    };
+
     const renderPlaybackStep = () => {
         const q = state.question;
         if (!q || !playbackStepInfo || !playbackVisual) return;
@@ -505,7 +547,12 @@ export function initAufTrainingUI() {
         const totalMoves = Math.max(0, q.steps.length - 1);
         const moveText = step.move ? `第 ${state.stepIndex} / ${totalMoves} 步：${step.move}` : "初始状态（执行公式前）";
         playbackStepInfo.textContent = moveText;
-        playbackVisual.innerHTML = buildPlaybackGridSVG(step, state.wrongAnswer);
+        playbackAlgEl.textContent = `公式${q.source === "custom" ? "（自定义）" : ""}：${q.alg}`;
+        if (state.playbackPlayer) {
+            state.playbackPlayer.setAttribute("experimental-setup-alg", playbackSetupAlg(q, state.stepIndex));
+        } else {
+            playbackVisual.innerHTML = buildPlaybackGridSVG(step, state.wrongAnswer);
+        }
         if (prevStepBtn) prevStepBtn.disabled = state.stepIndex <= 0;
         if (nextStepBtn) nextStepBtn.disabled = state.stepIndex >= q.steps.length - 1;
     };
@@ -554,6 +601,7 @@ export function initAufTrainingUI() {
         if (playbackBox) {
             playbackBox.hidden = false;
             state.stepIndex = 0;
+            preparePlayback3D(q);
             renderPlaybackStep();
         }
         if (nextQuestionBtn) nextQuestionBtn.hidden = false;
@@ -597,6 +645,7 @@ export function initAufTrainingUI() {
             }
             if (rotationHint) rotationHint.hidden = true;
             if (playbackBox) playbackBox.hidden = true;
+            resetPlaybackVisual();
             if (nextQuestionBtn) nextQuestionBtn.hidden = true;
             return;
         }
@@ -639,6 +688,7 @@ export function initAufTrainingUI() {
             feedbackBox.textContent = "";
         }
         if (playbackBox) playbackBox.hidden = true;
+        resetPlaybackVisual();
         if (nextQuestionBtn) nextQuestionBtn.hidden = true;
 
         renderQuestionVisual(q);

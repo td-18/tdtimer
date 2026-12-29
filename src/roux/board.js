@@ -48,7 +48,7 @@ const PSEUDO_CATEGORY_DEFS = Object.freeze([
         slots: Object.freeze(["fb-fl", "sb-fr"]),
         short: "伪槽·棱·前",
         title: "伪槽 · 棱定位（FL / FR）",
-        note: "FL / FR 槽 · 棱在槽内（含翻转）+ 角在顶层 · 每槽 24 条顺序编号（每状态最多 5 条）",
+        note: "",
     }),
     Object.freeze({
         key: "伪槽棱定位后公式",
@@ -56,7 +56,7 @@ const PSEUDO_CATEGORY_DEFS = Object.freeze([
         slots: Object.freeze(["fb-lb", "sb-rb"]),
         short: "伪槽·棱·后",
         title: "伪槽 · 棱定位（LB / RB）",
-        note: "LB / RB 槽 · 棱在槽内（含翻转）+ 角在顶层 · 每槽 24 条顺序编号（每状态最多 5 条）",
+        note: "",
     }),
     Object.freeze({
         key: "伪槽角定位前公式",
@@ -64,7 +64,7 @@ const PSEUDO_CATEGORY_DEFS = Object.freeze([
         slots: Object.freeze(["fb-fl", "sb-fr"]),
         short: "伪槽·角·前",
         title: "伪槽 · 角定位（FL / FR）",
-        note: "FL / FR 槽 · 角在槽内（含角完全定位与扭转）+ 棱在顶层 · 每槽 24 条顺序编号（每状态最多 5 条）",
+        note: "",
     }),
     Object.freeze({
         key: "伪槽角定位后公式",
@@ -72,7 +72,7 @@ const PSEUDO_CATEGORY_DEFS = Object.freeze([
         slots: Object.freeze(["fb-lb", "sb-rb"]),
         short: "伪槽·角·后",
         title: "伪槽 · 角定位（LB / RB）",
-        note: "LB / RB 槽 · 角在槽内（含角完全定位与扭转）+ 棱在顶层 · 每槽 24 条顺序编号（每状态最多 5 条）",
+        note: "",
     }),
 ]);
 const LEVEL_DEFS = Object.freeze([
@@ -324,7 +324,7 @@ function createPanelHead(entry) {
     head.className = "caseStateIntro rouxPanelHead";
     const title = document.createElement("b");
     const note = document.createElement("span");
-    if (entry.note) {
+    if (entry.note !== undefined) {
         title.textContent = entry.title;
         note.textContent = entry.note;
     } else {
@@ -340,7 +340,7 @@ function createPanelHead(entry) {
     trainBtn.textContent = "训练此分类";
     trainBtn.addEventListener("click", () => selectTrainingCategory(entry.trainKey));
     head.appendChild(title);
-    if (note.textContent) head.appendChild(note);
+    head.appendChild(note);
     head.appendChild(trainBtn);
     return head;
 }

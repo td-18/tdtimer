@@ -16,6 +16,7 @@ import { trainingSnapshot, saveWithRetry } from "./storage.js";
 import { safeRandom, shuffle } from "./state.js";
 import { HOLD_MS, effectiveTimeMs, PENALTY_DNF, PENALTY_PLUS2 } from "./stats.js";
 import { confirmLeaveWhen, registerLeaveGuard } from "./leaveGuard.js";
+import { loadAufAlgPrefs, loadAufCustomAlgs, resolveCaseAlg } from "./aufTraining.js";
 
 // 54 贴纸（u r f d l b）中属于 U / D / E 层的位置。
 // 侧面上排属于 U 层，下排属于 D 层，中排是 E 层。
@@ -485,7 +486,15 @@ export async function initDualZbllTrainingUI() {
     };
 
     const refreshScope = () => {
-        state.pool = state.db ? buildCasePool(state.db, state.scope) : [];
+        // 双面 ZBLL 同样遵循每个 case 的默认公式喜好，替换为自定义公式参与打乱与展示。
+        const customMap = loadAufCustomAlgs();
+        const prefMap = loadAufAlgPrefs();
+        state.pool = state.db
+            ? buildCasePool(state.db, state.scope).map((item) => {
+                const resolved = resolveCaseAlg(`ZBLL:${item.name}`, item.alg, customMap, prefMap);
+                return { ...item, alg: resolved.alg, isCustom: resolved.source === "custom" };
+            })
+            : [];
         state.queue = [];
         persistMeta();
     };
@@ -743,19 +752,23 @@ export async function initDualZbllTrainingUI() {
     const renderCase = () => {
         if (!state.current) return;
         const { top, bottom, built } = state.current;
+        const caseLabel = (item) => `${item.pattern}（${item.name}${item.isCustom ? " · 自定义" : ""}）`;
         if (state.mode === TIMING_FORMULA) {
             const isBottom = state.slot === "bottom";
             const item = isBottom ? bottom : top;
-            // 平面图直接用编码表里的标准状态，和公式库 / ZBLL 页画的是同一张。
-            if (caseThumb) caseThumb.innerHTML = cubeThumbSVG(item.state, 180, { forceFlat: true });
-            if (caseCaption) caseCaption.textContent = `${item.pattern}（${item.name}）`;
+            // 自定义公式优先按它自己的逆公式算平面图，避免与原公式 AUF 不同时图文不一致。
+            const thumbState = item.isCustom
+                ? installWithOrientation(applyAlgToFacelets(invertAlg(item.alg), SOLVED_FACELETS)).facelets
+                : item.state;
+            if (caseThumb) caseThumb.innerHTML = cubeThumbSVG(thumbState, 180, { forceFlat: true });
+            if (caseCaption) caseCaption.textContent = caseLabel(item);
             if (roundTag) {
                 roundTag.textContent = `第 ${isBottom ? 2 : 1} / 2 题 · ${item.pattern}`;
             }
         } else {
             if (caseThumb) caseThumb.innerHTML = cubeNetSVG(built.combinedState, 280);
             if (caseCaption) {
-                caseCaption.textContent = `${top.pattern}（${top.name}） × ${bottom.pattern}（${bottom.name}）`;
+                caseCaption.textContent = `${caseLabel(top)} × ${caseLabel(bottom)}`;
             }
             if (roundTag) roundTag.textContent = "整条打乱";
         }

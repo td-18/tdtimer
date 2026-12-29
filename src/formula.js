@@ -8,7 +8,7 @@ import { puzzleIconHTML } from "./puzzleIcons.js";
 import { invertAlg } from "./algInverse.js";
 import { decorateTwistyElement, loadTwisty } from "./twistyView.js";
 import { loadLsllOneStepFamily, lsllOneStepFamilies, lsllOneStepTotal } from "./lsllLoader.js";
-import { deleteAufCustomAlg, loadAufCustomAlgs, saveAufCustomAlg } from "./aufTraining.js";
+import { deleteAufCustomAlg, loadAufAlgPrefs, loadAufCustomAlgs, saveAufAlgPref, saveAufCustomAlg } from "./aufTraining.js";
 
 // LSLL 一步 / 两步的列表统一每页 50 条，翻页只替换列表内容。
 const FORMULA_PAGE_SIZE = 50;
@@ -1215,7 +1215,7 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
             customBox.className = "aufCustomAlgBox";
             const customLabel = document.createElement("div");
             customLabel.className = "formulaDetailLabel";
-            customLabel.textContent = "我的自定义公式（仅本机保存，不影响原公式，供提前观察 AUF 训练使用）";
+            customLabel.textContent = "我的自定义公式（仅本机保存，不影响原公式）";
             const customRow = document.createElement("div");
             customRow.className = "aufCustomAlgRow";
             const customInput = document.createElement("input");
@@ -1234,6 +1234,48 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
             delBtn.hidden = !customInput.value;
             const statusEl = document.createElement("div");
             statusEl.className = "aufCustomAlgStatus";
+
+            // 每个 case 可设默认训练公式：原公式 / 自定义，所有 PLL / ZBLL 公式训练共用这份喜好。
+            let prefSource = loadAufAlgPrefs()[caseKey] === "custom" ? "custom" : "original";
+            const prefRow = document.createElement("div");
+            prefRow.className = "aufCustomAlgPref";
+            const prefLabel = document.createElement("span");
+            prefLabel.className = "aufCustomAlgPrefLabel";
+            prefLabel.textContent = "训练默认使用";
+            const origPrefBtn = document.createElement("button");
+            origPrefBtn.type = "button";
+            origPrefBtn.className = "aufModeBtn";
+            origPrefBtn.textContent = "原公式";
+            const customPrefBtn = document.createElement("button");
+            customPrefBtn.type = "button";
+            customPrefBtn.className = "aufModeBtn";
+            customPrefBtn.textContent = "自定义";
+            const renderPref = () => {
+                const isCustom = prefSource === "custom";
+                origPrefBtn.classList.toggle("active", !isCustom);
+                origPrefBtn.setAttribute("aria-pressed", String(!isCustom));
+                customPrefBtn.classList.toggle("active", isCustom);
+                customPrefBtn.setAttribute("aria-pressed", String(isCustom));
+            };
+            const applyPref = (source) => {
+                const nextSource = source === "custom" ? "custom" : "original";
+                if (!saveAufAlgPref(caseKey, nextSource)) {
+                    statusEl.textContent = "设置失败，请检查浏览器存储空间";
+                    statusEl.dataset.tone = "bad";
+                    return;
+                }
+                prefSource = nextSource;
+                renderPref();
+                statusEl.textContent = `训练默认使用${nextSource === "custom" ? "自定义" : "原"}公式。`;
+                statusEl.dataset.tone = "ok";
+            };
+            origPrefBtn.onclick = () => applyPref("original");
+            customPrefBtn.onclick = () => applyPref("custom");
+            renderPref();
+            prefRow.appendChild(prefLabel);
+            prefRow.appendChild(origPrefBtn);
+            prefRow.appendChild(customPrefBtn);
+
             // 已保存的自定义公式与原始公式并列显示在右侧公式竖列，点击可切换 3D 演示。
             const setCustomButton = (customAlg) => {
                 if (customBtn) {
@@ -1241,6 +1283,7 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
                     customBtn = null;
                 }
                 const savedAlg = String(customAlg || "").trim();
+                prefRow.hidden = !savedAlg;
                 if (!savedAlg) return;
                 customBtn = document.createElement("button");
                 customBtn.type = "button";
@@ -1248,7 +1291,7 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
                 customBtn.setAttribute("aria-pressed", "false");
                 const customBtnLabel = document.createElement("span");
                 customBtnLabel.className = "formulaDetailItemLabel";
-                customBtnLabel.textContent = "我的自定义公式";
+                customBtnLabel.textContent = "自定义";
                 const customBtnAlg = document.createElement("span");
                 customBtnAlg.className = "formulaDetailItemAlg";
                 customBtnAlg.textContent = savedAlg;
@@ -1269,7 +1312,7 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
                 setCustomButton(res.alg);
                 showCustomFormula(res.alg);
                 delBtn.hidden = false;
-                statusEl.textContent = "已保存自定义公式（可在提前观察 AUF 训练中选择使用）。";
+                statusEl.textContent = "已保存自定义公式。";
                 statusEl.dataset.tone = "ok";
             };
             delBtn.onclick = () => {
@@ -1281,6 +1324,8 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
                 }
                 const customWasActive = Boolean(customBtn && customBtn.classList.contains("active"));
                 setCustomButton("");
+                prefSource = "original";
+                renderPref();
                 if (customWasActive) showFormula(0);
                 customInput.value = "";
                 delBtn.hidden = true;
@@ -1292,6 +1337,7 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
             customRow.appendChild(delBtn);
             customBox.appendChild(customLabel);
             customBox.appendChild(customRow);
+            customBox.appendChild(prefRow);
             customBox.appendChild(statusEl);
             detail.appendChild(customBox);
         }

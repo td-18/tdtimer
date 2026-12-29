@@ -16,6 +16,7 @@ import { pickLsllOneStepCase } from "./lsllLoader.js";
 import { renderFlatCube } from "./flatCubeView.js";
 import { invertAlg } from "./algInverse.js";
 import { confirmLeaveWhen, registerLeaveGuard } from "./leaveGuard.js";
+import { loadAufAlgPrefs, loadAufCustomAlgs, resolveCaseAlg } from "./aufTraining.js";
 
 function resetSetSelect() {
     const select = document.getElementById("trainSetSelect");
@@ -180,7 +181,12 @@ export async function nextTrainingScramble() {
 
     const [name, alg] = picked;
     state.trainCase = cat.key + "|" + name;
-    const displayAlg = normalizeFormulaAlg(puzzleKey, alg);
+    // PLL / ZBLL 公式训练共用公式库设定好的默认公式喜好（原公式 / 自定义）。
+    const resolved = puzzleKey === "3x3" && (cat.key === "PLL" || cat.key === "ZBLL")
+        ? resolveCaseAlg(`${cat.key}:${name}`, alg, loadAufCustomAlgs(), loadAufAlgPrefs())
+        : { alg, source: "original" };
+    const isCustom = resolved.source === "custom";
+    const displayAlg = normalizeFormulaAlg(puzzleKey, resolved.alg);
     const setup = invertAlg(displayAlg);
     let full = setup;
     if (supportsRandomAUF(puzzleKey)) {
@@ -188,11 +194,11 @@ export async function nextTrainingScramble() {
     }
 
     state.scramble = full;
-    scramble.textContent = `[${cat.key} · ${name}] 打乱: ${full}`;
+    scramble.textContent = `[${cat.key} · ${name}${isCustom ? " · 自定义" : ""}] 打乱: ${full}`;
     warn.style.display = "block";
     warn.textContent = supportsRandomAUF(puzzleKey)
-        ? "提示: 做原公式（注意 AUF）即可复原"
-        : "提示: 打乱为公式的逆序，做原公式即可复原";
+        ? `提示: 做${isCustom ? "自定义" : "原"}公式（注意 AUF）即可复原`
+        : `提示: 打乱为公式的逆序，做${isCustom ? "自定义" : "原"}公式即可复原`;
 
     if (cube) {
         const puzzle = getTwistyPuzzle(puzzleKey);

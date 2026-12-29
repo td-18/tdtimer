@@ -1507,6 +1507,9 @@ twisty-player[data-td-fallback] {
     background: var(--color-surface); color: var(--color-muted); font-size: 13px; font-weight: 800; cursor: pointer;
 }
 .aufCustomAlgBtn.primary { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-surface); }
+.aufCustomAlgPref { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.aufCustomAlgPref[hidden] { display: none; }
+.aufCustomAlgPrefLabel { color: var(--color-neutral-04); font-size: 12px; font-weight: bold; letter-spacing: 1px; }
 .aufCustomAlgStatus { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--color-muted); min-height: 16px; }
 .aufCustomAlgStatus[data-tone="ok"] { color: var(--color-green-03); }
 .aufCustomAlgStatus[data-tone="bad"] { color: var(--color-danger); }

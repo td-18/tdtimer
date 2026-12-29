@@ -237,7 +237,9 @@ src/zbll/ (3)
   localStorage `td_theme_v1`，不纳入全量备份。全部 14 个引入 `tokens.css` 的页面在
   head 内联同步脚本读取该键并写 `html[data-theme]`，避免首屏闪白；浅色值保留在
   `tokens.css` 的 `:root`，深色覆盖在 `:root[data-theme="dark"]`。
-- 计时页桌面仪表盘：打乱通栏 → 计时数字与平面展开图并排 → 下方「历史 | 统计卡片」；取消统计 / 成绩页签，两块同时显示；统计用 6 张卡片（单次 / mo3 / ao5 / ao12 / ao50 / ao100 × 当前 / 最佳）保留折线、趋势、直方图、近窗与近几日；`#historyPanel` 带 `data-always-show="true"`，`records.js` 据此同时渲染统计与历史，训练 / 桥式页仍保留原页签。`isInteractive()` 白名单含 `.tdb-panels` / `#historyPanel` / `#statPanel`，点历史或统计卡片不起表。
+- 计时页仪表盘：桌面为打乱通栏 → 计时数字与平面展开图并排 → 下方「历史 | 统计卡片」；取消统计 / 成绩页签，两块同时显示；统计用 6 张卡片（单次 / mo3 / ao5 / ao12 / ao50 / ao100 × 当前 / 最佳）保留折线、趋势、直方图、近窗与近几日；`#historyPanel` 带 `data-always-show="true"`，`records.js` 据此同时渲染统计与历史，训练 / 桥式页仍保留原页签。`isInteractive()` 白名单含 `#historyPanel` / `#statPanel` / `#scrambleViewer`，点历史或统计卡片不起表。
+- 计时页 DOM 用 `.tdb-stage` 包 `.tdb-left`（打乱 + 计时）与 `.tdb-right`（平面图 + 历史），`#statPanel` 并列在 stage 内；桌面 / 竖屏用 display: contents 展平，横屏用左右两栏 flex 居中。
+- 移动端适配：14 页 viewport 带 `viewport-fit=cover`，body / roux / solver / arch 页用 `env(safe-area-inset-*)` 内边距，`html` 设主题底色防 iOS 回弹露白。≤768px 计时页单列：打乱 ≤3 行等宽绿字 → 计时数字 → 200px 平面图 → 历史 → 2 列统计卡片，mini charts 单列。横屏 `@media (orientation: landscape) and (max-height: 500px)`：计时页左栏打乱（≤2 行）+ 计时（`clamp(56px, 18vh, 96px)`）、右栏平面图 `min(200px, 42vh)` + 历史最近 3 条、统计卡片在折叠线以下；比赛页压缩打乱 / 计时 / 提示 / 操作到首屏；公式、训练、FMC、盲拧、赛事辅助、ZBLL、架构页固定高度块按 vh/dvh 收敛，弹窗 `max-height: calc(100dvh - 24px)`。
 - 计时页只加载计时、成绩、打乱与平面状态图，不加载公式数据；蓝牙模块
   在首次点击蓝牙按钮、卡片打开时按需加载，不进入首屏主链路。
 - 模拟比赛页只加载三阶打乱、比赛状态机与平面展开图，不加载公式、训练、

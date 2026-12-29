@@ -2087,3 +2087,15 @@
   - 主题切换按钮改为太阳 / 月亮 SVG 图标（深色显示太阳、浅色显示月亮），`theme.js` 只更新 `aria-label` / `title` / `aria-pressed`，不覆盖图标。
 - 验证：`node --test tests/*.test.mjs` 全量通过（含新增仪表盘误触与图标切换用例）；lint、knip、docs:check 通过；浏览器实测桌面与 390px 宽度布局、长按起表 / 停表 / 入列 / 改判、空格起表、点统计与历史不起表、深浅主题切换与图标显示、训练页页签仍正常，控制台 0 报错。
 - 相关文件：`timer.html`、`styles.css`、`src/records.js`、`src/timer.js`、`src/theme.js`、`index.html`、`tests/theme.test.mjs`、`tests/timer-flow.test.mjs`、`docs/ai/architecture.md`、`README.md`。
+
+## 2026-12-29 手机端竖屏 / 横屏适配
+
+- 状态：已采纳
+- 背景：按深色主题与计时页仪表盘方案完成电脑端后，继续阶段 2 手机竖屏与阶段 3 手机横屏。
+- 决定：
+  - 14 个 UI 页 viewport 加 `viewport-fit=cover`；base / 手机竖屏 / 横屏 body 与 `arch-map.css`、`roux.html`、`solver.html` 内联样式补 `env(safe-area-inset-*)`；`html` 保持主题底色防 iOS 橡皮筋露白，深色 `color-scheme: dark` 覆盖原生表单控件。
+  - 计时页改用 `.tdb-stage` 包 `.tdb-left`（打乱 + 计时）与 `.tdb-right`（平面图 + 历史），`#statPanel` 并列在 stage 内；桌面与竖屏用 display: contents 展平，竖屏单列顺序为打乱（≤3 行等宽绿字，next 右下）→ 计时数字 → 200px 平面图 → 历史 → 2 列统计卡片。
+  - 横屏断点 `(orientation: landscape) and (max-height: 500px)`：计时页左右两栏（左栏打乱 ≤2 行 + 计时数字 `clamp(56px, 18vh, 96px)`，右栏平面图 `min(200px, 42vh)` + 历史最近 3 条，整块垂直居中），统计卡片在折叠线以下；比赛页压缩打乱 / 计时 / 提示 / 操作到首屏，setup 同步紧凑。
+  - 全站固定高度块按 vh / dvh 收敛（公式详情 / twisty / 状态缩略图、FMC、盲拧预览、训练专项、赛事辅助、双面 ZBLL 列表、ZBLL 表格），弹窗与下拉用 `calc(100dvh - 24px)` / `calc(100dvh - 60px)`，`arch-page` 高度用 `100dvh`；`timer.js` 白名单移除已不存在的 `.tdb-panels`。
+- 验证：`node --test tests/*.test.mjs` 全量通过；lint、knip、docs:check 通过；CDP 设备尺寸与 iframe 实测 360×640 / 390×844 / 667×375 / 844×390 / 932×430 计时页首屏与无横向溢出，比赛横屏首屏完整，14 页横屏巡检无页面级溢出；触控长按起表 / 停表 / 入列、点统计与平面图不起表、设置弹窗与表单控件深色正常。
+- 相关文件：`styles.css`、`arch-map.css`、14 个 `.html`、`roux.html`、`solver.html`、`src/timer.js`、`tests/timer-flow.test.mjs`、`docs/ai/architecture.md`。

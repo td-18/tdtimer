@@ -3,10 +3,11 @@
 /* ===== 基础重置与背景 ===== */
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
 [hidden] { display:none !important; }
-html { background: var(--color-bg-start); }
+html { background: var(--color-bg-start); min-height: 100%; -webkit-text-size-adjust: 100%; }
 body{
     background: linear-gradient(135deg, var(--color-bg-start) 0%, var(--color-surface) 50%, var(--color-bg-end) 100%);
-    color:var(--color-neutral-12); min-height:100vh; padding:20px 20px 40px;
+    color:var(--color-neutral-12); min-height:100vh;
+    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
     touch-action:manipulation; overflow-x: hidden;
     user-select: none; -webkit-user-select: none;
 }
@@ -318,7 +319,17 @@ body:has(#timer.timer-dashboard) .app-header { max-width: 1060px; }
     display: flex; flex-direction: column; gap: 12px;
 }
 #timer .observe-badge { align-self: flex-start; }
+.tdb-stage {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    grid-template-areas:
+        "scramble scramble"
+        "clock viewer"
+        "history stats";
+    gap: 12px 14px; align-items: start;
+}
+.tdb-left, .tdb-right { display: contents; }
 .tdb-scramble-row {
+    grid-area: scramble;
     position: relative; width: 100%; max-width: 780px; margin: 0 auto;
     padding: 0 46px; text-align: center;
 }
@@ -328,20 +339,18 @@ body:has(#timer.timer-dashboard) .app-header { max-width: 1060px; }
 }
 .tdb-scramble-row #newScrambleBtn { position: absolute; right: 0; bottom: 0; }
 .tdb-scramble-row .warn-text { margin-top: 4px; }
-.tdb-timer-row {
-    display: flex; align-items: center; justify-content: center; gap: 32px;
-    width: 100%; padding: 4px 0;
-}
 .tdb-clock {
-    flex: 1 1 auto; min-width: 0; text-align: center; margin: 0;
+    grid-area: clock;
+    min-width: 0; text-align: center; margin: 0; align-self: center;
     user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none;
 }
 .tdb-clock #timeDisplay { display: block; line-height: 1.05; }
-.tdb-viewer { flex: none; margin: 0; }
-.tdb-panels {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-    gap: 14px; align-items: start;
-}
+#timer #timerWrap { margin: 0; }
+#timer #scrambleViewer { margin: 0; }
+.tdb-viewer { grid-area: viewer; margin: 0; justify-self: center; align-self: center; }
+#timer .tdb-viewer { width: 240px; height: 240px; min-height: 240px; }
+#timer #historyPanel { grid-area: history; }
+#timer #statPanel { grid-area: stats; }
 #timer .tdb-panel {
     border: 1px solid var(--color-blue-15); border-radius: 14px;
     background: var(--color-surface-veil); padding: 12px 14px; min-width: 0;
@@ -823,10 +832,14 @@ twisty-player[data-td-fallback] {
 .twistUnsupported { align-self: center; color: var(--color-amber-05); background: var(--color-amber-01); border: 1px solid var(--color-amber-03); border-radius: 8px; padding: 12px 16px; font-size: 14px;}
 
 @media (max-width: 768px) {
-    body { padding: 14px 14px 32px; }
+    body {
+        padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+            max(32px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    }
     .app-header {
         grid-template-columns: auto auto 1fr;
         gap: 10px 6px;
+        margin-bottom: 10px;
     }
     .brand { font-size: 19px; }
     .brand-section { display: none; }
@@ -858,13 +871,20 @@ twisty-player[data-td-fallback] {
     .scramble { font-size: 15px; padding: 0 10px;}
     #newScrambleBtn { right: 10px;}
     #timer.timer-dashboard { gap: 8px; }
-    .tdb-scramble-row { padding: 0 34px; }
-    .tdb-scramble-row .scramble { padding: 0; }
-    .tdb-timer-row { flex-direction: column; gap: 10px; }
-    #timer .tdb-viewer { width: 200px; min-height: 200px; }
-    #timer .tdb-panels { grid-template-columns: 1fr; gap: 10px; }
-    #timer #historyPanel { min-height: 260px; max-height: 300px; }
+    #timer .tdb-stage { display: flex; flex-direction: column; gap: 8px; }
+    #timer .tdb-left, #timer .tdb-right { display: contents; }
+    .tdb-scramble-row { padding: 0 34px 0 4px; }
+    .tdb-scramble-row .scramble {
+        padding: 0; font-size: 15px; line-height: 1.45;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    #timer .tdb-clock { padding: 2px 0 0; }
+    #timer .tdb-viewer { width: 200px; height: 200px; min-height: 200px; }
+    #timer .tdb-panel { padding: 10px 12px; }
+    #timer #historyPanel { min-height: 220px; max-height: 300px; padding: 10px 12px; }
     #timer .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #timer .tdb-mini-charts { grid-template-columns: 1fr; }
 }
 
 /* ===== ZBLL 编码页 ===== */
@@ -1695,4 +1715,146 @@ twisty-player[data-td-fallback] {
     .aufOptionsBox { grid-template-columns: 1fr; }
     .aufTwistyPlayer { width: 220px; height: 220px; }
     .aufZbllCaseGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ===== 手机横屏（矮视口）：全站通用规则 ===== */
+@media (orientation: landscape) and (max-height: 500px) {
+    body {
+        padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+            max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+    .app-header { margin-bottom: 8px; gap: 8px; }
+    .brand { font-size: 19px; }
+    .brand-section { display: none; }
+    .module-exit { padding: 5px 9px; font-size: 12px; }
+    .timer-tools { gap: 4px; }
+    #navBluetooth:not([hidden]), #navSettings { width: 28px; height: 28px; }
+    #puzzleMainBtn { padding: 4px 14px; font-size: 13px; }
+    #puzzleDropdownList, .competition-event-list { max-height: calc(100dvh - 60px); }
+    .modal-card, .formula-library-card, #detailModal { max-height: calc(100dvh - 24px); }
+    #detailModal { overflow-y: auto; }
+    .modal-card-overlay { padding: 12px; }
+    .bt-log { max-height: min(140px, 28dvh); }
+    .ea-page {
+        padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+            max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        gap: 10px;
+    }
+    .home-main { margin-top: 6px; }
+    .home-hero { margin-bottom: 10px; }
+    .home-title { font-size: 22px; }
+    .home-subtitle { margin-top: 2px; font-size: 12px; }
+    .home-sections { gap: 12px; }
+    .home-section { gap: 6px; }
+    .module-grid { gap: 8px; }
+    .module-card { min-height: 76px; padding: 10px 12px; gap: 6px; }
+    .module-card strong { font-size: 16px; }
+    .module-card-icon { width: 28px; height: 28px; }
+    .module-card-icon svg { width: 17px; height: 17px; }
+
+    /* 计时页：左栏打乱 + 计时，右栏平面图 + 历史最近 3 条，统计在折叠线以下 */
+    #timer.timer-dashboard { max-width: 100%; }
+    #timer .observe-badge { padding: 3px 10px; font-size: 12px; }
+    #timer .tdb-stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+        grid-template-areas: "left right" "stats stats";
+        column-gap: 14px;
+        row-gap: 4px;
+        max-width: 100%;
+        align-items: stretch;
+    }
+    #timer .tdb-left {
+        grid-area: left;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        gap: 4px; min-width: 0;
+    }
+    #timer .tdb-right {
+        grid-area: right;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        gap: 6px; min-width: 0;
+    }
+    #timer .tdb-scramble-row {
+        max-width: none; width: 100%; margin: 0; padding: 0 42px 0 0;
+    }
+    #timer .tdb-scramble-row .scramble {
+        padding: 0; font-size: 14px; line-height: 1.4;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    #timer .tdb-scramble-row #newScrambleBtn { right: 0; bottom: 0; font-size: 13px; }
+    #timer .tdb-clock { width: 100%; padding: 2px 0; }
+    #timer .tdb-clock #timeDisplay { font-size: clamp(56px, 18vh, 96px); line-height: 1; }
+    #timer .tdb-viewer {
+        width: min(200px, 42vh); height: min(200px, 42vh); min-height: 0;
+    }
+    #timer #historyPanel {
+        width: 100%; min-height: 0; max-height: 112px;
+        padding: 6px 8px; overflow-y: auto;
+    }
+    #timer #historyPanel .history-head { margin-bottom: 4px; gap: 4px; }
+    #timer #historyPanel .history-hint { font-size: 11px; }
+    #timer #historyPanel .history-actions button { padding: 2px 6px; font-size: 10px; }
+    #timer #historyPanel .history-item { padding: 4px 2px; font-size: 13px; }
+    #timer #historyPanel .history-index, #timer #historyPanel .date-text { font-size: 10px; }
+    #timer #statPanel { grid-area: stats; }
+    #timer .stat-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #timer .tdb-mini-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    /* 模拟比赛：首屏保留打乱 + 计时 + 提示 + 操作 */
+    .competition-hero h1 { margin-top: 2px; font-size: 22px; }
+    .competition-hero p { margin-top: 4px; font-size: 12px; line-height: 1.5; }
+    .competition-event-picker { margin-top: 8px; gap: 8px; }
+    .competition-mode-grid { gap: 8px; margin-top: 10px; }
+    .competition-mode-card { padding: 10px 12px; gap: 3px; }
+    .competition-mode-card strong { font-size: 15px; }
+    .competition-setup-actions { margin-top: 8px; gap: 8px; }
+    .competition-history { margin-top: 14px; padding-top: 10px; }
+    .competition-round-bar { margin-bottom: 6px; gap: 8px; }
+    .competition-round-meta { gap: 6px; }
+    .competition-event-tag, .competition-round-tag, .competition-mode-tag { padding: 3px 8px; font-size: 11px; }
+    .competition-ghost { padding: 5px 9px; font-size: 12px; }
+    .competition-scramble-wrap { margin-bottom: 6px; }
+    .competition-scramble {
+        font-size: clamp(13px, 3.4vh, 17px); line-height: 1.4;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .competition-text-link { margin-top: 4px; font-size: 12px; }
+    .competition-scramble-view { width: min(180px, 40vh); margin-top: 6px; }
+    .competition-timer { padding: 4px 8px 0; }
+    #competitionClock, .competition-clock { font-size: clamp(48px, 17vh, 88px); letter-spacing: -1px; }
+    .competition-timer-hint { min-height: 18px; margin-top: 4px; font-size: 14px; line-height: 1.4; }
+    .competition-actions { margin-top: 6px; gap: 8px; }
+    .competition-primary, .competition-secondary, .competition-ghost { padding: 7px 14px; font-size: 13px; }
+    .competition-entry { padding: 10px; gap: 8px; margin-top: 8px; }
+    .competition-result-list { margin: 8px 0 4px; gap: 4px; }
+    .competition-result-item { padding: 7px 10px; }
+    .competition-final-average { font-size: clamp(40px, 12vh, 72px); }
+    .competition-finished { padding: 10px 8px 4px; }
+
+    /* 其他页面固定高度块按视口高度收敛 */
+    #scrambleViewer { width: min(240px, 42vh); height: min(240px, 42vh); min-height: 0; }
+    #statPanel { max-height: calc(100dvh - 110px); }
+    #historyPanel { max-height: calc(100dvh - 110px); }
+    .formulaDetailViewer { height: min(260px, 52vh); }
+    .formulaDetailViewer twisty-player, .formulaDetailPlayer { height: min(260px, 52vh); width: min(320px, 60vh); }
+    .formulaDetailList { max-height: calc(100dvh - 140px); }
+    .twistContainer, .twistContainer twisty-player { height: min(200px, 44vh); }
+    .caseStateThumb { height: min(132px, 38vh); }
+    .caseStateThumb .sq1Thumb { width: min(116px, 30vh); height: min(116px, 30vh); }
+    .fmcCubeView { min-height: 0; }
+    .fmcCubeView twisty-player { width: min(280px, 60vh); height: min(280px, 60vh); }
+    .fmcCubeFallback { min-height: 0; }
+    .bld-preview-stage { min-height: 0; margin-top: 4px; }
+    .bld-preview-player { width: min(200px, 42vh); height: min(200px, 42vh); }
+    .cornerDiagram { min-height: 0; }
+    .cornerDiagram svg { width: min(200px, 42vh); height: min(200px, 42vh); }
+    .cornerDiagram twisty-player { width: min(220px, 46vh); height: min(220px, 46vh); }
+    .aufTwistyPlayer { width: min(220px, 46vh); height: min(220px, 46vh); }
+    .aufVisualBox { min-height: 90px; }
+    .dualStatsList { max-height: calc(100dvh - 140px); }
+    .ea-stage { min-height: 0; padding: 12px; gap: 10px; }
+    .ea-scramble { min-height: 80px; padding: 12px 8px; font-size: clamp(20px, 5vh, 34px); }
+    .ea-pdf-frame { min-height: min(480px, 66dvh); }
+    .zbll-table-wrap { max-height: calc(100dvh - 100px); }
 }

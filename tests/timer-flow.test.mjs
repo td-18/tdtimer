@@ -403,7 +403,7 @@ test("仪表盘下方历史与统计区域不触发计时，起表区仍可正�
         });
         doc.dispatchEvent(event);
     };
-    const panelTarget = { closest: (selector) => (selector === ".tdb-panels" ? {} : null) };
+    const panelTarget = { closest: (selector) => (selector === "#statPanel" ? {} : null) };
     pointerDown(panelTarget, 1);
     assert.equal(holdCallbacks.length, 0);
     assert.equal(nodes.timeDisplay.className, undefined);

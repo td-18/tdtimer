@@ -277,7 +277,6 @@ export function initTimer(options = {}) {
             target.closest("#settingsModal") ||
             target.closest("#manualRecordModal") ||
             target.closest(".left-col") ||
-            target.closest(".tdb-panels") ||
             target.closest("#historyPanel") ||
             target.closest("#statPanel") ||
             target.closest("#formula") ||

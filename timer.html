@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no,viewport-fit=cover">
 <script>try{var t=localStorage.getItem("td_theme_v1");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}document.documentElement.style.colorScheme=document.documentElement.dataset.theme;</script>
 <title>TDtimer · 计时</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -41,23 +41,22 @@
     <section id="timer" class="page timer-dashboard">
         <div id="observeBadge" class="observe-badge" hidden>15 秒观察已开启</div>
 
-        <div class="tdb-scramble-row">
-            <div id="scrambleText" class="scramble">加载中...</div>
-            <button type="button" id="newScrambleBtn">next</button>
-            <div id="warnMsg" class="warn-text" style="color:var(--color-red-05);font-size:12px;margin-top:5px;display:none;"></div>
-        </div>
-
-        <div class="tdb-timer-row">
+        <div class="tdb-stage">
+        <div class="tdb-left">
+            <div class="tdb-scramble-row">
+                <div id="scrambleText" class="scramble">加载中...</div>
+                <button type="button" id="newScrambleBtn">next</button>
+                <div id="warnMsg" class="warn-text" style="color:var(--color-red-05);font-size:12px;margin-top:5px;display:none;"></div>
+            </div>
             <div id="timerWrap" class="tdb-clock">
                 <div id="timeDisplay">0.00</div>
                 <p id="tipText"></p>
             </div>
+        </div>
+        <div class="tdb-right">
             <div id="scrambleViewer" class="tdb-viewer">
                 <div id="scrambleCube" class="flatCubeStage"></div>
             </div>
-        </div>
-
-        <div class="tdb-panels">
             <div id="historyPanel" class="tdb-panel tdb-history" data-always-show="true">
                 <div class="history-head">
                     <span class="history-hint">点击记录查看打乱</span>
@@ -71,6 +70,7 @@
                 <input type="file" id="importRecordsInput" accept="application/json,.json" hidden>
                 <div id="historyList"></div>
             </div>
+        </div>
 
             <div id="statPanel" class="tdb-panel tdb-stats">
                 <div class="stat-cards">

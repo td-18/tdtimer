@@ -4,8 +4,10 @@ body.arch-page {
     display: flex;
     flex-direction: column;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    padding: 16px 20px 16px;
+    padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
 }
 
 .arch-page .app-header {
@@ -1264,6 +1266,7 @@ body.arch-page {
 
     .arch-canvas {
         height: 62vh;
+        height: 62dvh;
     }
 
     .arch-detail {

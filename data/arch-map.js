@@ -1912,7 +1912,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/aufTrainingUI.js",
-      "size": 33008,
+      "size": 33034,
       "out": [
         "src/aufTraining.js",
         "src/state.js",

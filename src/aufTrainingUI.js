@@ -18,7 +18,7 @@ import {
 } from "./aufTraining.js";
 import { safeRandom } from "./state.js";
 import { decorateTwistyElement, fallbackSVGFor, loadTwisty } from "./twistyView.js";
-import { cubeNetSVG, cubeThumbSVG } from "./cubeThumb.js";
+import { cubeThumbSVG } from "./cubeThumb.js";
 
 const COLOR_LABEL = (code) => STICKER_COLOR_NAMES[code] || code || "?";
 const COLOR_HEX = (code) => STICKER_COLORS[code] || "#A3ACB8";
@@ -456,7 +456,7 @@ export function initAufTrainingUI() {
             visualBox.innerHTML = `<div class="aufFallbackWrap">${buildFrontStripSVG(q.frontTopColors, {
                 showCenter: false,
                 highlightSlots: options.highlightSlots || [],
-            })}${cubeNetSVG(q.scrambleFacelets, 230, { label: "打乱状态图" })}</div>`;
+            })}${cubeThumbSVG(q.scrambleFacelets, 230, { forceFlat: true, label: "打乱状态图" })}</div>`;
             markQuestionStarted(q);
             return;
         }
@@ -465,7 +465,7 @@ export function initAufTrainingUI() {
                 showCenter: true,
                 centerColor: q.frontCenterColor,
                 highlightSlots: options.highlightSlots || [],
-            })}${cubeNetSVG(q.scrambleFacelets, 230, { label: "打乱状态图" })}</div>`;
+            })}${cubeThumbSVG(q.scrambleFacelets, 230, { forceFlat: true, label: "打乱状态图" })}</div>`;
             markQuestionStarted(q);
             return;
         }

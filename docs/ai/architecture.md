@@ -601,8 +601,8 @@ src/zbll/ (3)
     `.subTab` 样式，点哪个下面只显示哪个：
     - 基础：FL / BL / FR / BR 四个槽位逐状态公式（479 / 377 / 287 / 209）、2-Look CMLL、EO4A、底棱
       （527）；
-    - 进阶：左桥 / 右桥归组分类、8 个 LS（Last Slot）分类（`E-FL-LS` / `E-BL-LS` / `E-FR-LS` /
-      `E-BR-LS` / `C-FL-LS` / `C-BL-LS` / `C-FR-LS` / `C-BR-LS`，每组 24 状态）、
+    - 进阶：左桥 / 右桥归组分类、4 个 LS（Last Slot）分类（`E-LS-F` / `E-LS-B` / `C-LS-F` /
+      `C-LS-B`，先按 E 棱在槽 / C 角在槽分，再按 F 前 FL / FR、B 后 BL / BR 合并，每组 48 状态）、
       CMLL、OH CMLL、SBLS、LSE-EOLR。
     逐状态公式一个状态一张卡，点开看该状态的还原公式（该状态的备选公式都在
     同一张状态卡里，最多 5 条逐条列出）；不再提供「成套公式（41 条）」与逐状态两套入口。
@@ -622,22 +622,21 @@ src/zbll/ (3)
       逐状态高 TPS 公式，行格式为 `[名称, 主解, 备选数组]`，`renderFormulaList` 的详情页对
       第三个元素逐条列出（公式 1、公式 2…，各带 3D），缩略图与训练只用主解；缩略图只给
       本槽的角和棱上色、视角转到槽位一侧。
-    - 「LS（Last Slot）」分类 8 组：`E-FL-LS` / `E-BL-LS` / `E-FR-LS` / `E-BR-LS`（E = 棱在槽内
-      含翻转 + 角在顶层，完整定位 12/槽）与 `C-FL-LS` / `C-BL-LS` / `C-FR-LS` / `C-BR-LS`
-      （C = 角在槽内含扭转 + 棱在顶层，角完整定位 8/槽）；每组单槽 24 状态，按原状态顺序重编
-      001–024（不沿用原槽 stateIndex）。由 `roux/slots.js` 的 `classifyRouxLsSlot` /
-      `listRouxLsFastCases(kind, slotIds)` 从高 TPS 表筛选，不新增公式表；沿用槽位遮罩与相机视角。
+    - 「LS（Last Slot）」分类 4 组：`E-LS-F`（FL / FR，E = 棱在槽内含翻转 + 角在顶层，完整定位
+      12/槽）、`E-LS-B`（BL / BR）、`C-LS-F`（FL / FR，C = 角在槽内含扭转 + 棱在顶层，角完整定位
+      8/槽）、`C-LS-B`（BL / BR）；每组两槽共 48 状态，每槽 24 条按原状态顺序重编 001–024
+      （不沿用原槽 stateIndex）。由 `roux/slots.js` 的 `classifyRouxLsSlot` /
+      `listRouxLsFastCases(kind, slotIds)` 从高 TPS 表筛选，不新增公式表；面板无单一槽位遮罩。
     - 左桥 / 右桥归组分类分别合并对应两个槽位的状态卡（训练键沿用旧 `第一桥公式` / `第二桥公式`）。
     逐状态分类都不分族，一个状态一张卡。
     训练记录键为 `td_records_3x3x3_桥式_<FL 槽公式 / LB 槽公式 / FR 槽公式 / RB 槽公式 /
-    第一桥公式 / 第二桥公式 / 底棱公式 / E-FL-LS / E-BL-LS / E-FR-LS / E-BR-LS /
-    C-FL-LS / C-BL-LS / C-FR-LS / C-BR-LS>`（前四槽与归组键沿用旧记录键，训练打乱只用单条主解公式求逆）。
+    第一桥公式 / 第二桥公式 / 底棱公式 / E-LS-F / E-LS-B / C-LS-F / C-LS-B>`（前四槽与归组键沿用旧记录键，训练打乱只用单条主解公式求逆）。
   - 基础分类：2-Look CMLL、EO4A、底棱与四个槽位逐状态公式；
-  - 进阶分类：左桥 / 右桥归组、8 个 LS 分类、CMLL、OH CMLL、SBLS、LSE-EOLR（CubeRoot 分类按
+  - 进阶分类：左桥 / 右桥归组、4 个 LS 分类、CMLL、OH CMLL、SBLS、LSE-EOLR（CubeRoot 分类按
     家族分组，缩略图沿用公式库的分类规则：CMLL 系列平面图、LSE-EOLR 3D）。
   - 训练复用计时、成绩、平面展开图；打乱为公式逆序加随机 AUF，记录键沿用
     `td_records_3x3x3_桥式_<分类>`；训练分类下拉按基础 / 进阶分组，
-    包含四个槽位、底棱、左桥 / 右桥与 8 个 LS 逐状态公式（打乱只用状态的主解公式求逆）。
+    包含四个槽位、底棱、左桥 / 右桥与 4 个 LS 逐状态公式（打乱只用状态的主解公式求逆）。
   - 通用公式库与通用训练不再展示桥式分类：`formulaSets.js` 导出 `ROUX_CATEGORY_GROUPS`
     / `ROUX_CATS`，`normalizeCategories("3x3", data)` 默认过滤，`{ includeRoux: true }`
     才包含；桥式分类数据仍在 `data/cuberoot.js`。
@@ -681,7 +680,7 @@ src/zbll/ (3)
 - 单元测试：`tests/roux-moves.test.mjs`、`tests/roux-stages.test.mjs`、`tests/roux-slots.test.mjs`、
   `tests/roux-alg-sets.test.mjs`（逐条覆盖成套公式全部 1,352 个非已就位槽状态）、
   `tests/roux-slot-fast-formulas.test.mjs`（逐条复核高 TPS 备选公式）、
-  `tests/roux-ls-slots.test.mjs`（LS 两类与槽位分组计数、互斥与 192 个状态主解 / 备选公式还原）。
+  `tests/roux-ls-slots.test.mjs`（LS 两类与前后分组计数、互斥与 192 个状态主解 / 备选公式还原）。
 
 ### 蓝牙设备（M1）
 

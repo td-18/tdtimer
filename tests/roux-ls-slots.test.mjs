@@ -69,7 +69,7 @@ test("LS 逐槽状态计数：棱定位 / 角定位各 24 条，完全定位是�
     assert.deepEqual(fully, { edge: 48, corner: 32 });
 });
 
-test("LS 按槽位分 8 组各 24 条，可按槽位列表筛选", () => {
+test("LS 可按前后方向合并为两槽一组的 48 条，单槽各 24 条", () => {
     for (const kind of ROUX_LS_KINDS) {
         const front = listRouxLsFastCases(kind, ["fb-fl", "sb-fr"]);
         const back = listRouxLsFastCases(kind, ["fb-lb", "sb-rb"]);

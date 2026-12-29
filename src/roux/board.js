@@ -46,16 +46,13 @@ const BRIDGE_GROUP_DEFS = Object.freeze([
     Object.freeze({ key: "第二桥公式", short: "右桥", title: "右桥逐状态公式", slots: ["sb-fr", "sb-rb"] }),
 ]);
 // LS（Last Slot）分类：槽内一块已在槽位（可扭转 / 翻转），另一块在顶层。
-// E = 棱在槽 + 角在顶层，C = 角在槽 + 棱在顶层；8 组按槽位与定位块拆开，每组 24 状态。
+// E = 棱在槽 + 角在顶层，C = 角在槽 + 棱在顶层；先分 E-LS / C-LS，再按前（FL / FR）、
+// 后（BL / BR）合并为两组，每组 48 状态（每槽 24 条）。
 const LS_CATEGORY_DEFS = Object.freeze([
-    Object.freeze({ key: "E-FL-LS", kind: "edge", slotId: "fb-fl" }),
-    Object.freeze({ key: "E-BL-LS", kind: "edge", slotId: "fb-lb" }),
-    Object.freeze({ key: "E-FR-LS", kind: "edge", slotId: "sb-fr" }),
-    Object.freeze({ key: "E-BR-LS", kind: "edge", slotId: "sb-rb" }),
-    Object.freeze({ key: "C-FL-LS", kind: "corner", slotId: "fb-fl" }),
-    Object.freeze({ key: "C-BL-LS", kind: "corner", slotId: "fb-lb" }),
-    Object.freeze({ key: "C-FR-LS", kind: "corner", slotId: "sb-fr" }),
-    Object.freeze({ key: "C-BR-LS", kind: "corner", slotId: "sb-rb" }),
+    Object.freeze({ key: "E-LS-F", kind: "edge", slots: Object.freeze(["fb-fl", "sb-fr"]) }),
+    Object.freeze({ key: "E-LS-B", kind: "edge", slots: Object.freeze(["fb-lb", "sb-rb"]) }),
+    Object.freeze({ key: "C-LS-F", kind: "corner", slots: Object.freeze(["fb-fl", "sb-fr"]) }),
+    Object.freeze({ key: "C-LS-B", kind: "corner", slots: Object.freeze(["fb-lb", "sb-rb"]) }),
 ]);
 const LEVEL_DEFS = Object.freeze([
     { key: "basic", label: "基础" },
@@ -126,20 +123,23 @@ function slotStateRows(slotId) {
     return stateRowCache.get(slotId);
 }
 
-// LS 逐状态公式：单槽 24 条按原状态顺序重编 001–024。
-function lsSlotRows(kind, slotId) {
-    const cacheKey = `ls:${kind}:${slotId}`;
+// LS 逐状态公式：按前 / 后方向展示两个槽，每槽 24 条按原状态顺序重编 001–024。
+function lsSlotRows(kind, slotIds) {
+    const cacheKey = `ls:${kind}:${slotIds.join(",")}`;
     if (!stateRowCache.has(cacheKey)) {
-        const cases = listRouxLsFastCases(kind, [slotId])
-            .sort((a, b) => a.stateIndex - b.stateIndex);
-        const rows = cases.map((c, index) => {
-            const algs = c.algs.map((alg) => alg.formula);
-            return [
-                stateLabel(SLOT_SHORT_TITLES[slotId] || slotId, index + 1),
-                algs[0],
-                algs.length > 1 ? algs : undefined,
-            ];
-        });
+        const rows = [];
+        for (const slotId of slotIds) {
+            const cases = listRouxLsFastCases(kind, [slotId])
+                .sort((a, b) => a.stateIndex - b.stateIndex);
+            cases.forEach((c, index) => {
+                const algs = c.algs.map((alg) => alg.formula);
+                rows.push([
+                    stateLabel(SLOT_SHORT_TITLES[slotId] || slotId, index + 1),
+                    algs[0],
+                    algs.length > 1 ? algs : undefined,
+                ]);
+            });
+        }
         stateRowCache.set(cacheKey, rows);
     }
     return stateRowCache.get(cacheKey);
@@ -154,7 +154,7 @@ function rawRows(categoryKey) {
     const group = BRIDGE_GROUP_DEFS.find((item) => item.key === categoryKey);
     if (group) return group.slots.flatMap((slotId) => slotStateRows(slotId));
     const ls = LS_CATEGORY_DEFS.find((item) => item.key === categoryKey);
-    if (ls) return lsSlotRows(ls.kind, ls.slotId);
+    if (ls) return lsSlotRows(ls.kind, ls.slots);
     return categoryRows(categoryKey);
 }
 
@@ -235,8 +235,7 @@ function selectorEntries() {
         });
     }
     for (const def of LS_CATEGORY_DEFS) {
-        const slot = ROUX_SLOTS.find((item) => item.id === def.slotId);
-        const rows = lsSlotRows(def.kind, def.slotId);
+        const rows = lsSlotRows(def.kind, def.slots);
         if (!rows.length) continue;
         entries.push({
             key: def.key,
@@ -248,8 +247,6 @@ function selectorEntries() {
             trainKey: def.key,
             rows,
             count: rows.length,
-            mask: slot ? slotMask(slot) : undefined,
-            cameraLongitude: SLOT_CAMERA_LONGITUDE[def.slotId],
         });
     }
     for (const key of ROUX_CATEGORY_GROUPS.advanced) {

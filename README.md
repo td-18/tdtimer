@@ -13,7 +13,7 @@
 - **赛事辅助**：默认生成非官方近官方练习打乱，覆盖官方 17 项；可打开 TNoodle 导出的 ZIP、Interchange JSON 或展示用 PDF 核对，支持按项目 / 轮次 / 组别筛选、方向键翻页、平面展开图、状态核对、打印当前组、复制本条与下载当前包。正式 WCA 比赛仍须使用官网 TNoodle JAR；本页不是官方 scramble program。
 - **盲拧**：彳亍编码表（黄顶红前，角块缓冲 URF、棱块缓冲 UF）与编码练习（可只练角 / 只练棱 / 角+棱）；公式查询覆盖 CubeRoot 三循环公式角 378 / 棱 440，支持字母对直查、反向与 setup 回退，3D 预览按需加载。
 - **FMC 训练**：独立 `fmc.html`，按 EO → DR → HTR 三步练状态识别；3D 魔方使用 cubing.js `twisty-player`，失败时降级为六面完整平面展开图；状态由本地三阶块模型生成与判定，页面内累计正确率与连对，不写入成绩或 localStorage。
-- **桥式**：独立 `bridge.html`，分「公式 / 训练」。公式区顶部按「基础 / 进阶」两行分组：基础含 FL / BL / FR / BR 四个槽位逐状态公式、2-Look CMLL、EO4A 与底棱；进阶含左桥 / 右桥归组分类、8 个 LS（Last Slot）分类 `E-FL-LS` / `E-BL-LS` / `E-FR-LS` / `E-BR-LS` / `C-FL-LS` / `C-BL-LS` / `C-FR-LS` / `C-BR-LS`，以及 CMLL、OH CMLL、SBLS、LSE-EOLR。逐状态分类每状态一张卡，最多 5 条备选公式。训练复用计时、成绩与平面展开图。通用公式库与训练不再展示桥式分类。
+- **桥式**：独立 `bridge.html`，分「公式 / 训练」。公式区顶部按「基础 / 进阶」两行分组：基础含 FL / BL / FR / BR 四个槽位逐状态公式、2-Look CMLL、EO4A 与底棱；进阶含左桥 / 右桥归组分类、4 个 LS（Last Slot）分类 `E-LS-F` / `E-LS-B` / `C-LS-F` / `C-LS-B`（E = 棱在槽、C = 角在槽；F = 前 FL / FR、B = 后 BL / BR，每组 48 状态），以及 CMLL、OH CMLL、SBLS、LSE-EOLR。逐状态分类每状态一张卡，最多 5 条备选公式。训练复用计时、成绩与平面展开图。通用公式库与训练不再展示桥式分类。
 - **架构与依赖**：板块连线导图、模块 import 依赖清单与外部依赖说明；数据由 `tools/build-arch-map.mjs` 从源码生成，快照漂移由测试守护。
 
 开发工具页（无首页入口）：`roux.html` 用于桥式解法分段量化与双桥逐槽公式（默认可背诵成套公式，可切覆盖 1,884 个状态的最短公式表）；`solver.html` 用于公式候选、任意起止完整解、DR 与三阶 HTM 最优搜索实验；`sq1-preview.html` 用于 SQ1 缩略图调试。

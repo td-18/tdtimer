@@ -2020,3 +2020,17 @@
 - 相关文件：`src/roux/slots.js`、`src/roux/slotDefs.js`、`src/roux/stages.js`、`src/roux/board.js`、
   `bridge.html`、`roux.html`、`tests/roux-ls-slots.test.mjs`、`docs/ai/architecture.md`、
   `docs/ai/decisions.md`、`README.md`、`data/arch-map.js`。
+
+## 2026-12-29 LS 分类按 E-LS / C-LS 与前后合并为四组
+
+- 状态：已采纳
+- 背景：用户要求 LS 分类不要按单槽拆成 8 个按钮，先分 E-LS / C-LS，再区分前后：
+  前两个槽合并一个按钮，后 B 两个槽合并一个按钮。
+- 决定：
+  - 8 个单槽分类合并为 4 个：`E-LS-F`（FL / FR）、`E-LS-B`（BL / BR）、
+    `C-LS-F`（FL / FR）、`C-LS-B`（BL / BR）；每组 48 状态，每槽 24 条仍按原状态顺序重编
+    001–024，面板无单一槽位遮罩。
+  - 公式区按钮、训练下拉与记录键同步为这四个键；原 8 个单槽键不再生成。
+- 验证：桥式相关测试、lint / knip / docs:check 与 8906 端口浏览器实测通过（4 个 LS 按钮各 48 张卡）。
+- 相关文件：`src/roux/board.js`、`tests/roux-ls-slots.test.mjs`、`docs/ai/architecture.md`、
+  `docs/ai/decisions.md`、`README.md`、`data/arch-map.js`。

@@ -28,36 +28,34 @@ function buildFrontStripSVG(frontTopColors, options = {}) {
     const showCenter = Boolean(options.showCenter);
     const centerColor = options.centerColor || "f";
     const highlightSlots = options.highlightSlots || [];
-    const width = 216;
-    const height = showCenter ? 148 : 84;
-    const cell = 56;
-    const gap = 8;
-    const startX = 16;
-    const topY = 14;
+    const size = options.size || 92;
+    const cell = 25;
+    const startX = 12.5;
+    const topY = 0;
+    const labelY = topY + cell + 8;
+    const centerY = topY + cell + 14;
+    const height = showCenter ? centerY + cell + 2 : topY + cell + 12;
     const slotLabels = ["左角", "中棱", "右角"];
 
     let cells = "";
     for (let i = 0; i < 3; i++) {
-        const x = startX + i * (cell + gap);
+        const x = startX + i * cell;
         const color = COLOR_HEX(frontTopColors[i]);
         const isHighlighted = highlightSlots.includes(i);
-        const stroke = isHighlighted ? "#0F172A" : "#334155";
-        const sw = isHighlighted ? 4 : 2;
-        const glow = isHighlighted
-            ? `<rect x="${x - 3}" y="${topY - 3}" width="${cell + 6}" height="${cell + 6}" rx="12" fill="none" stroke="#F59E0B" stroke-width="3" />`
-            : "";
-        cells += `${glow}<rect x="${x}" y="${topY}" width="${cell}" height="${cell}" rx="9" fill="${color}" stroke="${stroke}" stroke-width="${sw}" />`;
-        cells += `<text x="${x + cell / 2}" y="${topY + cell + 14}" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">${slotLabels[i]}</text>`;
+        const stroke = isHighlighted ? "#F59E0B" : "#111111";
+        const sw = isHighlighted ? 1.6 : 0.8;
+        cells += `<rect x="${x}" y="${topY}" width="${cell}" height="${cell}" fill="${color}" stroke="${stroke}" stroke-width="${sw}" />`;
+        cells += `<text x="${x + cell / 2}" y="${labelY}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#475569">${slotLabels[i]}</text>`;
     }
 
     if (showCenter) {
-        const cx = startX + (cell + gap);
-        const cy = topY + cell + 28;
-        cells += `<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" rx="9" fill="${COLOR_HEX(centerColor)}" stroke="#334155" stroke-width="2" />`;
-        cells += `<text x="${cx + cell / 2}" y="${cy + cell / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">中心</text>`;
+        const cx = startX + cell;
+        cells += `<rect x="${cx}" y="${centerY}" width="${cell}" height="${cell}" fill="${COLOR_HEX(centerColor)}" stroke="#111111" stroke-width="0.8" />`;
+        cells += `<text x="${cx + cell / 2}" y="${centerY + cell / 2 + 3}" text-anchor="middle" font-size="8" font-weight="800" fill="#0F172A">中心</text>`;
     }
 
-    return `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="前面顶排贴纸图">${cells}</svg>`;
+    const renderedHeight = Math.round(size * height / 100);
+    return `<svg viewBox="0 0 100 ${height}" width="${size}" height="${renderedHeight}" role="img" aria-label="前面顶排贴纸图">${cells}</svg>`;
 }
 
 function buildPlaybackGridSVG(step, wrongMode = false) {
@@ -452,20 +450,24 @@ export function initAufTrainingUI() {
         if (!visualBox) return;
         while (visualBox.firstChild) visualBox.removeChild(visualBox.firstChild);
 
+        const stateSize = 92;
+        const stateSvg = cubeThumbSVG(q.scrambleFacelets, stateSize, { forceFlat: true, label: "打乱状态图" });
         if (state.mode === "stay") {
-            visualBox.innerHTML = `<div class="aufFallbackWrap">${buildFrontStripSVG(q.frontTopColors, {
+            visualBox.innerHTML = `<div class="aufFallbackWrap">${stateSvg}${buildFrontStripSVG(q.frontTopColors, {
                 showCenter: false,
+                size: stateSize,
                 highlightSlots: options.highlightSlots || [],
-            })}${cubeThumbSVG(q.scrambleFacelets, 92, { forceFlat: true, label: "打乱状态图" })}</div>`;
+            })}</div>`;
             markQuestionStarted(q);
             return;
         }
         if (state.mode === "auf-front") {
-            visualBox.innerHTML = `<div class="aufFallbackWrap">${buildFrontStripSVG(q.frontTopColors, {
+            visualBox.innerHTML = `<div class="aufFallbackWrap">${stateSvg}${buildFrontStripSVG(q.frontTopColors, {
                 showCenter: true,
                 centerColor: q.frontCenterColor,
+                size: stateSize,
                 highlightSlots: options.highlightSlots || [],
-            })}${cubeThumbSVG(q.scrambleFacelets, 92, { forceFlat: true, label: "打乱状态图" })}</div>`;
+            })}</div>`;
             markQuestionStarted(q);
             return;
         }

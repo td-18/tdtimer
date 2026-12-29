@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-29",
     "srcCount": 157,
-    "srcLoc": 38003,
+    "srcLoc": 38005,
     "testCount": 106,
     "guardCount": 21,
     "lockDeps": 138
@@ -1912,7 +1912,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/aufTrainingUI.js",
-      "size": 33034,
+      "size": 32986,
       "out": [
         "src/aufTraining.js",
         "src/state.js",

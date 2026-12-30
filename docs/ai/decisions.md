@@ -2198,3 +2198,11 @@
   - 只改公式区 3D 遮罩，不改公式、分类、训练打乱与成绩记录。
 - 验证：桥式相关测试、lint / knip / docs:check 通过；浏览器实测左桥与 SBLS 状态卡只显示对应块。
 - 相关文件：`src/roux/board.js`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
+## 2026-12-30 EO4A 精简 3D 显示
+
+- 状态：已采纳
+- 背景：用户要求 EO 也按同样方式处理 3D 显示。
+- 决定：EO4A 与 LSE-1 共用 `createEdgesMask([0,1,2,3,5,7])`，只显示 LSE 六棱（UR / UF / UL / UB / DF / DB），隐藏全部角块、E 层棱与底棱；不改公式、分类与训练。
+- 验证：桥式相关测试、lint / knip / docs:check 通过；浏览器实测 EO4A 状态卡只显示六棱。
+- 相关文件：`src/roux/board.js`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。

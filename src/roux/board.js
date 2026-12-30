@@ -20,8 +20,8 @@ import { parseBridgeQuery } from "../tutorialModel.js";
 import { ROUX_LSE_1_ROWS } from "../../data/roux-lse-1.js";
 
 const LSE_1_CAT = "LSE-1";
-// LSE-1 只看待还原的六条棱：UR / UF / UL / UB / DF / DB；角块、E 层棱与底棱全部隐藏。
-const LSE_1_EDGES = Object.freeze([0, 1, 2, 3, 5, 7]);
+// LSE-1 / EO4A 只看 LSE 六棱：UR / UF / UL / UB / DF / DB；角块、E 层棱与底棱全部隐藏。
+const LSE_EDGES = Object.freeze([0, 1, 2, 3, 5, 7]);
 // 双桥 / SBLS 只看桥块棱：DR / DL / FR / FL / BL / BR（去掉全部 LSE 六棱，含 M 棱与顶层棱）。
 const BRIDGE_EDGES = Object.freeze([4, 6, 8, 9, 10, 11]);
 const BRIDGE_CORNERS = Object.freeze([4, 5, 6, 7]); // 只保留底层四角
@@ -299,7 +299,9 @@ function selectorEntries() {
     }
     for (const key of ROUX_CATEGORY_GROUPS.basic) {
         const rows = categoryRows(key);
-        entries.push({ key, level: "basic", short: key, title: key, trainKey: key, rows, count: rows.length });
+        const entry = { key, level: "basic", short: key, title: key, trainKey: key, rows, count: rows.length };
+        if (key === "EO4A") entry.mask = createEdgesMask(LSE_EDGES);
+        entries.push(entry);
     }
     const baseSlot = ROUX_SLOTS.find((item) => item.id === BASE_SLOT_ID);
     if (baseSlot) {
@@ -379,7 +381,7 @@ function selectorEntries() {
     for (const key of ROUX_CATEGORY_GROUPS.advanced) {
         const rows = categoryRows(key);
         const entry = { key, level: "advanced", short: key, title: key, trainKey: key, rows, count: rows.length };
-        if (key === LSE_1_CAT) entry.mask = createEdgesMask(LSE_1_EDGES);
+        if (key === LSE_1_CAT) entry.mask = createEdgesMask(LSE_EDGES);
         if (key === "SBLS") entry.mask = createPiecesMask(SBLS_CORNERS, BRIDGE_EDGES);
         entries.push(entry);
     }

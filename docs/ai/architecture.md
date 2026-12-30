@@ -690,6 +690,7 @@ src/zbll/ (3)
   - 基础分类：2-Look CMLL、EO4A、底棱与 `per state` 下拉中的四个槽位逐状态公式；
   - 进阶分类：左桥 / 右桥归组、`E-LS` / `C-LS` 下拉中的 4 个 LS 分类、CMLL、OH CMLL、SBLS、LSE-EOLR、LSE-1（CubeRoot 分类按
     家族分组，缩略图沿用公式库的分类规则：CMLL 系列平面图、LSE-EOLR / LSE-1 3D）。
+  - EO4A：3D 与 LSE-1 共用六棱遮罩，只显示 UR / UF / UL / UB / DF / DB，隐藏全部角块、E 层棱与底棱。
   - LSE-1：`data/roux-lse-1.js` 导出 181 条非平凡基准公式（182 规范类去掉已还原类，
     等价口径为 `H=<M,U2>` 短 setup 共轭 + 逆算法 + 镜像；基准取每类最短 BFS 最优状态，
     公式只用 M / U）。名称按 EO 状态分 10 个家族：`EO0`、`0 / 2`、`1 / 1`、`2 Adj / 0`、

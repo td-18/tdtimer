@@ -283,7 +283,8 @@ src/zbll/ (3)
 - 桥式板块页 `bridge.html` 加载 `data/cuberoot.js`、`formulas.js`、`src/roux-board-entry.js`
   （`roux/board.js`、`roux/algSets.js`、`roux/slots.js`、`data/roux-slot-alg-sets.js`、
   `data/roux-slot-formulas.js`、`data/roux-slot-fast-formulas.js`）以及计时 / 成绩
-  共用模块；公式视图按逐状态公式 / 基础 / 进阶切换，训练视图复用计时、成绩与平面展开图，不加载
+  共用模块；公式视图按逐状态公式 / 基础 / 进阶切换（进阶含 E/C-LS 与 `非标-F` / `非标-B`
+  两组非标逐状态分类，均由高 TPS 多备选表筛选、每槽重编号并复用槽位遮罩），训练视图复用计时、成绩与平面展开图，不加载
   WCA worker 或 cubing.js。通用公式库与训练分组不再展示桥式分类（由 `formulaSets.js`
   的 `ROUX_CATEGORY_GROUPS` 统一在桥式板块提供）。
 

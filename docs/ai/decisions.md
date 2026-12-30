@@ -2120,3 +2120,15 @@
 - ?????????????? / CFOP / ?? / ????? / ?? / ?? / ???/ ?????? / ??? / ?? / SQ1???? id ????????
 - ??????????????????????????
 - ?????data/tutorial-lessons.js?tests/tutorial-model.test.mjs?docs/ai/data-assets.json?docs/ai/capabilities.json?docs/ai/architecture.md?README.md?
+
+
+## 2026-12-30 桥式新增非标-F / 非标-B 逐状态分类
+
+- 状态：已采纳
+- 背景：用户要求按 E/C-LS 思路把 CFOP 的「非标」也加入桥式板块；确认采用筛选高 TPS 表、按前后两组合并展示。
+- 决定：
+  - `src/roux/slots.js` 新增 `classifyRouxNonStandardSlot` / `listRouxNonStandardFastCases`：筛选标准态（角棱都在顶层）、E/C-LS 与已还原之外的可达状态，共 776 条（FL 335 / BL 233 / FR 143 / BR 65），包含块在本位但扭转/翻转的状态。
+  - `src/roux/board.js` 进阶区新增 `非标-F`（FL+FR，478 条）与 `非标-B`（BL+BR，298 条），每槽按原状态顺序重编 001–N，复用 `lsSlotView` 槽位遮罩与相机视角，训练同步支持；记录键 `td_records_3x3x3_桥式_非标-F` / `非标-B`。
+  - 复用检索关键词「非标 / LS」命中 roux 与 formula-training 能力，复用 `src/roux/slots.js`、`src/roux/board.js` 与现有高 TPS 表，不新增数据文件、生成器或模块。
+- 验证：`node --test tests/roux-non-standard.test.mjs tests/roux-ls-slots.test.mjs tests/roux-board-catalog.test.mjs tests/roux-slots.test.mjs tests/roux-stages.test.mjs` 20 项通过；lint / knip / docs:check 与 bridge.html 浏览器实测通过。
+- 相关文件：`src/roux/slots.js`、`src/roux/board.js`、`tests/roux-non-standard.test.mjs`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`README.md`、`data/arch-map.js`。

@@ -15,7 +15,7 @@ import { getFormulaFamilies } from "../formulaFamilies.js";
 import { loadTwisty } from "../twistyView.js";
 import { ROUX_CATEGORY_GROUPS, RENAMED_CATS } from "../formulaSets.js";
 import { ROUX_SLOTS } from "./slotDefs.js";
-import { listRouxLsFastCases, listRouxSlotFastCases } from "./slots.js";
+import { listRouxLsFastCases, listRouxNonStandardFastCases, listRouxSlotFastCases } from "./slots.js";
 import { parseBridgeQuery } from "../tutorialModel.js";
 
 const BASE_SLOT_ID = "base-edges";
@@ -55,6 +55,20 @@ const LS_CATEGORY_DEFS = Object.freeze([
     Object.freeze({ key: "C-LS-F", kind: "corner", slots: Object.freeze(["fb-fl", "sb-fr"]) }),
     Object.freeze({ key: "C-LS-B", kind: "corner", slots: Object.freeze(["fb-lb", "sb-rb"]) }),
 ]);
+// 非标分类：既非标准态（两片都在顶层）也非 E/C-LS 的逐状态公式。
+// 按前（FL / FR）、后（BL / BR）合并为两组，每组内各槽按原状态顺序重编 001–N。
+const NON_STANDARD_CATEGORY_DEFS = Object.freeze([
+    Object.freeze({
+        key: "非标-F",
+        title: "非标 · 前（FL / FR 槽）",
+        slots: Object.freeze(["fb-fl", "sb-fr"]),
+    }),
+    Object.freeze({
+        key: "非标-B",
+        title: "非标 · 后（BL / BR 槽）",
+        slots: Object.freeze(["fb-lb", "sb-rb"]),
+    }),
+]);
 const LEVEL_DEFS = Object.freeze([
     { key: "basic", label: "基础" },
     { key: "advanced", label: "进阶" },
@@ -80,6 +94,7 @@ function categoryList(level) {
     return [
         ...BRIDGE_GROUP_DEFS.map((group) => ({ key: group.key, title: group.title })),
         ...LS_CATEGORY_DEFS.map((def) => ({ key: def.key, title: def.key })),
+        ...NON_STANDARD_CATEGORY_DEFS.map((def) => ({ key: def.key, title: def.title })),
         ...ROUX_CATEGORY_GROUPS.advanced.map((key) => ({ key, title: key })),
     ];
 }
@@ -124,14 +139,12 @@ function slotStateRows(slotId) {
     return stateRowCache.get(slotId);
 }
 
-// LS 逐状态公式：按前 / 后方向展示两个槽，每槽 24 条按原状态顺序重编 001–024。
-function lsSlotRows(kind, slotIds) {
-    const cacheKey = `ls:${kind}:${slotIds.join(",")}`;
+// 逐状态分类的公式行：按槽位顺序合并，每槽按原状态顺序重编 001–N。
+function slotCasesToRows(cacheKey, slotIds, listCasesForSlot) {
     if (!stateRowCache.has(cacheKey)) {
         const rows = [];
         for (const slotId of slotIds) {
-            const cases = listRouxLsFastCases(kind, [slotId])
-                .sort((a, b) => a.stateIndex - b.stateIndex);
+            const cases = listCasesForSlot(slotId).sort((a, b) => a.stateIndex - b.stateIndex);
             cases.forEach((c, index) => {
                 const algs = c.algs.map((alg) => alg.formula);
                 rows.push([
@@ -146,6 +159,24 @@ function lsSlotRows(kind, slotIds) {
     return stateRowCache.get(cacheKey);
 }
 
+// LS 逐状态公式：按前 / 后方向展示两个槽，每槽 24 条按原状态顺序重编 001–024。
+function lsSlotRows(kind, slotIds) {
+    return slotCasesToRows(
+        `ls:${kind}:${slotIds.join(",")}`,
+        slotIds,
+        (slotId) => listRouxLsFastCases(kind, [slotId]),
+    );
+}
+
+// 非标逐状态公式：同样按前 / 后方向合并两槽，每槽按原状态顺序重编 001–N。
+function nonStandardSlotRows(slotIds) {
+    return slotCasesToRows(
+        `nonstd:${slotIds.join(",")}`,
+        slotIds,
+        (slotId) => listRouxNonStandardFastCases([slotId]),
+    );
+}
+
 // 训练用的公式行：逐状态分类直接用状态卡行（打乱只取行里的主解公式），其余按分类取。
 function rawRows(categoryKey) {
     if (categoryKey === BASE_CATEGORY_KEY) return slotStateRows(BASE_SLOT_ID);
@@ -156,6 +187,8 @@ function rawRows(categoryKey) {
     if (group) return group.slots.flatMap((slotId) => slotStateRows(slotId));
     const ls = LS_CATEGORY_DEFS.find((item) => item.key === categoryKey);
     if (ls) return lsSlotRows(ls.kind, ls.slots);
+    const nonStandard = NON_STANDARD_CATEGORY_DEFS.find((item) => item.key === categoryKey);
+    if (nonStandard) return nonStandardSlotRows(nonStandard.slots);
     return categoryRows(categoryKey);
 }
 
@@ -269,6 +302,27 @@ function selectorEntries() {
             level: "advanced",
             short: def.key,
             title: def.key,
+            note: "",
+            catKey: def.key,
+            trainKey: def.key,
+            rows,
+            rowViews,
+            count: rows.length,
+        });
+    }
+    for (const def of NON_STANDARD_CATEGORY_DEFS) {
+        const rows = nonStandardSlotRows(def.slots);
+        if (!rows.length) continue;
+        const perSlot = rows.length / def.slots.length;
+        const rowViews = def.slots.flatMap((slotId) => {
+            const view = lsSlotView(slotId);
+            return Array.from({ length: perSlot }, () => view);
+        });
+        entries.push({
+            key: def.key,
+            level: "advanced",
+            short: def.key,
+            title: def.title,
             note: "",
             catKey: def.key,
             trainKey: def.key,

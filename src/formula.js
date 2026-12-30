@@ -1541,7 +1541,14 @@ function renderFamilyCaseStateList(raw, families, containerDiv, puzzleKey, puzzl
     };
 
     const showCases = (family, scroll = false) => {
-        activeApi = renderCaseGrid(family.cases, containerDiv, puzzleKey, puzzleType, catKey, {
+        // 家族页已显示家族名；状态名若以「家族 · 」开头则去掉该前缀，避免重复。
+        const prefix = `${family.key} · `;
+        const familyCases = family.cases.map((row) => (
+            Array.isArray(row) && typeof row[0] === "string" && row[0].startsWith(prefix)
+                ? [row[0].slice(prefix.length), ...row.slice(1)]
+                : row
+        ));
+        activeApi = renderCaseGrid(familyCases, containerDiv, puzzleKey, puzzleType, catKey, {
             paginate: false,
             introTitle: "状态列表",
             header: {

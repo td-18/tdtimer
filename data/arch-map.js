@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-30",
     "srcCount": 161,
-    "srcLoc": 39263,
+    "srcLoc": 39270,
     "testCount": 109,
     "guardCount": 21,
     "lockDeps": 138
@@ -2257,7 +2257,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formula.js",
-      "size": 77035,
+      "size": 77438,
       "out": [
         "src/formulaSets.js",
         "src/formulaFamilies.js",

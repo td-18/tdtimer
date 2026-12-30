@@ -2183,5 +2183,6 @@
   - 家族按 EO 错棱分布划分 10 组：`EO0`、`0 / 2`、`1 / 1`、`2 Adj / 0`、`2 Opp / 0`、`2 Adj / 2`、`2 Opp / 2`、`3 / 1`、`4 / 0`、`All 6`（`0 / 2` 等沿用 EOLR 风格；3/1、4/0 为全量覆盖补充分组）。
   - 状态名格式：`EO 家族 · 错棱位置 · 置换环`；`EO0` 省去错棱位置，置换环用 UF / UR / UB / UL / DF / DB 表示，恒等写作「恒等」，保证 181 条名称唯一。
   - `src/formulaFamilies.js` 新增 `LSE-1` 规则，按上述 10 个家族顺序分组；公式区先展示家族卡，再展示家族内的状态卡，训练仍用平铺行。
+  - 进入家族后的状态卡不再重复显示 `家族 · ` 前缀（`src/formula.js` 的家族详情渲染统一剥离开头 `family.key · `）。
 - 验证：LSE-1 / 家族测试通过；lint / knip / docs:check 与 `bridge.html` 浏览器实测见交付记录。
 - 相关文件：`data/roux-lse-1.js`、`src/formulaFamilies.js`、`tests/roux-board-catalog.test.mjs`、`README.md`、`docs/ai/architecture.md`、`docs/ai/data-assets.json`、`docs/ai/decisions.md`、`data/arch-map.js`。

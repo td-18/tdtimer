@@ -2184,5 +2184,6 @@
   - 状态名格式：`EO 家族 · 错棱位置 · 置换环`；`EO0` 省去错棱位置，置换环用 UF / UR / UB / UL / DF / DB 表示，恒等写作「恒等」，保证 181 条名称唯一。
   - `src/formulaFamilies.js` 新增 `LSE-1` 规则，按上述 10 个家族顺序分组；公式区先展示家族卡，再展示家族内的状态卡，训练仍用平铺行。
   - 进入家族后的状态卡不再重复显示 `家族 · ` 前缀（`src/formula.js` 的家族详情渲染统一剥离开头 `family.key · `）。
+  - LSE-1 的 3D 统一只保留待还原六棱 UR / UF / UL / UB / DF / DB（`createEdgesMask([0,1,2,3,5,7])`），隐藏全部角块、E 层棱与底棱；家族卡、状态卡与公式详情共用该遮罩。
 - 验证：LSE-1 / 家族测试通过；lint / knip / docs:check 与 `bridge.html` 浏览器实测见交付记录。
 - 相关文件：`data/roux-lse-1.js`、`src/formulaFamilies.js`、`tests/roux-board-catalog.test.mjs`、`README.md`、`docs/ai/architecture.md`、`docs/ai/data-assets.json`、`docs/ai/decisions.md`、`data/arch-map.js`。

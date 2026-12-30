@@ -696,7 +696,9 @@ src/zbll/ (3)
     `2 Opp / 0`、`2 Adj / 2`、`2 Opp / 2`、`3 / 1`、`4 / 0`、`All 6`；状态名为
     `EO 家族 · 错棱位置 · 置换环`，`formulaFamilies.js` 为 `LSE-1` 配同一套家族顺序。
     `board.js` 初始化时把该表注册为 `FormulaDB["3x3"]["LSE-1"]`，
-    不写入 `data/cuberoot.js`，通用公式库仍按桥式分类过滤。
+    不写入 `data/cuberoot.js`，通用公式库仍按桥式分类过滤。LSE-1 家族卡、状态卡与公式详情
+    统一用 `createEdgesMask([0,1,2,3,5,7])`，3D 只保留待还原六棱（UR / UF / UL / UB / DF / DB），
+    角块、E 层棱与底棱全部隐藏。
   - 训练复用计时、成绩、平面展开图；打乱为公式逆序，3x3 默认再加随机 AUF（LSE-1 不加，
     因为 LSE 公式本身已含 U 且要求顶层角块保持复原），记录键沿用
     `td_records_3x3x3_桥式_<分类>`；训练分类下拉按基础 / 进阶分组，

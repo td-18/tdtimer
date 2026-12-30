@@ -78,6 +78,30 @@ const SELECTOR_GROUPS = Object.freeze([
     { level: "basic", label: "基础" },
     { level: "advanced", label: "进阶" },
 ]);
+// 顶部下拉合并：基础四槽收进 per state，进阶 E-LS / C-LS 各自按前 / 后二选一。
+const SELECTOR_MENU_DEFS = Object.freeze([
+    Object.freeze({
+        level: "basic",
+        key: "per-state",
+        label: "per state",
+        title: "逐状态公式 · FL 槽 / BL 槽 / FR 槽 / BR 槽",
+        children: Object.freeze(SLOT_IDS.map(slotTrainKey)),
+    }),
+    Object.freeze({
+        level: "advanced",
+        key: "E-LS",
+        label: "E-LS",
+        title: "E-LS-F / E-LS-B",
+        children: Object.freeze(["E-LS-F", "E-LS-B"]),
+    }),
+    Object.freeze({
+        level: "advanced",
+        key: "C-LS",
+        label: "C-LS",
+        title: "C-LS-F / C-LS-B",
+        children: Object.freeze(["C-LS-F", "C-LS-B"]),
+    }),
+]);
 
 function slotTrainKey(slotId) {
     return SLOT_TRAIN_KEYS[slotId] || `${SLOT_SHORT_TITLES[slotId]}公式`;
@@ -338,11 +362,87 @@ function selectorEntries() {
     return entries;
 }
 
+function closeSelectorMenus(bar) {
+    if (!bar) return;
+    for (const drop of bar.querySelectorAll(".rouxCatDrop.open")) {
+        drop.classList.remove("open");
+        const button = drop.querySelector("button[data-menu-key]");
+        const menu = drop.querySelector(".rouxCatMenu");
+        if (button) button.setAttribute("aria-expanded", "false");
+        if (menu) menu.hidden = true;
+    }
+}
+
+function createSelectorMenu(menuDef, menuEntries, onPick, bar) {
+    const drop = document.createElement("div");
+    drop.className = "rouxCatDrop";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "rouxCatMenuBtn";
+    button.dataset.menuKey = menuDef.key;
+    button.title = menuDef.title;
+    button.setAttribute("aria-haspopup", "menu");
+    button.setAttribute("aria-expanded", "false");
+    button.textContent = menuDef.label;
+    const caret = document.createElement("span");
+    caret.className = "rouxCatCaret";
+    caret.setAttribute("aria-hidden", "true");
+    caret.textContent = "▾";
+    button.appendChild(caret);
+    const count = document.createElement("span");
+    count.className = "catCount";
+    count.textContent = String(menuEntries.reduce((total, entry) => total + entry.count, 0));
+    button.appendChild(count);
+    button._rouxChildKeys = menuDef.children;
+
+    const menu = document.createElement("div");
+    menu.className = "rouxCatMenu";
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", menuDef.label);
+    menu.hidden = true;
+    for (const entry of menuEntries) {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.dataset.entryKey = entry.key;
+        item.setAttribute("role", "menuitemradio");
+        item.setAttribute("aria-checked", "false");
+        item.title = entry.title;
+        item.textContent = entry.short;
+        const itemCount = document.createElement("span");
+        itemCount.className = "catCount";
+        itemCount.textContent = String(entry.count);
+        item.appendChild(itemCount);
+        item.addEventListener("click", () => {
+            closeSelectorMenus(bar);
+            onPick(entry.key);
+        });
+        menu.appendChild(item);
+    }
+
+    button.addEventListener("click", () => {
+        const willOpen = !drop.classList.contains("open");
+        closeSelectorMenus(bar);
+        if (!willOpen) return;
+        drop.classList.add("open");
+        const rect = drop.getBoundingClientRect();
+        drop.classList.toggle("menuRight", rect.left + 170 > window.innerWidth - 8);
+        button.setAttribute("aria-expanded", "true");
+        menu.hidden = false;
+    });
+    drop.appendChild(button);
+    drop.appendChild(menu);
+    return drop;
+}
+
 function createSelectorBar(entries, onPick) {
     const bar = document.createElement("div");
     bar.className = "subTab rouxCatBar";
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", "桥式公式分类");
+    const menuByChild = new Map();
+    for (const menuDef of SELECTOR_MENU_DEFS) {
+        for (const childKey of menuDef.children) menuByChild.set(childKey, menuDef);
+    }
     for (const group of SELECTOR_GROUPS) {
         const list = entries.filter((entry) => entry.level === group.level);
         if (!list.length) continue;
@@ -352,7 +452,20 @@ function createSelectorBar(entries, onPick) {
         label.className = "rouxCatGroupLabel";
         label.textContent = group.label;
         wrap.appendChild(label);
+        const renderedMenus = new Set();
         for (const entry of list) {
+            const menuDef = menuByChild.get(entry.key);
+            if (menuDef) {
+                if (renderedMenus.has(menuDef.key)) continue;
+                renderedMenus.add(menuDef.key);
+                const menuEntries = menuDef.children
+                    .map((key) => list.find((item) => item.key === key))
+                    .filter(Boolean);
+                if (menuEntries.length) {
+                    wrap.appendChild(createSelectorMenu(menuDef, menuEntries, onPick, bar));
+                }
+                continue;
+            }
             const button = document.createElement("button");
             button.type = "button";
             button.dataset.entryKey = entry.key;
@@ -375,6 +488,13 @@ function syncSelectorBar(bar, activeKey) {
         const active = button.dataset.entryKey === activeKey;
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", active ? "true" : "false");
+        if (button.getAttribute("role") === "menuitemradio") {
+            button.setAttribute("aria-checked", active ? "true" : "false");
+        }
+    }
+    for (const button of bar.querySelectorAll("button[data-menu-key]")) {
+        const active = (button._rouxChildKeys || []).includes(activeKey);
+        button.classList.toggle("active", active);
     }
 }
 
@@ -623,6 +743,17 @@ export function initRouxBoard() {
     initRecordsUI();
     rouxTimer = initTimer({
         onStop: () => nextRouxTrainingCase(),
+    });
+
+    document.addEventListener("click", (event) => {
+        for (const drop of document.querySelectorAll(".rouxCatDrop.open")) {
+            if (drop.contains(event.target)) continue;
+            const bar = drop.closest(".rouxCatBar");
+            closeSelectorMenus(bar);
+        }
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeSelectorMenus(document.querySelector(".rouxCatBar"));
     });
 
     for (const button of dom.viewButtons) {

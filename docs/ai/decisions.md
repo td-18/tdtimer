@@ -2132,3 +2132,15 @@
   - 复用检索关键词「非标 / LS」命中 roux 与 formula-training 能力，复用 `src/roux/slots.js`、`src/roux/board.js` 与现有高 TPS 表，不新增数据文件、生成器或模块。
 - 验证：`node --test tests/roux-non-standard.test.mjs tests/roux-ls-slots.test.mjs tests/roux-board-catalog.test.mjs tests/roux-slots.test.mjs tests/roux-stages.test.mjs` 20 项通过；lint / knip / docs:check 与 bridge.html 浏览器实测通过。
 - 相关文件：`src/roux/slots.js`、`src/roux/board.js`、`tests/roux-non-standard.test.mjs`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`README.md`、`data/arch-map.js`。
+
+## 2026-12-30 桥式公式区下拉合并四槽与 E/C-LS
+
+- 状态：已采纳
+- 背景：公式区基础四槽与进阶 E-LS / C-LS 的 F / B 按钮平铺占位过多，用户要求合并成可点开选择的按钮。
+- 决定：
+  - 基础四槽合并为一个 `per state` 下拉按钮（计数 1352），点开后四选一：FL 槽 / BL 槽 / FR 槽 / BR 槽。
+  - 进阶 `E-LS-F` / `E-LS-B` 合并为 `E-LS` 下拉，`C-LS-F` / `C-LS-B` 合并为 `C-LS` 下拉，各点开后二选一前 / 后。
+  - 下拉按钮显示子项合计数量；选中子项时父按钮高亮，点击外部或按 Esc 收起；训练下拉、分类键与既有成绩记录键不变。
+  - 复用检索关键词「桥式 / 分类按钮 / 下拉」命中 roux 能力与 `src/roux/board.js`，只改选择栏展示与样式，不新增模块或数据。
+- 验证：`node --test tests/roux-*.test.mjs`、lint / knip / docs:check；8915 端口浏览器实测 `bridge.html` 三个下拉四选一 / 二选一、标题切换、外部与 Esc 关闭，控制台 0 报错。
+- 相关文件：`src/roux/board.js`、`bridge.html`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`README.md`、`data/arch-map.js`。

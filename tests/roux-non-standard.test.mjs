@@ -74,6 +74,10 @@ test("非标与标准态 / E-C-LS 互斥，且全部来自高 TPS 表的非空�
             assert.equal(classifyRouxLsSlot(slot, item.stateIndex), null, "非标不应与 LS 重叠");
             assert.equal(fastByIndex.has(item.stateIndex), true, `${slotId}:${item.stateIndex} 不在高 TPS 表`);
             assert.equal(lsIndices.has(item.stateIndex), false);
+            assert.match(info.location, /^(TS|ST|SS|HS|SH|HH)$/);
+            assert.equal(info.orientation, "abcdef"[info.cornerOrientation * 2 + info.edgeOrientation]);
+            assert.equal(item.location, info.location);
+            assert.equal(item.orientation, info.orientation);
         }
     }
 });

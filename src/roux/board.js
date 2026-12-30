@@ -192,13 +192,33 @@ function lsSlotRows(kind, slotIds) {
     );
 }
 
-// 非标逐状态公式：同样按前 / 后方向合并两槽，每槽按原状态顺序重编 001–N。
+// 非标逐状态公式：同样按前 / 后方向合并两槽，每槽内按「位置类型 + 朝向」命名。
+// 名称形如 TS-a01：TS = 角在顶层 / 棱在错误槽，a = 角朝向 0 × 棱不翻，01 为同组内
+// 按原状态顺序的序号。
 function nonStandardSlotRows(slotIds) {
-    return slotCasesToRows(
-        `nonstd:${slotIds.join(",")}`,
-        slotIds,
-        (slotId) => listRouxNonStandardFastCases([slotId]),
-    );
+    const cacheKey = `nonstd:${slotIds.join(",")}`;
+    if (!stateRowCache.has(cacheKey)) {
+        const rows = [];
+        for (const slotId of slotIds) {
+            const cases = listRouxNonStandardFastCases([slotId])
+                .sort((a, b) => a.stateIndex - b.stateIndex);
+            const counters = new Map();
+            for (const c of cases) {
+                const group = `${c.location}-${c.orientation}`;
+                const serial = (counters.get(group) || 0) + 1;
+                counters.set(group, serial);
+                const label = `${SLOT_SHORT_TITLES[slotId] || slotId} ${group}${String(serial).padStart(2, "0")}`;
+                const algs = c.algs.map((alg) => alg.formula);
+                rows.push([
+                    label,
+                    algs[0],
+                    algs.length > 1 ? algs : undefined,
+                ]);
+            }
+        }
+        stateRowCache.set(cacheKey, rows);
+    }
+    return stateRowCache.get(cacheKey);
 }
 
 // 训练用的公式行：逐状态分类直接用状态卡行（打乱只取行里的主解公式），其余按分类取。

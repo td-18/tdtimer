@@ -175,7 +175,19 @@ export function classifyRouxNonStandardSlot(slot, stateIndex) {
     const solved = cornerPosition === corner.id && cornerOrientation === 0
         && edgePosition === edge.id && edgeOrientation === 0;
     if (bothTop || edgeLs || cornerLs || solved) return null;
-    return { cornerPosition, edgePosition };
+    // 名称码：两位位置类型（角 + 棱，T=顶层 / H=本位 / S=错误槽）+ 朝向字母
+    // （a–f 依次对应角朝向 0/1/2 × 棱翻转 0/1）。
+    const cornerClass = cornerPosition < 4 ? "T" : cornerPosition === corner.id ? "H" : "S";
+    const edgeClass = edgePosition < 4 ? "T" : edgePosition === edge.id ? "H" : "S";
+    const orientation = "abcdef"[cornerOrientation * 2 + edgeOrientation];
+    return {
+        cornerPosition,
+        edgePosition,
+        cornerOrientation,
+        edgeOrientation,
+        location: cornerClass + edgeClass,
+        orientation,
+    };
 }
 
 // 四个双桥槽的非标逐状态案例；slotIds 可选限定槽位。

@@ -2144,3 +2144,12 @@
   - 复用检索关键词「桥式 / 分类按钮 / 下拉」命中 roux 能力与 `src/roux/board.js`，只改选择栏展示与样式，不新增模块或数据。
 - 验证：`node --test tests/roux-*.test.mjs`、lint / knip / docs:check；8915 端口浏览器实测 `bridge.html` 三个下拉四选一 / 二选一、标题切换、外部与 Esc 关闭，控制台 0 报错。
 - 相关文件：`src/roux/board.js`、`bridge.html`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`README.md`、`data/arch-map.js`。
+
+
+## 2026-12-30 非标逐状态改按位置类型 + 朝向字母编号
+
+- 状态：已采纳
+- 背景：用户希望非标状态编号带规律并用字母，确认选用「位置类型 + 朝向字母 + 序号」。
+- 决定：`classifyRouxNonStandardSlot` 补充位置类型与朝向字段；位置类型两位为角 + 棱（`T` 顶层 / `H` 本位 / `S` 错误槽），朝向字母 `a`–`f` 依次对应角朝向 0/1/2 × 棱翻转 0/1；`src/roux/board.js` 的非标行名改为 `FL 槽 TS-a01` 形式，同槽同组内按原 `stateIndex` 顺序从 01 递增。排序、公式、训练键与其余分类不变。
+- 验证：桥式相关测试 20 项、lint / knip / docs:check 通过；浏览器实测 `非标-F` 前 12 张卡名如 `FL 槽 TS-a01`–`FL 槽 TS-d01`，控制台无报错。
+- 相关文件：`src/roux/slots.js`、`src/roux/board.js`、`tests/roux-non-standard.test.mjs`、`README.md`、`docs/ai/decisions.md`、`data/arch-map.js`。

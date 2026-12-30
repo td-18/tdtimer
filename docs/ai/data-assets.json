@@ -84,10 +84,10 @@
       "variants": [
         {
           "path": "data/tutorial-lessons.js",
-          "purpose": "四条学习路线的课程标题、理论要点、公式引用与训练目标",
+          "purpose": "五条学习路线（层先 / CFOP / 桥式 / 高阶 / 异形）的课程标题、理论要点、公式引用与训练目标",
           "source": "handwritten",
-          "size": 48579,
-          "sha256": "660a94de0648072c31499c929d60704f78cb3aa2617eb459d74dda5e65e7cefc"
+          "size": 48890,
+          "sha256": "af2a6cf2bf76486bb9b042bf01977504a4a62fc4e02349edb8e2a881f89e94dd"
         },
         {
           "path": "data/lbl.js",

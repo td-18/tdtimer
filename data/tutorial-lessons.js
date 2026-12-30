@@ -506,10 +506,10 @@ export const TUTORIAL_LESSONS = {
             ],
         },
         {
-            id: "variants",
-            name: "高阶异形",
-            tagline: "2×2 到 7 阶与异形项目",
-            intro: "把三阶的还原思路迁移到高阶与异形：高阶先降阶再按三阶处理，异形先搭底形再逐层收尾。每个项目挑对应的公式分类练习。",
+            id: "bigcube",
+            name: "高阶",
+            tagline: "二阶 / 四阶 / 五阶 / 六阶",
+            intro: "从二阶到六阶：低阶练习角块公式，高阶先降阶再按三阶处理。每个项目挑对应的公式分类练习。",
             lessons: [
                 {
                     id: "var-222-ortega",
@@ -652,6 +652,14 @@ export const TUTORIAL_LESSONS = {
                         { label: "训练：六阶 L2E", puzzle: "6x6", group: "中心与棱", cat: "L2E" },
                     ],
                 },
+            ],
+        },
+        {
+            id: "variants",
+            name: "异形",
+            tagline: "五魔方 / 金字塔 / 斜转 / SQ1",
+            intro: "非立方体项目：先搭底形或底层，再按各自项目的顶层公式与形状/奇偶规则收尾。每个项目挑对应的公式分类练习。",
+            lessons: [
                 {
                     id: "var-megaminx",
                     title: "五魔方：顶层与 PLL",

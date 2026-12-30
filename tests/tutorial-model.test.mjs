@@ -49,7 +49,7 @@ function allLessons() {
 test("教程课程数据完整且 id 唯一", () => {
     assert.deepEqual(validateTutorialData(TUTORIAL_LESSONS), []);
     const ids = TUTORIAL_LESSONS.tracks.map((track) => track.id);
-    assert.deepEqual(ids, ["lbl", "cfop", "roux", "variants"]);
+    assert.deepEqual(ids, ["lbl", "cfop", "roux", "bigcube", "variants"]);
 });
 
 test("层先分组与 CFOP 入门分组已注册且分类有公式", () => {

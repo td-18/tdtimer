@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-30",
-    "srcCount": 161,
-    "srcLoc": 39282,
-    "testCount": 109,
+    "srcCount": 163,
+    "srcLoc": 40657,
+    "testCount": 110,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 161 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 163 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1017,6 +1017,24 @@ export const ARCH_MAP_DATA = {
             }
           },
           {
+            "label": "fourTraining.js",
+            "note": "四阶 Yau 训练纯逻辑（分段 / 阶段 / 奇偶）",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/fourTraining.js"
+            }
+          },
+          {
+            "label": "fourTrainingUI.js",
+            "note": "四阶 Yau 训练界面",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/fourTrainingUI.js"
+            }
+          },
+          {
             "label": "视图模块",
             "note": "缩略图、平面图与 3D 降级",
             "kind": "formula",
@@ -1992,7 +2010,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/algInverse.js",
       "size": 739,
       "out": [],
-      "inDegree": 9
+      "inDegree": 10
     },
     {
       "file": "src/algNotation.js",
@@ -2217,7 +2235,7 @@ export const ARCH_MAP_DATA = {
         "src/pyraFlatView.js",
         "src/minxFlatView.js"
       ],
-      "inDegree": 8
+      "inDegree": 9
     },
     {
       "file": "src/fmc-entry.js",
@@ -2280,9 +2298,33 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formulaSets.js",
-      "size": 4669,
+      "size": 4764,
       "out": [],
       "inDegree": 4
+    },
+    {
+      "file": "src/fourTraining.js",
+      "size": 17645,
+      "out": [
+        "src/algInverse.js",
+        "src/scramble/wca/puzzles/444/alphabet.js",
+        "src/scramble/wca/puzzles/444/first-pool-data.js",
+        "src/scramble/wca/puzzles/444/pool-format.js",
+        "src/state.js",
+        "src/stats.js",
+        "src/storage.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/fourTrainingUI.js",
+      "size": 32897,
+      "out": [
+        "src/fourTraining.js",
+        "src/flatCubeView.js",
+        "src/leaveGuard.js"
+      ],
+      "inDegree": 1
     },
     {
       "file": "src/hardware/aes.js",
@@ -2388,7 +2430,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/leaveGuard.js",
       "size": 3847,
       "out": [],
-      "inDegree": 6
+      "inDegree": 7
     },
     {
       "file": "src/loadGuard.js",
@@ -2693,13 +2735,13 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/444/alphabet.js",
       "size": 819,
       "out": [],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/scramble/wca/puzzles/444/first-pool-data.js",
       "size": 12566,
       "out": [],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/scramble/wca/puzzles/444/first-pool.js",
@@ -2716,7 +2758,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/444/pool-format.js",
       "size": 4642,
       "out": [],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/scramble/wca/puzzles/444/pool.js",
@@ -3278,19 +3320,19 @@ export const ARCH_MAP_DATA = {
       "file": "src/state.js",
       "size": 4392,
       "out": [],
-      "inDegree": 15
+      "inDegree": 16
     },
     {
       "file": "src/stats.js",
       "size": 18329,
       "out": [],
-      "inDegree": 6
+      "inDegree": 7
     },
     {
       "file": "src/storage.js",
       "size": 22318,
       "out": [],
-      "inDegree": 9
+      "inDegree": 10
     },
     {
       "file": "src/theme.js",
@@ -3336,7 +3378,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training-entry.js",
-      "size": 1944,
+      "size": 2024,
       "out": [
         "src/rouxCategories.js",
         "src/timer.js",
@@ -3346,6 +3388,7 @@ export const ARCH_MAP_DATA = {
         "src/cornerRecognitionTraining.js",
         "src/dualZbllTraining.js",
         "src/aufTrainingUI.js",
+        "src/fourTrainingUI.js",
         "src/flatCubeView.js",
         "src/state.js",
         "src/timerPrefs.js",
@@ -3456,7 +3499,7 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/state.js",
-      15
+      16
     ],
     [
       "src/cubeThumb.js",
@@ -3472,6 +3515,14 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/algInverse.js",
+      10
+    ],
+    [
+      "src/storage.js",
+      10
+    ],
+    [
+      "src/flatCubeView.js",
       9
     ],
     [
@@ -3483,19 +3534,11 @@ export const ARCH_MAP_DATA = {
       9
     ],
     [
-      "src/storage.js",
-      9
-    ],
-    [
-      "src/flatCubeView.js",
-      8
-    ],
-    [
       "src/algNotation.js",
       7
     ],
     [
-      "src/twistyView.js",
+      "src/leaveGuard.js",
       7
     ]
   ]

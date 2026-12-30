@@ -94,7 +94,9 @@
         "src/cornerRecognitionTraining.js",
         "src/dualZbllTraining.js",
         "src/aufTraining.js",
-        "src/aufTrainingUI.js"
+        "src/aufTrainingUI.js",
+        "src/fourTraining.js",
+        "src/fourTrainingUI.js"
       ],
       "dataDomains": ["formula-library"],
       "singleSource": "公式数据只在 window.FormulaDB / window.LSLLDB；分类与家族规则在 formulaSets.js / formulaFamilies.js；公式求逆在 algInverse.js；状态卡片 / 家族 → 公式 + 3D 演示的排版只在 formula.js 的 renderFormulaList（formula.js 与桥式板块共用）。",

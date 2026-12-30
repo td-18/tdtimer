@@ -43,7 +43,8 @@ export const GROUP_DEFS = {
         { name: "LS", cats: ["LS1", "LS2", "LS3", "LS4", "LS5", "LS6", "LS7", "LS8", "LS9"] },
     ],
     "4x4": [
-        { name: "奇偶", cats: ["OLL Parity", "PLL Parity"] },
+        { name: "Yau 中心与组棱", cats: ["L2C", "L2E", "3-2-3 特殊"] },
+        { name: "奇偶", cats: ["OLL Parity", "PLL Parity", "PLL + Parity"] },
     ],
     "5x5": [
         { name: "中心与棱", cats: ["L2C", "L2E"] },

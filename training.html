@@ -222,6 +222,135 @@
         </div>
     </section>
 
+    <section id="fourTraining" class="sixStickerTraining fourTraining" aria-labelledby="fourTrainingTitle" hidden>
+        <div class="sixStickerHeader">
+            <div>
+                <p class="sixStickerEyebrow">专项训练</p>
+                <h2 id="fourTrainingTitle">四阶 Yau 训练</h2>
+                <p>覆盖 Yau 6 阶段分段计时（自动找瓶颈）、4 阶段专项出题计时与 OLL/PLL 奇偶识别衔接训练。</p>
+            </div>
+            <button type="button" id="btnExitFourTraining" class="sixStickerExit">返回普通训练</button>
+        </div>
+
+        <div class="fourTabs" role="tablist" aria-label="四阶训练模式">
+            <button type="button" id="fourTabSplit" class="fourTabBtn active" data-four-tab="split"
+                role="tab" aria-selected="true" aria-controls="fourSplitPanel">Yau 分段计时</button>
+            <button type="button" id="fourTabDrill" class="fourTabBtn" data-four-tab="drill"
+                role="tab" aria-selected="false" aria-controls="fourDrillPanel">阶段专项</button>
+            <button type="button" id="fourTabParity" class="fourTabBtn" data-four-tab="parity"
+                role="tab" aria-selected="false" aria-controls="fourParityPanel">奇偶专项</button>
+        </div>
+
+        <div id="fourSplitPanel" class="fourPanel" data-four-panel="split" role="tabpanel" aria-labelledby="fourTabSplit">
+            <div class="fourScrambleRow">
+                <div class="fourScrambleBox">
+                    <p class="fourScrambleLabel">当前四阶打乱</p>
+                    <p id="fourSplitScramble" class="fourScrambleText"></p>
+                </div>
+                <button type="button" id="btnFourNewScramble" class="fourSecondaryBtn">换一条</button>
+            </div>
+
+            <div class="fourSplitTop">
+                <div id="fourSplitCube" class="fourFlatCube"></div>
+                <div class="fourSplitControl">
+                    <div id="fourSplitProgress" class="fourStageBar" aria-label="Yau 六阶段进度"></div>
+                    <button type="button" id="btnFourSplitClock" class="fourBigClock" aria-label="Yau 分段计时">0.00</button>
+                    <p id="fourSplitClockHint" class="fourClockHint">点击或按空格开始第 1 段（F2C）</p>
+                    <button type="button" id="btnFourSplitReset" class="fourSecondaryBtn">重置本次</button>
+                </div>
+            </div>
+
+            <div class="fourResultCard">
+                <h3>本把结果</h3>
+                <p id="fourSplitTotal" class="fourResultTotal">尚未完成一次分段计时</p>
+                <p id="fourSplitBottleneck" class="fourBottleneck" hidden></p>
+                <div id="fourSplitBreakdown" class="fourBreakdown"></div>
+            </div>
+
+            <div class="fourHistoryCard">
+                <div class="fourHistoryHead">
+                    <h3>历史汇总</h3>
+                    <button type="button" id="btnFourClearHistory" class="fourSecondaryBtn">清空记录</button>
+                </div>
+                <p id="fourSplitHistorySummary" class="fourHistorySummary">总把数 0 · 均时 - · 长期瓶颈 -</p>
+            </div>
+        </div>
+
+        <div id="fourDrillPanel" class="fourPanel" data-four-panel="drill" role="tabpanel" aria-labelledby="fourTabDrill" hidden>
+            <div id="fourDrillStageBar" class="dualClassRow" role="group" aria-label="选择专项阶段">
+                <button type="button" class="active" data-four-drill-stage="f2c" aria-pressed="true">F2C 前两中心</button>
+                <button type="button" data-four-drill-stage="l4c" aria-pressed="false">L4C 后四中心</button>
+                <button type="button" data-four-drill-stage="edges" aria-pressed="false">3-2-3 组棱 / L2E</button>
+                <button type="button" data-four-drill-stage="stage333" aria-pressed="false">3×3 + 奇偶</button>
+            </div>
+
+            <div class="fourScrambleBox">
+                <p class="fourScrambleLabel">阶段专项打乱</p>
+                <p id="fourDrillScramble" class="fourScrambleText"></p>
+            </div>
+            <p id="fourDrillHint" class="fourHint"></p>
+
+            <div class="fourDrillBody">
+                <div id="fourDrillCube" class="fourFlatCube"></div>
+                <div class="fourDrillControl">
+                    <button type="button" id="btnFourDrillClock" class="fourBigClock" aria-label="阶段专项计时">0.00</button>
+                    <p id="fourDrillClockHint" class="fourClockHint">点击或按空格开始/停止</p>
+                    <div class="fourActionRow">
+                        <button type="button" id="btnFourDrillNext" class="sixNextBtn fourInlineBtn">下一题</button>
+                    </div>
+                    <p id="fourDrillFeedback" class="fourFeedback" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <div class="fourSessionCard">
+                <h3>本阶段会话统计</h3>
+                <p id="fourDrillCurrentStats" class="fourSessionLine"></p>
+                <div id="fourDrillAllStats" class="fourSessionGrid"></div>
+            </div>
+        </div>
+
+        <div id="fourParityPanel" class="fourPanel" data-four-panel="parity" role="tabpanel" aria-labelledby="fourTabParity" hidden>
+            <div class="fourParityBars">
+                <div id="fourParityModeBar" class="dualClassRow" role="group" aria-label="奇偶训练子模式">
+                    <button type="button" class="active" data-four-parity-mode="recognize" aria-pressed="true">奇偶识别</button>
+                    <button type="button" data-four-parity-mode="timed" aria-pressed="false">奇偶衔接计时</button>
+                </div>
+                <div id="fourParityFilterBar" class="dualClassRow" role="group" aria-label="奇偶类型筛选">
+                    <button type="button" class="active" data-four-parity-type="none" aria-pressed="true">无奇偶</button>
+                    <button type="button" class="active" data-four-parity-type="oll" aria-pressed="true">仅 OLL Parity</button>
+                    <button type="button" class="active" data-four-parity-type="pll" aria-pressed="true">仅 PLL Parity</button>
+                    <button type="button" class="active" data-four-parity-type="double" aria-pressed="true">双奇偶 DP</button>
+                </div>
+            </div>
+            <p class="fourHint">奇偶类型可多选切换，至少保留 1 类；修改筛选会立即换题。</p>
+
+            <div class="fourScrambleBox">
+                <p class="fourScrambleLabel">奇偶打乱</p>
+                <p id="fourParityScramble" class="fourScrambleText"></p>
+            </div>
+
+            <div class="fourParityBody">
+                <div id="fourParityCube" class="fourFlatCube"></div>
+                <div class="fourParityControl">
+                    <div id="fourParityRecognizePanel">
+                        <p id="fourParityRecognizeStats" class="fourSessionLine">连对 0 · 正确 0/0 (0%)</p>
+                        <div id="fourParityOptions" class="fourParityOptions" role="group" aria-label="奇偶类型选项"></div>
+                        <p id="fourParityFeedback" class="fourFeedback" aria-live="polite"></p>
+                    </div>
+                    <div id="fourParityTimedPanel" hidden>
+                        <p id="fourParityTimedStats" class="fourSessionLine">本次会话：完成 0 次 · 最近 - · 均时 -</p>
+                        <button type="button" id="btnFourParityClock" class="fourBigClock" aria-label="奇偶衔接计时">0.00</button>
+                        <p id="fourParityClockHint" class="fourClockHint">点击或按空格开始/停止</p>
+                        <p id="fourParityTimedResult" class="fourFeedback" aria-live="polite"></p>
+                    </div>
+                    <div class="fourActionRow">
+                        <button type="button" id="btnFourParityNext" class="sixNextBtn fourInlineBtn" hidden>下一题</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <div id="trainBar">
         <span id="trainBarText">训练中</span>
         <button type="button" id="btnExitTrain">退出训练</button>
@@ -348,6 +477,10 @@
             <button type="button" id="btnStartAufTraining" class="special-training-option">
                 <strong>提前观察 AUF（PLL / ZBLL）</strong>
                 <span>支持三阶 21 个 PLL 与 7 大类折叠选择的 ZBLL，提供三种模式（不动贴纸 / 三贴纸+中心色 / 完整 3D 测速），实时算答案并支持分步高亮回放。</span>
+            </button>
+            <button type="button" id="btnStartFourTraining" class="special-training-option">
+                <strong>四阶 Yau 训练体系</strong>
+                <span>覆盖 Yau 6 阶段分段计时（自动找瓶颈）、4 阶段专项出题计时与 OLL/PLL 奇偶识别衔接训练。</span>
             </button>
         </div>
     </div>

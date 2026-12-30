@@ -2174,3 +2174,14 @@
   - 训练打乱对 `LSE-1` 不加随机 AUF（公式本身含 U，且要求顶层角块保持复原），其余分类行为不变。
 - 验证：`node --test tests/roux-board-catalog.test.mjs tests/tutorial-model.test.mjs` 通过；lint / knip / docs:check 与 `bridge.html` 浏览器实测见交付记录。
 - 相关文件：`src/formulaSets.js`、`src/roux/board.js`、`data/roux-lse-1.js`、`tests/roux-board-catalog.test.mjs`、`README.md`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
+## 2026-12-30 LSE-1 改按 EO 家族与状态命名
+
+- 状态：已采纳
+- 背景：用户要求把 `LSE-1 001` 这类编号换成可读命名：先按 EO 状态分家族，再具体命名到状态。
+- 决定：
+  - 家族按 EO 错棱分布划分 10 组：`EO0`、`0 / 2`、`1 / 1`、`2 Adj / 0`、`2 Opp / 0`、`2 Adj / 2`、`2 Opp / 2`、`3 / 1`、`4 / 0`、`All 6`（`0 / 2` 等沿用 EOLR 风格；3/1、4/0 为全量覆盖补充分组）。
+  - 状态名格式：`EO 家族 · 错棱位置 · 置换环`；`EO0` 省去错棱位置，置换环用 UF / UR / UB / UL / DF / DB 表示，恒等写作「恒等」，保证 181 条名称唯一。
+  - `src/formulaFamilies.js` 新增 `LSE-1` 规则，按上述 10 个家族顺序分组；公式区先展示家族卡，再展示家族内的状态卡，训练仍用平铺行。
+- 验证：LSE-1 / 家族测试通过；lint / knip / docs:check 与 `bridge.html` 浏览器实测见交付记录。
+- 相关文件：`data/roux-lse-1.js`、`src/formulaFamilies.js`、`tests/roux-board-catalog.test.mjs`、`README.md`、`docs/ai/architecture.md`、`docs/ai/data-assets.json`、`docs/ai/decisions.md`、`data/arch-map.js`。

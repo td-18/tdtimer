@@ -12,6 +12,7 @@ import {
     normalizeCategories,
 } from "../src/formulaSets.js";
 import { listRouxSlotFastCases, listRouxSlotTableCases } from "../src/roux/slots.js";
+import { getFormulaFamilies } from "../src/formulaFamilies.js";
 import { ROUX_LSE_1_ROWS } from "../data/roux-lse-1.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -40,17 +41,27 @@ test("桥式基础 / 进阶分类覆盖 CMLL、LSE 等七个套且数据都存�
     }
 });
 
-test("LSE-1 分类包含 181 条 M/U 基准公式，名称唯一", () => {
+test("LSE-1 分类包含 181 条 M/U 基准公式，按 EO 家族分组且名称唯一", () => {
     assert.equal(ROUX_LSE_1_ROWS.length, 181);
     const names = new Set();
     for (const [name, alg] of ROUX_LSE_1_ROWS) {
-        assert.ok(name && !names.has(name), `一步 LSE 名称重复：${name}`);
+        assert.ok(name && !names.has(name), `LSE-1 名称重复：${name}`);
         names.add(name);
-        assert.ok(alg && alg.trim(), `一步 LSE 公式为空：${name}`);
+        assert.ok(alg && alg.trim(), `LSE-1 公式为空：${name}`);
         for (const token of alg.split(/\s+/)) {
-            assert.match(token, /^[MU](2|')?$/, `一步 LSE 含非 M/U 动作：${name} ${token}`);
+            assert.match(token, /^[MU](2|')?$/, `LSE-1 含非 M/U 动作：${name} ${token}`);
         }
     }
+    const families = getFormulaFamilies("3x3", "LSE-1", ROUX_LSE_1_ROWS);
+    assert.deepEqual(
+        families.map((family) => family.key),
+        ["EO0", "0 / 2", "1 / 1", "2 Adj / 0", "2 Opp / 0", "2 Adj / 2", "2 Opp / 2", "3 / 1", "4 / 0", "All 6"]
+    );
+    for (const family of families) {
+        assert.ok(family.cases.length > 0, `${family.key} 家族为空`);
+        for (const [name] of family.cases) assert.ok(name.startsWith(family.key + " · "), `家族名不符：${name}`);
+    }
+    assert.equal(families.reduce((sum, family) => sum + family.cases.length, 0), 181);
 });
 
 test("通用公式库与训练默认隐藏桥式分类，桥式板块可显式包含", () => {

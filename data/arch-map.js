@@ -2,21 +2,21 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-29",
-    "srcCount": 158,
-    "srcLoc": 38173,
-    "testCount": 107,
+    "generated": "2026-12-30",
+    "srcCount": 161,
+    "srcLoc": 38978,
+    "testCount": 108,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 158 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 161 个 src 模块",
     "kind": "root",
     "children": [
       {
         "label": "页面入口",
-        "note": "15 个 HTML 页面、首页 10 个板块分上下两组，功能页用普通链接跳转",
+        "note": "16 个 HTML 页面、首页 11 个板块分上下两组，功能页用普通链接跳转",
         "kind": "pages",
         "children": [
           {
@@ -40,6 +40,12 @@ export const ARCH_MAP_DATA = {
           {
             "label": "training.html",
             "note": "训练页 → src/training-entry.js",
+            "kind": "pages",
+            "children": null
+          },
+          {
+            "label": "tutorial.html",
+            "note": "教程页 → src/tutorial-entry.js",
             "kind": "pages",
             "children": null
           },
@@ -1102,6 +1108,41 @@ export const ARCH_MAP_DATA = {
         "layer": "business"
       },
       {
+        "label": "教程板块",
+        "note": "四条学习路线的理论、交互演示与训练入口",
+        "kind": "formula",
+        "children": [
+          {
+            "label": "tutorial-entry.js",
+            "note": "教程页装配：路线 / 课程目录、理论内容与训练入口",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/tutorial-entry.js"
+            }
+          },
+          {
+            "label": "tutorialModel.js",
+            "note": "课程校验、公式解析、演示步骤与训练链接纯逻辑",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/tutorialModel.js"
+            }
+          },
+          {
+            "label": "tutorialDemo.js",
+            "note": "交互演示：3D twisty-player + 平面图降级与逐步播放",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/tutorialDemo.js"
+            }
+          }
+        ],
+        "layer": "business"
+      },
+      {
         "label": "FMC 分步训练",
         "note": "EO / DR / HTR 识别与出题",
         "kind": "formula",
@@ -1754,6 +1795,24 @@ export const ARCH_MAP_DATA = {
             "children": null
           },
           {
+            "label": "data/lbl.js",
+            "note": "层先法七步基础公式（注册「层先」分组）",
+            "kind": "data",
+            "children": null
+          },
+          {
+            "label": "data/cfop-2look.js",
+            "note": "CFOP 两步 OLL 角朝向分类（派生自 OLL 21–27）",
+            "kind": "data",
+            "children": null
+          },
+          {
+            "label": "data/tutorial-lessons.js",
+            "note": "教程课程内容、公式引用与训练目标",
+            "kind": "data",
+            "children": null
+          },
+          {
             "label": "data/lsll-one-step/",
             "note": "41 个族文件，按需加载",
             "kind": "data",
@@ -1933,13 +1992,13 @@ export const ARCH_MAP_DATA = {
       "file": "src/algInverse.js",
       "size": 739,
       "out": [],
-      "inDegree": 8
+      "inDegree": 9
     },
     {
       "file": "src/algNotation.js",
       "size": 4870,
       "out": [],
-      "inDegree": 5
+      "inDegree": 7
     },
     {
       "file": "src/archMap.js",
@@ -2158,7 +2217,7 @@ export const ARCH_MAP_DATA = {
         "src/pyraFlatView.js",
         "src/minxFlatView.js"
       ],
-      "inDegree": 7
+      "inDegree": 8
     },
     {
       "file": "src/fmc-entry.js",
@@ -2221,9 +2280,9 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formulaSets.js",
-      "size": 4414,
+      "size": 4660,
       "out": [],
-      "inDegree": 3
+      "inDegree": 4
     },
     {
       "file": "src/hardware/aes.js",
@@ -2427,7 +2486,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux/board.js",
-      "size": 23751,
+      "size": 24115,
       "out": [
         "src/state.js",
         "src/timer.js",
@@ -2440,7 +2499,8 @@ export const ARCH_MAP_DATA = {
         "src/twistyView.js",
         "src/formulaSets.js",
         "src/roux/slotDefs.js",
-        "src/roux/slots.js"
+        "src/roux/slots.js",
+        "src/tutorialModel.js"
       ],
       "inDegree": 1
     },
@@ -2487,7 +2547,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/roux/moves.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/scramble.js",
@@ -3230,7 +3290,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/storage.js",
       "size": 22318,
       "out": [],
-      "inDegree": 8
+      "inDegree": 9
     },
     {
       "file": "src/theme.js",
@@ -3295,7 +3355,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training.js",
-      "size": 11132,
+      "size": 11917,
       "out": [
         "src/state.js",
         "src/formulaSets.js",
@@ -3305,9 +3365,42 @@ export const ARCH_MAP_DATA = {
         "src/flatCubeView.js",
         "src/algInverse.js",
         "src/leaveGuard.js",
-        "src/aufTraining.js"
+        "src/aufTraining.js",
+        "src/tutorialModel.js"
       ],
       "inDegree": 1
+    },
+    {
+      "file": "src/tutorial-entry.js",
+      "size": 11326,
+      "out": [
+        "src/algNotation.js",
+        "src/storage.js",
+        "src/tutorialDemo.js",
+        "src/tutorialModel.js",
+        "src/rouxCategories.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/tutorialDemo.js",
+      "size": 10450,
+      "out": [
+        "src/algNotation.js",
+        "src/flatCubeView.js",
+        "src/twistyView.js",
+        "src/tutorialModel.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/tutorialModel.js",
+      "size": 7613,
+      "out": [
+        "src/algInverse.js",
+        "src/formulaSets.js"
+      ],
+      "inDegree": 4
     },
     {
       "file": "src/twistyView.js",
@@ -3316,7 +3409,7 @@ export const ARCH_MAP_DATA = {
         "src/loadGuard.js",
         "src/cubeThumb.js"
       ],
-      "inDegree": 6
+      "inDegree": 7
     },
     {
       "file": "src/ui.js",
@@ -3378,6 +3471,10 @@ export const ARCH_MAP_DATA = {
       11
     ],
     [
+      "src/algInverse.js",
+      9
+    ],
+    [
       "src/scramble/wca/events.js",
       9
     ],
@@ -3386,24 +3483,20 @@ export const ARCH_MAP_DATA = {
       9
     ],
     [
-      "src/algInverse.js",
-      8
-    ],
-    [
       "src/storage.js",
-      8
+      9
     ],
     [
       "src/flatCubeView.js",
+      8
+    ],
+    [
+      "src/algNotation.js",
       7
     ],
     [
-      "src/leaveGuard.js",
-      6
-    ],
-    [
-      "src/stats.js",
-      6
+      "src/twistyView.js",
+      7
     ]
   ]
 };

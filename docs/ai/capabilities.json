@@ -102,6 +102,20 @@
       "doNotRebuild": "不要为单个页面或训练模式复制公式数据、分类规则或求逆实现。"
     },
     {
+      "id": "tutorial",
+      "title": "教程板块",
+      "summary": "教程理论与对应训练的桥梁：四条路线（层先 / CFOP / 桥式 / 高阶异形）的课程数据、公式引用解析、交互演示与训练页预选跳转；不实现第二套计时或题库。",
+      "modules": [
+        "src/tutorial-entry.js",
+        "src/tutorialModel.js",
+        "src/tutorialDemo.js"
+      ],
+      "dataDomains": ["tutorial-content"],
+      "singleSource": "课程结构与训练目标只在 data/tutorial-lessons.js；课程校验、分类公式解析、演示步骤状态与训练链接只在 src/tutorialModel.js；3D / 平面演示装配只在 src/tutorialDemo.js。",
+      "reuseWhen": "加课程或改训练入口先改 data/tutorial-lessons.js 并跑 tests/tutorial-model.test.mjs；需要展示魔方状态复用 src/tutorialDemo.js（twistyView + flatCubeView）；训练页与桥式页预选参数解析复用 tutorialModel.js 的 parseTrainingQuery / parseBridgeQuery。",
+      "doNotRebuild": "不要复制 CFOP / 桥式 / 高阶公式进课程数据；不要在教程页另做计时或训练记录；不要另写一套 3D / 平面状态渲染。"
+    },
+    {
       "id": "fmc-training",
       "title": "FMC 分步训练",
       "summary": "EO / DR / HTR 阶段判定、随机状态出题与页面内识别训练；只读三阶块模型，不写成绩。",

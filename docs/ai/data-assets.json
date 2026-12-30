@@ -74,6 +74,38 @@
       ]
     },
     {
+      "id": "tutorial-content",
+      "title": "教程内容与入门公式",
+      "summary": "教程板块的课程理论、公式引用与对应训练入口；另含层先七步小题库与 CFOP 两步 OLL 角朝向分类（运行时挂进 FormulaDB，不复制 CubeRoot 公式）。",
+      "keywords": ["教程", "层先", "CFOP", "桥式", "高阶", "异形", "tutorial", "2-Look"],
+      "entry": ["src/tutorialModel.js", "src/tutorial-entry.js", "src/tutorialDemo.js", "data/tutorial-lessons.js"],
+      "reuseWhen": "改教程课程、演示公式引用或训练入口时先改 data/tutorial-lessons.js 与 src/tutorialModel.js；层先公式只改 data/lbl.js；CFOP 两步 OLL 角朝向分类由 data/cfop-2look.js 从现有 OLL 21–27 派生。",
+      "doNotRebuild": "不要在教程里另存一份 CFOP / 桥式 / 高阶公式；不要为教程页再写一套计时或训练出题，训练链接统一跳 training.html / bridge.html。",
+      "variants": [
+        {
+          "path": "data/tutorial-lessons.js",
+          "purpose": "四条学习路线的课程标题、理论要点、公式引用与训练目标",
+          "source": "handwritten",
+          "size": 48579,
+          "sha256": "660a94de0648072c31499c929d60704f78cb3aa2617eb459d74dda5e65e7cefc"
+        },
+        {
+          "path": "data/lbl.js",
+          "purpose": "层先法七步基础公式小题库（挂进 FormulaDB[\"3x3\"]，注册为「层先」训练分组）",
+          "source": "handwritten",
+          "size": 1200,
+          "sha256": "6d47a986b322dd250219ab09a15b90ad43a281425b26f6fecdf7cafc89d40f8f"
+        },
+        {
+          "path": "data/cfop-2look.js",
+          "purpose": "从现有 OLL 21–27 派生的 2-Look OLL 角朝向分类，供 CFOP 入门训练与教程使用",
+          "source": "handwritten",
+          "size": 875,
+          "sha256": "4183de8ab727031467e4f2524a757554f0535fbc8571a035ae8e2ea93d0a656a"
+        }
+      ]
+    },
+    {
       "id": "bld-comm-formulas",
       "title": "盲拧三循环公式库",
       "summary": "CubeRoot 三盲三循环公式（角 378 / 棱 440），已换算成彳亍编码并并入盲拧页公式查询。",

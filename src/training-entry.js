@@ -15,6 +15,7 @@ import { installLeaveShell } from "./leaveGuard.js";
 
 initRecordsUI();
 const timer = initTimer({ onStop: nextTrainingScramble });
+stopTraining();
 initTrainingUI({
     pauseForLeaveConfirm: () => timer.pauseForLeaveConfirm(),
 });
@@ -30,7 +31,6 @@ renderFlatCube(cube, {
     alg: "",
     label: "训练待开始",
 });
-stopTraining();
 
 document.getElementById("newScrambleBtn").onclick = () => {
     if (state.trainMode) nextTrainingScramble();

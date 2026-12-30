@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no,viewport-fit=cover">
+<script>try{var t=localStorage.getItem("td_theme_v1");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}document.documentElement.style.colorScheme=document.documentElement.dataset.theme;</script>
+<title>TDtimer · 教程</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="tutorial.css">
+<script src="data/cuberoot.js"></script>
+<script src="formulas.js"></script>
+<script src="data/lbl.js"></script>
+<script src="data/cfop-2look.js"></script>
+</head>
+<body class="tutorial-page">
+<header class="app-header">
+    <a class="module-exit" href="index.html" aria-label="退出教程并返回首页">← 退出</a>
+    <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · 教程</span></span>
+</header>
+
+<main class="tutorial-main">
+    <nav id="tutorialTracks" class="tutorialTracks" aria-label="教程路线"></nav>
+    <p id="tutorialTrackIntro" class="tutorialTrackIntro"></p>
+
+    <div class="tutorialLayout">
+        <aside class="tutorialSidebar">
+            <div class="tutorialSidebarHead">
+                <span>课程目录</span>
+                <span id="tutorialProgressSummary" class="tutorialProgress"></span>
+            </div>
+            <div id="tutorialLessonList" class="tutorialLessonList" role="navigation" aria-label="课程目录"></div>
+        </aside>
+        <section id="tutorialLessonContent" class="tutorialContent" aria-live="polite"></section>
+    </div>
+</main>
+
+<script type="module" src="src/tutorial-entry.js"></script>
+</body>
+</html>

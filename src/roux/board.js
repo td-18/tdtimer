@@ -16,6 +16,7 @@ import { loadTwisty } from "../twistyView.js";
 import { ROUX_CATEGORY_GROUPS, RENAMED_CATS } from "../formulaSets.js";
 import { ROUX_SLOTS } from "./slotDefs.js";
 import { listRouxLsFastCases, listRouxSlotFastCases } from "./slots.js";
+import { parseBridgeQuery } from "../tutorialModel.js";
 
 const BASE_SLOT_ID = "base-edges";
 const BASE_CATEGORY_KEY = "底棱公式";
@@ -586,4 +587,13 @@ export function initRouxBoard() {
     renderFormulaView();
     populateTrainCategories();
     stopRouxTraining();
+
+    const query = parseBridgeQuery(window.location.search);
+    if (query.view === "training" && query.cat) {
+        const valid = allCategories().some((entry) => entry.key === query.cat);
+        if (valid) {
+            selectTrainingCategory(query.cat);
+            startRouxTraining();
+        }
+    }
 }

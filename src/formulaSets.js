@@ -5,9 +5,8 @@
 export const HIDDEN_PUZZLES = ["fto"];
 
 // 不展示的分类（CubeRoot 原始数据保留，只在公式库界面隐藏）
-export const REMOVED_CATS = {
-    "3x3": ["2-Look OLL", "2-Look PLL"],
-};
+// 2-Look OLL / PLL 由 CFOP 入门训练与教程使用，不再隐藏。
+export const REMOVED_CATS = {};
 
 // 分类更名
 export const RENAMED_CATS = {
@@ -28,6 +27,8 @@ export const ROUX_CATS = Object.freeze([
 // 大类划分：按解法/学习路径把 CubeRoot 的分类归组
 export const GROUP_DEFS = {
     "3x3": [
+        { name: "层先", cats: ["底角", "中层棱", "顶面十字", "顶面角朝向", "顶角归位", "顶棱归位"] },
+        { name: "CFOP 入门", cats: ["2-Look OLL", "2-Look OLL 角", "2-Look PLL"] },
         { name: "CFOP", cats: ["F2L", "非标", "伪槽", "OLL", "PLL"] },
         { name: "CFOP 进阶", cats: ["COLL", "OLLCP", "1LLL", "ELL", "Anti-PLL", "CLS", "WV", "VLS", "SV", "FRUF"] },
         { name: "ZB", cats: ["ZBLS", "ZBLL"] },

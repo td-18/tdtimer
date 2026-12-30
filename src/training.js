@@ -17,6 +17,7 @@ import { renderFlatCube } from "./flatCubeView.js";
 import { invertAlg } from "./algInverse.js";
 import { confirmLeaveWhen, registerLeaveGuard } from "./leaveGuard.js";
 import { loadAufAlgPrefs, loadAufCustomAlgs, resolveCaseAlg } from "./aufTraining.js";
+import { parseTrainingQuery } from "./tutorialModel.js";
 
 function resetSetSelect() {
     const select = document.getElementById("trainSetSelect");
@@ -278,6 +279,24 @@ export function initTrainingUI(options = {}) {
     const groupSel = document.getElementById("trainGroupSelect");
     const setSel = document.getElementById("trainSetSelect");
     const startBtn = document.getElementById("btnStartTrain");
+
+    const query = parseTrainingQuery(window.location.search);
+    if (query) {
+        const groupValue = `${query.puzzle}|${query.group}`;
+        const hasGroup = Array.from(groupSel.options).some((option) => option.value === groupValue);
+        if (hasGroup) {
+            groupSel.value = groupValue;
+            fillSetOptions(query.puzzle, query.group, query.cat);
+            startBtn.disabled = false;
+            if (query.autostart) {
+                window.setTimeout(() => {
+                    const selected = readTrainGroup();
+                    if (!selected) return;
+                    startTraining(selected.puzzle, selected.group, setSel.value || "");
+                }, 0);
+            }
+        }
+    }
 
     groupSel.onchange = () => {
         const selected = readTrainGroup();

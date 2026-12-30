@@ -10,6 +10,7 @@ import "./src/roux-entry.js";
 import "./src/roux-board-entry.js";
 import "./src/timer-entry.js";
 import "./src/training-entry.js";
+import "./src/tutorial-entry.js";
 import "./src/zbll/main.js";
 import "./src/theme.js";
 
@@ -17,6 +18,9 @@ import "./formulas.js";
 import "./data/cuberoot.js";
 import "./data/cuberoot-bld.js";
 import "./data/lsll.js";
+import "./data/lbl.js";
+import "./data/cfop-2look.js";
+import "./data/tutorial-lessons.js";
 import "./data/zbll-codes.js";
 
 // solver.html 内联模块

@@ -34,6 +34,7 @@ index.html            首页：上下两组功能入口，组间横线分隔
 timer.html            计时入口：计时、蓝牙、设置
 formula.html          公式入口：公式库浏览
 training.html         训练入口：现有分组 / 套训练 + 计时记录
+tutorial.html         教程入口：层先 / CFOP / 桥式 / 高阶异形理论、交互演示与训练入口
 fmc.html              FMC 训练：EO / DR / HTR 分步识别与即时正确率
 competition.html      模拟比赛：全 WCA（除 FTO），线下 / 线上计时；多盲 bo1
 event-assist.html     赛事辅助：近官方生成大字展示与导出核对
@@ -49,11 +50,15 @@ favicon.svg           本地图标
 tokens.css            设计令牌 :root，页面需在 styles.css 之前引入
 styles.css            全站样式
 arch-map.css          架构与依赖页专用样式，只被 arch.html 引用
+tutorial.css          教程页专用样式，只被 tutorial.html 引用
 formulas.js           公式数据，挂到 window.FormulaDB
 data/
   cuberoot.js         CubeRoot 公式数据
   cuberoot-bld.js     CubeRoot 三盲三循环公式库（角 378 / 棱 440，tools/build-cuberoot-bld.mjs 生成）
   lsll.js             LSLL 两步数据与分类元数据
+  lbl.js              层先法七步基础公式，挂进 FormulaDB["3x3"] 的「层先」分组
+  cfop-2look.js       从 OLL 21–27 派生的 2-Look OLL 角朝向分类
+  tutorial-lessons.js 教程四条路线的课程内容、公式引用与训练目标
   zbll-codes.js       ZBLL 编码表数据
   roux-slot-formulas.js 桥式双桥五槽最短公式表（1,884 个可达状态；tools/build-roux-slot-formulas.mjs 生成）
   roux-slot-fast-formulas.js 桥式五槽高 TPS 多备选公式表（每状态最多 5 条；tools/build-roux-slot-fast-formulas.mjs 生成）
@@ -99,6 +104,9 @@ src/
   scramble.js         计时页打乱调度、cubing.js 超时与本地降级
   formula.js          公式库浏览、状态卡与 3D 演示
   training.js         训练分组、套选择与训练题生成
+  tutorial-entry.js   教程页装配：路线 / 课程目录、理论内容与训练入口
+  tutorialModel.js    教程纯逻辑：课程校验、公式解析、演示步骤与训练链接
+  tutorialDemo.js     教程交互演示：3D twisty-player + 平面图降级与逐步播放
   sixStickerTraining.js 六格 PLL 观察专项训练
   cornerRecognitionTraining.js 角块识别专项训练
   dualZbllTraining.js 双面 ZBLL 专项训练
@@ -176,8 +184,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (56)
-  algInverse.js  algNotation.js  archMap.js  aufTraining.js  aufTrainingUI.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  rouxCategories.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  theme.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  twistyView.js  ui.js
+src/ (59)
+  algInverse.js  algNotation.js  archMap.js  aufTraining.js  aufTrainingUI.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  rouxCategories.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  theme.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  tutorial-entry.js  tutorialDemo.js  tutorialModel.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/fmc/ (1)
@@ -251,9 +259,14 @@ src/zbll/ (3)
 - 计时页在 HTML 中低优先级 `modulepreload` 打乱 worker 启动包，首把打乱
   直接复用缓存；各项目 provider 仍在选中项目时按需加载。首屏后 600 ms
   额外预加载四阶 provider 模块和 200 条首把池，不加载 vendor 或建表。
-- 公式页加载 `data/cuberoot.js`、`data/lsll.js`、`formulas.js` 和公式浏览模块，
-  不加载计时、成绩或蓝牙。
-- 训练页加载公式数据、训练、计时和成绩，不加载 WCA worker；训练题由公式求逆生成。
+- 公式页加载 `data/cuberoot.js`、`data/lsll.js`、`formulas.js`、`data/lbl.js`、
+  `data/cfop-2look.js` 和公式浏览模块，不加载计时、成绩或蓝牙。
+- 训练页加载公式数据（含 `data/lbl.js`、`data/cfop-2look.js`）、训练、计时和成绩，
+  不加载 WCA worker；训练题由公式求逆生成。
+- 教程页加载 `data/cuberoot.js`、`formulas.js`、`data/lbl.js`、`data/cfop-2look.js`、
+  `data/tutorial-lessons.js` 与 `src/tutorial-entry.js`（`tutorialModel.js` / `tutorialDemo.js`），
+  不加载计时、成绩或 WCA worker；切换桥式路线时才按需加载 `rouxCategories.js` 注册逐槽分类，
+  3D 演示进入视口后才加载 cubing.js（5 秒超时降级平面图）。
 - FMC 训练页只加载 `src/fmc-entry.js`、`fmcTraining.js`、`fmc/stages.js` 与三阶块模型，不加载计时、成绩或 WCA worker；3D 视图按需加载 cubing.js `twisty-player`（CDN 超时 5 秒或失败时用 `cubeNetSVG` 降级为三阶六面完整平面展开图 54 格），出题在本地用随机转动生成状态，不写 localStorage。
 - 盲拧页加载编码、公式数据（含 `data/cuberoot-bld.js`）与本地块模型，不加载
   计时、成绩或 WCA worker；公式查询的 3D 预览按需加载 cubing.js twisty（CDN
@@ -393,6 +406,10 @@ src/zbll/ (3)
 - 训练题从当前分组 / 套随机公式生成，通过 `algInverse.js` 求逆作为打乱。
 - 训练页用一个连续页面选择分组、启动训练、计时和记录成绩；功能页之间不再提供跳转按钮。
 - 训练成绩继续使用 `td_records_<puzzle>_<group>[_<cat>]`，计时规则与普通计时相同。
+- 训练页支持 URL 预选参数 `?puzzle=&group=&cat=&autostart=1`（由 `tutorialModel.js`
+  的 `parseTrainingQuery` 解析）；桥式页支持 `?view=training&cat=`（`parseBridgeQuery`），
+  用于教程「对应训练」直达对应分组 / 分类。训练页新增「层先」与「CFOP 入门」分组，
+  后者包含 `2-Look OLL`、`2-Look OLL 角`、`2-Look PLL`。
 - 计时器通过回调接入下一步：计时页生成下一把 WCA 打乱，训练页生成下一道训练题。
 - 专项训练包含“六格观察训练”“角块识别”“双面 ZBLL 训练”和“提前观察 AUF 训练”。
 - “六格观察训练”从三阶 PLL 的 21 个位次生成状态，先规范化到 PLL 公式卡方向，
@@ -445,6 +462,25 @@ src/zbll/ (3)
   配置存 localStorage 的 `td_auf_custom_algs` / `td_auf_alg_prefs`，随全量备份的
   `objects` 字段导出 / 导入。纯逻辑由 `tests/auf-training.test.mjs`、备份由
   `tests/backup*.test.mjs` 覆盖。
+
+### 教程板块
+
+- 页面：`tutorial.html`，首页「训练与工具」组第 04 个入口（紧接「训练」），
+  只做理论、演示与训练跳转，不写成绩；课程进度存本机
+  `td_tutorial_progress_v1`，不进全量备份。
+- 内容：`data/tutorial-lessons.js` 定义层先 / CFOP / 桥式 / 高阶异形四条路线；
+  每节课含目标、要点、步骤、常见错误、公式演示与对应训练目标。课程中的
+  CFOP、桥式、高阶异形公式只按分类引用 `FormulaDB`，不复制公式；层先引用
+  `data/lbl.js`，2-Look OLL 角朝向引用 `data/cfop-2look.js`。
+- 演示：`src/tutorialDemo.js` 复用 `twistyView.js`（cubing.js `twisty-player`）
+  与 `flatCubeView.js` 降级，支持拖动旋转、复位、上一步 / 下一步 / 自动播放；
+  每步状态由 `tutorialModel.js` 的 `buildDemoSetupAlg` 计算为「公式求逆 + 前 k 步」。
+  3D 进入视口后才加载，失败或超时显示平面图。
+- 训练联动：每节课的训练按钮由 `buildTutorialTrainingUrl` 生成
+  `training.html?puzzle=&group=&cat=&autostart=1` 或
+  `bridge.html?view=training&cat=`；目标页自动预选并开始训练。
+- 校验：`tests/tutorial-model.test.mjs` 校验课程结构、公式可解析、层先公式可逆、
+  每个训练目标存在于实际分组与分类。
 
 ### FMC 训练
 

@@ -57,11 +57,12 @@ function buildTree(srcFiles) {
         note: "纯静态 · 无构建 · 原生 ES Module · " + srcFiles.length + " 个 src 模块",
         kind: "root",
         children: [
-            board("access", "页面入口", "15 个 HTML 页面、首页 10 个板块分上下两组，功能页用普通链接跳转", "pages", [
+            board("access", "页面入口", "16 个 HTML 页面、首页 11 个板块分上下两组，功能页用普通链接跳转", "pages", [
                 node("index.html", "首页：上下两组功能入口", "pages", null),
                 node("timer.html", "计时页 → src/timer-entry.js", "pages", null),
                 node("formula.html", "公式页 → src/formula-entry.js", "pages", null),
                 node("training.html", "训练页 → src/training-entry.js", "pages", null),
+                node("tutorial.html", "教程页 → src/tutorial-entry.js", "pages", null),
                 node("fmc.html", "FMC 训练页 → src/fmc-entry.js", "pages", null),
                 node("competition.html", "模拟比赛 → src/competition-entry.js", "pages", null),
                 node("event-assist.html", "赛事辅助 → src/eventAssist-entry.js", "pages", null),
@@ -158,6 +159,11 @@ function buildTree(srcFiles) {
                     node("puzzleIcons.js", "WCA 项目图标", "formula", null, { file: "src/puzzleIcons.js" }),
                 ]),
             ]),
+            board("business", "教程板块", "四条学习路线的理论、交互演示与训练入口", "formula", [
+                node("tutorial-entry.js", "教程页装配：路线 / 课程目录、理论内容与训练入口", "formula", null, { file: "src/tutorial-entry.js" }),
+                node("tutorialModel.js", "课程校验、公式解析、演示步骤与训练链接纯逻辑", "formula", null, { file: "src/tutorialModel.js" }),
+                node("tutorialDemo.js", "交互演示：3D twisty-player + 平面图降级与逐步播放", "formula", null, { file: "src/tutorialDemo.js" }),
+            ]),
             board("business", "FMC 分步训练", "EO / DR / HTR 识别与出题", "formula", [
                 node("fmc-entry.js", "FMC 训练页装配", "formula", null, { file: "src/fmc-entry.js" }),
                 node("fmcTraining.js", "六面展开图、坏棱点击与判分 UI", "formula", null, { file: "src/fmcTraining.js" }),
@@ -243,6 +249,9 @@ function buildTree(srcFiles) {
             board("storage", "数据文件", "公式、打乱池等静态数据，按页面边界按需加载", "data", [
                 node("data/cuberoot.js", "CubeRoot 公式数据", "data", null),
                 node("data/lsll.js", "LSLL 两步数据与分类元数据", "data", null),
+                node("data/lbl.js", "层先法七步基础公式（注册「层先」分组）", "data", null),
+                node("data/cfop-2look.js", "CFOP 两步 OLL 角朝向分类（派生自 OLL 21–27）", "data", null),
+                node("data/tutorial-lessons.js", "教程课程内容、公式引用与训练目标", "data", null),
                 node("data/lsll-one-step/", "41 个族文件，按需加载", "data", null),
                 node("data/zbll-codes.js", "ZBLL 编码表", "data", null),
                 node("data/roux-slot-formulas.js", "桥式双桥五槽最短公式表（1,884 个可达状态）", "data", null),

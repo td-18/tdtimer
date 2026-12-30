@@ -2099,3 +2099,16 @@
   - 全站固定高度块按 vh / dvh 收敛（公式详情 / twisty / 状态缩略图、FMC、盲拧预览、训练专项、赛事辅助、双面 ZBLL 列表、ZBLL 表格），弹窗与下拉用 `calc(100dvh - 24px)` / `calc(100dvh - 60px)`，`arch-page` 高度用 `100dvh`；`timer.js` 白名单移除已不存在的 `.tdb-panels`。
 - 验证：`node --test tests/*.test.mjs` 全量通过；lint、knip、docs:check 通过；CDP 设备尺寸与 iframe 实测 360×640 / 390×844 / 667×375 / 844×390 / 932×430 计时页首屏与无横向溢出，比赛横屏首屏完整，14 页横屏巡检无页面级溢出；触控长按起表 / 停表 / 入列、点统计与平面图不起表、设置弹窗与表单控件深色正常。
 - 相关文件：`styles.css`、`arch-map.css`、14 个 `.html`、`roux.html`、`solver.html`、`src/timer.js`、`tests/timer-flow.test.mjs`、`docs/ai/architecture.md`。
+
+## 2026-12-30 新增教程板块并与训练直接联动
+
+- 状态：已采纳
+- 背景：用户希望把项目涉及训练的理论集中成教程（层先、CFOP、桥式、高阶异形），学习后直接进入对应训练实战。
+- 决定：
+  - 新增独立 `tutorial.html` 教程页，覆盖层先、CFOP、桥式、高阶异形四条路线；课程数据在 `data/tutorial-lessons.js`。
+  - 教程公式不复制现有题库：引用 `FormulaDB` 分类；层先新增 `data/lbl.js` 七步小题库并注册「层先」分组；CFOP 两步 OLL 新增 `data/cfop-2look.js` 从 OLL 21–27 派生 `2-Look OLL 角`，并开放 `2-Look OLL/PLL` 组成「CFOP 入门」分组。
+  - 每节课嵌入可操作演示（`twisty-player` 3D + 平面图降级，支持逐步播放、复位与拖动旋转）；进入视口才加载 3D。
+  - 训练按钮跳转 `training.html`（URL 预选 `puzzle/group/cat` 并可 autostart）或 `bridge.html?view=training&cat=`，不在教程页重复计时与训练逻辑。
+  - 复用检索关键词：教程 / 层先 / CFOP / 桥式 / 高阶 / 异形 / tutorial / 2-Look → 命中 formula-training / roux / cube-views，新增教程能力复用现有公式、训练与视图模块。
+- 影响：首页新增「教程」卡片并顺延后续卡片序号；公式库与训练页新增层先、CFOP 入门分组；不改计时规则、成绩存储、打乱与训练出题分布。
+- 相关文件：`tutorial.html`、`tutorial.css`、`src/tutorial-entry.js`、`src/tutorialModel.js`、`src/tutorialDemo.js`、`data/tutorial-lessons.js`、`data/lbl.js`、`data/cfop-2look.js`、`src/formulaSets.js`、`src/training.js`、`src/roux/board.js`、测试与架构文档。

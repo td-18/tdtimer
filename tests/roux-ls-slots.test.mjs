@@ -93,6 +93,9 @@ test("LS 两类互斥，且全部来自高 TPS 表的非空状态", () => {
                 assert.equal(info.kind, kind);
                 assert.equal(fastByIndex.has(item.stateIndex), true, `${slotId}:${item.stateIndex} 不在高 TPS 表`);
                 assert.equal(info.fullyPositioned, item.fullyPositioned);
+                assert.equal(info.location, kind === "edge" ? "TH" : "HT");
+                assert.equal(item.location, info.location);
+                assert.equal(item.orientation, "abcdef"[info.cornerOrientation * 2 + info.edgeOrientation]);
             }
         }
     }

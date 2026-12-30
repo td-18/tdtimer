@@ -2153,3 +2153,12 @@
 - 决定：`classifyRouxNonStandardSlot` 补充位置类型与朝向字段；位置类型两位为角 + 棱（`T` 顶层 / `H` 本位 / `S` 错误槽），朝向字母 `a`–`f` 依次对应角朝向 0/1/2 × 棱翻转 0/1；`src/roux/board.js` 的非标行名改为 `FL 槽 TS-a01` 形式，同槽同组内按原 `stateIndex` 顺序从 01 递增。排序、公式、训练键与其余分类不变。
 - 验证：桥式相关测试 20 项、lint / knip / docs:check 通过；浏览器实测 `非标-F` 前 12 张卡名如 `FL 槽 TS-a01`–`FL 槽 TS-d01`，控制台无报错。
 - 相关文件：`src/roux/slots.js`、`src/roux/board.js`、`tests/roux-non-standard.test.mjs`、`README.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
+
+## 2026-12-30 E/C-LS 同步改用位置类型 + 朝向字母编号
+
+- 状态：已采纳
+- 背景：用户确认 E/C-LS 分类也沿用非标的字母编号规则。
+- 决定：`classifyRouxLsSlot` 补充位置类型与朝向字段（E-LS 为 `TH`、C-LS 为 `HT`，朝向 `a`–`f` 同非标）；`src/roux/board.js` 的 `slotCasesToRows` 合并为 `letteredSlotRows`，LS 与非标共用命名逻辑，同槽同组内从 01 递增。排序、公式、训练键不变。
+- 验证：桥式相关测试 20 项、lint / knip / docs:check 通过；浏览器实测 `E-LS-F` 行名如 `FL 槽 TH-a01`、`C-LS-F` 行名如 `FL 槽 HT-a01`，控制台无报错。
+- 相关文件：`src/roux/slots.js`、`src/roux/board.js`、`tests/roux-ls-slots.test.mjs`、`README.md`、`docs/ai/decisions.md`、`data/arch-map.js`。

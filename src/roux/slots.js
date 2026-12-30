@@ -130,11 +130,30 @@ export function classifyRouxLsSlot(slot, stateIndex) {
     const cornerOrientation = cornerValue % 3;
     const edgePosition = Math.floor(edgeValue / 2);
     const edgeOrientation = edgeValue % 2;
+    // 名称码与非标一致：位置类型（角 + 棱，T=顶层 / H=本位）+ 朝向字母 a–f。
     if (edgePosition === edge.id && cornerPosition < 4) {
-        return { kind: "edge", fullyPositioned: edgeOrientation === 0 };
+        return {
+            kind: "edge",
+            fullyPositioned: edgeOrientation === 0,
+            cornerPosition,
+            edgePosition,
+            cornerOrientation,
+            edgeOrientation,
+            location: "TH",
+            orientation: "abcdef"[cornerOrientation * 2 + edgeOrientation],
+        };
     }
     if (cornerPosition === corner.id && edgePosition < 4) {
-        return { kind: "corner", fullyPositioned: cornerOrientation === 0 };
+        return {
+            kind: "corner",
+            fullyPositioned: cornerOrientation === 0,
+            cornerPosition,
+            edgePosition,
+            cornerOrientation,
+            edgeOrientation,
+            location: "HT",
+            orientation: "abcdef"[cornerOrientation * 2 + edgeOrientation],
+        };
     }
     return null;
 }
@@ -149,7 +168,15 @@ export function listRouxLsFastCases(kind, slotIds) {
         for (const item of listRouxSlotFastCases(slot.id)) {
             const info = classifyRouxLsSlot(slot, item.stateIndex);
             if (!info || info.kind !== kind) continue;
-            cases.push({ ...item, kind, fullyPositioned: info.fullyPositioned });
+            cases.push({
+                ...item,
+                kind,
+                fullyPositioned: info.fullyPositioned,
+                location: info.location,
+                orientation: info.orientation,
+                cornerOrientation: info.cornerOrientation,
+                edgeOrientation: info.edgeOrientation,
+            });
         }
     }
     return cases;

@@ -163,45 +163,14 @@ function slotStateRows(slotId) {
     return stateRowCache.get(slotId);
 }
 
-// 逐状态分类的公式行：按槽位顺序合并，每槽按原状态顺序重编 001–N。
-function slotCasesToRows(cacheKey, slotIds, listCasesForSlot) {
+// LS / 非标逐状态公式：按槽位顺序合并，每槽内按「位置类型 + 朝向字母」命名。
+// 名称形如 TS-a01：TS = 角在顶层 / 棱在错误槽，a = 角朝向 0 × 棱不翻，01 为同槽同组内
+// 按原状态顺序的序号。
+function letteredSlotRows(cacheKey, slotIds, listCasesForSlot) {
     if (!stateRowCache.has(cacheKey)) {
         const rows = [];
         for (const slotId of slotIds) {
             const cases = listCasesForSlot(slotId).sort((a, b) => a.stateIndex - b.stateIndex);
-            cases.forEach((c, index) => {
-                const algs = c.algs.map((alg) => alg.formula);
-                rows.push([
-                    stateLabel(SLOT_SHORT_TITLES[slotId] || slotId, index + 1),
-                    algs[0],
-                    algs.length > 1 ? algs : undefined,
-                ]);
-            });
-        }
-        stateRowCache.set(cacheKey, rows);
-    }
-    return stateRowCache.get(cacheKey);
-}
-
-// LS 逐状态公式：按前 / 后方向展示两个槽，每槽 24 条按原状态顺序重编 001–024。
-function lsSlotRows(kind, slotIds) {
-    return slotCasesToRows(
-        `ls:${kind}:${slotIds.join(",")}`,
-        slotIds,
-        (slotId) => listRouxLsFastCases(kind, [slotId]),
-    );
-}
-
-// 非标逐状态公式：同样按前 / 后方向合并两槽，每槽内按「位置类型 + 朝向」命名。
-// 名称形如 TS-a01：TS = 角在顶层 / 棱在错误槽，a = 角朝向 0 × 棱不翻，01 为同组内
-// 按原状态顺序的序号。
-function nonStandardSlotRows(slotIds) {
-    const cacheKey = `nonstd:${slotIds.join(",")}`;
-    if (!stateRowCache.has(cacheKey)) {
-        const rows = [];
-        for (const slotId of slotIds) {
-            const cases = listRouxNonStandardFastCases([slotId])
-                .sort((a, b) => a.stateIndex - b.stateIndex);
             const counters = new Map();
             for (const c of cases) {
                 const group = `${c.location}-${c.orientation}`;
@@ -219,6 +188,24 @@ function nonStandardSlotRows(slotIds) {
         stateRowCache.set(cacheKey, rows);
     }
     return stateRowCache.get(cacheKey);
+}
+
+// LS 逐状态公式：E-LS = 棱在本位、角在顶层（TH），C-LS = 角在本位、棱在顶层（HT）。
+function lsSlotRows(kind, slotIds) {
+    return letteredSlotRows(
+        `ls:${kind}:${slotIds.join(",")}`,
+        slotIds,
+        (slotId) => listRouxLsFastCases(kind, [slotId]),
+    );
+}
+
+// 非标逐状态公式：同样按前 / 后方向合并两槽。
+function nonStandardSlotRows(slotIds) {
+    return letteredSlotRows(
+        `nonstd:${slotIds.join(",")}`,
+        slotIds,
+        (slotId) => listRouxNonStandardFastCases([slotId]),
+    );
 }
 
 // 训练用的公式行：逐状态分类直接用状态卡行（打乱只取行里的主解公式），其余按分类取。

@@ -63,6 +63,7 @@ data/
   roux-slot-formulas.js 桥式双桥五槽最短公式表（1,884 个可达状态；tools/build-roux-slot-formulas.mjs 生成）
   roux-slot-fast-formulas.js 桥式五槽高 TPS 多备选公式表（每状态最多 5 条；tools/build-roux-slot-fast-formulas.mjs 生成）
   roux-slot-alg-sets.js 桥式四槽可背诵成套公式（F2L 41 按转体映射 + 抽块触发；tools/build-roux-slot-alg-sets.mjs 生成）
+  roux-lse-1.js       桥式 LSE-1 的 181 条非平凡基准公式（182 规范类去掉已还原类，仅 M/U）
   arch-map.js         「架构与依赖」数据快照，由 tools/build-arch-map.mjs 生成
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
   333-reference-pdb/  参考口径三张投影表（角排列+朝向 88,179,840；双六棱+朝向各 42,577,920）
@@ -282,7 +283,7 @@ src/zbll/ (3)
   公式数据、计时、成绩、WCA worker 或 cubing.js；不写 localStorage。
 - 桥式板块页 `bridge.html` 加载 `data/cuberoot.js`、`formulas.js`、`src/roux-board-entry.js`
   （`roux/board.js`、`roux/algSets.js`、`roux/slots.js`、`data/roux-slot-alg-sets.js`、
-  `data/roux-slot-formulas.js`、`data/roux-slot-fast-formulas.js`）以及计时 / 成绩
+  `data/roux-slot-formulas.js`、`data/roux-slot-fast-formulas.js`、`data/roux-lse-1.js`）以及计时 / 成绩
   共用模块；公式视图按逐状态公式 / 基础 / 进阶切换（进阶含 E/C-LS 与 `非标-F` / `非标-B`
   两组非标逐状态分类，均由高 TPS 多备选表筛选、每槽重编号并复用槽位遮罩），训练视图复用计时、成绩与平面展开图，不加载
   WCA worker 或 cubing.js。通用公式库与训练分组不再展示桥式分类（由 `formulaSets.js`
@@ -654,7 +655,7 @@ src/zbll/ (3)
       2-Look CMLL、EO4A、底棱（527）；
     - 进阶：左桥 / 右桥归组分类、`E-LS` / `C-LS` 两个下拉（各含 `F` 前 FL / FR 与 `B` 后 BL / BR 两项，
       即 `E-LS-F` / `E-LS-B` / `C-LS-F` / `C-LS-B`，E = 棱在槽、C = 角在槽，每组 48 状态）、
-      CMLL、OH CMLL、SBLS、LSE-EOLR。下拉按钮计数为子项合计，选中子项时父按钮保持高亮，点击外部或 Esc 收起。
+      CMLL、OH CMLL、SBLS、LSE-EOLR、LSE-1（181）。下拉按钮计数为子项合计，选中子项时父按钮保持高亮，点击外部或 Esc 收起。
     逐状态公式一个状态一张卡，点开看该状态的还原公式（该状态的备选公式都在
     同一张状态卡里，最多 5 条逐条列出）；不再提供「成套公式（41 条）」与逐状态两套入口。
     内容区标题行由板块页自绘（标题 + 数量 + 「训练此分类」），进入家族 / 状态后由 renderer
@@ -687,14 +688,19 @@ src/zbll/ (3)
     训练记录键为 `td_records_3x3x3_桥式_<FL 槽公式 / LB 槽公式 / FR 槽公式 / RB 槽公式 /
     第一桥公式 / 第二桥公式 / 底棱公式 / E-LS-F / E-LS-B / C-LS-F / C-LS-B>`（前四槽与归组键沿用旧记录键，训练打乱只用单条主解公式求逆）。
   - 基础分类：2-Look CMLL、EO4A、底棱与 `per state` 下拉中的四个槽位逐状态公式；
-  - 进阶分类：左桥 / 右桥归组、`E-LS` / `C-LS` 下拉中的 4 个 LS 分类、CMLL、OH CMLL、SBLS、LSE-EOLR（CubeRoot 分类按
-    家族分组，缩略图沿用公式库的分类规则：CMLL 系列平面图、LSE-EOLR 3D）。
-  - 训练复用计时、成绩、平面展开图；打乱为公式逆序加随机 AUF，记录键沿用
+  - 进阶分类：左桥 / 右桥归组、`E-LS` / `C-LS` 下拉中的 4 个 LS 分类、CMLL、OH CMLL、SBLS、LSE-EOLR、LSE-1（CubeRoot 分类按
+    家族分组，缩略图沿用公式库的分类规则：CMLL 系列平面图、LSE-EOLR / LSE-1 3D）。
+  - LSE-1：`data/roux-lse-1.js` 导出 181 条非平凡基准公式（182 规范类去掉已还原类，
+    等价口径为 `H=<M,U2>` 短 setup 共轭 + 逆算法 + 镜像；基准取每类最短 BFS 最优状态，
+    公式只用 M / U）。`board.js` 初始化时把该表注册为 `FormulaDB["3x3"]["LSE-1"]`，
+    不写入 `data/cuberoot.js`，通用公式库仍按桥式分类过滤。
+  - 训练复用计时、成绩、平面展开图；打乱为公式逆序，3x3 默认再加随机 AUF（LSE-1 不加，
+    因为 LSE 公式本身已含 U 且要求顶层角块保持复原），记录键沿用
     `td_records_3x3x3_桥式_<分类>`；训练分类下拉按基础 / 进阶分组，
     包含四个槽位、底棱、左桥 / 右桥与 4 个 LS 逐状态公式（打乱只用状态的主解公式求逆）。
   - 通用公式库与通用训练不再展示桥式分类：`formulaSets.js` 导出 `ROUX_CATEGORY_GROUPS`
     / `ROUX_CATS`，`normalizeCategories("3x3", data)` 默认过滤，`{ includeRoux: true }`
-    才包含；桥式分类数据仍在 `data/cuberoot.js`。
+    才包含；桥式 CubeRoot 分类数据仍在 `data/cuberoot.js`，LSE-1 在 `data/roux-lse-1.js`。
 - 量化开发工具页：`roux.html`，装配在 `src/roux-entry.js`；不加入首页板块，不写成绩或 localStorage。
 - 记号与步数：`src/roux/moves.js` 在现有 18 面转外补齐 `M / E / S`，共 27 个基础动作；
   宽层（`r / l / u / d / f / b`）和转体（`x / y / z`）按标准规则展开成基础动作，但 STM

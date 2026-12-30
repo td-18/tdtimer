@@ -184,8 +184,8 @@
     },
     {
       "id": "roux-slot-formulas",
-      "title": "桥式双桥逐槽公式表",
-      "summary": "桥式双桥五槽公式：最短状态码公式表、高 TPS 多备选公式表，以及四槽可背诵成套公式（F2L 41 条按转体映射 + 抽块触发）；运行时查表/按套执行并复核，不现场搜索。",
+      "title": "桥式公式表（双桥逐槽 / LSE-1）",
+      "summary": "桥式双桥五槽公式：最短状态码公式表、高 TPS 多备选公式表，以及四槽可背诵成套公式（F2L 41 条按转体映射 + 抽块触发）；另含 LSE-1 的 181 条非平凡基准公式（182 规范类去掉已还原类，H=<M,U2> 共轭 + 逆 + 镜像，覆盖 11,520 个 LSE 状态）；运行时查表/按套执行并复核，不现场搜索。",
       "keywords": ["桥式", "Roux", "公式表", "成套公式", "背诵", "双桥", "槽位", "FL", "LB", "FR", "RB", "slot", "高 TPS"],
       "entry": [
         "src/roux/slots.js",
@@ -193,9 +193,10 @@
         "src/roux/algSets.js",
         "tools/build-roux-slot-formulas.mjs",
         "tools/build-roux-slot-alg-sets.mjs",
-        "tools/build-roux-slot-fast-formulas.mjs"
+        "tools/build-roux-slot-fast-formulas.mjs",
+        "data/roux-lse-1.js"
       ],
-      "reuseWhen": "需要补或替换双桥槽位最短公式时改 tools/build-roux-slot-formulas.mjs 重跑；需要补或替换可背诵成套公式时改 tools/build-roux-slot-alg-sets.mjs 重跑；需要每状态多条可高速执行的备选公式时改 tools/build-roux-slot-fast-formulas.mjs 重跑；单条覆盖可经 solveRouxSlot 的 formulas 入口注入。",
+      "reuseWhen": "需要补或替换双桥槽位最短公式时改 tools/build-roux-slot-formulas.mjs 重跑；需要补或替换可背诵成套公式时改 tools/build-roux-slot-alg-sets.mjs 重跑；需要每状态多条可高速执行的备选公式时改 tools/build-roux-slot-fast-formulas.mjs 重跑；需要补 LSE-1 基准公式时从规范类表重新导出 data/roux-lse-1.js，不手改公式；单条覆盖可经 solveRouxSlot 的 formulas 入口注入。",
       "doNotRebuild": "不要另存第二份槽位公式表或成套公式，也不要手改 data/roux-slot-formulas.js / data/roux-slot-alg-sets.js / data/roux-slot-fast-formulas.js；不要恢复运行时槽内搜索作为默认路径。",
       "variants": [
         {
@@ -222,6 +223,14 @@
           "generator": "tools/build-roux-slot-alg-sets.mjs",
           "size": 18161,
           "sha256": "86a946fb6f03098137aeab801f95a9b5204a2bcea5afb5b710902d7592efc501"
+        },
+        {
+          "path": "data/roux-lse-1.js",
+          "purpose": "桥式 LSE-1 的 181 条非平凡基准公式（182 规范类去掉已还原类；每类取最短 BFS 最优状态，仅 M/U）",
+          "source": "handwritten",
+          "size": 9277,
+          "sha256": "e9b52ccc46fe4e2a1eabab3e0c30a3229a44c2516d5b3f2bb67d06305f4c8610",
+          "note": "由规范类基准表导出整理；公式与类归属由知识库规范类清单校正，不手工改单条公式。"
         }
       ]
     },

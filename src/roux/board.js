@@ -17,7 +17,9 @@ import { ROUX_CATEGORY_GROUPS, RENAMED_CATS } from "../formulaSets.js";
 import { ROUX_SLOTS } from "./slotDefs.js";
 import { listRouxLsFastCases, listRouxNonStandardFastCases, listRouxSlotFastCases } from "./slots.js";
 import { parseBridgeQuery } from "../tutorialModel.js";
+import { ROUX_LSE_1_ROWS } from "../../data/roux-lse-1.js";
 
+const LSE_1_CAT = "LSE-1";
 const BASE_SLOT_ID = "base-edges";
 const BASE_CATEGORY_KEY = "底棱公式";
 const SLOT_IDS = Object.freeze(["fb-fl", "fb-lb", "sb-fr", "sb-rb"]);
@@ -221,6 +223,11 @@ function rawRows(categoryKey) {
     const nonStandard = NON_STANDARD_CATEGORY_DEFS.find((item) => item.key === categoryKey);
     if (nonStandard) return nonStandardSlotRows(nonStandard.slots);
     return categoryRows(categoryKey);
+}
+
+function registerRouxLse1LookRows() {
+    const db = window.FormulaDB && window.FormulaDB["3x3"];
+    if (db) db[LSE_1_CAT] = ROUX_LSE_1_ROWS;
 }
 
 function clearNode(node) {
@@ -620,15 +627,16 @@ function nextRouxTrainingCase() {
     state.trainCase = `${catKey}|${name}`;
     const displayAlg = normalizeFormulaAlg("3x3", alg);
     const setup = invertAlg(displayAlg);
+    const allowAuf = supportsRandomAUF("3x3") && catKey !== LSE_1_CAT;
     let full = setup;
-    if (supportsRandomAUF("3x3")) {
+    if (allowAuf) {
         full = `${getRandomAUF()}${setup} ${getRandomAUF()}`.trim();
     }
     state.scramble = full;
     if (dom.scrambleText) dom.scrambleText.textContent = `[${catKey} · ${name}] 打乱: ${full}`;
     if (dom.warnMsg) {
         dom.warnMsg.style.display = "block";
-        dom.warnMsg.textContent = supportsRandomAUF("3x3")
+        dom.warnMsg.textContent = allowAuf
             ? "提示: 做原公式（注意 AUF）即可复原"
             : "提示: 打乱为公式的逆序，做原公式即可复原";
     }
@@ -731,6 +739,7 @@ function setView(view) {
 }
 
 export function initRouxBoard() {
+    registerRouxLse1LookRows();
     dom = {
         formulaPanel: document.getElementById("rouxFormulaPanel"),
         formulaContent: document.getElementById("rouxFormulaContent"),

@@ -12,28 +12,44 @@ import {
     normalizeCategories,
 } from "../src/formulaSets.js";
 import { listRouxSlotFastCases, listRouxSlotTableCases } from "../src/roux/slots.js";
+import { ROUX_LSE_1_ROWS } from "../data/roux-lse-1.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function loadCubeRoot() {
     const sandbox = { window: {} };
     vm.runInNewContext(readFileSync(path.join(repoRoot, "data/cuberoot.js"), "utf8"), sandbox);
-    return sandbox.window.CubeRootDB["3x3"];
+    const db = sandbox.window.CubeRootDB["3x3"];
+    db["LSE-1"] = ROUX_LSE_1_ROWS;
+    return db;
 }
 
-test("桥式基础 / 进阶分类覆盖 CMLL、LSE 等六个套且数据都存在", () => {
+test("桥式基础 / 进阶分类覆盖 CMLL、LSE 等七个套且数据都存在", () => {
     assert.deepEqual(
         [...ROUX_CATEGORY_GROUPS.basic],
         ["2-Look CMLL", "EO4A"]
     );
     assert.deepEqual(
         [...ROUX_CATEGORY_GROUPS.advanced],
-        ["CMLL", "OH CMLL", "SBLS", "LSE-EOLR"]
+        ["CMLL", "OH CMLL", "SBLS", "LSE-EOLR", "LSE-1"]
     );
-    assert.equal(ROUX_CATS.length, 6);
+    assert.equal(ROUX_CATS.length, 7);
     const db = loadCubeRoot();
     for (const key of ROUX_CATS) {
         assert.ok(Array.isArray(db[key]) && db[key].length > 0, `缺少桥式分类数据：${key}`);
+    }
+});
+
+test("LSE-1 分类包含 181 条 M/U 基准公式，名称唯一", () => {
+    assert.equal(ROUX_LSE_1_ROWS.length, 181);
+    const names = new Set();
+    for (const [name, alg] of ROUX_LSE_1_ROWS) {
+        assert.ok(name && !names.has(name), `一步 LSE 名称重复：${name}`);
+        names.add(name);
+        assert.ok(alg && alg.trim(), `一步 LSE 公式为空：${name}`);
+        for (const token of alg.split(/\s+/)) {
+            assert.match(token, /^[MU](2|')?$/, `一步 LSE 含非 M/U 动作：${name} ${token}`);
+        }
     }
 });
 

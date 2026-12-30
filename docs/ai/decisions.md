@@ -2162,3 +2162,15 @@
 - 决定：`classifyRouxLsSlot` 补充位置类型与朝向字段（E-LS 为 `TH`、C-LS 为 `HT`，朝向 `a`–`f` 同非标）；`src/roux/board.js` 的 `slotCasesToRows` 合并为 `letteredSlotRows`，LS 与非标共用命名逻辑，同槽同组内从 01 递增。排序、公式、训练键不变。
 - 验证：桥式相关测试 20 项、lint / knip / docs:check 通过；浏览器实测 `E-LS-F` 行名如 `FL 槽 TH-a01`、`C-LS-F` 行名如 `FL 槽 HT-a01`，控制台无报错。
 - 相关文件：`src/roux/slots.js`、`src/roux/board.js`、`tests/roux-ls-slots.test.mjs`、`README.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
+## 2026-12-30 桥式进阶新增 LSE-1
+
+- 状态：已采纳
+- 背景：用户要求把一步 LSE 加入桥式进阶，并定名为 `LSE-1`。
+- 决定：
+  - `src/formulaSets.js` 的 `ROUX_CATEGORY_GROUPS.advanced` 追加 `LSE-1`。
+  - 新增 `data/roux-lse-1.js`：从 `H=<M,U2>` 共轭 + 逆 + 镜像的 182 个规范类中取 181 条非平凡基准公式（已还原类不列），每类取最短 BFS 最优状态为基准，公式只用 M / U，行名 `LSE-1 001`–`LSE-1 181`。
+  - `src/roux/board.js` 初始化时把表注册为 `FormulaDB["3x3"]["LSE-1"]`，不写入 `data/cuberoot.js`；公式区与训练下拉随进阶分类自动出现。
+  - 训练打乱对 `LSE-1` 不加随机 AUF（公式本身含 U，且要求顶层角块保持复原），其余分类行为不变。
+- 验证：`node --test tests/roux-board-catalog.test.mjs tests/tutorial-model.test.mjs` 通过；lint / knip / docs:check 与 `bridge.html` 浏览器实测见交付记录。
+- 相关文件：`src/formulaSets.js`、`src/roux/board.js`、`data/roux-lse-1.js`、`tests/roux-board-catalog.test.mjs`、`README.md`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。

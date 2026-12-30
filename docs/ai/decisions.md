@@ -2187,3 +2187,14 @@
   - LSE-1 的 3D 统一只保留待还原六棱 UR / UF / UL / UB / DF / DB（`createEdgesMask([0,1,2,3,5,7])`），隐藏全部角块、E 层棱与底棱；家族卡、状态卡与公式详情共用该遮罩。
 - 验证：LSE-1 / 家族测试通过；lint / knip / docs:check 与 `bridge.html` 浏览器实测见交付记录。
 - 相关文件：`data/roux-lse-1.js`、`src/formulaFamilies.js`、`tests/roux-board-catalog.test.mjs`、`README.md`、`docs/ai/architecture.md`、`docs/ai/data-assets.json`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
+## 2026-12-30 左桥 / 右桥与 SBLS 精简 3D 显示
+
+- 状态：已采纳
+- 背景：用户要求左桥 / 右桥去掉 M 棱与顶层显示，SBLS 去掉 M 棱和 LSE。
+- 决定：
+  - 左桥 / 右桥公式 3D 只保留底层四角与桥块六棱（DR / DL / FR / FL / BL / BR），隐藏 M 棱与全部顶层块：`createPiecesMask([4,5,6,7], [4,6,8,9,10,11])`。
+  - SBLS 3D 保留全部角块与桥块六棱，隐藏全部 LSE 六棱（含 M 棱）：`createPiecesMask([0,1,2,3,4,5,6,7], [4,6,8,9,10,11])`。
+  - 只改公式区 3D 遮罩，不改公式、分类、训练打乱与成绩记录。
+- 验证：桥式相关测试、lint / knip / docs:check 通过；浏览器实测左桥与 SBLS 状态卡只显示对应块。
+- 相关文件：`src/roux/board.js`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。

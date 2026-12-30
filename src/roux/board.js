@@ -22,6 +22,10 @@ import { ROUX_LSE_1_ROWS } from "../../data/roux-lse-1.js";
 const LSE_1_CAT = "LSE-1";
 // LSE-1 只看待还原的六条棱：UR / UF / UL / UB / DF / DB；角块、E 层棱与底棱全部隐藏。
 const LSE_1_EDGES = Object.freeze([0, 1, 2, 3, 5, 7]);
+// 双桥 / SBLS 只看桥块棱：DR / DL / FR / FL / BL / BR（去掉全部 LSE 六棱，含 M 棱与顶层棱）。
+const BRIDGE_EDGES = Object.freeze([4, 6, 8, 9, 10, 11]);
+const BRIDGE_CORNERS = Object.freeze([4, 5, 6, 7]); // 只保留底层四角
+const SBLS_CORNERS = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7]); // SBLS 保留全部角块
 const BASE_SLOT_ID = "base-edges";
 const BASE_CATEGORY_KEY = "底棱公式";
 const SLOT_IDS = Object.freeze(["fb-fl", "fb-lb", "sb-fr", "sb-rb"]);
@@ -327,6 +331,7 @@ function selectorEntries() {
             trainKey: group.key,
             rows,
             count: rows.length,
+            mask: createPiecesMask(BRIDGE_CORNERS, BRIDGE_EDGES),
         });
     }
     for (const def of LS_CATEGORY_DEFS) {
@@ -375,6 +380,7 @@ function selectorEntries() {
         const rows = categoryRows(key);
         const entry = { key, level: "advanced", short: key, title: key, trainKey: key, rows, count: rows.length };
         if (key === LSE_1_CAT) entry.mask = createEdgesMask(LSE_1_EDGES);
+        if (key === "SBLS") entry.mask = createPiecesMask(SBLS_CORNERS, BRIDGE_EDGES);
         entries.push(entry);
     }
     return entries;

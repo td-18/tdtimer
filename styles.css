@@ -572,9 +572,9 @@ twisty-player[data-td-fallback] {
 .trainerPanel button:disabled { opacity: 0.5; cursor: not-allowed;}
 
 /* ===== 训练广场：公式训练与专项训练入口 ===== */
-.training-plaza { max-width: 860px; margin: 0 auto 20px; }
+.training-plaza { max-width: 1040px; margin: 0 auto 20px; }
 .training-plaza-grid {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
 }
 .special-training-option {
     width: 100%; margin-top: 14px; padding: 16px 18px;
@@ -595,6 +595,9 @@ twisty-player[data-td-fallback] {
 .special-training-option span { font-size: 13px; line-height: 1.6; }
 .trainerPanel button.back-to-plaza-btn {
     border-color: var(--color-green-02); background: var(--color-green-01); color: var(--color-green-03);
+}
+@media (max-width: 900px) {
+    .training-plaza-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
     .training-plaza-grid { grid-template-columns: 1fr; }

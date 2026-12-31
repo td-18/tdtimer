@@ -791,6 +791,8 @@ twisty-player[data-td-fallback] {
 .caseStateThumb .sq1Thumb { display: block; width: 116px; height: 116px; max-width: 100%; }
 /* CO / EO / OBL 的上下层平面黑白图：横向排布，保持 2:1 比例。 */
 .caseStateThumb .sq1FlatThumb { display: block; width: 170px; height: auto; max-width: 100%; }
+/* FTO 八面展开图约 2.3:1，状态卡片里按宽度铺满。 */
+.caseStateThumb svg[data-layout="fto-net"] { display: block; width: 100%; height: auto; max-height: 100%; }
 .sq1BlackTop .sq1Thumb .sq1TopU,
 .sq1BlackTop .sq1Thumb .sq1TopD { fill: #1C1C1C; stroke: #4A4A4A; }
 .caseStateName { color: var(--color-ink); font-size: 13px; font-weight: bold; line-height: 1.25; text-align: center; word-break: break-word;}

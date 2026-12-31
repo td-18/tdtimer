@@ -13,6 +13,7 @@ import {
     applyFtoScramble,
 } from "../src/scramble/wca/puzzles/fto/fto.js";
 import { renderFlatCube } from "../src/flatCubeView.js";
+import { normalizeFormulaAlg } from "../src/algNotation.js";
 
 const SCRAMBLE = "U F BR' BL D' B R L' U' F' BR BL' D B' R' L";
 
@@ -163,6 +164,15 @@ test("本地模型不支持的记法抛错", () => {
     for (const alg of ["X", "U2", "Rw", "Uw", "Us"]) {
         assert.throws(() => ftoScrambleSVG(alg, 220), undefined, `${alg} 应抛错`);
     }
+});
+
+test("公式 setup 含宽层时仍能画出 FTO 平面图", () => {
+    const setup = invertAlg(normalizeFormulaAlg("fto", "F Rw F R' F' R"));
+    assert.match(setup, /f'/);
+    const stage = { dataset: {}, innerHTML: "" };
+    renderFlatCube(stage, { puzzle: "fto", alg: setup });
+    assert.equal(stage.dataset.flatLayout, "fto-net");
+    assert.match(stage.innerHTML, /data-layout="fto-net"/);
 });
 
 test("只有渲染出 FTO 平面图时才标记 data-flat-layout", () => {

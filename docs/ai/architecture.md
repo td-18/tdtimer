@@ -413,7 +413,7 @@ src/zbll/ (3)
 - 状态与缩略图：由公式反推状态，平面图 / 3D 按分类规则选择；
   SQ1 使用自绘缩略图；缩略图进入视口前不创建 3D 场景。
 - cubing.js 的 `twisty-player` 异步加载；失败时显示平面状态图。
-- FTO 公式来自 CubeRoot 的 Bencisco 八套（L2C / LBT / 1LP / TCP / 1L3T / PF / TL / LT，355 题 493 条公式）；同题多公式以第三列保存全部备选、主公式用于状态缩略图与训练出题，展示与训练前由 `algNotation.js` 把转体、宽层 / 中层与 S / H 宏换算成 cubing.js 可识别的固定朝向记法；原始数据保持只读。
+- FTO 公式来自 CubeRoot 的 Bencisco 八套（L2C / LBT / 1LP / TCP / 1L3T / PF / TL / LT，355 题 493 条公式）；同题多公式以第三列保存全部备选、主公式用于状态缩略图与训练出题，展示与训练前由 `algNotation.js` 把转体、宽层 / 中层与 S / H 宏换算成 cubing.js 可识别的固定朝向记法；原始数据保持只读。状态卡片用 `ftoFlatView.js` 画八面展开图，切片与小写宽层按换算后的 setup 绘制；详情 3D 失败时也降级到这张图。
 - 分页只用于 LSLL；其他分类一次展示全部状态。
 - 详细绘制规则见 [`../formula-thumbnails.md`](../formula-thumbnails.md)。
 

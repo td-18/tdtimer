@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-31",
     "srcCount": 170,
-    "srcLoc": 44440,
+    "srcLoc": 44464,
     "testCount": 115,
     "guardCount": 21,
     "lockDeps": 138
@@ -2320,7 +2320,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/flatCubeView.js",
-      "size": 4237,
+      "size": 4250,
       "out": [
         "src/cubeThumb.js",
         "src/sq1FlatView.js",
@@ -2368,7 +2368,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formula.js",
-      "size": 77723,
+      "size": 78394,
       "out": [
         "src/formulaSets.js",
         "src/formulaFamilies.js",
@@ -2378,6 +2378,7 @@ export const ARCH_MAP_DATA = {
         "src/puzzleIcons.js",
         "src/algInverse.js",
         "src/twistyView.js",
+        "src/ftoFlatView.js",
         "src/lsllLoader.js",
         "src/aufTraining.js"
       ],
@@ -2425,7 +2426,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/cubeThumb.js"
       ],
-      "inDegree": 1
+      "inDegree": 3
     },
     {
       "file": "src/hardware/aes.js",
@@ -3582,10 +3583,11 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/twistyView.js",
-      "size": 4932,
+      "size": 5299,
       "out": [
         "src/loadGuard.js",
-        "src/cubeThumb.js"
+        "src/cubeThumb.js",
+        "src/ftoFlatView.js"
       ],
       "inDegree": 7
     },

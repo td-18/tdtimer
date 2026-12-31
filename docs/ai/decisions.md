@@ -18,6 +18,18 @@
 - 相关文件：
 ```
 
+## 2026-12-31 FTO 公式状态卡片改用八面平面图
+
+- 状态：已采纳
+- 背景：计时和训练的 FTO 平面图已能绘制切片 / 宽层，但公式库状态卡片仍用 3D 缩略图，3D 降级也不画 FTO 平面图。用户要求把记法应用到平面图。
+- 决定：
+  - `src/formula.js` 的 FTO 状态卡片改为 `ftoScrambleSVG(公式逆序)`，不再为每张卡片创建 3D 场景。
+  - `src/twistyView.js` 的 3D 降级对 FTO 改画同一张八面图；详情初始状态用 setup，避免画成公式做完后的状态。
+  - 复用检索「fto」「平面」命中 cube-views；只扩展既有平面图与公式卡片，不新建模块。
+- 影响：公式库 FTO 状态卡显示八面展开图，含 `2X` 与小写宽层；详情演示仍是 3D。
+- 验证：`node --test tests/fto-flat-view.test.mjs tests/puzzle-image-fallback-guard.test.mjs` 22/22；`npm run lint`、`npm run knip`、`npm run docs:check` 通过。浏览器实测 L2C 50 张与 1L3T 179 张状态卡都画出八面图，42-02 含宽层 `f'`，390px 宽度无横向溢出，控制台无报错。
+- 相关文件：`src/formula.js`、`src/twistyView.js`、`styles.css`、`tests/puzzle-image-fallback-guard.test.mjs`、`tests/fto-flat-view.test.mjs`、`docs/formula-thumbnails.md`、`docs/ai/architecture.md`、`data/arch-map.js`。
+
 ## 2026-12-31 FTO 本地打乱输出切片 / 宽层
 
 - 状态：已采纳

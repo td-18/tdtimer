@@ -1,5 +1,6 @@
 import { settleWithin } from "./loadGuard.js";
 import { applyAlgToFaceletsForPuzzle, cubeThumbSVG } from "./cubeThumb.js";
+import { ftoScrambleSVG } from "./ftoFlatView.js";
 
 const TWISTY_URL = "https://cdn.cubing.net/v0/js/cubing/twisty";
 const ICON_CSS_URL = "https://cdn.cubing.net/v0/css/@cubing/icons/css";
@@ -110,6 +111,16 @@ export function fallbackSVGFor(puzzle, alg, size = 108) {
         } catch {
             // 非标准记法：有公式时不画“已复原”的假状态，等 3D 引擎。
             return alg ? "" : genericCubeNetSVG(size);
+        }
+    }
+    // FTO 用本地八面展开图，切片 2X 与小写宽层都按 cubing.js 口径绘制。
+    if (puzzle === "fto") {
+        try {
+            return ftoScrambleSVG(alg || "", size, {
+                label: "FTO 状态八面展开图",
+            });
+        } catch {
+            return "";
         }
     }
     // 非 2–7 阶项目同理：只有无公式（复原态）时才允许画完整网图。

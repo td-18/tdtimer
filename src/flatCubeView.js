@@ -76,7 +76,7 @@ export function flatCubeSVG(puzzle, alg, size = 220, options = {}) {
                 label: "FTO 当前打乱的八面展开图",
             });
         } catch {
-            // 切片 / 宽层等本地模型不支持的记法降级为占位，不影响计时。
+            // 无法解析的记法降级为占位，不影响计时。切片 2X 与小写宽层可以绘制。
         }
     }
     return `<div class="flatStateUnavailable" role="img" aria-label="当前项目暂无本地平面状态模拟">`

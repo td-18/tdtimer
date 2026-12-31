@@ -11,7 +11,7 @@
 
 import { registerProvider } from "../providers.js";
 
-// 11 个内置项目：id 与 events.js 的 scrambler.id 一致。
+// 12 个内置项目：id 与 events.js 的 scrambler.id 一致。
 // algorithm 只用于加载前的能力查询，真实值以各 provider 的 meta 为准。
 const BUILTINS = [
     {
@@ -68,6 +68,11 @@ const BUILTINS = [
         id: "minx",
         algorithm: "random-move",
         load: () => import("./minx/provider.js").then((m) => m.createMegaminxProvider),
+    },
+    {
+        id: "fto",
+        algorithm: "three-phase-heuristic-random-state",
+        load: () => import("./fto/provider.js").then((m) => m.createFtoProvider),
     },
 ];
 

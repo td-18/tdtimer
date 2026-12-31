@@ -36,7 +36,7 @@ formula.html          公式入口：公式库浏览
 training.html         训练广场：公式训练 + 专项训练项目卡片，进入后计时 / 记录
 tutorial.html         教程入口：层先 / CFOP / 桥式 / NxN / 异形理论、交互演示与训练入口
 fmc.html              FMC 训练：EO / DR / HTR 分步识别与即时正确率
-competition.html      模拟比赛：全 WCA（除 FTO），线下 / 线上计时；多盲 bo1
+competition.html      模拟比赛：全 WCA（含 FTO），线下 / 线上计时；多盲 bo1
 event-assist.html     赛事辅助：近官方生成大字展示与导出核对
 zbll.html             ZB 编码页：状态出码 + 出码向导 + 全量编码表
 zbll-guide.html       ZB 编码逻辑说明页（静态）
@@ -92,7 +92,7 @@ src/
   twistyView.js       cubing.js 3D 异步加载与平面图降级
   algInverse.js       不依赖 CDN 的公式求逆
   lsllLoader.js       一步 LSLL 大类文件按需加载
-  state.js            全局状态、17 个项目列表、常量、兜底公式
+  state.js            全局状态、18 个项目列表、常量、兜底公式
   storage.js          IndexedDB 事务、旧数组迁移、存储冲突检查、失败重试与备份读写
   backup.js           全量成绩备份 JSON 格式、校验、下载与导入编排
   stats.js            WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩、近窗与按日汇总
@@ -221,6 +221,8 @@ src/scramble/wca/puzzles/bigcube/ (2)
   provider.js  random.js
 src/scramble/wca/puzzles/clock/ (2)
   clock.js  provider.js
+src/scramble/wca/puzzles/fto/ (4)
+  fto.js  mathlib.js  provider.js  solver.js
 src/scramble/wca/puzzles/ (2)
   index.js  scaffold.js
 src/scramble/wca/puzzles/lib/ (1)
@@ -342,14 +344,14 @@ src/zbll/ (3)
   ZIP 读取只抽取 `Interchange/*.json`（缺 JSON 时回退 JSONP）；有密码时按
   TNoodle 的 ZipCrypto 解锁。不解析 PDF，也不打开嵌套的电脑展示 PDF 压缩包。
 - 能力 B：页内生成近官方打乱包（复用本地 WCA worker）；底层仍为 Interchange
-  结构，默认可复制但不在主界面展示源码。覆盖官方 17 项；盲拧 / 多盲走随机朝向；
-  四阶只接受三子阶段求解器结果，不用公开池。
-- 有本地状态模型的项目会做还原核对；五魔等无模型项目只做记法校验。
+  结构，默认可复制但不在主界面展示源码。覆盖官方 18 项（含 FTO）；盲拧 / 多盲走随机朝向；
+  四阶只接受三子阶段求解器结果，不用公开池；FTO 走本地启发式随机状态。
+- 有本地状态模型的项目会做还原核对（含 FTO）；五魔等无模型项目只做记法校验。
   电脑展示 PDF 用浏览器内置阅读器打开，加密 PDF 由阅读器索取口令。
 
 ### 模拟比赛
 
-- 页面：`competition.html`，首页第 5 个入口；可选全 WCA 官方项目（除 FTO），
+- 页面：`competition.html`，首页第 5 个入口；可选全 WCA 官方项目（含 FTO），
   先选项目与计时方式再开始。多盲另选魔方数量（2–66）。
 - 赛制：速拧类 ao5；六阶 / 七阶 / 最少步 mo3；三 / 四 / 五阶盲拧 bo3；
   多盲 bo1。最少步只填 HTM 步数（1–80），禁用线上计时；开始计时前不提供打乱，
@@ -384,7 +386,8 @@ src/zbll/ (3)
 - `state.pList` 的 `local` 字段决定是否走本地引擎；没有 `local` 的项目
   （如三阶盲拧、多盲）走 cubing.js。
 - 本地引擎：`src/scramble/wca/`，worker 中按项目 provider 求随机状态，
-  超时或失败时回退 cubing.js。
+  超时或失败时回退 cubing.js。FTO provider 用 csTimer 三阶段启发式随机状态求解，
+  非最优；首次建表约 1–2 s，单条约 0.4–4 s。
 - 请求带序号（`genToken`），快速切项目 / 连点 next 时丢弃过期结果。
 - 计时页的六面平面展开图按 WCA 朝向显示：白顶黄底、绿前蓝后、红右橙左。
   面字母和打乱状态不变，只把 U / D 的显示颜色对调；公式库和训练页仍为黄顶。
@@ -845,7 +848,7 @@ node tools/fetch-lsll-full.mjs ap am f
 
 | 术语 | 含义 |
 | --- | --- |
-| WCA | World Cube Association，17 个官方项目 |
+| WCA | World Cube Association，18 个官方项目（含 FTO） |
 | eventId | WCA 事件 id，如 `333`、`pyra`、`sq1` |
 | local | 本地打乱引擎 id，与 eventId 基本一致，金字塔为 `pyra` |
 | mo3 / aoN | 3 次平均 / N 次去最好最差平均 |

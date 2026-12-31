@@ -18,6 +18,28 @@
 - 相关文件：
 ```
 
+## 2026-12-31 FTO 启用：本地启发式随机状态与模拟比赛 / 赛事辅助
+
+- 状态：已采纳
+- 背景：用户要求先建两阶段启发式与支持 FTO，并把 FTO 加入模拟比赛、赛事辅助与
+  TNoodle Interchange 支持。
+- 决定：
+  - `src/scramble/wca/puzzles/fto/` 新增 FTO 本地 provider，移植 csTimer 的
+    `ftocta.js` 三阶段启发式求解器与最小 mathlib 子集（GPLv3，已登记
+    `THIRD_PARTY_NOTICES.md`）；随机合法状态采样后求逆输出，非最优求解。
+  - `events.js` 将 FTO 改为官方 READY，`state.pList` 加入 FTO（计时 / 模拟比赛共用），
+    `competitionModel.js` 增加 FTO ao5；赛事辅助 / TNoodle 导入导出复用现有路径。
+  - 赛事辅助状态核对加入 FTO；保留 4x4 三子阶段与既有降级不改。
+  - 复用检索：`fto` / `scramble` → 命中 scramble-engine 与 event-assist，复用
+    现有 provider / worker / Interchange / 状态核对，不新建平行调度。
+- 影响：计时页与模拟比赛增加 FTO 项目；赛事辅助近官方生成 / TNoodle 导入支持 `fto`；
+  新增历史键 `td_competition_fto`；不触碰既有成绩键。
+- 相关文件：`src/scramble/wca/events.js`、`src/scramble/wca/puzzles/index.js`、
+  `src/scramble/wca/puzzles/fto/*`、`src/state.js`、`src/competitionModel.js`、
+  `src/competition.js`、`src/eventAssistGenerate.js`、`src/eventAssistModel.js`、
+  `src/eventAssistState.js`、`src/scramble/wca/README.md`、`THIRD_PARTY_NOTICES.md`、
+  `tests/wca-fto.test.mjs` 等。
+
 ## 2026-12-22 赛事辅助补齐核对、生成与展示
 
 - 状态：已采纳

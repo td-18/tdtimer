@@ -53,15 +53,15 @@ async function check(name, fn) {
     }
 }
 
-await check("registry: 17 official + 12 scramblers", () => {
-    eq(listOfficialEvents().length, 17, "official");
+await check("registry: 18 official + 12 scramblers", () => {
+    eq(listOfficialEvents().length, 18, "official");
     eq(listScramblers().length, 12, "scramblers");
 });
 
-await check("policy: 4x4 ready, FTO reserved", () => {
+await check("policy: 4x4 / FTO ready", () => {
     eq(getScrambler("444").local, "ready", "444");
-    eq(getScrambler("fto").local, "reserved", "fto");
-    eq(getEvent("fto").availableFrom, "2027", "fto year");
+    eq(getScrambler("fto").local, "ready", "fto");
+    eq(getEvent("fto").official, true, "fto official");
     eq(getEvent("pyra").legacyEventId, "pyram", "pyra legacy id");
 });
 
@@ -94,9 +94,9 @@ await check("worker: capabilities", async () => {
     try {
         const caps = await service.getCapabilities();
         eq(caps.protocol, PROTOCOL_VERSION, "protocol");
-        eq(caps.events.length, 17, "worker events");
+        eq(caps.events.length, 18, "worker events");
         eq(caps.scramblers.find((s) => s.id === "444")?.local, "ready", "444");
-        eq(caps.scramblers.find((s) => s.id === "fto")?.local, "reserved", "fto");
+        eq(caps.scramblers.find((s) => s.id === "fto")?.local, "ready", "fto");
         truthy(caps.rulesVersion, "rulesVersion");
     } finally {
         service.dispose();
@@ -121,13 +121,12 @@ await check("client: 4x4 local provider + init progress", async () => {
     }
 });
 
-await check("client: FTO is reserved", async () => {
-    const service = new ScrambleService({ timeoutMs: 5000 });
+await check("client: FTO local provider", async () => {
+    const service = new ScrambleService({ timeoutMs: 30000 });
     try {
-        await service.generate("fto");
-        throw new Error("expected EVENT_UNAVAILABLE");
-    } catch (error) {
-        eq(error.code, "EVENT_UNAVAILABLE", "fto code");
+        const result = await service.generate("fto");
+        eq(result.source, "worker", "fto source");
+        truthy(result.scrambles[0], "fto scramble");
     } finally {
         service.dispose();
     }

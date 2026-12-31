@@ -147,6 +147,37 @@ test("打乱包可按项目 / 轮次 / 组别筛选", () => {
     assert.equal(filterPackRowIndexes(parsed.pack, { eventId: "333", roundId: "333-r1" }).length, 3);
 });
 
+test("TNoodle Interchange 支持 FTO 事件与记法", () => {
+    const sample = structuredClone(SAMPLE);
+    sample.wcif.events.push({
+        id: "fto",
+        rounds: [{
+            id: "fto-r1",
+            scrambleSets: [{
+                id: 1,
+                scrambles: ["R U F' BR", "BL' D B R'"],
+                extraScrambles: [],
+            }],
+        }],
+    });
+    const parsed = parseInterchangeJson(sample);
+    assert.equal(parsed.ok, true);
+    const report = validateInterchangePack(parsed.pack);
+    assert.equal(report.ok, true);
+    assert.equal(report.results.filter((item) => item.eventId === "fto").length, 2);
+    const facets = listPackFacets(parsed.pack);
+    assert.ok(facets.events.includes("fto"));
+
+    const built = buildNearOfficialInterchange({
+        competitionName: "FTO 练习",
+        eventId: "fto",
+        scrambleSets: [["R U F' BR"]],
+        format: "a",
+    });
+    assert.equal(built.wcif.events[0].id, "fto");
+    assert.equal(built.wcif.events[0].rounds[0].format, "a");
+});
+
 test("近官方 format 与 FMC 包装", () => {
     const built = buildNearOfficialInterchange({
         competitionName: "练习赛",

@@ -34,7 +34,7 @@ function parsePuzzles() {
 const puzzles = parsePuzzles();
 
 test("pList 能解析出全部项目", () => {
-    assert.equal(puzzles.length, 17, "pList 解析数量异常，先检查守卫解析逻辑");
+    assert.equal(puzzles.length, 18, "pList 解析数量异常，先检查守卫解析逻辑");
 });
 
 test("菜单名不含「魔方」，白名单除外", () => {

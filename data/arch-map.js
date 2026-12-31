@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-31",
-    "srcCount": 165,
-    "srcLoc": 42326,
-    "testCount": 113,
+    "srcCount": 169,
+    "srcLoc": 43971,
+    "testCount": 114,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 165 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 169 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -869,6 +869,49 @@ export const ARCH_MAP_DATA = {
                 "children": null,
                 "meta": {
                   "file": "src/scramble/wca/puzzles/minx/random.js"
+                }
+              }
+            ]
+          },
+          {
+            "label": "fto FTO",
+            "note": "启发式随机状态",
+            "kind": "scramble",
+            "children": [
+              {
+                "label": "fto.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/fto/fto.js"
+                }
+              },
+              {
+                "label": "mathlib.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/fto/mathlib.js"
+                }
+              },
+              {
+                "label": "provider.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/fto/provider.js"
+                }
+              },
+              {
+                "label": "solver.js",
+                "note": "",
+                "kind": "scramble",
+                "children": null,
+                "meta": {
+                  "file": "src/scramble/wca/puzzles/fto/solver.js"
                 }
               }
             ]
@@ -2117,7 +2160,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition.js",
-      "size": 61317,
+      "size": 61326,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -2131,7 +2174,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competitionModel.js",
-      "size": 16179,
+      "size": 16209,
       "out": [
         "src/state.js",
         "src/stats.js"
@@ -2206,7 +2249,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssistGenerate.js",
-      "size": 5898,
+      "size": 5892,
       "out": [
         "src/scramble/wca/index.js",
         "src/scramble/wca/events.js",
@@ -2216,7 +2259,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssistModel.js",
-      "size": 16519,
+      "size": 16526,
       "out": [
         "src/scramble/wca/events.js",
         "src/scramble/wca/rules.js"
@@ -2225,7 +2268,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssistState.js",
-      "size": 4400,
+      "size": 4774,
       "out": [
         "src/cubeThumb.js",
         "src/scramble/wca/events.js",
@@ -2233,7 +2276,8 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/puzzles/skewb/cubie.js",
         "src/scramble/wca/puzzles/444/verify.js",
         "src/scramble/wca/puzzles/clock/clock.js",
-        "src/scramble/wca/puzzles/sq1/sq1.js"
+        "src/scramble/wca/puzzles/sq1/sq1.js",
+        "src/scramble/wca/puzzles/fto/fto.js"
       ],
       "inDegree": 1
     },
@@ -2653,7 +2697,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/events.js",
-      "size": 10419,
+      "size": 10352,
       "out": [],
       "inDegree": 9
     },
@@ -2690,7 +2734,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/protocol.js",
       "size": 2595,
       "out": [],
-      "inDegree": 14
+      "inDegree": 15
     },
     {
       "file": "src/scramble/wca/providers.js",
@@ -2901,8 +2945,40 @@ export const ARCH_MAP_DATA = {
       "inDegree": 1
     },
     {
+      "file": "src/scramble/wca/puzzles/fto/fto.js",
+      "size": 4941,
+      "out": [
+        "src/scramble/wca/puzzles/fto/solver.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/scramble/wca/puzzles/fto/mathlib.js",
+      "size": 12614,
+      "out": [],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/fto/provider.js",
+      "size": 3576,
+      "out": [
+        "src/scramble/wca/protocol.js",
+        "src/scramble/wca/rng.js",
+        "src/scramble/wca/puzzles/fto/fto.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/scramble/wca/puzzles/fto/solver.js",
+      "size": 27945,
+      "out": [
+        "src/scramble/wca/puzzles/fto/mathlib.js"
+      ],
+      "inDegree": 1
+    },
+    {
       "file": "src/scramble/wca/puzzles/index.js",
-      "size": 5528,
+      "size": 5699,
       "out": [
         "src/scramble/wca/providers.js",
         "src/scramble/wca/puzzles/333/provider.js",
@@ -2915,7 +2991,8 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/puzzles/555/provider.js",
         "src/scramble/wca/puzzles/666/provider.js",
         "src/scramble/wca/puzzles/777/provider.js",
-        "src/scramble/wca/puzzles/minx/provider.js"
+        "src/scramble/wca/puzzles/minx/provider.js",
+        "src/scramble/wca/puzzles/fto/provider.js"
       ],
       "inDegree": 1
     },
@@ -3025,7 +3102,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/rng.js",
       "size": 2648,
       "out": [],
-      "inDegree": 11
+      "inDegree": 12
     },
     {
       "file": "src/scramble/wca/rules.js",
@@ -3038,7 +3115,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/worker.js",
-      "size": 10288,
+      "size": 10294,
       "out": [
         "src/scramble/wca/protocol.js",
         "src/scramble/wca/events.js",
@@ -3357,7 +3434,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/state.js",
-      "size": 4392,
+      "size": 4500,
       "out": [],
       "inDegree": 17
     },
@@ -3542,19 +3619,19 @@ export const ARCH_MAP_DATA = {
       17
     ],
     [
+      "src/scramble/wca/protocol.js",
+      15
+    ],
+    [
       "src/cubeThumb.js",
       14
     ],
     [
-      "src/scramble/wca/protocol.js",
-      14
+      "src/scramble/wca/rng.js",
+      12
     ],
     [
       "src/algInverse.js",
-      11
-    ],
-    [
-      "src/scramble/wca/rng.js",
       11
     ],
     [

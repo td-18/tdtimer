@@ -130,6 +130,7 @@ function buildTree(srcFiles) {
                 puzzleBranch("666", "666 六阶", "复用 bigcube provider"),
                 puzzleBranch("777", "777 七阶", "复用 bigcube provider"),
                 puzzleBranch("minx", "minx 五魔方", "随机状态"),
+                puzzleBranch("fto", "fto FTO", "启发式随机状态"),
             ]),
             board("business", "公式 · 训练", "公式库、按需加载与专项训练", "formula", [
                 node("formula-entry.js", "公式页装配", "formula", null, { file: "src/formula-entry.js" }),

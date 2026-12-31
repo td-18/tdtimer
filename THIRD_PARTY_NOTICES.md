@@ -12,6 +12,8 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
   - `vendor/cstimer-scramble/`（四阶三子阶段求解器原始文件）
   - `src/scramble/wca/puzzles/444/three-phase-worker.js`（运行时 classic worker）
   - `src/scramble/wca/puzzles/444/three-phase-solver.js`（离线生成 / 基准适配）
+  - `src/scramble/wca/puzzles/fto/solver.js`、`src/scramble/wca/puzzles/fto/mathlib.js`
+    （FTO 三阶段启发式求解器与最小 mathlib 子集，移植并做 ESM 包装 / 裁剪）
 - 说明：
   - `vendor/cstimer-scramble/` 原样保存 csTimer 中 `isaac.js`、`min2phase.js`、
     `mathlib.js`、`scramble_333_edit.js`、`scramble_444.js`。
@@ -19,6 +21,8 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
     离线生成由 `three-phase-solver.js` 用 `vm.runInThisContext` 加载。
   - 本地修改仅包括：Node / worker 加载 shim、导出适配；
     求解算法本身未修改。
+  - FTO 求解器来自 csTimer `src/js/solver/ftocta.js` 与 `lib/mathlib.js`，
+    仅做 ESM 包装、去掉测试入口并裁剪所需 mathlib 函数；求解算法未修改。
   - 对应源码可从上述仓库获取；本项目也随附完整
     `vendor/cstimer-scramble/`。
 

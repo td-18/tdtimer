@@ -14,7 +14,7 @@ export const NEAR_OFFICIAL_PROGRAM = "TDtimer-near-1.0";
 export const NEAR_OFFICIAL_DISCLAIMER =
     "非 WCA 官方 scramble program。正式 WCA 比赛必须使用官网当前 TNoodle JAR；本输出仅供非官方赛 / 练习站近官方用途。";
 
-const STATE_CHECK_EVENTS = new Set(["333", "222", "444", "pyra", "skewb", "clock", "sq1"]);
+const STATE_CHECK_EVENTS = new Set(["333", "222", "444", "pyra", "skewb", "clock", "sq1", "fto"]);
 
 /**
  * @param {unknown} input

@@ -54,7 +54,7 @@
     {
       "id": "formula-library",
       "title": "公式表",
-      "summary": "公式库数据：CubeRoot 三阶/二阶、一步 LSLL、LSLL 分类元数据；浏览与训练都读 window.FormulaDB / window.LSLLDB。",
+      "summary": "公式库数据：CubeRoot 三阶/二阶/FTO（Bencisco 8 套含备选公式）、一步 LSLL、LSLL 分类元数据；浏览与训练都读 window.FormulaDB / window.LSLLDB。",
       "keywords": [
         "公式",
         "公式库",
@@ -77,11 +77,11 @@
       "variants": [
         {
           "path": "data/cuberoot.js",
-          "purpose": "CubeRoot 三阶 / 二阶公式库，挂到 window.FormulaDB",
+          "purpose": "CubeRoot 三阶 / 二阶 / FTO 公式库，挂到 window.FormulaDB；FTO 收 L2C / LBT / 1LP / TCP / 1L3T / PF / TL / LT 共 355 题、493 条公式，多公式题以 [题名, 主公式, 全部公式] 存放",
           "source": "generated",
           "generator": "tools/fetch-cuberoot.ps1",
-          "size": 461727,
-          "sha256": "211fefa3010f92dd002c6ef6e793573b9fa07dbadbab37db15be53ad75b36daf"
+          "size": 474913,
+          "sha256": "93b4740a95c5ce6beba5158996a5a7571df0851ac316c44cf3a3494db1db5d56"
         },
         {
           "path": "data/lsll.js",

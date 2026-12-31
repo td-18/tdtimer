@@ -23,22 +23,41 @@ test("全部 FTO 公式换算后只剩 cubing.js FTO 记法", () => {
     const sandbox = { window: {} };
     vm.runInNewContext(source, sandbox);
     const fto = sandbox.window.CubeRootDB.fto;
-    let total = 0;
+    const expectedCounts = {
+        L2C: 50,
+        LBT: 79,
+        "1LP": 11,
+        TCP: 18,
+        "1L3T": 179,
+        PF: 10,
+        TL: 5,
+        LT: 3,
+    };
+    let cases = 0;
+    let formulas = 0;
 
+    assert.deepEqual(Object.keys(fto), Object.keys(expectedCounts));
     for (const [cat, rows] of Object.entries(fto)) {
-        for (const [name, alg] of rows) {
-            const normalized = normalizeFormulaAlg("fto", alg);
-            assert.ok(normalized, `${cat}/${name} 换算为空`);
-            for (const token of normalized.split(/\s+/)) {
-                assert.match(token, ALLOWED, `${cat}/${name} 含不支持的 token: ${token}`);
+        assert.equal(rows.length, expectedCounts[cat], `${cat} 题量不一致`);
+        for (const [name, alg, extraAlgs] of rows) {
+            const algs = Array.isArray(extraAlgs) ? extraAlgs : [alg];
+            assert.equal(algs[0], alg, `${cat}/${name} 主公式与备选列表不一致`);
+            for (const item of algs) {
+                const normalized = normalizeFormulaAlg("fto", item);
+                assert.ok(normalized, `${cat}/${name} 换算为空`);
+                for (const token of normalized.split(/\s+/)) {
+                    assert.match(token, ALLOWED, `${cat}/${name} 含不支持的 token: ${token}`);
+                }
+                const inverted = invertAlg(normalized);
+                for (const token of inverted.split(/\s+/)) {
+                    assert.match(token, ALLOWED, `${cat}/${name} 求逆后含不支持的 token: ${token}`);
+                }
+                formulas++;
             }
-            const inverted = invertAlg(normalized);
-            for (const token of inverted.split(/\s+/)) {
-                assert.match(token, ALLOWED, `${cat}/${name} 求逆后含不支持的 token: ${token}`);
-            }
-            total++;
+            cases++;
         }
     }
 
-    assert.equal(total, 215);
+    assert.equal(cases, 355);
+    assert.equal(formulas, 493);
 });

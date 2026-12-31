@@ -55,7 +55,7 @@ export const GROUP_DEFS = {
         { name: "中心与棱", cats: ["L2C", "L2E"] },
     ],
     "fto": [
-        { name: "Bencisco", cats: ["1L3T", "TCP", "PF", "TL", "LT"] },
+        { name: "Bencisco", cats: ["L2C", "LBT", "1LP", "TCP", "1L3T", "PF", "TL", "LT"] },
     ],
     "megaminx": [
         { name: "顶层", cats: ["CO", "CP", "EO", "EP"] },

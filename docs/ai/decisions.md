@@ -2229,3 +2229,16 @@
   - `tests/fto-notation.test.mjs` 覆盖换算样例与全部 215 条公式只输出 cubing.js 支持的 token。
 - 验证：`node --test tests/fto-notation.test.mjs`；`npm run lint`、`npm run knip`、`npm run docs:check` 通过；浏览器实测公式页 FTO 选择、1L3T 详情与 TL 1 详情 3D 播放、训练页 FTO 预选可开始，控制台无报错。
 - 相关文件：`src/formulaSets.js`、`src/puzzleIcons.js`、`src/algNotation.js`、`tests/fto-notation.test.mjs`、`README.md`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
+## 2026-12-31 FTO 公式库扩充为 Bencisco 八套
+
+- 状态：已采纳
+- 背景：用户要求根据本地 AI 资料库的 FTO 公式转录把完整公式引用到网站。
+- 决定：
+  - `data/cuberoot.js` 的 `fto` 分组更新为 CubeRoot FTO 八套：L2C 50 / LBT 79 / 1LP 11 / TCP 18 / 1L3T 179 / PF 10 / TL 5 / LT 3，共 355 题、493 条公式（1L3T 的 `1.E.1` 为还原参考、无公式）。
+  - 同题多公式按现有公式库行格式存为 `[题名, 主公式, 全部公式]`，主公式用于状态缩略图与训练出题，详情页右侧竖列可切换全部备选；`src/formulaSets.js` 的 FTO「Bencisco」分类顺序更新为八套。
+  - `tools/fetch-cuberoot.ps1` 同步新增 L2C / LBT / 1LP，并为 FTO 保留接口顺序与同题备选公式；复用现有 `data/cuberoot.js` 入口、`algNotation.js` 记法换算与 `formula.js` 公式排版，不新建数据文件或渲染模块。
+  - 复用检索关键词「FTO」「公式」命中 formula-training 与 formula-library；只扩展既有数据与分类元数据。
+  - 同步 `tests/fto-notation.test.mjs`（校验 8 分类题量、355 题 493 条公式全部可换算与求逆）、`docs/ai/data-assets.json` 体积 / SHA-256、`THIRD_PARTY_NOTICES.md`、`README.md` 与 `docs/ai/architecture.md`。
+- 验证：`node --test tests/fto-notation.test.mjs tests/formula-families.test.mjs tests/data-asset-guard.test.mjs tests/tutorial-model.test.mjs` 23/23 通过（另并行未提交改动导致 `arch-map-drift` 的 FTO 打乱模块分组检查失败）；浏览器实测公式页 FTO 八套 8 个分类标签正常，1LP「2」详情显示 3 条备选并切换 3D 演示，训练页 `training.html?puzzle=fto&group=Bencisco&cat=LBT&autostart=1` 预选出题正常，控制台 0 报错。
+- 相关文件：`data/cuberoot.js`、`src/formulaSets.js`、`tools/fetch-cuberoot.ps1`、`tests/fto-notation.test.mjs`、`docs/ai/data-assets.json`、`THIRD_PARTY_NOTICES.md`、`README.md`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。

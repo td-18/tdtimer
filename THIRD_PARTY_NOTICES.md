@@ -115,6 +115,13 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
   - 一步大类卡片的 LS 状态 facelets 按 CubeRoot `categoryCardFacelets` 的规则生成；
   - `tools/lsll-zbls-keys.json` 是 CubeRoot 开源的 ZBLS/LSLL case 对应表
     （`core/packages/client/lib/lsll/zbls_algs.json`），用于两步列表和 case 定位。
+- FTO 说明：`data/cuberoot.js` 的 `fto` 分组收录 CubeRoot FTO 八套公式
+  （L2C 50 / LBT 79 / 1LP 11 / TCP 18 / 1L3T 179 / PF 10 / TL 5 / LT 3，共 355 题、
+  493 条公式；1L3T 的 `1.E.1` 为还原参考、无公式）。同题多公式保存为
+  `[题名, 主公式, 全部公式]`，主公式用于状态缩略图与训练出题。原表出处
+  （LowCubes / Raul Low、《FTO后二中心公式》、《FTO-LBT-2026-beta4》、《FTO-COLBT》、
+  《一图流速通FTO-1LP-4.0》、《一图流速通FTO-TCP-5.0》、Hakuken's TCP、L3T 2.8、
+  FTO-1L3T-2026-beta6.2 等）按 CubeRoot 登记。
 - 转载与授权说明：
   - 按 CubeRoot Pro 的会员特权说明，本人以 CubeRoot Pro 年度会员身份，
     从 CubeRoot 处转载公式库至本站。

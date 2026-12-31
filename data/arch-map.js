@@ -2337,7 +2337,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formulaSets.js",
-      "size": 4906,
+      "size": 4927,
       "out": [],
       "inDegree": 4
     },

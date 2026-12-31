@@ -2,6 +2,7 @@
 //
 // FTO 随机状态与记号辅助。
 // 面序沿用 csTimer / WCA FTO 记法：U F BR BL D B R L（每个面顺/逆 120°）。
+// 同时支持 cubing.js 口径的切片 2X（2U）与小写宽层 x（u / bl），宽层 = 面转 + 切片。
 
 import { ftosolver } from "./solver.js";
 
@@ -12,6 +13,70 @@ export const FTO_MOVE_NAMES = Object.freeze(
 
 const FACE_INDEX = new Map(FTO_FACES.map((face, index) => [face, index]));
 const FtoCubie = ftosolver.FtoCubie;
+
+function multiplyCubes(...cubes) {
+    return FtoCubie.FtoMult(...cubes, null);
+}
+
+function inverseSymCube(index) {
+    const source = FtoCubie.symCube[index];
+    const identity = new FtoCubie();
+    for (const candidate of FtoCubie.symCube) {
+        if (identity.isEqual(multiplyCubes(source, candidate))) return candidate;
+    }
+    throw new Error(`FTO 对称逆变换缺失: ${index}`);
+}
+
+function squareCube(cube) {
+    return multiplyCubes(cube, cube);
+}
+
+function buildFtoMoveCubes() {
+    const moves = new Map();
+    const addPair = (name, cube) => {
+        moves.set(name, cube);
+        moves.set(`${name}'`, squareCube(cube));
+    };
+
+    for (const face of FTO_FACES) {
+        const index = FACE_INDEX.get(face);
+        addPair(face, FtoCubie.moveCube[index * 2]);
+    }
+
+    // 求解器内置 U / R 宽层；其余六面用它的整颗转向对称共轭得到。
+    const wideU = FtoCubie.moveCube[16];
+    const wideR = FtoCubie.moveCube[20];
+    const g1 = FtoCubie.symCube[1];
+    const gi1 = inverseSymCube(1);
+    const g3 = FtoCubie.symCube[3];
+    const gi3 = inverseSymCube(3);
+    const g4 = FtoCubie.symCube[4];
+    const gi4 = inverseSymCube(4);
+    const g5 = FtoCubie.symCube[5];
+    const gi5 = inverseSymCube(5);
+    const wideCube = {
+        U: wideU,
+        F: multiplyCubes(g3, wideU, gi3),
+        BR: multiplyCubes(gi5, wideU, g5),
+        BL: multiplyCubes(gi4, wideU, g4),
+        D: multiplyCubes(g4, wideR, gi4),
+        B: multiplyCubes(g1, wideR, gi1),
+        R: wideR,
+        L: multiplyCubes(gi1, wideR, g1),
+    };
+
+    for (const face of FTO_FACES) {
+        const wide = wideCube[face];
+        addPair(face.toLowerCase(), wide);
+        const faceInverse = FtoCubie.moveCube[FACE_INDEX.get(face) * 2 + 1];
+        // u = U 2U，2U = u U'；切片与宽层同向 120°。
+        addPair(`2${face}`, multiplyCubes(wide, faceInverse));
+    }
+
+    return moves;
+}
+
+const MOVE_CUBES = buildFtoMoveCubes();
 
 function randomPerm(n, intFn) {
     const arr = Array.from({ length: n }, (_, index) => index);
@@ -72,24 +137,18 @@ export function invertFtoTokens(tokens) {
     ));
 }
 
-export function moveIndexForToken(token) {
-    const prime = token.endsWith("'");
-    const face = prime ? token.slice(0, -1) : token;
-    const faceIndex = FACE_INDEX.get(face);
-    if (faceIndex === undefined) {
+export function moveCubeForToken(token) {
+    const cube = MOVE_CUBES.get(token);
+    if (!cube) {
         throw new Error(`非法 FTO 动作: ${token}`);
     }
-    return faceIndex * 2 + (prime ? 1 : 0);
+    return cube;
 }
 
 export function applyFtoTokens(state, tokens) {
     let current = state;
     for (const token of tokens) {
-        current = FtoCubie.FtoMult(
-            current,
-            FtoCubie.moveCube[moveIndexForToken(token)],
-            null
-        );
+        current = FtoCubie.FtoMult(current, moveCubeForToken(token), null);
     }
     return current;
 }

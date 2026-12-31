@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-31",
     "srcCount": 170,
-    "srcLoc": 44306,
+    "srcLoc": 44390,
     "testCount": 115,
     "guardCount": 21,
     "lockDeps": 138
@@ -2421,7 +2421,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/ftoFlatView.js",
-      "size": 12821,
+      "size": 13796,
       "out": [
         "src/cubeThumb.js"
       ],
@@ -2744,7 +2744,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/notation.js",
-      "size": 6932,
+      "size": 7074,
       "out": [],
       "inDegree": 2
     },
@@ -2964,7 +2964,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/fto/fto.js",
-      "size": 4941,
+      "size": 6806,
       "out": [
         "src/scramble/wca/puzzles/fto/solver.js"
       ],

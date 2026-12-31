@@ -55,6 +55,37 @@ test("多步打乱与本地 FTO 模型逐位置一致", () => {
     }
 });
 
+test("切片 2X 与小写宽层和本地 FTO 模型逐位置一致", () => {
+    for (const face of FTO_FACES) {
+        const wide = face.toLowerCase();
+        for (const token of [`${wide}`, `${wide}'`, `2${face}`, `2${face}'`]) {
+            assert.deepEqual(
+                ftoFacelets(token),
+                applyFtoScramble(token).toFaceCube(),
+                `${token} 与本地模型不一致`,
+            );
+        }
+    }
+    for (const alg of ["U 2U bl", "u 2R' br'", "R U' 2BR' bl r'"]) {
+        assert.deepEqual(
+            ftoFacelets(alg),
+            applyFtoScramble(alg).toFaceCube(),
+            `${alg} 与本地模型不一致`,
+        );
+    }
+});
+
+test("宽层 = 面转 + 切片，且两者同向", () => {
+    for (const face of FTO_FACES) {
+        const wide = face.toLowerCase();
+        assert.deepEqual(ftoFacelets(wide), ftoFacelets(`${face} 2${face}`), `${wide} 不等于 ${face} 2${face}`);
+        assert.deepEqual(ftoFacelets(`2${face}`), ftoFacelets(`${wide} ${face}'`), `2${face} 不等于 ${wide} ${face}'`);
+        assert.deepEqual(ftoFacelets(`${wide} ${wide} ${wide}`), ftoFacelets(""), `${wide}³ 未复原`);
+        assert.deepEqual(ftoFacelets(`2${face} 2${face} 2${face}`), ftoFacelets(""), `2${face}³ 未复原`);
+        assert.deepEqual(ftoFacelets(`${wide} ${wide}'`), ftoFacelets(""), `${wide} 与逆未抵消`);
+    }
+});
+
 test("打乱与逆序列恢复全部贴纸", () => {
     assert.deepEqual(ftoFacelets(`${SCRAMBLE} ${invertAlg(SCRAMBLE)}`), ftoFacelets(""));
 });
@@ -129,7 +160,7 @@ test("配色可用 options.colors 覆盖", () => {
 });
 
 test("本地模型不支持的记法抛错", () => {
-    for (const alg of ["X", "2U", "u", "U2", "Rw"]) {
+    for (const alg of ["X", "U2", "Rw", "Uw", "Us"]) {
         assert.throws(() => ftoScrambleSVG(alg, 220), undefined, `${alg} 应抛错`);
     }
 });
@@ -142,7 +173,7 @@ test("只有渲染出 FTO 平面图时才标记 data-flat-layout", () => {
     assert.equal(fto.dataset.flatLayout, "fto-net");
 
     const unsupported = makeStage();
-    renderFlatCube(unsupported, { puzzle: "fto", alg: "2U" });
+    renderFlatCube(unsupported, { puzzle: "fto", alg: "Uw" });
     assert.equal(unsupported.dataset.flatLayout, undefined);
     assert.match(unsupported.innerHTML, /flatStateUnavailable/);
 

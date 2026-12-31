@@ -37,7 +37,26 @@ test("FTO 项目已启用并注册本地 provider", () => {
     assert.equal(getScrambler("fto").local, LOCAL_STATUS.READY);
     assert.ok(listOfficialEvents().some((item) => item.id === "fto"));
     assert.equal(validateToken("BR'", "fto").ok, true);
+    assert.equal(validateToken("2U", "fto").ok, true);
+    assert.equal(validateToken("2BL'", "fto").ok, true);
+    assert.equal(validateToken("u", "fto").ok, true);
+    assert.equal(validateToken("bl'", "fto").ok, true);
+    assert.equal(validateToken("Uw", "fto").ok, false);
+    assert.equal(validateToken("Us", "fto").ok, false);
     assert.equal(validateScramble("fto", "R U F' BR").ok, true);
+    assert.equal(validateScramble("fto", "U 2F' bl u'").ok, true);
+});
+
+test("FTO 切片 / 宽层状态可复算", () => {
+    const tokens = ["U", "2F'", "bl", "u'", "2BR", "r"];
+    const state = applyFtoTokens(applyFtoScramble(""), tokens);
+    const back = applyFtoTokens(state, invertFtoTokens(tokens));
+    assert.equal(isSolvedFtoState(back), true);
+    assert.equal(
+        isSolvedFtoState(applyFtoTokens(applyFtoScramble("u"), ["U'", "2U'"])),
+        true,
+    );
+    assert.equal(checkScrambleState("fto", "U 2F' bl u'").status, "passed");
 });
 
 test("FTO 随机状态打乱可复算且不还原", () => {

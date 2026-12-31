@@ -18,6 +18,19 @@
 - 相关文件：
 ```
 
+## 2026-12-31 FTO 打乱支持切片 / 宽层记法
+
+- 状态：已采纳
+- 背景：参考 cubing.js FTO 口径，社区 `Uw / Us / Blw / Bls` 不在其支持范围；TDtimer 原先 FTO 记法校验、状态模型与平面图只吃 8 面转，无法直接处理含 `2U` 切片与小写宽层的打乱。
+- 决定：
+  - 统一采用 cubing.js 口径：切片 `2X`（如 `2U`）、小写宽层 `x`（如 `u`、`bl`）；`u = U 2U`，`2U = u U'`，两者同向 120°，宽层 = 面转 + 中层切片。
+  - `src/scramble/wca/puzzles/fto/fto.js` 从求解器已有宽层与整颗转向对称共轭补齐 8 面宽层，再由「宽层 + 面对应逆」得到 8 面切片，状态模型支持 48 个 token（含逆）并可复算。
+  - `src/ftoFlatView.js` 按 σ·p 的 ±1/3 切平面划分帽层 / 中层：面转只转帽层、`2X` 只转中层、小写宽层转帽层 + 中层；社区旧写法仍抛错降级占位。
+  - `src/scramble/wca/notation.js` 的 FTO 记法校验接受 `2X` 与小写宽层；随机状态打乱输出仍为 8 面转。
+- 影响：FTO 赛事辅助 / 计时打乱状态核对、平面图与训练公式求逆可使用 cubing.js 口径切片 / 宽层；不改成绩键与现有打乱生成结果。
+- 验证：`node --test tests/fto-flat-view.test.mjs tests/wca-fto.test.mjs tests/fto-notation.test.mjs tests/event-assist-state.test.mjs tests/event-assist-model.test.mjs` 39/39；`npm run lint`、`npm run knip`、`npm run docs:check` 通过。
+- 相关文件：`src/scramble/wca/puzzles/fto/fto.js`、`src/ftoFlatView.js`、`src/scramble/wca/notation.js`、`tests/fto-flat-view.test.mjs`、`tests/wca-fto.test.mjs`、`README.md`、`docs/ai/architecture.md`、`data/arch-map.js`。
+
 ## 2026-12-31 FTO 启用：本地启发式随机状态与模拟比赛 / 赛事辅助
 
 - 状态：已采纳

@@ -3,8 +3,8 @@
 // 几何：正八面体 |x|+|y|+|z| = 1，8 个面各是一个等边三角形；每个面按「边长 3 的
 // 三角网格」分成 9 张贴纸（3 角 + 3 棱 + 3 中心），合计 72 张，与本地 FTO 打乱模型
 // （src/scramble/wca/puzzles/fto，移植自 csTimer ftocta）的 6 角 / 12 棱 / 24 中心一致。
-// 动作：8 个面 × 顺/逆 120°，转动「该面外侧的帽层」——与该面平行、距离 1/3 的切平面
-// 以外的全部贴纸（3 角 + 3 棱 + 9 中心）。不支持切片 / 宽层记法，遇到即抛错降级。
+// 动作：8 个面 × 顺/逆 120°；支持面转（U）、切片（2U）与小写宽层（u）。
+// 帽层 / 中层按 σ·p 的切平面 ±1/3 划分：面转只转帽层，切片只转中层，宽层转帽层 + 中层。
 // 面标签与贴纸编号沿用同一模型：面序 U F BR BL D B R L，每面 9 个位置 0..8
 // （0 / 4 / 8 = 三个角，1 / 3 / 6 = 三条棱，2 / 5 / 7 = 三个中心）。
 // 展开图：外观参考 cstimer 的 FTO 平面图——两个并排的正方形，分别是绕 +x / -x 顶点的
@@ -77,7 +77,14 @@ const STROKE_WIDTH = 0.02;
 const FRAME_WIDTH = 0.03;
 const PADDING = 0.08;
 
-const MOVE_RE = /^(U|F|BR|BL|D|B|R|L)('?)$/;
+const FACE_PATTERN = "U|F|BR|BL|D|B|R|L";
+const WIDE_PATTERN = "u|f|br|bl|d|b|r|l";
+const FACE_MOVE_RE = new RegExp(`^(${FACE_PATTERN})('?)$`);
+const SLICE_MOVE_RE = new RegExp(`^2(${FACE_PATTERN})('?)$`);
+const WIDE_MOVE_RE = new RegExp(`^(${WIDE_PATTERN})('?)$`);
+const WIDE_FACE = {
+    u: "U", f: "F", br: "BR", bl: "BL", d: "D", b: "B", r: "R", l: "L",
+};
 
 function faceSigma(keys) {
     const sigma = [0, 0, 0];
@@ -137,17 +144,25 @@ function buildStickers() {
     return stickers;
 }
 
-// 面动作：转动该面帽层。顺时针（从面外侧看）= 绕外法线转 -120°。
-function applyFaceTurn(stickers, label, prime) {
+// 层动作：按与面平行的切平面选择帽层（face）/ 中层（slice）/ 帽层 + 中层（wide）。
+// 顺时针（从面外侧看）= 绕外法线转 -120°；切片与宽层和对应面转同向。
+function applyLayerTurn(stickers, label, prime, layer) {
     const sigma = faceSigma(FACE_VERTEX_KEYS[label]);
     const len = Math.hypot(sigma[0], sigma[1], sigma[2]);
     const axis = sigma.map((value) => value / len);
     const angle = (prime ? 1 : -1) * (2 * Math.PI / 3);
     const cosA = Math.cos(angle);
     const sinA = Math.sin(angle);
+    const eps = 1e-9;
     return stickers.map((sticker) => {
         const c = centroid(sticker.poly);
-        if (sigma[0] * c[0] + sigma[1] * c[1] + sigma[2] * c[2] <= CUT) return sticker;
+        const d = sigma[0] * c[0] + sigma[1] * c[1] + sigma[2] * c[2];
+        const selected = layer === "face"
+            ? d > CUT
+            : layer === "slice"
+                ? d >= -CUT - eps && d <= CUT + eps
+                : d >= -CUT - eps;
+        if (!selected) return sticker;
         return {
             face: sticker.face,
             poly: sticker.poly.map((p) => snap(rotateVec(p, axis, cosA, sinA))),
@@ -156,9 +171,15 @@ function applyFaceTurn(stickers, label, prime) {
 }
 
 function parseMove(token) {
-    const match = MOVE_RE.exec(token);
-    if (!match) throw new Error(`FTO 无法解析动作: ${token}`);
-    return { label: match[1], prime: match[2] === "'" };
+    let match = FACE_MOVE_RE.exec(token);
+    if (match) return { label: match[1], prime: match[2] === "'", layer: "face" };
+    match = SLICE_MOVE_RE.exec(token);
+    if (match) return { label: match[1], prime: match[2] === "'", layer: "slice" };
+    match = WIDE_MOVE_RE.exec(token);
+    if (match) {
+        return { label: WIDE_FACE[match[1]], prime: match[2] === "'", layer: "wide" };
+    }
+    throw new Error(`FTO 无法解析动作: ${token}`);
 }
 
 // 贴纸重心在所在面内的重心坐标 → 位置编号 0..8。
@@ -183,8 +204,8 @@ function slotOfBarycentric(x, y, z) {
 export function ftoFacelets(alg) {
     let stickers = buildStickers();
     for (const token of String(alg || "").trim().split(/\s+/).filter(Boolean)) {
-        const { label, prime } = parseMove(token);
-        stickers = applyFaceTurn(stickers, label, prime);
+        const { label, prime, layer } = parseMove(token);
+        stickers = applyLayerTurn(stickers, label, prime, layer);
     }
 
     const facelets = new Array(FTO_FACE_ORDER.length * 9).fill(-1);
@@ -308,7 +329,7 @@ export function ftoNetSVG(facelets, size = 220, options = {}) {
 }
 
 // 由打乱文本生成 FTO 八面展开 SVG。alg 为空时画复原态；
-// 记法无法解析（切片 / 宽层等）时抛错，由调用方降级为占位提示。
+// 支持面转、2X 切片与小写宽层；其他记法抛错，由调用方降级为占位提示。
 export function ftoScrambleSVG(alg, size = 220, options = {}) {
     return ftoNetSVG(ftoFacelets(alg), size, options);
 }

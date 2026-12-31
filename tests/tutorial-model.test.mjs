@@ -54,14 +54,28 @@ test("教程课程数据完整且 id 唯一", () => {
     assert.deepEqual(ids, ["lbl", "cfop", "roux", "bigcube", "variants"]);
 });
 
-test("高阶与异形路线按具体项目筛选课程", () => {
+test("NxN 与异形路线按具体项目筛选课程", () => {
     const bigcube = TUTORIAL_LESSONS.tracks.find((track) => track.id === "bigcube");
     const variants = TUTORIAL_LESSONS.tracks.find((track) => track.id === "variants");
     const pick = (track, project) => filterTutorialLessons(track, project).map((lesson) => lesson.id);
+    assert.equal(bigcube.name, "NxN");
     assert.deepEqual(bigcube.filters.map((item) => item.name), ["二阶", "四阶", "五阶", "六阶"]);
     assert.deepEqual(pick(bigcube, "2x2"), ["var-222-ortega", "var-222-cll"]);
-    assert.deepEqual(pick(bigcube, "4x4"), ["var-444-parity"]);
-    assert.deepEqual(pick(bigcube, "5x5"), ["var-555"]);
+    assert.deepEqual(pick(bigcube, "4x4"), [
+        "big-444-centers",
+        "big-444-edges",
+        "var-444-parity",
+        "big-444-yau-centers",
+        "big-444-yau-323",
+        "big-444-pll-parity",
+    ]);
+    assert.deepEqual(pick(bigcube, "5x5"), [
+        "big-555-centers",
+        "big-555-edges",
+        "big-555-freeslice",
+        "var-555",
+        "big-555-parity",
+    ]);
     assert.deepEqual(pick(bigcube, "6x6"), ["var-666"]);
     assert.equal(filterTutorialLessons(bigcube, "").length, bigcube.lessons.length);
     assert.equal(filterTutorialLessons(bigcube, "unknown").length, bigcube.lessons.length);

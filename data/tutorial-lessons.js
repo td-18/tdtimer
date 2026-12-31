@@ -556,7 +556,7 @@ export const TUTORIAL_LESSONS = {
         },
         {
             id: "bigcube",
-            name: "高阶",
+            name: "NxN",
             tagline: "二阶 / 四阶 / 五阶 / 六阶",
             intro: "从二阶到六阶：低阶练习角块公式，高阶先降阶再按三阶处理。每个项目挑对应的公式分类练习。",
             filters: [

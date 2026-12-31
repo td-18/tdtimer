@@ -34,7 +34,7 @@ index.html            首页：上下两组功能入口，组间横线分隔
 timer.html            计时入口：计时、蓝牙、设置
 formula.html          公式入口：公式库浏览
 training.html         训练广场：公式训练 + 专项训练项目卡片，进入后计时 / 记录
-tutorial.html         教程入口：层先 / CFOP / 桥式 / 高阶 / 异形理论、交互演示与训练入口
+tutorial.html         教程入口：层先 / CFOP / 桥式 / NxN / 异形理论、交互演示与训练入口
 fmc.html              FMC 训练：EO / DR / HTR 分步识别与即时正确率
 competition.html      模拟比赛：全 WCA（除 FTO），线下 / 线上计时；多盲 bo1
 event-assist.html     赛事辅助：近官方生成大字展示与导出核对
@@ -484,12 +484,12 @@ src/zbll/ (3)
 - 页面：`tutorial.html`，首页「训练与工具」组第 04 个入口（紧接「训练」），
   只做理论、演示与训练跳转，不写成绩；课程进度存本机
   `td_tutorial_progress_v1`，不进全量备份。
-- 内容：`data/tutorial-lessons.js` 定义层先 / CFOP / 桥式 / 高阶 / 异形五条路线
-  （高阶含二阶 / 四阶 / 五阶 / 六阶，异形含五魔方 / 金字塔 / 斜转 / SQ1）；
+- 内容：`data/tutorial-lessons.js` 定义层先 / CFOP / 桥式 / NxN / 异形五条路线
+  （NxN 含二阶 / 四阶 / 五阶 / 六阶，异形含五魔方 / 金字塔 / 斜转 / SQ1）；
   每节课含目标、要点、步骤、常见错误、公式演示与对应训练目标。课程中的
   CFOP、桥式、高阶异形公式只按分类引用 `FormulaDB`，不复制公式；层先引用
   `data/lbl.js`，2-Look OLL 角朝向引用 `data/cfop-2look.js`。
-- 项目筛选：高阶、异形两条路线在 `data/tutorial-lessons.js` 声明 `filters`
+- 项目筛选：NxN、异形两条路线在 `data/tutorial-lessons.js` 声明 `filters`
   （项目 id / 名称），每节课用 `project` 归属到具体项目；`tutorialModel.js` 的
   `resolveTutorialProject` / `filterTutorialLessons` 负责校验与过滤。页面在路线
   简介下方渲染「全部 + 各项目」筛选按钮，只列出当前项目课程并同步 `project`

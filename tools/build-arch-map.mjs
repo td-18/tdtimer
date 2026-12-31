@@ -161,6 +161,7 @@ function buildTree(srcFiles) {
                     node("skewbFlatView.js", "Skewb 打乱平面图（贴纸级几何模拟）", "formula", null, { file: "src/skewbFlatView.js" }),
                     node("pyraFlatView.js", "Pyraminx 打乱平面图（四面展开）", "formula", null, { file: "src/pyraFlatView.js" }),
                     node("minxFlatView.js", "Megaminx 打乱平面图（十二面展开）", "formula", null, { file: "src/minxFlatView.js" }),
+                    node("ftoFlatView.js", "FTO 打乱平面图（八面展开）", "formula", null, { file: "src/ftoFlatView.js" }),
                     node("puzzleIcons.js", "WCA 项目图标", "formula", null, { file: "src/puzzleIcons.js" }),
                 ]),
             ]),

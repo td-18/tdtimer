@@ -2265,6 +2265,19 @@
 - 验证：`node --test tests/fto-notation.test.mjs tests/formula-families.test.mjs tests/data-asset-guard.test.mjs tests/tutorial-model.test.mjs` 23/23 通过（另并行未提交改动导致 `arch-map-drift` 的 FTO 打乱模块分组检查失败）；浏览器实测公式页 FTO 八套 8 个分类标签正常，1LP「2」详情显示 3 条备选并切换 3D 演示，训练页 `training.html?puzzle=fto&group=Bencisco&cat=LBT&autostart=1` 预选出题正常，控制台 0 报错。
 - 相关文件：`data/cuberoot.js`、`src/formulaSets.js`、`tools/fetch-cuberoot.ps1`、`tests/fto-notation.test.mjs`、`docs/ai/data-assets.json`、`THIRD_PARTY_NOTICES.md`、`README.md`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
 
+## 2026-12-31 FTO 自渲染本地平面打乱图
+
+- 状态：已采纳
+- 背景：计时页 FTO 已有本地随机状态打乱，但打乱展示位一直显示「暂无本地平面状态模拟」；用户要求参考 cstimer / CubeRoot 的外观自建平面图，用于计时时的打乱展示。
+- 决定：
+  - 新增 `src/ftoFlatView.js`：正八面体贴纸级 3D 几何模拟（每面 9 张贴纸，合计 72 张：3 角 / 3 棱 / 3 中心）+ 八面展开 SVG，全程离线、不依赖 cubing.js。
+  - 面标签、贴纸编号与动作口径沿用本地 FTO 模型（`src/scramble/wca/puzzles/fto`，面序 U F BR BL D B R L，每面位置 0..8），一致性由 `tests/fto-flat-view.test.mjs` 逐位置比对 `toFaceCube()`。
+  - 展开图外观按用户给的 cstimer 样式：两个并排正方形，各放绕一个顶点的四个面（左簇 U / L / R / F，右簇 B / BR / BL / D），每面画成直角在正方形中心的等腰直角三角形并按同一重心坐标细分成 9 个小三角形；配色沿用 WCA 朝向六色，BR / BL 补紫、灰两色。
+  - 只支持 8 个面动作（顺 / 逆 120°）；切片 / 宽层记法抛错，由 `flatCubeView` 降级为占位，不影响计时。
+  - 复用检索关键词「fto / 平面 / 打乱」命中 cube-views 能力与本地 FTO provider；运行时不自加载 `solver.js`（避免把求解器带进计时页），状态一致性改由测试保证。
+- 验证：`node --test tests/fto-flat-view.test.mjs` 14/14 通过（16 个面动作 + 4 条多步打乱与本地模型逐位置一致、展开图两簇公共角对齐）；另用一次性脚本核对 200 组随机打乱与逆序列复算，全部一致（脚本未入库）；`npm run lint` / `npm run knip` / `npm run docs:check` 通过；浏览器实测 8903 端口计时页选 FTO 出打乱并显示两个并排正方形的八面展开图，控制台 0 报错。
+- 相关文件：`src/ftoFlatView.js`、`src/flatCubeView.js`、`tests/fto-flat-view.test.mjs`、`docs/ai/architecture.md`、`docs/ai/capabilities.json`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
 ## 2026-12-31 教程引入 FTO 入门路线
 
 - 状态：已采纳

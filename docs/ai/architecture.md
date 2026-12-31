@@ -142,6 +142,7 @@ src/
   skewbFlatView.js    Skewb 打乱平面图：贴纸级几何模拟 + 六面展开
   pyraFlatView.js     Pyraminx 打乱平面图：四面展开（角尖/棱/菱形格）
   minxFlatView.js     Megaminx 打乱平面图：贴纸级几何模拟 + 十二面展开
+  ftoFlatView.js      FTO 打乱平面图：贴纸级几何模拟 + 八面展开
   puzzleIcons.js      WCA 项目图标
   scramble/wca/       本地 WCA 打乱引擎
   solver/             求解器：公式候选生成 + 任意起止完整解
@@ -190,8 +191,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (63)
-  algInverse.js  algNotation.js  archMap.js  aufTraining.js  aufTrainingUI.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  fiveTraining.js  fiveTrainingUI.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  fourTraining.js  fourTrainingUI.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  rouxCategories.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  theme.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  tutorial-entry.js  tutorialDemo.js  tutorialModel.js  twistyView.js  ui.js
+src/ (64)
+  algInverse.js  algNotation.js  archMap.js  aufTraining.js  aufTrainingUI.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  fiveTraining.js  fiveTrainingUI.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  fourTraining.js  fourTrainingUI.js  ftoFlatView.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  rouxCategories.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  theme.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  tutorial-entry.js  tutorialDemo.js  tutorialModel.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/fmc/ (1)
@@ -392,6 +393,10 @@ src/zbll/ (3)
 - 请求带序号（`genToken`），快速切项目 / 连点 next 时丢弃过期结果。
 - 计时页的六面平面展开图按 WCA 朝向显示：白顶黄底、绿前蓝后、红右橙左。
   面字母和打乱状态不变，只把 U / D 的显示颜色对调；公式库和训练页仍为黄顶。
+- FTO 打乱平面图由 `ftoFlatView.js` 自渲染：八面体每面 9 张贴纸（3 角 / 3 棱 /
+  3 中心），状态口径与本地 FTO 模型一致（面序 U F BR BL D B R L），只支持 8 个
+  面动作；遇到切片 / 宽层等记法抛错并降级为占位，不影响计时。外观参考 cstimer：
+  两个并排正方形各放绕一个顶点的四个面，每面是直角在中心的等腰直角三角形。
 - 训练题不由计时页的打乱模块生成，见下文“训练”。
 
 ### 公式库

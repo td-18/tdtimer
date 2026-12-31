@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-31",
-    "srcCount": 169,
-    "srcLoc": 43971,
-    "testCount": 114,
+    "srcCount": 170,
+    "srcLoc": 44298,
+    "testCount": 115,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 169 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 170 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1173,6 +1173,15 @@ export const ARCH_MAP_DATA = {
                 }
               },
               {
+                "label": "ftoFlatView.js",
+                "note": "FTO 打乱平面图（八面展开）",
+                "kind": "formula",
+                "children": null,
+                "meta": {
+                  "file": "src/ftoFlatView.js"
+                }
+              },
+              {
                 "label": "puzzleIcons.js",
                 "note": "WCA 项目图标",
                 "kind": "formula",
@@ -2208,7 +2217,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/cubeThumb.js",
       "size": 26314,
       "out": [],
-      "inDegree": 14
+      "inDegree": 15
     },
     {
       "file": "src/dualZbllTraining.js",
@@ -2311,13 +2320,14 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/flatCubeView.js",
-      "size": 3397,
+      "size": 3906,
       "out": [
         "src/cubeThumb.js",
         "src/sq1FlatView.js",
         "src/skewbFlatView.js",
         "src/pyraFlatView.js",
-        "src/minxFlatView.js"
+        "src/minxFlatView.js",
+        "src/ftoFlatView.js"
       ],
       "inDegree": 10
     },
@@ -2406,6 +2416,14 @@ export const ARCH_MAP_DATA = {
         "src/fourTraining.js",
         "src/flatCubeView.js",
         "src/leaveGuard.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/ftoFlatView.js",
+      "size": 12821,
+      "out": [
+        "src/cubeThumb.js"
       ],
       "inDegree": 1
     },
@@ -3619,12 +3637,12 @@ export const ARCH_MAP_DATA = {
       17
     ],
     [
-      "src/scramble/wca/protocol.js",
+      "src/cubeThumb.js",
       15
     ],
     [
-      "src/cubeThumb.js",
-      14
+      "src/scramble/wca/protocol.js",
+      15
     ],
     [
       "src/scramble/wca/rng.js",

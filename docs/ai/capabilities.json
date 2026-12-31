@@ -140,6 +140,7 @@
       "modules": [
         "src/cubeThumb.js",
         "src/flatCubeView.js",
+        "src/ftoFlatView.js",
         "src/minxFlatView.js",
         "src/pyraFlatView.js",
         "src/skewbFlatView.js",
@@ -149,7 +150,7 @@
         "src/puzzleIcons.js"
       ],
       "dataDomains": [],
-      "singleSource": "3D 统一走 twistyView.js（cubing.js + 5 秒超时降级平面图）；平面绘制在 cubeThumb.js / flatCubeView.js；SQ1 缩略图在 sq1Thumb.js。",
+      "singleSource": "3D 统一走 twistyView.js（cubing.js + 5 秒超时降级平面图）；平面绘制在 cubeThumb.js / flatCubeView.js，各异形项目自绘平面图在 sq1 / skewb / pyra / minx / fto 各自的 *FlatView.js；SQ1 缩略图在 sq1Thumb.js。",
       "reuseWhen": "需要展示魔方状态时先用现有视图组件，按项目选择平面 / 3D / 自绘。",
       "doNotRebuild": "不要在页面里直接加载 cubing.js 或另写一套贴纸模拟 / 缩略图渲染。"
     },

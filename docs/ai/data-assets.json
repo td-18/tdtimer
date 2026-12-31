@@ -127,10 +127,10 @@
       "variants": [
         {
           "path": "data/tutorial-lessons.js",
-          "purpose": "五条学习路线（层先 / CFOP / 桥式 / NxN / 异形）的课程标题、理论要点、公式引用与训练目标；NxN、异形另含项目筛选（filters）与课程归属（project）",
+          "purpose": "五条学习路线（层先 / CFOP / 桥式 / NxN / 异形）的课程标题、理论要点、公式引用与训练目标；NxN、异形另含项目筛选（filters）与课程归属（project），异形含 FTO 入门九节课（Bencisco / 层先 / 进阶识别与选式）",
           "source": "handwritten",
-          "size": 77832,
-          "sha256": "ccb6785987493569a1b7a3f1efb2f1d86348554321fb0e48fba8ee5c43ff7575"
+          "size": 97670,
+          "sha256": "b61f5b19c263a01cc400201d23b6f89de935710dae12ffade9646e35b1c0f036"
         },
         {
           "path": "data/lbl.js",

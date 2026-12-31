@@ -490,7 +490,10 @@ src/zbll/ (3)
   只做理论、演示与训练跳转，不写成绩；课程进度存本机
   `td_tutorial_progress_v1`，不进全量备份。
 - 内容：`data/tutorial-lessons.js` 定义层先 / CFOP / 桥式 / NxN / 异形五条路线
-  （NxN 含二阶 / 四阶 / 五阶 / 六阶，异形含五魔方 / 金字塔 / 斜转 / SQ1）；
+  （NxN 含二阶 / 四阶 / 五阶 / 六阶，异形含五魔方 / 金字塔 / 斜转 / SQ1 / FTO）；
+  FTO 入门九节课按 Bencisco 流程（块型记号、白色中心、两组白角、侧中心、最后白角、
+  顶层三对、两步收尾）、层先法与进阶识别选式（L2C / LBT / 1LP / TCP / 1L3T）组织，
+  演示公式引用现有 `FormulaDB.fto` 分类或示例动作，训练入口跳到 Bencisco 分类；
   二阶课程覆盖 Ortega、CLL 与 EG、EG 进阶（EG1 / EG2 / LEG-1）、TEG（TCLL+ / TCLL- / TEG2+）
   与 LS1–LS9，公式演示和训练入口直接引用现有 `FormulaDB` 分类；
   每节课含目标、要点、步骤、常见错误、公式演示与对应训练目标。课程中的

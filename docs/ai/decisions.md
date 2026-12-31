@@ -2264,3 +2264,22 @@
   - 同步 `tests/fto-notation.test.mjs`（校验 8 分类题量、355 题 493 条公式全部可换算与求逆）、`docs/ai/data-assets.json` 体积 / SHA-256、`THIRD_PARTY_NOTICES.md`、`README.md` 与 `docs/ai/architecture.md`。
 - 验证：`node --test tests/fto-notation.test.mjs tests/formula-families.test.mjs tests/data-asset-guard.test.mjs tests/tutorial-model.test.mjs` 23/23 通过（另并行未提交改动导致 `arch-map-drift` 的 FTO 打乱模块分组检查失败）；浏览器实测公式页 FTO 八套 8 个分类标签正常，1LP「2」详情显示 3 条备选并切换 3D 演示，训练页 `training.html?puzzle=fto&group=Bencisco&cat=LBT&autostart=1` 预选出题正常，控制台 0 报错。
 - 相关文件：`data/cuberoot.js`、`src/formulaSets.js`、`tools/fetch-cuberoot.ps1`、`tests/fto-notation.test.mjs`、`docs/ai/data-assets.json`、`THIRD_PARTY_NOTICES.md`、`README.md`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
+## 2026-12-31 教程引入 FTO 入门路线
+
+- 状态：已采纳
+- 背景：用户要求把 CubeRoot「转面八面体（FTO）入门教程」（`/zh/tutorial/fto-beginner?step=speed`）
+  引入项目教程页，补上现有异形路线缺失的 FTO 项目。
+- 决定：
+  - 复用现有教程路线与课程结构，在 `data/tutorial-lessons.js` 的「异形」路线新增
+    `fto` 项目筛选与 9 节课（块型记号、白色中心、前两组白角、灰橙绿侧中心、
+    最后白角、顶层三对、两步收尾、另学层先法、进阶识别与选式）。
+  - 课程文字按 CubeRoot 教程各章要点改写为现有「目标 / 要点 / 步骤 / 常见错误」结构；
+    早期直觉步骤用源站示例动作，进阶阶段按分类引用现有 `FormulaDB.fto`
+    （L2C / LBT / 1LP / TCP / 1L3T）与训练入口（含 PF / TL / LT），不复制新公式库。
+  - 复用检索：`教程` / `FTO` / `异形` 命中 tutorial 能力与 tutorial-content 数据领域，
+    仅扩现有课程数据与测试，不新建页面或平行渲染模块。
+- 影响：教程页异形路线新增 FTO 筛选与 9 节课；公式演示沿用 `tutorialDemo`
+  3D / 平面降级，训练按钮复用现有 `training.html` 预选链接；不改存储键与其他路线。
+- 相关文件：`data/tutorial-lessons.js`、`tests/tutorial-model.test.mjs`、
+  `docs/ai/data-assets.json`、`docs/ai/architecture.md`、`README.md`、`docs/ai/decisions.md`。

@@ -6,8 +6,10 @@ import { mountTutorialDemo } from "./tutorialDemo.js";
 import {
     TUTORIAL_PROGRESS_KEY,
     buildTutorialTrainingUrl,
+    filterTutorialLessons,
     readTutorialProgress,
     resolveLessonFormulas,
+    resolveTutorialProject,
     tutorialLessonKey,
     validateTutorialData,
 } from "./tutorialModel.js";
@@ -136,6 +138,7 @@ function initTutorial() {
     const dom = {
         tracks: document.getElementById("tutorialTracks"),
         intro: document.getElementById("tutorialTrackIntro"),
+        filters: document.getElementById("tutorialFilters"),
         lessons: document.getElementById("tutorialLessonList"),
         content: document.getElementById("tutorialLessonContent"),
         progress: document.getElementById("tutorialProgressSummary"),
@@ -151,6 +154,7 @@ function initTutorial() {
     const params = new URLSearchParams(window.location.search);
     const state = {
         trackId: params.get("track") || TUTORIAL_LESSONS.tracks[0].id,
+        project: "",
         lessonId: params.get("lesson") || "",
         progress: loadProgress(),
         demo: null,
@@ -159,11 +163,14 @@ function initTutorial() {
 
     const currentTrack = () => TUTORIAL_LESSONS.tracks.find((track) => track.id === state.trackId)
         || TUTORIAL_LESSONS.tracks[0];
+    const visibleLessons = (track) => filterTutorialLessons(track, state.project);
 
     function syncUrl() {
         const track = currentTrack();
         const url = new URL(window.location.href);
         url.searchParams.set("track", track.id);
+        if (state.project) url.searchParams.set("project", state.project);
+        else url.searchParams.delete("project");
         if (state.lessonId) url.searchParams.set("lesson", state.lessonId);
         else url.searchParams.delete("lesson");
         window.history.replaceState(null, "", url);
@@ -173,8 +180,8 @@ function initTutorial() {
         safeLS.set(TUTORIAL_PROGRESS_KEY, state.progress);
     }
 
-    function learnedCount(track) {
-        return track.lessons.filter((lesson) => state.progress[tutorialLessonKey(track.id, lesson.id)]).length;
+    function learnedCount(track, lessons) {
+        return lessons.filter((lesson) => state.progress[tutorialLessonKey(track.id, lesson.id)]).length;
     }
 
     function renderTracks() {
@@ -198,13 +205,34 @@ function initTutorial() {
         });
     }
 
+    function renderFilters(track) {
+        if (!dom.filters) return;
+        clearNode(dom.filters);
+        const filters = Array.isArray(track.filters) ? track.filters : [];
+        dom.filters.hidden = !filters.length;
+        if (!filters.length) return;
+        [{ id: "", name: "全部" }, ...filters].forEach((filter) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "tutorialFilterBtn";
+            button.dataset.project = filter.id;
+            const active = filter.id === state.project;
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-pressed", String(active));
+            button.textContent = filter.name;
+            button.addEventListener("click", () => selectProject(filter.id));
+            dom.filters.appendChild(button);
+        });
+    }
+
     function renderLessonList(track) {
         clearNode(dom.lessons);
+        const lessons = visibleLessons(track);
         if (dom.intro) dom.intro.textContent = track.intro || "";
         if (dom.progress) {
-            dom.progress.textContent = `已学 ${learnedCount(track)} / ${track.lessons.length}`;
+            dom.progress.textContent = `已学 ${learnedCount(track, lessons)} / ${lessons.length}`;
         }
-        track.lessons.forEach((lesson, index) => {
+        lessons.forEach((lesson, index) => {
             const button = document.createElement("button");
             button.type = "button";
             button.className = "tutorialLessonBtn";
@@ -340,21 +368,40 @@ function initTutorial() {
 
     async function selectLesson(lessonId) {
         const track = currentTrack();
-        const lesson = track.lessons.find((item) => item.id === lessonId) || track.lessons[0];
+        const lessons = visibleLessons(track);
+        const lesson = lessons.find((item) => item.id === lessonId) || lessons[0];
+        if (!lesson) return;
         state.lessonId = lesson.id;
         renderToken += 1;
         const token = renderToken;
         if (track.id === "roux") await ensureRouxCategories();
         if (token !== renderToken) return;
+        renderFilters(track);
         renderLessonList(track);
         renderLesson(track, lesson, token);
         syncUrl();
+    }
+
+    function selectProject(projectId) {
+        const track = currentTrack();
+        const nextProject = resolveTutorialProject(track, projectId);
+        if (nextProject === state.project) return;
+        state.project = nextProject;
+        const lessons = visibleLessons(track);
+        if (lessons.some((lesson) => lesson.id === state.lessonId)) {
+            renderFilters(track);
+            renderLessonList(track);
+            syncUrl();
+            return;
+        }
+        selectLesson(lessons[0].id);
     }
 
     async function selectTrack(trackId) {
         const track = TUTORIAL_LESSONS.tracks.find((item) => item.id === trackId);
         if (!track) return;
         state.trackId = track.id;
+        state.project = "";
         state.lessonId = "";
         renderTracks();
         await selectLesson(track.lessons[0].id);
@@ -362,7 +409,9 @@ function initTutorial() {
 
     renderTracks();
     const initialTrack = currentTrack();
-    const initialLesson = initialTrack.lessons.find((lesson) => lesson.id === state.lessonId) || initialTrack.lessons[0];
+    state.project = resolveTutorialProject(initialTrack, params.get("project"));
+    const initialLessons = visibleLessons(initialTrack);
+    const initialLesson = initialLessons.find((lesson) => lesson.id === state.lessonId) || initialLessons[0];
     selectLesson(initialLesson.id);
 }
 

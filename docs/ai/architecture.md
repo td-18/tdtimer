@@ -489,6 +489,11 @@ src/zbll/ (3)
   每节课含目标、要点、步骤、常见错误、公式演示与对应训练目标。课程中的
   CFOP、桥式、高阶异形公式只按分类引用 `FormulaDB`，不复制公式；层先引用
   `data/lbl.js`，2-Look OLL 角朝向引用 `data/cfop-2look.js`。
+- 项目筛选：高阶、异形两条路线在 `data/tutorial-lessons.js` 声明 `filters`
+  （项目 id / 名称），每节课用 `project` 归属到具体项目；`tutorialModel.js` 的
+  `resolveTutorialProject` / `filterTutorialLessons` 负责校验与过滤。页面在路线
+  简介下方渲染「全部 + 各项目」筛选按钮，只列出当前项目课程并同步 `project`
+  查询参数；目录进度按当前筛选后的课程统计。
 - 演示：`src/tutorialDemo.js` 复用 `twistyView.js`（cubing.js `twisty-player`）
   与 `flatCubeView.js` 降级，支持拖动旋转、复位、上一步 / 下一步 / 自动播放；
   每步状态由 `tutorialModel.js` 的 `buildDemoSetupAlg` 计算为「公式求逆 + 前 k 步」。

@@ -44,6 +44,10 @@ function validComparison(comp) {
     return true;
 }
 
+function validFilter(filter) {
+    return Boolean(filter) && isNonEmptyString(filter.id) && isNonEmptyString(filter.name);
+}
+
 // 校验课程数据是否完整；返回错误列表，空数组表示通过。
 export function validateTutorialData(data) {
     const errors = [];
@@ -96,8 +100,49 @@ export function validateTutorialData(data) {
                 errors.push(`${lesson.id} 的 comparison 格式不正确`);
             }
         });
+        if (track.filters !== undefined) {
+            if (!Array.isArray(track.filters) || !track.filters.length) {
+                errors.push(`${track.id} 的 filters 必须是非空数组`);
+                return;
+            }
+            const filterIds = new Set();
+            track.filters.forEach((filter, filterIndex) => {
+                if (!validFilter(filter)) {
+                    errors.push(`${track.id}.filters[${filterIndex}] 缺少 id 或 name`);
+                    return;
+                }
+                if (filterIds.has(filter.id)) errors.push(`${track.id} 筛选 id 重复：${filter.id}`);
+                filterIds.add(filter.id);
+            });
+            track.lessons.forEach((lesson) => {
+                if (!lesson || !filterIds.has(lesson.project)) {
+                    errors.push(`${track.id}/${lesson && lesson.id} 的 project 不在 filters 中`);
+                }
+            });
+            filterIds.forEach((filterId) => {
+                if (!track.lessons.some((lesson) => lesson && lesson.project === filterId)) {
+                    errors.push(`${track.id} 筛选 ${filterId} 没有课程`);
+                }
+            });
+        } else if (track.lessons.some((lesson) => lesson && lesson.project !== undefined)) {
+            errors.push(`${track.id} 有课程声明了 project，但路线没有 filters`);
+        }
     });
     return errors;
+}
+
+// 把 URL 或状态里的项目 id 收敛成当前路线有效的筛选；无效或为空表示「全部」。
+export function resolveTutorialProject(track, projectId) {
+    if (!projectId || !track || !Array.isArray(track.filters)) return "";
+    return track.filters.some((filter) => filter.id === projectId) ? projectId : "";
+}
+
+// 按项目筛选路线课程；未选项目或项目无效时返回整条路线的课程。
+export function filterTutorialLessons(track, projectId) {
+    const lessons = track && Array.isArray(track.lessons) ? track.lessons : [];
+    const validId = resolveTutorialProject(track, projectId);
+    if (!validId) return lessons;
+    return lessons.filter((lesson) => lesson.project === validId);
 }
 
 // 按项目与分类取公式行；同时支持展示名（非标 / 伪槽）与数据原始键。

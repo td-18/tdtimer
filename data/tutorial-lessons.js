@@ -559,9 +559,16 @@ export const TUTORIAL_LESSONS = {
             name: "高阶",
             tagline: "二阶 / 四阶 / 五阶 / 六阶",
             intro: "从二阶到六阶：低阶练习角块公式，高阶先降阶再按三阶处理。每个项目挑对应的公式分类练习。",
+            filters: [
+                { id: "2x2", name: "二阶" },
+                { id: "4x4", name: "四阶" },
+                { id: "5x5", name: "五阶" },
+                { id: "6x6", name: "六阶" },
+            ],
             lessons: [
                 {
                     id: "var-222-ortega",
+                    project: "2x2",
                     title: "2×2：Ortega 入门",
                     brief: "先还原一层，再用 OLL 与 PBL 两步完成二阶。",
                     goal: "理解 2×2 的角块模型，掌握 Ortega 的 OLL 与 PBL。",
@@ -590,6 +597,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "var-222-cll",
+                    project: "2x2",
                     title: "2×2：CLL 与 EG",
                     brief: "一步处理顶层角块，进阶可学习 EG 系列。",
                     goal: "了解 CLL、EG1、EG2 的适用前提与练习路径。",
@@ -619,6 +627,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "big-444-centers",
+                    project: "4x4",
                     title: "4×4 入门：降阶拼中心",
                     brief: "四阶没有固定中心块，第一步按标准配色拼出六个 2×2 中心。",
                     goal: "掌握偶数阶配色规律，能用‘造条—合并’与 L2C 思路完成全部六个中心。",
@@ -643,6 +652,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "big-444-edges",
+                    project: "4x4",
                     title: "4×4 入门：基础组棱与三阶还原",
                     brief: "把 24 个翼棱两两合并为 12 条棱，再按三阶方法还原。",
                     goal: "掌握单棱配对与最后两棱（L2E）收尾，顺利过渡到三阶阶段。",
@@ -667,6 +677,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "var-444-parity",
+                    project: "4x4",
                     title: "4×4 入门：奇偶校验（OLL / PLL Parity）",
                     brief: "四阶按三阶还原时可能遇到三阶不存在的特殊情况，需要用奇偶公式修正。",
                     goal: "能第一时间识别 OLL Parity 与 PLL Parity，并稳定执行对应公式。",
@@ -695,6 +706,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "big-444-yau-centers",
+                    project: "4x4",
                     title: "4×4 进阶：Yau 前两中心与三底棱",
                     brief: "社区主流速拧体系 Yau：提前完成白底十字，大幅优化后续组棱与 F2L 观察。",
                     goal: "掌握 Yau 前半段流程：前两中心 → 三条底棱 → 后四中心 → 第四条底棱。",
@@ -719,6 +731,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "big-444-yau-323",
+                    project: "4x4",
                     title: "4×4 进阶：Yau 3-2-3 组棱与特殊情况",
                     brief: "白底朝下一次切层连续拼 3 条、2 条、3 条棱，是四阶速拧的核心提速步骤。",
                     goal: "熟练运用 3-2-3 组棱节奏，并能快速处理卡槽与最后两棱/三棱特殊情况。",
@@ -743,6 +756,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "big-444-pll-parity",
+                    project: "4x4",
                     title: "4×4 进阶：PLL + Parity 一步处理",
                     brief: "把常见 PLL 与奇偶校验合并识别，减少二次判断与换手停顿。",
                     goal: "掌握 Adj / Opp 等高频 PLL + Parity 组合，提升四阶顶层收尾速度。",
@@ -767,6 +781,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "big-555-centers",
+                    project: "5x5",
                     title: "5×5 入门：降阶拼中心与 L2C",
                     brief: "五阶中心是 3×3，通过‘造条—拼面’完成前四中心，再用 L2C 收尾最后两中心。",
                     goal: "掌握 1×3 中心条拼法与最后两个相邻中心（L2C）的换条、换点技巧。",
@@ -795,6 +810,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "big-555-edges",
+                    project: "5x5",
                     title: "5×5 入门：基础组棱与三阶还原",
                     brief: "把每条棱的 1 个中棱与 2 个翼棱合并为完整棱，再按三阶还原。",
                     goal: "理解五阶三块合一的组棱逻辑，能独立完成前八棱并过渡到三阶阶段。",
@@ -819,6 +835,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "big-555-freeslice",
+                    project: "5x5",
                     title: "5×5 进阶：Freeslice 自由切层组棱",
                     brief: "社区主流五阶速拧方法：前八棱不急着还原中心，大幅减少无效步数。",
                     goal: "掌握 Freeslice 前八棱节奏：自由切层拼棱、上下层存棱、八棱后统一还原中心。",
@@ -843,6 +860,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "var-555",
+                    project: "5x5",
                     title: "5×5 进阶：L4E 与 L2E（最后四棱与两棱）",
                     brief: "中心还原后，集中处理中层最后四条棱与最后两条棱，是五阶提速的关键。",
                     goal: "掌握 L4E 递进收尾与 L2E 高频公式，消除组棱末段卡顿。",
@@ -867,6 +885,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "big-555-parity",
+                    project: "5x5",
                     title: "5×5 进阶：末棱奇偶与三阶衔接",
                     brief: "识别并快速处理五阶单棱翻棱（Edge Parity），流畅衔接三阶阶段。",
                     goal: "熟练掌握五阶末棱奇偶公式，并养成末棱阶段提前观察十字的习惯。",
@@ -891,6 +910,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "var-666",
+                    project: "6x6",
                     title: "6×6：中心与棱",
                     brief: "六阶的降阶思路与五阶相近，但内层更多、中心更复杂。",
                     goal: "掌握六阶 L2C 与 L2E 的基本公式与观察方法。",
@@ -924,9 +944,16 @@ export const TUTORIAL_LESSONS = {
             name: "异形",
             tagline: "五魔方 / 金字塔 / 斜转 / SQ1",
             intro: "非立方体项目：先搭底形或底层，再按各自项目的顶层公式与形状/奇偶规则收尾。每个项目挑对应的公式分类练习。",
+            filters: [
+                { id: "megaminx", name: "五魔方" },
+                { id: "pyraminx", name: "金字塔" },
+                { id: "skewb", name: "斜转" },
+                { id: "sq1", name: "SQ1" },
+            ],
             lessons: [
                 {
                     id: "var-megaminx",
+                    project: "megaminx",
                     title: "五魔方：顶层与 PLL",
                     brief: "五魔方最后一步与三阶顶层类似，但棱角更多。",
                     goal: "按 CO、CP、EO、EP 顺序理解五魔顶层，再接触完整 PLL。",
@@ -958,6 +985,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "var-pyraminx",
+                    project: "pyraminx",
                     title: "金字塔：顶层棱块",
                     brief: "金字塔还原的最后一层主要靠 L3E 与 L4E。",
                     goal: "能识别金字塔顶层棱块情况，并选择 L3E / L4E 公式。",
@@ -986,6 +1014,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "var-skewb",
+                    project: "skewb",
                     title: "斜转：Sarah Advanced",
                     brief: "斜转以块位置与朝向为主，Sarah 进阶公式集覆盖常见情况。",
                     goal: "理解斜转的转动特点，按 Sarah Advanced 分类逐组练习。",
@@ -1010,6 +1039,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "var-sq1-basic",
+                    project: "sq1",
                     title: "SQ1：形状与角棱",
                     brief: "SQ1 先复形，再依次处理角块与棱块。",
                     goal: "理解 SQ1 的复形、角块、棱块三个阶段及对应公式分类。",
@@ -1042,6 +1072,7 @@ export const TUTORIAL_LESSONS = {
                 },
                 {
                     id: "var-sq1-adv",
+                    project: "sq1",
                     title: "SQ1：CSP、PBL 与奇偶",
                     brief: "进阶 SQ1 把复形与角块处理合并，并处理奇偶情况。",
                     goal: "了解 CSP、PBL、OBL 与 Parity 的用途，按需选择进阶训练。",

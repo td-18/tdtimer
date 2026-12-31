@@ -12,10 +12,12 @@ import { TUTORIAL_LESSONS } from "../data/tutorial-lessons.js";
 import {
     buildDemoSetupAlg,
     buildTutorialTrainingUrl,
+    filterTutorialLessons,
     parseBridgeQuery,
     parseTrainingQuery,
     readTutorialProgress,
     resolveLessonFormulas,
+    resolveTutorialProject,
     tutorialCategoryRows,
     validateTutorialData,
 } from "../src/tutorialModel.js";
@@ -50,6 +52,61 @@ test("教程课程数据完整且 id 唯一", () => {
     assert.deepEqual(validateTutorialData(TUTORIAL_LESSONS), []);
     const ids = TUTORIAL_LESSONS.tracks.map((track) => track.id);
     assert.deepEqual(ids, ["lbl", "cfop", "roux", "bigcube", "variants"]);
+});
+
+test("高阶与异形路线按具体项目筛选课程", () => {
+    const bigcube = TUTORIAL_LESSONS.tracks.find((track) => track.id === "bigcube");
+    const variants = TUTORIAL_LESSONS.tracks.find((track) => track.id === "variants");
+    const pick = (track, project) => filterTutorialLessons(track, project).map((lesson) => lesson.id);
+    assert.deepEqual(bigcube.filters.map((item) => item.name), ["二阶", "四阶", "五阶", "六阶"]);
+    assert.deepEqual(pick(bigcube, "2x2"), ["var-222-ortega", "var-222-cll"]);
+    assert.deepEqual(pick(bigcube, "4x4"), ["var-444-parity"]);
+    assert.deepEqual(pick(bigcube, "5x5"), ["var-555"]);
+    assert.deepEqual(pick(bigcube, "6x6"), ["var-666"]);
+    assert.equal(filterTutorialLessons(bigcube, "").length, bigcube.lessons.length);
+    assert.equal(filterTutorialLessons(bigcube, "unknown").length, bigcube.lessons.length);
+    assert.deepEqual(variants.filters.map((item) => item.name), ["五魔方", "金字塔", "斜转", "SQ1"]);
+    assert.deepEqual(pick(variants, "megaminx"), ["var-megaminx"]);
+    assert.deepEqual(pick(variants, "pyraminx"), ["var-pyraminx"]);
+    assert.deepEqual(pick(variants, "skewb"), ["var-skewb"]);
+    assert.deepEqual(pick(variants, "sq1"), ["var-sq1-basic", "var-sq1-adv"]);
+    assert.equal(resolveTutorialProject(variants, "sq1"), "sq1");
+    assert.equal(resolveTutorialProject(variants, "nope"), "");
+    const lbl = TUTORIAL_LESSONS.tracks.find((track) => track.id === "lbl");
+    assert.equal(resolveTutorialProject(lbl, "2x2"), "");
+    assert.equal(filterTutorialLessons(lbl, "2x2").length, lbl.lessons.length);
+});
+
+test("项目筛选数据校验拦截缺失或对不上的 project", () => {
+    const lesson = (id, project) => ({
+        id,
+        project,
+        title: "标题",
+        brief: "简介",
+        goal: "目标",
+        points: ["要点"],
+        steps: ["步骤"],
+        mistakes: ["错误"],
+    });
+    const data = {
+        tracks: [{
+            id: "demo",
+            name: "测试",
+            tagline: "测试",
+            intro: "测试",
+            filters: [{ id: "a", name: "项目 A" }, { id: "b", name: "项目 B" }],
+            lessons: [lesson("l1", "a"), lesson("l2", "x")],
+        }],
+    };
+    const errors = validateTutorialData(data);
+    assert.ok(errors.some((message) => message.includes("demo/l2 的 project 不在 filters 中")));
+    assert.ok(errors.some((message) => message.includes("demo 筛选 b 没有课程")));
+    data.tracks[0].lessons[1].project = "a";
+    assert.deepEqual(validateTutorialData(data), ["demo 筛选 b 没有课程"]);
+    data.tracks[0].lessons.push(lesson("l3", "b"));
+    assert.deepEqual(validateTutorialData(data), []);
+    data.tracks[0].filters = undefined;
+    assert.ok(validateTutorialData(data).some((message) => message.includes("路线没有 filters")));
 });
 
 test("层先分组与 CFOP 入门分组已注册且分类有公式", () => {

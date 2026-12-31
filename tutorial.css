@@ -54,6 +54,37 @@
     color: var(--color-muted);
 }
 
+.tutorialFilters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tutorialFilters[hidden] {
+    display: none;
+}
+
+.tutorialFilterBtn {
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.tutorialFilterBtn:hover {
+    background: var(--color-hover);
+}
+
+.tutorialFilterBtn.active {
+    border-color: var(--color-accent);
+    background: var(--color-blue-07);
+    color: var(--color-accent);
+}
+
 .tutorialLayout {
     display: grid;
     grid-template-columns: 220px minmax(0, 1fr);

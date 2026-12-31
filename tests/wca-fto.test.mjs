@@ -14,10 +14,12 @@ import { createSeededRng } from "../src/scramble/wca/rng.js";
 import {
     applyFtoScramble,
     applyFtoTokens,
+    expandFtoFaceToken,
     generateRandomFtoScramble,
     invertFtoTokens,
     isSolvedFtoState,
     isUniformFtoFacelet,
+    rewriteFtoScrambleNotation,
     tokenizeFtoAlg,
 } from "../src/scramble/wca/puzzles/fto/fto.js";
 import { checkScrambleState } from "../src/eventAssistState.js";
@@ -59,12 +61,36 @@ test("FTO 切片 / 宽层状态可复算", () => {
     assert.equal(checkScrambleState("fto", "U 2F' bl u'").status, "passed");
 });
 
+test("FTO 面转改写成宽层加切片后状态不变", () => {
+    assert.deepEqual(expandFtoFaceToken("U"), ["u", "2U'"]);
+    assert.deepEqual(expandFtoFaceToken("BL'"), ["bl'", "2BL"]);
+    assert.equal(
+        applyFtoScramble("U").isEqual(applyFtoScramble("u 2U'")),
+        true,
+    );
+    assert.equal(
+        applyFtoScramble("BR'").isEqual(applyFtoScramble("br' 2BR")),
+        true,
+    );
+
+    const faceTokens = ["U", "R'", "BL", "F", "D'"];
+    const rewritten = rewriteFtoScrambleNotation(faceTokens, createSeededRng(7).nextInt, 3);
+    assert.equal(
+        applyFtoScramble(faceTokens.join(" ")).isEqual(applyFtoScramble(rewritten.join(" "))),
+        true,
+    );
+    assert.ok(rewritten.some((token) => token.startsWith("2")));
+    assert.ok(rewritten.some((token) => /^[a-z]/.test(token)));
+});
+
 test("FTO 随机状态打乱可复算且不还原", () => {
     const rng = createSeededRng(20261231);
     const result = generateRandomFtoScramble(rng.nextInt);
     const tokens = tokenizeFtoAlg(result.text);
     assert.ok(tokens.length >= 4);
     assert.ok(tokens.every((token) => validateToken(token, "fto").ok));
+    assert.ok(tokens.some((token) => token.startsWith("2")), "打乱应包含切片");
+    assert.ok(tokens.some((token) => /^[a-z]/.test(token)), "打乱应包含小写宽层");
 
     const state = applyFtoScramble(result.text);
     assert.equal(isSolvedFtoState(state), false);

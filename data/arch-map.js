@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-31",
     "srcCount": 170,
-    "srcLoc": 44390,
+    "srcLoc": 44440,
     "testCount": 115,
     "guardCount": 21,
     "lockDeps": 138
@@ -2964,7 +2964,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble/wca/puzzles/fto/fto.js",
-      "size": 6806,
+      "size": 8572,
       "out": [
         "src/scramble/wca/puzzles/fto/solver.js"
       ],

@@ -18,6 +18,18 @@
 - 相关文件：
 ```
 
+## 2026-12-31 FTO 本地打乱输出切片 / 宽层
+
+- 状态：已采纳
+- 背景：记法校验、状态模型与平面图已接受 `2U` 与小写宽层，但本地随机状态打乱仍只输出 8 面转。用户确认生成结果也要写出切片 / 宽层。
+- 决定：
+  - 继续用现有三阶段面转求解器求随机状态，不改求解器动作集。
+  - `src/scramble/wca/puzzles/fto/fto.js` 在输出前用同一随机源挑选 3 个面转，按 `U = u 2U'`、`U' = u' 2U` 改写成宽层 + 切片，并复核改写前后状态一致。
+  - 复用检索关键词「fto」「scramble」命中 scramble-engine；只扩展既有 FTO provider 辅助函数，不新建模块。
+- 影响：计时页、模拟比赛、赛事辅助的本地 FTO 打乱文本会出现 `2X` 与小写宽层；成绩键与状态模型不变。打乱大约比改写前长 3 步。
+- 验证：`node --test tests/*.test.mjs` 724 通过、0 失败、11 跳过；`npm run lint`、`npm run knip`、`npm run docs:check` 通过。浏览器实测计时页与赛事辅助生成的 FTO 打乱含 `2X` 与小写宽层，八面展开图正常，控制台无报错。
+- 相关文件：`src/scramble/wca/puzzles/fto/fto.js`、`src/scramble/wca/puzzles/fto/README.md`、`tests/wca-fto.test.mjs`、`README.md`、`docs/ai/architecture.md`、`data/arch-map.js`。
+
 ## 2026-12-31 FTO 打乱支持切片 / 宽层记法
 
 - 状态：已采纳

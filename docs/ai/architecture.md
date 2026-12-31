@@ -64,6 +64,7 @@ data/
   roux-slot-fast-formulas.js 桥式五槽高 TPS 多备选公式表（每状态最多 5 条；tools/build-roux-slot-fast-formulas.mjs 生成）
   roux-slot-alg-sets.js 桥式四槽可背诵成套公式（F2L 41 按转体映射 + 抽块触发；tools/build-roux-slot-alg-sets.mjs 生成）
   roux-lse-1.js       桥式 LSE-1 的 181 条非平凡基准公式（182 规范类去掉已还原类，仅 M/U）
+  roux-cmll-eo.js     桥式 CMLL 控 EO / 保 EO 公式数据（覆盖全部 42 个 CMLL 态）
   arch-map.js         「架构与依赖」数据快照，由 tools/build-arch-map.mjs 生成
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
   333-reference-pdb/  参考口径三张投影表（角排列+朝向 88,179,840；双六棱+朝向各 42,577,920）

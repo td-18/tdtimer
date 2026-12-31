@@ -107,11 +107,13 @@
 ## 多 agent 协作
 
 - 通用并发规则见资料库的 `workflow.md`，这里只补充项目要求。
-- 本文件是 DSH、Codex、OpenCode 的唯一共享项目入口。DSH 每次派发任务时
-  同步本文件、当前 Git 分支/远端和工作区状态；两个子代理不得自行改写仓库
-  地址、远端命名或角色模型。
-- 固定模型链路：DSH 用 Qwen3.8 Flash 编排，Codex 子代理用 DeepSeek Flash
-  执行，OpenCode reviewer 用 GLM 5.3 Flash 只读复核；不临时切换角色模型。
+- 本文件是反重力（Antigravity）、DeepSeek Harness（DSH）、OpenCode 的唯一共享
+  项目入口。编排方每次派发任务时同步本文件、当前 Git 分支/远端和工作区状态；
+  子代理不得自行改写仓库地址、远端命名或角色模型。
+- 固定模型链路（2026-12-31 起）：反重力 Gemini Neon 负责编排与复核；
+  DSH 使用 MiniMax 订阅的 `minimax-plan/DeepSeek-Flash` 执行工作，MiniMax
+  订阅无额度时改用官方 DeepSeek Flash 兜底；需要配置环境或下载软件时使用
+  OpenCode 的 DeepSeek Free。不临时切换角色模型。
 - 共享文件（本文件、`README.md`、`docs/ai/*`）尽量由一个人最后统一改。
 - 交接时给出：改动文件、验证结果、未完成项、下一步建议。
 

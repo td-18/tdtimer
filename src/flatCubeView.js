@@ -89,14 +89,22 @@ export function renderFlatCube(element, options = {}) {
     // SQ1 走专用平面图（上下两层俯视面板），状态计算依赖 cubing.js，
     // 由 renderSq1ScrambleInto 异步完成并自带防竞态与降级占位。
     if (SQ1_KEYS.has(options.puzzle)) {
+        delete element.dataset.flatLayout;
         renderSq1ScrambleInto(element, options.alg, options);
         return;
     }
     element.dataset.flatState = "ready";
-    element.innerHTML = flatCubeSVG(
+    const svg = flatCubeSVG(
         options.puzzle,
         options.alg,
         options.size || 220,
         options
     );
+    element.innerHTML = svg;
+    // 标出实际渲染出的平面图类型，供样式按项目定制展示位（目前只有 FTO）。
+    if (svg.includes('data-layout="fto-net"')) {
+        element.dataset.flatLayout = "fto-net";
+    } else {
+        delete element.dataset.flatLayout;
+    }
 }

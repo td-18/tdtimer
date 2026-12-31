@@ -2296,3 +2296,15 @@
   3D / 平面降级，训练按钮复用现有 `training.html` 预选链接；不改存储键与其他路线。
 - 相关文件：`data/tutorial-lessons.js`、`tests/tutorial-model.test.mjs`、
   `docs/ai/data-assets.json`、`docs/ai/architecture.md`、`README.md`、`docs/ai/decisions.md`。
+
+## 2026-12-31 FTO 平面图专用样式与手机端放大验证
+
+- 状态：已采纳
+- 背景：FTO 八面展开图约 2.3:1，沿用其他项目的方形展示位（桌面 240px、竖屏 200px、横屏 `min(200px, 42vh)`）时图很小；用户要求给 FTO 单独设计样式并放大，同时手机端不能出问题。
+- 决定：
+  - `src/flatCubeView.js` 在实际渲染出 FTO 平面图时给展示容器打 `data-flat-layout="fto-net"`，其他项目与占位态不打，切回别的项目时清除，避免影响现有展示位。
+  - `styles.css` 末尾新增 FTO 专用样式块，只作用于 `#timer .tdb-viewer:has(.flatCubeStage[data-flat-layout="fto-net"])`：桌面 `min(100%, 460px)`、竖屏（≤768px）占满列宽并封顶 460px、横屏（landscape 且 max-height 500px）按 `min(100%, 96vh)` 封顶（图高约为宽度的 0.44 倍，不把历史挤出首屏）。
+  - 不改其他项目展示位、模拟比赛页与赛事辅助页。
+- 验证：`node --test tests/fto-flat-view.test.mjs` 15/15（新增 `data-flat-layout` 标记与清除用例）；本地 8903 端口用 iframe 视口矩阵 360×640 / 390×844 / 768×1024 / 844×390 / 667×375 / 568×320 / 1280×800 实测：全部无横向溢出、平面图不与计时数字和打乱重叠、计时数字在首屏、平面图完整落在视口宽度内（FTO 图宽 206–460px，此前为 137–200px）；切回三阶后展示位恢复 200×200 且标记清除；横屏 844×390 / 568×320 截图复查无裁切。
+- 未验证：真机触控与安全区；未推送 TDtimer 远端。
+- 相关文件：`src/flatCubeView.js`、`styles.css`、`tests/fto-flat-view.test.mjs`、`docs/ai/architecture.md`、`docs/ai/decisions.md`。

@@ -12,6 +12,7 @@ import {
     FTO_MOVE_NAMES,
     applyFtoScramble,
 } from "../src/scramble/wca/puzzles/fto/fto.js";
+import { renderFlatCube } from "../src/flatCubeView.js";
 
 const SCRAMBLE = "U F BR' BL D' B R L' U' F' BR BL' D B' R' L";
 
@@ -131,4 +132,25 @@ test("本地模型不支持的记法抛错", () => {
     for (const alg of ["X", "2U", "u", "U2", "Rw"]) {
         assert.throws(() => ftoScrambleSVG(alg, 220), undefined, `${alg} 应抛错`);
     }
+});
+
+test("只有渲染出 FTO 平面图时才标记 data-flat-layout", () => {
+    const makeStage = () => ({ dataset: {}, innerHTML: "" });
+
+    const fto = makeStage();
+    renderFlatCube(fto, { puzzle: "fto", alg: "U F BR'" });
+    assert.equal(fto.dataset.flatLayout, "fto-net");
+
+    const unsupported = makeStage();
+    renderFlatCube(unsupported, { puzzle: "fto", alg: "2U" });
+    assert.equal(unsupported.dataset.flatLayout, undefined);
+    assert.match(unsupported.innerHTML, /flatStateUnavailable/);
+
+    const cube = makeStage();
+    renderFlatCube(cube, { puzzle: "3x3x3", alg: "R U R'" });
+    assert.equal(cube.dataset.flatLayout, undefined);
+
+    // 同一容器从 FTO 切到别的项目时必须清掉标记，否则会一直套用 FTO 的放宽样式。
+    renderFlatCube(fto, { puzzle: "3x3x3", alg: "" });
+    assert.equal(fto.dataset.flatLayout, undefined);
 });

@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-31",
     "srcCount": 165,
-    "srcLoc": 42031,
+    "srcLoc": 42131,
     "testCount": 112,
     "guardCount": 21,
     "lockDeps": 138
@@ -3455,7 +3455,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/tutorial-entry.js",
-      "size": 11326,
+      "size": 14546,
       "out": [
         "src/algNotation.js",
         "src/storage.js",
@@ -3478,7 +3478,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/tutorialModel.js",
-      "size": 7628,
+      "size": 8436,
       "out": [
         "src/algInverse.js",
         "src/formulaSets.js"

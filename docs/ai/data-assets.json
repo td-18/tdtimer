@@ -17,8 +17,21 @@
       "id": "scramble-engine",
       "title": "打乱引擎",
       "summary": "WCA 各项目的本地随机状态打乱、cubing.js 降级与四阶离线兜底池；按项目拆成 provider，随机数与洗牌等公共能力在 state.js。",
-      "keywords": ["打乱", "scramble", "随机状态", "worker", "四阶", "池", "兜底", "降级"],
-      "entry": ["src/scramble.js", "src/scramble/wca/", "src/scramble/wca/puzzles/444/provider.js"],
+      "keywords": [
+        "打乱",
+        "scramble",
+        "随机状态",
+        "worker",
+        "四阶",
+        "池",
+        "兜底",
+        "降级"
+      ],
+      "entry": [
+        "src/scramble.js",
+        "src/scramble/wca/",
+        "src/scramble/wca/puzzles/444/provider.js"
+      ],
       "reuseWhen": "需要给新项目加打乱、换打乱来源、或补离线兜底时：先在 src/scramble/wca/puzzles/<项目>/ 下加 provider，并复用 src/state.js 的随机数与洗牌；只有 provider 结构本身不适用才动引擎层。",
       "doNotRebuild": "不要再写第二套打乱调度、请求序号或洗牌；不要为单个项目另建离线池格式，先看现有池的 manifest / 分片契约。",
       "variants": [
@@ -42,8 +55,23 @@
       "id": "formula-library",
       "title": "公式表",
       "summary": "公式库数据：CubeRoot 三阶/二阶、一步 LSLL、LSLL 分类元数据；浏览与训练都读 window.FormulaDB / window.LSLLDB。",
-      "keywords": ["公式", "公式库", "OLL", "PLL", "COLL", "ZBLL", "LSLL", "CubeRoot", "公式表"],
-      "entry": ["src/formula.js", "src/formulaSets.js", "src/lsllLoader.js", "formulas.js"],
+      "keywords": [
+        "公式",
+        "公式库",
+        "OLL",
+        "PLL",
+        "COLL",
+        "ZBLL",
+        "LSLL",
+        "CubeRoot",
+        "公式表"
+      ],
+      "entry": [
+        "src/formula.js",
+        "src/formulaSets.js",
+        "src/lsllLoader.js",
+        "formulas.js"
+      ],
       "reuseWhen": "需要新增或展示公式时，先确认能否并进现有 FormulaDB / LSLLDB 的某个项目或分组；训练与浏览复用同一份数据，不按页面各存一套。",
       "doNotRebuild": "不要为单个页面或训练模式复制公式数据；不要另建分类元数据，家族与分组规则在 src/formulaFamilies.js / src/formulaSets.js。",
       "variants": [
@@ -77,8 +105,22 @@
       "id": "tutorial-content",
       "title": "教程内容与入门公式",
       "summary": "教程板块的课程理论、公式引用与对应训练入口；另含层先七步小题库与 CFOP 两步 OLL 角朝向分类（运行时挂进 FormulaDB，不复制 CubeRoot 公式）。",
-      "keywords": ["教程", "层先", "CFOP", "桥式", "高阶", "异形", "tutorial", "2-Look"],
-      "entry": ["src/tutorialModel.js", "src/tutorial-entry.js", "src/tutorialDemo.js", "data/tutorial-lessons.js"],
+      "keywords": [
+        "教程",
+        "层先",
+        "CFOP",
+        "桥式",
+        "高阶",
+        "异形",
+        "tutorial",
+        "2-Look"
+      ],
+      "entry": [
+        "src/tutorialModel.js",
+        "src/tutorial-entry.js",
+        "src/tutorialDemo.js",
+        "data/tutorial-lessons.js"
+      ],
       "reuseWhen": "改教程课程、演示公式引用或训练入口时先改 data/tutorial-lessons.js 与 src/tutorialModel.js；层先公式只改 data/lbl.js；CFOP 两步 OLL 角朝向分类由 data/cfop-2look.js 从现有 OLL 21–27 派生。",
       "doNotRebuild": "不要在教程里另存一份 CFOP / 桥式 / 高阶公式；不要为教程页再写一套计时或训练出题，训练链接统一跳 training.html / bridge.html。",
       "variants": [
@@ -86,8 +128,8 @@
           "path": "data/tutorial-lessons.js",
           "purpose": "五条学习路线（层先 / CFOP / 桥式 / 高阶 / 异形）的课程标题、理论要点、公式引用与训练目标",
           "source": "handwritten",
-          "size": 48890,
-          "sha256": "af2a6cf2bf76486bb9b042bf01977504a4a62fc4e02349edb8e2a881f89e94dd"
+          "size": 69828,
+          "sha256": "f5192c8de7603b89d4833470d52582c253fdbbe4448814253cb86ce875546af7"
         },
         {
           "path": "data/lbl.js",
@@ -109,8 +151,19 @@
       "id": "bld-comm-formulas",
       "title": "盲拧三循环公式库",
       "summary": "CubeRoot 三盲三循环公式（角 378 / 棱 440），已换算成彳亍编码并并入盲拧页公式查询。",
-      "keywords": ["盲拧", "三循环", "彳亍", "3-style", "comm", "角块", "棱块"],
-      "entry": ["src/bld/commFormulas.js", "src/bld/formulas.js"],
+      "keywords": [
+        "盲拧",
+        "三循环",
+        "彳亍",
+        "3-style",
+        "comm",
+        "角块",
+        "棱块"
+      ],
+      "entry": [
+        "src/bld/commFormulas.js",
+        "src/bld/formulas.js"
+      ],
       "reuseWhen": "需要在盲拧页加公式或按编码出公式时，先复用 commFormulas 的转换与查询；基础公式仍放 src/bld/formulas.js。",
       "doNotRebuild": "不要重新抓一遍 CubeRoot 或另存一份换算后的公式表；换算与验证在 tools/build-cuberoot-bld.mjs。",
       "variants": [
@@ -128,8 +181,18 @@
       "id": "zbll-code-table",
       "title": "ZBLL 编码表",
       "summary": "ZBLL 状态 → 编码映射，按需以 script 方式加载，供编码页与双面 ZBLL 训练共用。",
-      "keywords": ["ZBLL", "编码", "编码表", "code", "状态"],
-      "entry": ["src/zbll/code.js", "src/zbll/main.js", "src/dualZbllTraining.js"],
+      "keywords": [
+        "ZBLL",
+        "编码",
+        "编码表",
+        "code",
+        "状态"
+      ],
+      "entry": [
+        "src/zbll/code.js",
+        "src/zbll/main.js",
+        "src/dualZbllTraining.js"
+      ],
       "reuseWhen": "需要 ZBLL 编码时复用现有表与 src/zbll/code.js 的查询；新编码口径先确认是否只是分类别名。",
       "doNotRebuild": "不要为训练或详情页各存一份编码表；也不要另写一套状态归一化，复用 src/zbll/code.js。",
       "variants": [
@@ -147,8 +210,23 @@
       "id": "optimal-lower-bounds",
       "title": "最优求解下界表",
       "summary": "三阶 HTM 最优搜索的下界投影表：参考三表、cperm×slice 联合表、对称压缩角表、CubeRoot 原生 Opt1 / Opt2；统一经 layeredBound 取 max，读取统一走 shardedTable。",
-      "keywords": ["下界", "PDB", "剪枝", "optimal", "HTM", "最优", "分片", "shard", "联合表", "对称"],
-      "entry": ["src/solver/optimal/layeredBound.js", "src/solver/optimal/shardedTable.js", "src/solver/optimal/worker.js"],
+      "keywords": [
+        "下界",
+        "PDB",
+        "剪枝",
+        "optimal",
+        "HTM",
+        "最优",
+        "分片",
+        "shard",
+        "联合表",
+        "对称"
+      ],
+      "entry": [
+        "src/solver/optimal/layeredBound.js",
+        "src/solver/optimal/shardedTable.js",
+        "src/solver/optimal/worker.js"
+      ],
       "reuseWhen": "需要更强剪枝或新投影表时，先看现有层的坐标与 manifest 能否直接复用；新表必须接进 layeredBound 并走同一套分片 / 校验 / 降级契约。",
       "doNotRebuild": "不要重新生成已验证的表（六棱轴对称压缩已否定；容量预算现为 Opt5，Opt6+ 体量不进站）；不要另写一套分片读取器或哈希校验。",
       "variants": [
@@ -186,7 +264,21 @@
       "id": "roux-slot-formulas",
       "title": "桥式公式表（双桥逐槽 / LSE-1）",
       "summary": "桥式双桥五槽公式：最短状态码公式表、高 TPS 多备选公式表，以及四槽可背诵成套公式（F2L 41 条按转体映射 + 抽块触发）；另含 LSE-1 的 181 条非平凡基准公式（182 规范类去掉已还原类，H=<M,U2> 共轭 + 逆 + 镜像，覆盖 11,520 个 LSE 状态）；运行时查表/按套执行并复核，不现场搜索。",
-      "keywords": ["桥式", "Roux", "公式表", "成套公式", "背诵", "双桥", "槽位", "FL", "LB", "FR", "RB", "slot", "高 TPS"],
+      "keywords": [
+        "桥式",
+        "Roux",
+        "公式表",
+        "成套公式",
+        "背诵",
+        "双桥",
+        "槽位",
+        "FL",
+        "LB",
+        "FR",
+        "RB",
+        "slot",
+        "高 TPS"
+      ],
       "entry": [
         "src/roux/slots.js",
         "src/roux/slotDefs.js",
@@ -247,8 +339,17 @@
       "id": "arch-map-snapshot",
       "title": "架构与依赖快照",
       "summary": "「架构与依赖」页的数据快照：模块清单、import 关系与体积，由脚本从 src 推导。",
-      "keywords": ["架构", "依赖", "arch", "快照", "导图"],
-      "entry": ["src/archMap.js", "tools/build-arch-map.mjs"],
+      "keywords": [
+        "架构",
+        "依赖",
+        "arch",
+        "快照",
+        "导图"
+      ],
+      "entry": [
+        "src/archMap.js",
+        "tools/build-arch-map.mjs"
+      ],
       "reuseWhen": "需要看或展示模块关系时读这份快照，不要手写第二份依赖清单。",
       "doNotRebuild": "改完 src/ 模块后跑 npm run arch:map 重新生成，不要手改 data/arch-map.js。",
       "variants": [

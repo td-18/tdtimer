@@ -31,6 +31,19 @@ function validTraining(target) {
     return isNonEmptyString(target.puzzle) && isNonEmptyString(target.group) && isNonEmptyString(target.cat);
 }
 
+function validComparison(comp) {
+    if (!comp || !isStringList(comp.headers) || comp.headers.length < 2) return false;
+    if (!Array.isArray(comp.rows) || !comp.rows.length) return false;
+    if (!comp.rows.every((row) => isStringList(row) && row.length === comp.headers.length)) return false;
+    if (comp.evidence !== undefined) {
+        if (!Array.isArray(comp.evidence) || !comp.evidence.length) return false;
+        if (!comp.evidence.every((item) => item && isNonEmptyString(item.label) && isNonEmptyString(item.value) && isNonEmptyString(item.detail))) {
+            return false;
+        }
+    }
+    return true;
+}
+
 // 校验课程数据是否完整；返回错误列表，空数组表示通过。
 export function validateTutorialData(data) {
     const errors = [];
@@ -78,6 +91,9 @@ export function validateTutorialData(data) {
             }
             if (lesson.training !== undefined && (!Array.isArray(lesson.training) || !lesson.training.every(validTraining))) {
                 errors.push(`${lesson.id} 的 training 格式不正确`);
+            }
+            if (lesson.comparison !== undefined && !validComparison(lesson.comparison)) {
+                errors.push(`${lesson.id} 的 comparison 格式不正确`);
             }
         });
     });

@@ -45,6 +45,89 @@ function createSection(title, items, className) {
     return section;
 }
 
+function createComparisonSection(comp) {
+    const section = document.createElement("section");
+    section.className = "tutorialSection tutorialCompareSection";
+    const heading = document.createElement("h3");
+    heading.textContent = "路线对比";
+    section.appendChild(heading);
+
+    const wrap = document.createElement("div");
+    wrap.className = "tutorialCompareWrap";
+    const table = document.createElement("table");
+    table.className = "tutorialCompareTable";
+    const thead = document.createElement("thead");
+    const headTr = document.createElement("tr");
+    comp.headers.forEach((text) => {
+        const th = document.createElement("th");
+        th.textContent = text;
+        headTr.appendChild(th);
+    });
+    thead.appendChild(headTr);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    comp.rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        row.forEach((cell, idx) => {
+            const td = document.createElement(idx === 0 ? "th" : "td");
+            td.textContent = cell;
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    section.appendChild(wrap);
+
+    if (Array.isArray(comp.evidence) && comp.evidence.length) {
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "tutorialEvidenceBtn";
+        toggleBtn.setAttribute("aria-expanded", "false");
+        toggleBtn.textContent = "查看具体数据论证";
+
+        const panel = document.createElement("div");
+        panel.className = "tutorialEvidence";
+        panel.hidden = true;
+        if (comp.evidenceTitle) {
+            const subTitle = document.createElement("h4");
+            subTitle.textContent = comp.evidenceTitle;
+            panel.appendChild(subTitle);
+        }
+        const grid = document.createElement("div");
+        grid.className = "tutorialEvidenceGrid";
+        comp.evidence.forEach((item) => {
+            const card = document.createElement("div");
+            card.className = "tutorialEvidenceCard";
+            const label = document.createElement("strong");
+            label.textContent = item.label;
+            const value = document.createElement("span");
+            value.className = "tutorialEvidenceValue";
+            value.textContent = item.value;
+            const detail = document.createElement("p");
+            detail.textContent = item.detail;
+            card.appendChild(label);
+            card.appendChild(value);
+            card.appendChild(detail);
+            grid.appendChild(card);
+        });
+        panel.appendChild(grid);
+
+        toggleBtn.addEventListener("click", () => {
+            const open = panel.hidden;
+            panel.hidden = !open;
+            toggleBtn.setAttribute("aria-expanded", String(open));
+            toggleBtn.textContent = open ? "收起数据论证" : "查看具体数据论证";
+        });
+
+        section.appendChild(toggleBtn);
+        section.appendChild(panel);
+    }
+
+    return section;
+}
+
 function loadProgress() {
     return readTutorialProgress(safeLS.get(TUTORIAL_PROGRESS_KEY, {}));
 }
@@ -226,6 +309,7 @@ function initTutorial() {
         dom.content.appendChild(createSection("要点", lesson.points, "tutorialPoints"));
         dom.content.appendChild(createSection("操作步骤", lesson.steps, "tutorialSteps"));
         dom.content.appendChild(createSection("常见错误", lesson.mistakes, "tutorialMistakes"));
+        if (lesson.comparison) dom.content.appendChild(createComparisonSection(lesson.comparison));
 
         const formulas = resolveLessonFormulas(lesson, window.FormulaDB);
         if (formulas.length) {

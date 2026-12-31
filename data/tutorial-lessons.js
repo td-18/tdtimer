@@ -503,6 +503,55 @@ export const TUTORIAL_LESSONS = {
                         { label: "训练：OH CMLL", bridge: true, cat: "OH CMLL" },
                     ],
                 },
+                {
+                    id: "roux-route-compare",
+                    title: "路线对比：双桥+CMLL控EO vs SBLS+LSE-1",
+                    brief: "对比两条桥式进阶路线的步数上限、观察停顿与公式记忆成本，按需选择主力方案。",
+                    goal: "明确「双桥 + CMLL 控 EO」与「SBLS + LSE-1」各自的理论上限与实战边界。",
+                    points: [
+                        "理论步数与单次 PB 上限：SBLS + LSE-1 更低（后半程可压到约 16–22 STM）。",
+                        "实战平均与 TPS 稳定性上限：双桥 + CMLL 控 EO（接 EOLR）更易触顶，容错高、停顿少。",
+                        "顶级实战通常不二选一：以双桥 + CMLL 控 EO + EOLR 为主干，遇顺手末槽用 SBLS，遇好认 6 棱直出 LSE-1。",
+                    ],
+                    steps: [
+                        "先看下方两项路线对比表，定位自己当前的瓶颈是步数还是观察停顿。",
+                        "点击「查看具体数据论证」，核对本库实测的 STM 均值与公式量。",
+                        "从桥式板块的 CMLL+EO 或 SBLS / LSE-1 入口按层级专项练习。",
+                    ],
+                    mistakes: [
+                        "LSE-1 观察还没做到低停顿就强行套用，停顿时间大于省下的 2–4 步。",
+                        "忽视 CMLL 保 EO（仅比标准 CMLL 多 0.11 STM），把原本 0 坏棱的局面打散。",
+                    ],
+                    formulas: [
+                        { name: "CMLL 保 EO 示例（Sune）", alg: "R U R' U R U2 R'" },
+                        { name: "LSE-1 示例（EO0 一步收尾）", alg: "U2 M2 U2 M2" },
+                    ],
+                    comparison: {
+                        headers: ["维度", "双桥 + CMLL 控 EO（+ EOLR）", "SBLS + LSE-1"],
+                        rows: [
+                            ["后半程步数", "约 21–26 STM（CMLL 10.9–11.6 + LSE 11–14）", "约 16–22 STM（SBLS 省步 + LSE-1 10.33）"],
+                            ["观察与停顿", "低：双桥无负担，CMLL 前看一眼坏棱即可衔接 EOLR", "高：SBLS 拖慢右桥末槽，LSE-1 需一眼看穿 6 棱"],
+                            ["手法与 TPS", "高：CMLL 全用顺手高速公式，LSE 纯 M/U 爆发", "中高：SBLS 偶有别扭手法，LSE-1 易卡观察"],
+                            ["公式 / 记忆成本", "低（42 态控 EO 共 126 条，保 EO 42 条）", "高（SBLS 65 条 + LSE-1 181 规范类及变体识别）"],
+                            ["适用场景", "主力实战提速、稳定平均成绩", "追求极限步数、冲单次 PB、顶尖深挖"],
+                        ],
+                        evidenceTitle: "本库公式表实测数据论证（STM 口径）",
+                        evidence: [
+                            { label: "标准 CMLL", value: "42 态 · 均值 10.79 STM", detail: "范围 7–17 STM，只复原顶角，不约束 6 棱 EO。" },
+                            { label: "CMLL 保 EO", value: "42 态 · 均值 10.90 STM", detail: "范围 7–16 STM，仅比标准 CMLL 多 0.11 STM，即可在 0 坏棱时直接进 ULUR。" },
+                            { label: "CMLL 控 EO", value: "42 态 / 126 条 · 均值 11.60 STM", detail: "每态 3 条不同 EO 效果公式（范围 7–17 STM），可避开 6 坏棱并直接衔接 EOLR。" },
+                            { label: "LSE-EOLR", value: "46 条 · 均值 7.30 STM", detail: "范围 1–11 STM，叠加 4c 收尾（约 4–6 STM）后 LSE 合计约 11.3–13.3 STM。" },
+                            { label: "SBLS", value: "65 条 · 均值 6.71 STM", detail: "范围 3–11 STM，在右桥末槽顺带处理顶层角/棱影响，可省后续 3–6 STM。" },
+                            { label: "LSE-1", value: "181 规范类 · 均值 10.33 STM", detail: "范围 4–18 STM（仅 M/U 最优解），理论步数最短，但一步识别 6 棱门槛最高。" },
+                        ],
+                    },
+                    training: [
+                        { label: "训练：CMLL 控 EO", bridge: true, cat: "CMLL 控 EO" },
+                        { label: "训练：CMLL 保 EO", bridge: true, cat: "CMLL 保 EO" },
+                        { label: "训练：SBLS", bridge: true, cat: "SBLS" },
+                        { label: "训练：LSE-1", bridge: true, cat: "LSE-1" },
+                    ],
+                },
             ],
         },
         {

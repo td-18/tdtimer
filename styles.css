@@ -2051,3 +2051,19 @@ twisty-player[data-td-fallback] {
     .fiveTraining .fourTabBtn { font-size: 12px; }
     .fiveTraining .fourStageStep { min-width: 46px; }
 }
+
+/* 教程路线对比与数据论证 */
+.tutorialCompareWrap { overflow-x: auto; margin-top: 8px; }
+.tutorialCompareTable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tutorialCompareTable th, .tutorialCompareTable td { border: 1px solid var(--color-border); padding: 8px 10px; text-align: left; vertical-align: top; }
+.tutorialCompareTable thead th { background: var(--color-blue-01); font-weight: 700; }
+.tutorialCompareTable tbody th { white-space: nowrap; font-weight: 600; background: var(--color-surface); }
+.tutorialEvidenceBtn { margin-top: 12px; padding: 8px 16px; border: 1px solid var(--color-accent); background: var(--color-surface); color: var(--color-accent); border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.tutorialEvidenceBtn[aria-expanded="true"] { background: var(--color-accent); color: var(--color-surface); }
+.tutorialEvidence { margin-top: 12px; padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-blue-01); }
+.tutorialEvidence h4 { margin: 0 0 10px; font-size: 14px; }
+.tutorialEvidenceGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.tutorialEvidenceCard { padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); display: flex; flex-direction: column; gap: 4px; }
+.tutorialEvidenceCard strong { font-size: 14px; }
+.tutorialEvidenceValue { font-size: 13px; font-weight: 700; color: var(--color-accent); }
+.tutorialEvidenceCard p { margin: 0; font-size: 13px; color: var(--color-muted); line-height: 1.45; }

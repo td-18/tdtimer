@@ -2,7 +2,7 @@
 // 公式库界面和训练模式共用，避免两边分类不一致
 
 // 暂不展示入口的项目（数据仍保留，后续可随时恢复）
-export const HIDDEN_PUZZLES = ["fto"];
+export const HIDDEN_PUZZLES = [];
 
 // 不展示的分类（CubeRoot 原始数据保留，只在公式库界面隐藏）
 // 2-Look OLL / PLL 由 CFOP 入门训练与教程使用，不再隐藏。

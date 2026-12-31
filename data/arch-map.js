@@ -4,8 +4,8 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-31",
     "srcCount": 165,
-    "srcLoc": 42225,
-    "testCount": 112,
+    "srcLoc": 42326,
+    "testCount": 113,
     "guardCount": 21,
     "lockDeps": 138
   },
@@ -2032,7 +2032,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/algNotation.js",
-      "size": 4870,
+      "size": 8842,
       "out": [],
       "inDegree": 7
     },
@@ -2337,7 +2337,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formulaSets.js",
-      "size": 4911,
+      "size": 4906,
       "out": [],
       "inDegree": 4
     },
@@ -2497,7 +2497,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/puzzleIcons.js",
-      "size": 718,
+      "size": 747,
       "out": [],
       "inDegree": 1
     },

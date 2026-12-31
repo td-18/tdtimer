@@ -399,6 +399,7 @@ src/zbll/ (3)
 - 状态与缩略图：由公式反推状态，平面图 / 3D 按分类规则选择；
   SQ1 使用自绘缩略图；缩略图进入视口前不创建 3D 场景。
 - cubing.js 的 `twisty-player` 异步加载；失败时显示平面状态图。
+- FTO 公式来自 CubeRoot 的 Bencisco 旧记法，展示与训练前由 `algNotation.js` 把转体、宽层 / 中层与 S / H 宏换算成 cubing.js 可识别的固定朝向记法；原始数据保持只读。
 - 分页只用于 LSLL；其他分类一次展示全部状态。
 - 详细绘制规则见 [`../formula-thumbnails.md`](../formula-thumbnails.md)。
 

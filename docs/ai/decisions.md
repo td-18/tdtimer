@@ -2218,6 +2218,18 @@
 - 验证：桥式相关测试、lint / knip / docs:check 通过；浏览器实测 EO4A 状态卡只显示六棱。
 - 相关文件：`src/roux/board.js`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
 
+## 2026-12-31 公式库恢复 FTO 入口
+
+- 状态：已采纳
+- 原因：用户要求把此前已抓取并隐藏的 FTO 公式数据重新放出来。
+- 决定：
+  - `src/formulaSets.js` 的 `HIDDEN_PUZZLES` 清空，公式库与公式训练重新展示 FTO（Bencisco：1L3T / TCP / PF / TL / LT，共 215 条）。
+  - `src/puzzleIcons.js` 恢复 FTO 的 `unofficial-fto` 图标映射。
+  - `src/algNotation.js` 新增旧版 Bencisco 记法 → cubing.js FTO 记法换算：处理 Rt / Lt / Ft / Ro / Uo / Fo / Lo 转体、Rw / Brw / Blw 宽层、Rs / Ls / Us / Fs 中层与 S / H 宏；原始 `data/cuberoot.js` 保持只读。
+  - `tests/fto-notation.test.mjs` 覆盖换算样例与全部 215 条公式只输出 cubing.js 支持的 token。
+- 验证：`node --test tests/fto-notation.test.mjs`；`npm run lint`、`npm run knip`、`npm run docs:check` 通过；浏览器实测公式页 FTO 选择、1L3T 详情与 TL 1 详情 3D 播放、训练页 FTO 预选可开始，控制台无报错。
+- 相关文件：`src/formulaSets.js`、`src/puzzleIcons.js`、`src/algNotation.js`、`tests/fto-notation.test.mjs`、`README.md`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
 
 ## 2026-12-31 ????? FTO ??
 

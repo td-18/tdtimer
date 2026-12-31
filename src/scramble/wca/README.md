@@ -2,8 +2,8 @@
 
 M0 搭好了事件注册、规则、worker 协议、主线程客户端和 legacy 兜底；M1 接入了
 3x3、2x2、Pyraminx、Skewb；M2 接入了 Clock 和 Square-1；M3 接入了
-5x5 / 6x6 / 7x7 的本地随机转动；M4 接入了 Megaminx 的 Pochmann 随机转动。
-计时器前端下拉现在覆盖全部 17 个 WCA 官方项目。
+5x5 / 6x6 / 7x7 的本地随机转动；M4 接入了 Megaminx 的 Pochmann 随机转动；
+FTO 接入本地启发式随机状态求解器。计时器前端下拉覆盖全部 18 个 WCA 官方项目。
 
 ## 当前状态
 
@@ -22,7 +22,7 @@ M0 搭好了事件注册、规则、worker 协议、主线程客户端和 legacy
 | 7x7 | **ready（M3）** | 100 步本地随机转动，最多三层宽 |
 | 4x4 | **ready（M3）** | 三子阶段随机状态；失败回退 10,000 条离线池，按需加载 10 个分片 |
 | 4BLD / 5BLD | legacy | 随机朝向交给 cubing.js；4BLD/5BLD 复用 4x4/5x5 但会委托 legacy |
-| FTO | **reserved** | 默认拒绝，等 2027 WCA 更新后再启用 |
+| FTO | **ready** | 本地三阶段启发式随机状态求解器（csTimer FTO 求解器移植） |
 
 `src/scramble.js` 会读取 `state.js` 里的 `local` 字段，把本地项目接到 worker：
 
@@ -42,9 +42,9 @@ cubing.js 的事件 id 和 WCA 记法不完全一致，适配层已经处理：
 | 4x4 盲拧 | `444bf` | `444bf`（随机朝向） |
 | 5x5 盲拧 | `555bf` | `555bf`（随机朝向） |
 
-> 计时器 UI 的 `state.js` 现在覆盖 WCA 全部 17 个官方项目，下拉菜单由 `ui.js`
+> 计时器 UI 的 `state.js` 现在覆盖 WCA 全部 18 个官方项目，下拉菜单由 `ui.js`
 > 动态生成，分组为：N阶、三阶变体、盲拧、异形。每个项目通过 `local` 字段指定本地 worker id：
-> 333、222、444、555、666、777、clock、sq1、minx、pyra、skewb；
+> 333、222、444、555、666、777、clock、sq1、minx、pyra、skewb、fto；
 > 333OH / FMC 复用 333 本地生成器，盲拧项目保留 legacy 随机朝向。
 > Pyraminx 的本地 provider 是 `pyra`，cubing.js 的 legacy id 是 `pyram`。
 
@@ -52,7 +52,7 @@ cubing.js 的事件 id 和 WCA 记法不完全一致，适配层已经处理：
 
 ```
 src/scramble/wca/
-  events.js       事件注册表 + 17 个官方项目 + FTO 预留
+  events.js       事件注册表 + 18 个官方项目（含 FTO）
   rules.js        4b3 规则与基础校验
   notation.js     记法解析 / 求逆 / 同面合并 / token 校验
   rng.js          crypto 随机源 + 测试用种子 PRNG
@@ -78,6 +78,7 @@ src/scramble/wca/
     666/          6x6 provider
     777/          7x7 provider
     minx/         Megaminx Pochmann 随机转动（M4）
+    fto/          FTO 启发式随机状态求解器（三阶段，csTimer 移植）
 ```
 
 ## 对外 API
@@ -124,18 +125,12 @@ const result = await generateScrambleGroup("333mbf", 20);
 // event.dedupe = true，client 会在 legacy 路径重试直到拿到 20 条不重复打乱
 ```
 
-FTO 默认不可用：
+FTO 使用本地启发式随机状态求解器（非最优）：
 
 ```js
-await generateScramble("fto");
-// Error code: EVENT_UNAVAILABLE, details.availableFrom === "2027"
-```
-
-如果 2027 更新后需要临时打开：
-
-```js
-await generateScramble("fto", { allowReserved: true });
-// 仍会尝试 legacy；cubing.js 不支持时会返回 ALL_SOURCES_FAILED
+const result = await generateScramble("fto");
+console.log(result.scrambles[0], result.meta.algorithm);
+// three-phase-heuristic-random-state
 ```
 
 ## Provider 契约
@@ -345,6 +340,7 @@ Node 22/24 与 Chromium 实测，运行间会波动：
 | 7x7 | 随机转动 | 无表 | 无表 | 100 步 | < 1 ms |
 | Megaminx | 随机转动 | 无表 | 无表 | 77 步（7 行） | < 1 ms |
 | 3x3 | 二阶段搜索 | 约 1.0 s | 约 1.0 s | 平均约 21 | 约 0.8–1.5 s |
+| FTO | 启发式随机状态 | 约 1–2 s | 约 1–2 s | 平均约 27，最长约 28 | 约 0.4–4 s |
 
 浏览器冒烟页 `tools/wca-m1-more-check.html` 的项目还包括 Clock 和 Square-1：
 
@@ -412,6 +408,9 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
   4x4 离线池在生成和发布校验阶段做贴纸模型复核，legacy 路径仍只能给
   `MIN_MOVES_NOT_VERIFIED` 警告。
 - 3BLD / 3Multi 仍走 legacy 的随机朝向；本地 3x3 provider 不处理 `randomOrientation`。
+- FTO 使用三阶段启发式求解器，不是最优求解；单条生成耗时波动较大，首次建表约 1–2 s。
+  求解器与最小 mathlib 子集移植自 csTimer（GPLv3），详见 `fto/README.md` 与
+  `THIRD_PARTY_NOTICES.md`。
 
 ## 许可提醒
 
@@ -425,6 +424,8 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8903
   （Kociemba 角块编号、csTimer 的 Pyraminx / Skewb 模型），代码为本地重写。
 - 4x4 的 `vendor/cstimer-scramble/` 是 csTimer（GPLv3）的三子阶段求解器，
   包含 isaac / min2phase / mathlib / scramble_333_edit / scramble_444。
+- FTO 的 `puzzles/fto/solver.js` 与 `puzzles/fto/mathlib.js` 移植自 csTimer（GPLv3）
+  的 `src/js/solver/ftocta.js` 与 `lib/mathlib.js`，仅做 ESM 包装与最小裁剪。
 - CubeRoot 公式库按 CubeRoot Pro 会员特权转载：本人以年度会员身份从
   CubeRoot 处转载公式库至本站；CubeRoot Pro 仅允许会员转载，本站无二次
   下发公式库的权利。该限制仅针对公式库内容，项目自有代码仍按 GPL-3.0-only

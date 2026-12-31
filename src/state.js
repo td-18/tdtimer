@@ -1,6 +1,6 @@
 ﻿// 全局常量与共享状态
 //
-// pList 覆盖 WCA 全部 17 个官方项目，按“N阶 / 三阶变体 / 盲拧 / 异形”分组。
+// pList 覆盖 WCA 全部 18 个官方项目（含 FTO），按“N阶 / 三阶变体 / 盲拧 / 异形”分组。
 // 字段说明：
 //   key           项目唯一 id；成绩与切换都按它隔离（保留旧 key 以兼容已有成绩）
 //   eventId       WCA 事件 id（与 src/scramble/wca/events.js 一致）
@@ -29,6 +29,7 @@ export const pList = [
     { key: "pyraminx", name: "金字塔", eventId: "pyra", legacyEventId: "pyram", puzzle: "pyraminx", local: "pyra", group: "异形" },
     { key: "skewb", name: "斜转", eventId: "skewb", puzzle: "skewb", local: "skewb", group: "异形" },
     { key: "sq1", name: "SQ1", eventId: "sq1", puzzle: "square1", local: "sq1", group: "异形" },
+    { key: "fto", name: "FTO", eventId: "fto", puzzle: "fto", local: "fto", group: "异形" },
 ];
 
 // cubing.js 不可用时，本地能给出的短打乱（仅兜底展示，不是正式随机状态）

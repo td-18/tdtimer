@@ -26,6 +26,10 @@ import {
     isSolvedCube as isSolvedSq1,
     newCube as solvedSq1,
 } from "./scramble/wca/puzzles/sq1/sq1.js";
+import {
+    applyFtoScramble,
+    isSolvedFtoState,
+} from "./scramble/wca/puzzles/fto/fto.js";
 
 const CUBE_PUZZLE = Object.freeze({
     "222": "2x2",
@@ -84,6 +88,11 @@ export function checkScrambleState(eventId, scramble) {
             const state = applySq1(solvedSq1(), text);
             if (isSolvedSq1(state)) return { status: "failed", message: "打乱后仍是复原态" };
             return { status: "passed", message: "SQ1 状态模型核对通过" };
+        }
+        if (id === "fto") {
+            const state = applyFtoScramble(text);
+            if (isSolvedFtoState(state)) return { status: "failed", message: "打乱后仍是复原态" };
+            return { status: "passed", message: "FTO 状态模型核对通过" };
         }
         return { status: "unsupported", message: "该项目暂无本地状态模型" };
     } catch (error) {

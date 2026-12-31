@@ -42,11 +42,11 @@ import {
 test("事件注册表结构完整", () => {
     assert.equal(assertRegistry(), true);
     assert.equal(RULES_VERSION, "2026-04-01");
-    assert.equal(listOfficialEvents().length, 17);
+    assert.equal(listOfficialEvents().length, 18);
     assert.equal(listScramblers().length, 12);
 });
 
-test("17 个官方项目齐全，FTO 为预留", () => {
+test("18 个官方项目齐全，FTO 已启用", () => {
     const officialIds = listOfficialEvents().map((event) => event.id).sort();
     assert.deepEqual(officialIds, [
         "222",
@@ -62,6 +62,7 @@ test("17 个官方项目齐全，FTO 为预留", () => {
         "666",
         "777",
         "clock",
+        "fto",
         "minx",
         "pyra",
         "skewb",
@@ -69,9 +70,9 @@ test("17 个官方项目齐全，FTO 为预留", () => {
     ]);
 
     const fto = getEvent("fto");
-    assert.equal(fto.official, false);
-    assert.equal(fto.availableFrom, "2027");
-    assert.equal(getScrambler("fto").local, LOCAL_STATUS.RESERVED);
+    assert.equal(fto.official, true);
+    assert.equal(fto.minMoves, 4);
+    assert.equal(getScrambler("fto").local, LOCAL_STATUS.READY);
 });
 
 test("4x4 已接入本地随机状态求解器", () => {
@@ -105,6 +106,7 @@ test("WCA 4b3 最小步数写入规则表", () => {
     assert.equal(getRule("pyra").minMoves, 6);
     assert.equal(getRule("skewb").minMoves, 7);
     assert.equal(getRule("sq1").minMoves, 11);
+    assert.equal(getRule("fto").minMoves, 4);
     assert.equal(getRule("sq1").requireSlash, true);
     assert.equal(getRule("555").randomMoves, true);
     assert.equal(getRule("minx").randomMoves, true);

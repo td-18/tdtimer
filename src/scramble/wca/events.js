@@ -5,7 +5,7 @@
 // - 盲拧/单拧/多盲复用 3x3 打乱，FMC 不设专职打乱员（但仍需要 3x3 打乱）。
 // - 4x4 在 M3 接入本地离线随机状态池；4BLD 仍走 legacy 随机朝向。
 // - Clock / Square-1 在 M2 接入本地随机状态；5x5/6x6/7x7 在 M3 接入随机转动。
-// - FTO 当前不在官方项目列表，预留在 2027 WCA 更新后启用。
+// - FTO 已接入本地启发式随机状态 provider。
 
 export const RULES_VERSION = "2026-04-01";
 
@@ -99,9 +99,8 @@ export const SCRAMBLERS = Object.freeze({
         id: "fto",
         label: "FTO",
         legacyEventId: "fto",
-        local: LOCAL_STATUS.RESERVED,
-        availableFrom: "2027",
-        note: "等 WCA 正式更新项目后启用，M0 不生成",
+        local: LOCAL_STATUS.READY,
+        note: "本地启发式随机状态求解器（csTimer FTO 三阶段启发式）",
     }),
 });
 
@@ -257,11 +256,10 @@ export const EVENTS = Object.freeze([
     defineEvent("fto", {
         name: "Face-Turning Octahedron",
         nameZh: "FTO",
-        official: false,
         scrambler: "fto",
         legacyEventId: "fto",
-        availableFrom: "2027",
-        note: "等待 WCA 2027 更新后启用",
+        minMoves: 4,
+        note: "本地启发式随机状态打乱",
     }),
 ]);
 

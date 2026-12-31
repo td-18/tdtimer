@@ -139,14 +139,15 @@ test("模拟比赛：历史只保留结构完整的 5 次轮次并重算平均",
     assert.equal(history[0].attempts.length, COMPETITION_ATTEMPTS);
 });
 
-test("模拟比赛：可选项目覆盖全 WCA 含多盲，且不含 FTO", () => {
+test("模拟比赛：可选项目覆盖全 WCA 含多盲与 FTO", () => {
     const eventIds = COMPETITION_PUZZLES.map((puzzle) => puzzle.eventId);
     assert.ok(eventIds.includes("333"));
     assert.ok(eventIds.includes("333fm"));
     assert.ok(eventIds.includes("333mbf"));
     assert.ok(eventIds.includes("777"));
-    assert.ok(!eventIds.includes("fto"));
-    assert.equal(COMPETITION_PUZZLES.length, 17);
+    assert.ok(eventIds.includes("fto"));
+    assert.equal(COMPETITION_PUZZLES.length, 18);
+    assert.equal(competitionFormatFor("fto"), FORMAT_AO5);
 });
 
 test("模拟比赛：按项目返回赛制、次数、单位与观察规则", () => {

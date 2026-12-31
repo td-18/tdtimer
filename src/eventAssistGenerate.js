@@ -5,7 +5,7 @@ import { getEvent, listOfficialEvents, normalizeEventId } from "./scramble/wca/e
 import { buildNearOfficialInterchange, NEAR_OFFICIAL_DISCLAIMER } from "./eventAssistModel.js";
 
 /**
- * 近官方可生成的官方项目。FTO 仍未启用。
+ * 近官方可生成的官方项目，包含 FTO。
  * 四阶只接受三子阶段求解器结果，丢弃公开池。
  */
 export const NEAR_OFFICIAL_EVENT_IDS = Object.freeze(

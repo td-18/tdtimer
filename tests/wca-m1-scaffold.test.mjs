@@ -24,10 +24,10 @@ test("provider 注册表覆盖 M1/M2/M3/M4 全部本地项目", () => {
     registerAll();
     assert.deepEqual(
         listProviders().sort(),
-        ["222", "333", "444", "555", "666", "777", "clock", "minx", "pyra", "skewb", "sq1"]
+        ["222", "333", "444", "555", "666", "777", "clock", "fto", "minx", "pyra", "skewb", "sq1"]
     );
 
-    for (const id of ["333", "222", "444", "pyra", "skewb", "clock", "sq1", "555", "666", "777", "minx"]) {
+    for (const id of ["333", "222", "444", "pyra", "skewb", "clock", "sq1", "555", "666", "777", "minx", "fto"]) {
         const provider = getProvider(id);
         assert.ok(provider, `${id} provider`);
         assert.equal(provider.meta && provider.meta.scaffold, undefined, `${id} 不应是占位`);
@@ -47,7 +47,7 @@ test("事件注册表状态：M1/M2/M3/M4 本地项目 ready", () => {
     assert.equal(getScrambler("minx").local, LOCAL_STATUS.READY);
 
     assert.equal(getScrambler("444").local, LOCAL_STATUS.READY);
-    assert.equal(getScrambler("fto").local, LOCAL_STATUS.RESERVED);
+    assert.equal(getScrambler("fto").local, LOCAL_STATUS.READY);
 
     assert.equal(getEvent("pyra").legacyEventId, "pyram");
     assert.equal(getEvent("clock").scrambler, "clock");

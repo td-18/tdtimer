@@ -3,7 +3,8 @@
 // 只做“解析 / 求逆 / 基础校验 / 同面合并”，不负责求解。
 // 不同项目记法差异很大，这里按 scrambler id 分派：
 //   333/444/555/666/777 -> 面转 + 宽转 + 整体旋转
-//   pyra/skewb/fto     -> 面转（FTO 为 8 面）
+//   pyra/skewb         -> 面转
+//   fto                -> 8 面转 + 2X 切片 + 小写宽层
 //   sq1                -> (x,y) 与 /
 //   clock              -> UR1+ 形式 + y2
 //   minx               -> R++ / D-- / U'
@@ -12,7 +13,10 @@ const FACE_MOVE_RE = /^(?:(\d+)?)([UDLRFBudlrfb])(w?)(2'?|')?$/;
 const ROTATION_RE = /^([xyz])(2'?|')?$/;
 const PYRA_RE = /^[ULRBulrb]'?$/;
 const SKEWB_RE = /^[ULRB]'?$/;
-const FTO_RE = /^(?:U|F|R|L|B|D|BR|BL)'?$/;
+const FTO_FACE_PATTERN = "U|F|R|L|B|D|BR|BL";
+const FTO_RE = new RegExp(
+    `^(?:(?:2)?(?:${FTO_FACE_PATTERN})|(?:u|f|r|l|b|d|br|bl))'?$`
+);
 const CLOCK_RE = /^(?:UR|DR|DL|UL|U|R|D|L|ALL)\d+[+-]$/;
 const CLOCK_PIN_RE = /^(?:UR|DR|DL|UL)$/;
 const CLOCK_ROTATION_RE = /^y2$/;

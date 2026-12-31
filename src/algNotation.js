@@ -105,6 +105,105 @@ function normalizeMegaminx(alg) {
     return alg.replace(/(^|\s)([A-Za-z]+)-/g, "$1$2'");
 }
 
+// FTO 旧版 Bencisco 记法（LowCubes 早期数据）→ cubing.js 的 FTO 记法。
+// 旧记法含整颗转体（Rt/Lt/Ft/Ro/Uo/Fo/Lo 等）、宽层、中层与 S/H 宏；
+// 展示前统一换算成固定朝向的面转 / 宽层 / 中层，避免 cubing.js 报“不支持的动作”。
+const FTO_LABELS = ["U", "D", "F", "B", "R", "L", "BL", "BR"];
+const FTO_CUBING_LABEL = {
+    U: "BL",
+    D: "R",
+    F: "D",
+    B: "U",
+    R: "F",
+    L: "BR",
+    BL: "B",
+    BR: "L",
+};
+// 每个旧转体 token 的「原始面 → 新位置面」映射，按 FTO_LABELS 顺序。
+const FTO_ROTATION_DEST = {
+    Rt: ["BR", "L", "U", "D", "F", "BL", "B", "R"],
+    Rt2: ["R", "BL", "BR", "L", "U", "B", "D", "F"],
+    "Rt'": ["F", "B", "R", "BL", "BR", "D", "L", "U"],
+    Lt: ["F", "B", "L", "BR", "D", "BL", "U", "R"],
+    Lt2: ["L", "BR", "BL", "R", "B", "U", "F", "D"],
+    "Lt'": ["BL", "R", "U", "D", "BR", "F", "L", "B"],
+    Ft: ["BR", "L", "R", "BL", "D", "F", "U", "B"],
+    Ft2: ["B", "F", "D", "U", "L", "R", "BR", "BL"],
+    "Ft'": ["BL", "R", "L", "BR", "F", "D", "B", "U"],
+    Ro: ["B", "F", "BR", "L", "R", "U", "BL", "D"],
+    "Ro'": ["L", "BR", "D", "U", "R", "B", "BL", "F"],
+    Uo: ["U", "D", "BL", "R", "L", "B", "BR", "F"],
+    "Uo'": ["U", "D", "BR", "L", "B", "R", "F", "BL"],
+    Fo: ["R", "BL", "F", "B", "L", "U", "BR", "D"],
+    "Fo'": ["L", "BR", "F", "B", "U", "R", "D", "BL"],
+    Lo: ["R", "BL", "D", "U", "B", "L", "F", "BR"],
+    "Lo'": ["B", "F", "BL", "R", "U", "L", "D", "BR"],
+};
+const FTO_FACE_BASE = {
+    R: "R", U: "U", F: "F", L: "L", D: "D", B: "B", Bl: "BL", Br: "BR",
+};
+const FTO_SLICE_BASE = { Rs: "R", Ls: "L", Us: "U", Fs: "F" };
+const FTO_WIDE_BASE = {
+    Rw: "R", Lw: "L", Uw: "U", Fw: "F", Dw: "D", Bw: "B", Blw: "BL", Brw: "BR",
+};
+const FTO_MACROS = {
+    S: [["R", true], ["L", false], ["R", false], ["L", true]],
+    "S'": [["L", false], ["R", true], ["L", true], ["R", false]],
+    H: [["R", false], ["U", true], ["R", true], ["U", false]],
+    "H'": [["U", true], ["R", false], ["U", false], ["R", true]],
+};
+
+function splitFtoToken(token) {
+    const match = token.match(/^([A-Za-z]+)('|2'|2)?$/);
+    if (!match) return null;
+    let base = match[1];
+    let mod = match[2] || "";
+    if (mod === "2'") mod = "";
+    else if (mod === "2") mod = "'";
+    return { base, prime: mod === "'" };
+}
+
+function normalizeFto(alg) {
+    const tokens = String(alg || "").trim().split(/\s+/).filter(Boolean);
+    let grip = {};
+    FTO_LABELS.forEach((label) => { grip[label] = label; });
+    const out = [];
+
+    const emit = (kind, lowcubeFace, prime) => {
+        const worldFace = grip[lowcubeFace];
+        const cubingFace = FTO_CUBING_LABEL[worldFace];
+        if (!cubingFace) return;
+        let token = cubingFace;
+        if (kind === "slice") token = "2" + token;
+        else if (kind === "wide") token = token.toLowerCase();
+        out.push(token + (prime ? "'" : ""));
+    };
+
+    for (const token of tokens) {
+        const rotationToken = token.replace(/^(Rt|Lt|Ft)2'$/, "$12");
+        if (FTO_ROTATION_DEST[rotationToken]) {
+            const dest = FTO_ROTATION_DEST[rotationToken];
+            const next = {};
+            dest.forEach((destLabel, index) => {
+                next[destLabel] = grip[FTO_LABELS[index]];
+            });
+            grip = next;
+            continue;
+        }
+        if (FTO_MACROS[token]) {
+            FTO_MACROS[token].forEach(([face, prime]) => emit("face", face, prime));
+            continue;
+        }
+        const parsed = splitFtoToken(token);
+        if (!parsed) continue;
+        const { base, prime } = parsed;
+        if (FTO_FACE_BASE[base]) emit("face", FTO_FACE_BASE[base], prime);
+        else if (FTO_SLICE_BASE[base]) emit("slice", FTO_SLICE_BASE[base], prime);
+        else if (FTO_WIDE_BASE[base]) emit("wide", FTO_WIDE_BASE[base], prime);
+    }
+    return out.join(" ").trim();
+}
+
 // 返回只用于 3D 展示/训练的公式字符串。原始数据保持只读。
 export function normalizeFormulaAlg(puzzleKey, alg) {
     let out = String(alg == null ? "" : alg)
@@ -118,6 +217,7 @@ export function normalizeFormulaAlg(puzzleKey, alg) {
     if (puzzleKey === "sq1") out = normalizeSquare1(out);
     else if (puzzleKey === "megaminx") out = normalizeMegaminx(out);
     else if (puzzleKey === "skewb") out = expandSkewb(out);
+    else if (puzzleKey === "fto") out = normalizeFto(out);
 
     // 仅四阶循环的项目可以把 2' 当作 2；斜转/金字塔/五魔方等转数阶数不同，不能替换。
     if (["2x2", "3x3", "4x4", "5x5", "6x6"].indexOf(puzzleKey) !== -1) {

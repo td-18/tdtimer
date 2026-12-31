@@ -18,6 +18,41 @@
 - 相关文件：
 ```
 
+## 2026-12-31 FTO 打乱支持切片 / 宽层记法
+
+- 状态：已采纳
+- 背景：参考 cubing.js FTO 口径，社区 `Uw / Us / Blw / Bls` 不在其支持范围；TDtimer 原先 FTO 记法校验、状态模型与平面图只吃 8 面转，无法直接处理含 `2U` 切片与小写宽层的打乱。
+- 决定：
+  - 统一采用 cubing.js 口径：切片 `2X`（如 `2U`）、小写宽层 `x`（如 `u`、`bl`）；`u = U 2U`，`2U = u U'`，两者同向 120°，宽层 = 面转 + 中层切片。
+  - `src/scramble/wca/puzzles/fto/fto.js` 从求解器已有宽层与整颗转向对称共轭补齐 8 面宽层，再由「宽层 + 面对应逆」得到 8 面切片，状态模型支持 48 个 token（含逆）并可复算。
+  - `src/ftoFlatView.js` 按 σ·p 的 ±1/3 切平面划分帽层 / 中层：面转只转帽层、`2X` 只转中层、小写宽层转帽层 + 中层；社区旧写法仍抛错降级占位。
+  - `src/scramble/wca/notation.js` 的 FTO 记法校验接受 `2X` 与小写宽层；随机状态打乱输出仍为 8 面转。
+- 影响：FTO 赛事辅助 / 计时打乱状态核对、平面图与训练公式求逆可使用 cubing.js 口径切片 / 宽层；不改成绩键与现有打乱生成结果。
+- 验证：`node --test tests/fto-flat-view.test.mjs tests/wca-fto.test.mjs tests/fto-notation.test.mjs tests/event-assist-state.test.mjs tests/event-assist-model.test.mjs` 39/39；`npm run lint`、`npm run knip`、`npm run docs:check` 通过。
+- 相关文件：`src/scramble/wca/puzzles/fto/fto.js`、`src/ftoFlatView.js`、`src/scramble/wca/notation.js`、`tests/fto-flat-view.test.mjs`、`tests/wca-fto.test.mjs`、`README.md`、`docs/ai/architecture.md`、`data/arch-map.js`。
+
+## 2026-12-31 FTO 启用：本地启发式随机状态与模拟比赛 / 赛事辅助
+
+- 状态：已采纳
+- 背景：用户要求先建两阶段启发式与支持 FTO，并把 FTO 加入模拟比赛、赛事辅助与
+  TNoodle Interchange 支持。
+- 决定：
+  - `src/scramble/wca/puzzles/fto/` 新增 FTO 本地 provider，移植 csTimer 的
+    `ftocta.js` 三阶段启发式求解器与最小 mathlib 子集（GPLv3，已登记
+    `THIRD_PARTY_NOTICES.md`）；随机合法状态采样后求逆输出，非最优求解。
+  - `events.js` 将 FTO 改为官方 READY，`state.pList` 加入 FTO（计时 / 模拟比赛共用），
+    `competitionModel.js` 增加 FTO ao5；赛事辅助 / TNoodle 导入导出复用现有路径。
+  - 赛事辅助状态核对加入 FTO；保留 4x4 三子阶段与既有降级不改。
+  - 复用检索：`fto` / `scramble` → 命中 scramble-engine 与 event-assist，复用
+    现有 provider / worker / Interchange / 状态核对，不新建平行调度。
+- 影响：计时页与模拟比赛增加 FTO 项目；赛事辅助近官方生成 / TNoodle 导入支持 `fto`；
+  新增历史键 `td_competition_fto`；不触碰既有成绩键。
+- 相关文件：`src/scramble/wca/events.js`、`src/scramble/wca/puzzles/index.js`、
+  `src/scramble/wca/puzzles/fto/*`、`src/state.js`、`src/competitionModel.js`、
+  `src/competition.js`、`src/eventAssistGenerate.js`、`src/eventAssistModel.js`、
+  `src/eventAssistState.js`、`src/scramble/wca/README.md`、`THIRD_PARTY_NOTICES.md`、
+  `tests/wca-fto.test.mjs` 等。
+
 ## 2026-12-22 赛事辅助补齐核对、生成与展示
 
 - 状态：已采纳
@@ -2199,6 +2234,17 @@
 - 验证：桥式相关测试、lint / knip / docs:check 通过；浏览器实测左桥与 SBLS 状态卡只显示对应块。
 - 相关文件：`src/roux/board.js`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
 
+## 2026-12-31 教程二阶路线补充 EG / TEG / LS1–LS9
+
+- 状态：已采纳
+- 背景：教程 NxN 路线筛选到二阶时只有 Ortega 与 CLL/EG 两节课，用户要求加入 EG、TEG、LS1–LS9。
+- 决定：
+  - `data/tutorial-lessons.js` 在 NxN 二阶课程下新增 `var-222-eg`（EG1 / EG2 / LEG1）、`var-222-teg`（TCLL+ / TCLL- / TEG2+）与 `var-222-ls`（LS1–LS9）三节课，公式演示与训练入口直接引用现有 `FormulaDB` 分类与训练分组，不新增公式数据或模块。
+  - 复用检索关键词「二阶 / EG」命中 formula-training 能力与公式表领域；只扩展教程数据，不改公式库、训练、计时与分类规则。
+  - 同步 `tests/tutorial-model.test.mjs` 的 2x2 课程顺序断言、`docs/ai/data-assets.json` 体积 / SHA-256、`README.md` 与 `docs/ai/architecture.md`。
+- 验证：`node --test tests/tutorial-model.test.mjs tests/data-asset-guard.test.mjs` 15/15 通过；`npm run lint` 通过；浏览器实测 2x2 筛选下三节新课展示、公式演示与训练入口正常，`training.html?puzzle=2x2&group=LS&cat=LS9&autostart=1` 预选成功，控制台 0 报错；`npm run docs:check` 因并行未提交的 `src/formulaSets.js` / `src/puzzleIcons.js` 导致 `data/arch-map.js` 快照漂移而未通过，本次未改 `src/` 与 `arch-map.js`。
+- 相关文件：`data/tutorial-lessons.js`、`tests/tutorial-model.test.mjs`、`docs/ai/data-assets.json`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`README.md`。
+
 ## 2026-12-30 EO4A 精简 3D 显示
 
 - 状态：已采纳
@@ -2229,3 +2275,72 @@
 - 影响：只改四槽 3D 视角，公式、遮罩与训练不变。
 - 相关文件：`src/roux/board.js`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、
   `data/arch-map.js`。
+
+## 2026-12-31 公式库恢复 FTO 入口
+
+- 状态：已采纳
+- 原因：用户要求把此前已抓取并隐藏的 FTO 公式数据重新放出来。
+- 决定：
+  - `src/formulaSets.js` 的 `HIDDEN_PUZZLES` 清空，公式库与公式训练重新展示 FTO（Bencisco：1L3T / TCP / PF / TL / LT，共 215 条）。
+  - `src/puzzleIcons.js` 恢复 FTO 的 `unofficial-fto` 图标映射。
+  - `src/algNotation.js` 新增旧版 Bencisco 记法 → cubing.js FTO 记法换算：处理 Rt / Lt / Ft / Ro / Uo / Fo / Lo 转体、Rw / Brw / Blw 宽层、Rs / Ls / Us / Fs 中层与 S / H 宏；原始 `data/cuberoot.js` 保持只读。
+  - `tests/fto-notation.test.mjs` 覆盖换算样例与全部 215 条公式只输出 cubing.js 支持的 token。
+- 验证：`node --test tests/fto-notation.test.mjs`；`npm run lint`、`npm run knip`、`npm run docs:check` 通过；浏览器实测公式页 FTO 选择、1L3T 详情与 TL 1 详情 3D 播放、训练页 FTO 预选可开始，控制台无报错。
+- 相关文件：`src/formulaSets.js`、`src/puzzleIcons.js`、`src/algNotation.js`、`tests/fto-notation.test.mjs`、`README.md`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
+## 2026-12-31 FTO 公式库扩充为 Bencisco 八套
+
+- 状态：已采纳
+- 背景：用户要求根据本地 AI 资料库的 FTO 公式转录把完整公式引用到网站。
+- 决定：
+  - `data/cuberoot.js` 的 `fto` 分组更新为 CubeRoot FTO 八套：L2C 50 / LBT 79 / 1LP 11 / TCP 18 / 1L3T 179 / PF 10 / TL 5 / LT 3，共 355 题、493 条公式（1L3T 的 `1.E.1` 为还原参考、无公式）。
+  - 同题多公式按现有公式库行格式存为 `[题名, 主公式, 全部公式]`，主公式用于状态缩略图与训练出题，详情页右侧竖列可切换全部备选；`src/formulaSets.js` 的 FTO「Bencisco」分类顺序更新为八套。
+  - `tools/fetch-cuberoot.ps1` 同步新增 L2C / LBT / 1LP，并为 FTO 保留接口顺序与同题备选公式；复用现有 `data/cuberoot.js` 入口、`algNotation.js` 记法换算与 `formula.js` 公式排版，不新建数据文件或渲染模块。
+  - 复用检索关键词「FTO」「公式」命中 formula-training 与 formula-library；只扩展既有数据与分类元数据。
+  - 同步 `tests/fto-notation.test.mjs`（校验 8 分类题量、355 题 493 条公式全部可换算与求逆）、`docs/ai/data-assets.json` 体积 / SHA-256、`THIRD_PARTY_NOTICES.md`、`README.md` 与 `docs/ai/architecture.md`。
+- 验证：`node --test tests/fto-notation.test.mjs tests/formula-families.test.mjs tests/data-asset-guard.test.mjs tests/tutorial-model.test.mjs` 23/23 通过（另并行未提交改动导致 `arch-map-drift` 的 FTO 打乱模块分组检查失败）；浏览器实测公式页 FTO 八套 8 个分类标签正常，1LP「2」详情显示 3 条备选并切换 3D 演示，训练页 `training.html?puzzle=fto&group=Bencisco&cat=LBT&autostart=1` 预选出题正常，控制台 0 报错。
+- 相关文件：`data/cuberoot.js`、`src/formulaSets.js`、`tools/fetch-cuberoot.ps1`、`tests/fto-notation.test.mjs`、`docs/ai/data-assets.json`、`THIRD_PARTY_NOTICES.md`、`README.md`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
+## 2026-12-31 FTO 自渲染本地平面打乱图
+
+- 状态：已采纳
+- 背景：计时页 FTO 已有本地随机状态打乱，但打乱展示位一直显示「暂无本地平面状态模拟」；用户要求参考 cstimer / CubeRoot 的外观自建平面图，用于计时时的打乱展示。
+- 决定：
+  - 新增 `src/ftoFlatView.js`：正八面体贴纸级 3D 几何模拟（每面 9 张贴纸，合计 72 张：3 角 / 3 棱 / 3 中心）+ 八面展开 SVG，全程离线、不依赖 cubing.js。
+  - 面标签、贴纸编号与动作口径沿用本地 FTO 模型（`src/scramble/wca/puzzles/fto`，面序 U F BR BL D B R L，每面位置 0..8），一致性由 `tests/fto-flat-view.test.mjs` 逐位置比对 `toFaceCube()`。
+  - 展开图外观按用户给的 cstimer 样式：两个并排正方形，各放绕一个顶点的四个面（左簇 U / L / R / F，右簇 B / BR / BL / D），每面画成直角在正方形中心的等腰直角三角形并按同一重心坐标细分成 9 个小三角形；配色沿用 WCA 朝向六色，BR / BL 补紫、灰两色。
+  - 只支持 8 个面动作（顺 / 逆 120°）；切片 / 宽层记法抛错，由 `flatCubeView` 降级为占位，不影响计时。
+  - 复用检索关键词「fto / 平面 / 打乱」命中 cube-views 能力与本地 FTO provider；运行时不自加载 `solver.js`（避免把求解器带进计时页），状态一致性改由测试保证。
+- 验证：`node --test tests/fto-flat-view.test.mjs` 14/14 通过（16 个面动作 + 4 条多步打乱与本地模型逐位置一致、展开图两簇公共角对齐）；另用一次性脚本核对 200 组随机打乱与逆序列复算，全部一致（脚本未入库）；`npm run lint` / `npm run knip` / `npm run docs:check` 通过；浏览器实测 8903 端口计时页选 FTO 出打乱并显示两个并排正方形的八面展开图，控制台 0 报错。
+- 相关文件：`src/ftoFlatView.js`、`src/flatCubeView.js`、`tests/fto-flat-view.test.mjs`、`docs/ai/architecture.md`、`docs/ai/capabilities.json`、`docs/ai/decisions.md`、`data/arch-map.js`。
+
+## 2026-12-31 教程引入 FTO 入门路线
+
+- 状态：已采纳
+- 背景：用户要求把 CubeRoot「转面八面体（FTO）入门教程」（`/zh/tutorial/fto-beginner?step=speed`）
+  引入项目教程页，补上现有异形路线缺失的 FTO 项目。
+- 决定：
+  - 复用现有教程路线与课程结构，在 `data/tutorial-lessons.js` 的「异形」路线新增
+    `fto` 项目筛选与 9 节课（块型记号、白色中心、前两组白角、灰橙绿侧中心、
+    最后白角、顶层三对、两步收尾、另学层先法、进阶识别与选式）。
+  - 课程文字按 CubeRoot 教程各章要点改写为现有「目标 / 要点 / 步骤 / 常见错误」结构；
+    早期直觉步骤用源站示例动作，进阶阶段按分类引用现有 `FormulaDB.fto`
+    （L2C / LBT / 1LP / TCP / 1L3T）与训练入口（含 PF / TL / LT），不复制新公式库。
+  - 复用检索：`教程` / `FTO` / `异形` 命中 tutorial 能力与 tutorial-content 数据领域，
+    仅扩现有课程数据与测试，不新建页面或平行渲染模块。
+- 影响：教程页异形路线新增 FTO 筛选与 9 节课；公式演示沿用 `tutorialDemo`
+  3D / 平面降级，训练按钮复用现有 `training.html` 预选链接；不改存储键与其他路线。
+- 相关文件：`data/tutorial-lessons.js`、`tests/tutorial-model.test.mjs`、
+  `docs/ai/data-assets.json`、`docs/ai/architecture.md`、`README.md`、`docs/ai/decisions.md`。
+
+## 2026-12-31 FTO 平面图专用样式与手机端放大验证
+
+- 状态：已采纳
+- 背景：FTO 八面展开图约 2.3:1，沿用其他项目的方形展示位（桌面 240px、竖屏 200px、横屏 `min(200px, 42vh)`）时图很小；用户要求给 FTO 单独设计样式并放大，同时手机端不能出问题。
+- 决定：
+  - `src/flatCubeView.js` 在实际渲染出 FTO 平面图时给展示容器打 `data-flat-layout="fto-net"`，其他项目与占位态不打，切回别的项目时清除，避免影响现有展示位。
+  - `styles.css` 末尾新增 FTO 专用样式块，只作用于 `#timer .tdb-viewer:has(.flatCubeStage[data-flat-layout="fto-net"])`：桌面 `min(100%, 460px)`、竖屏（≤768px）占满列宽并封顶 460px、横屏（landscape 且 max-height 500px）按 `min(100%, 96vh)` 封顶（图高约为宽度的 0.44 倍，不把历史挤出首屏）。
+  - 不改其他项目展示位、模拟比赛页与赛事辅助页。
+- 验证：`node --test tests/fto-flat-view.test.mjs` 15/15（新增 `data-flat-layout` 标记与清除用例）；本地 8903 端口用 iframe 视口矩阵 360×640 / 390×844 / 768×1024 / 844×390 / 667×375 / 568×320 / 1280×800 实测：全部无横向溢出、平面图不与计时数字和打乱重叠、计时数字在首屏、平面图完整落在视口宽度内（FTO 图宽 206–460px，此前为 137–200px）；切回三阶后展示位恢复 200×200 且标记清除；横屏 844×390 / 568×320 截图复查无裁切。
+- 未验证：真机触控与安全区；未推送 TDtimer 远端。
+- 相关文件：`src/flatCubeView.js`、`styles.css`、`tests/fto-flat-view.test.mjs`、`docs/ai/architecture.md`、`docs/ai/decisions.md`。

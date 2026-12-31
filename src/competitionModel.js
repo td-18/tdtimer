@@ -21,7 +21,7 @@ export const MBF_CUBE_DEFAULT = 2;
 const MBF_LIMIT_CAP_MS = 60 * 60 * 1000;
 const MBF_LIMIT_PER_CUBE_MS = 10 * 60 * 1000;
 
-// FTO 不在 pList。多盲已开放（bo1 + 颗数）。
+// 覆盖全 WCA 官方项目，含 FTO；多盲为 bo1 + 颗数。
 export const COMPETITION_PUZZLES = Object.freeze(pList.slice());
 
 const FORMAT_BY_EVENT = Object.freeze({
@@ -42,6 +42,7 @@ const FORMAT_BY_EVENT = Object.freeze({
     pyra: FORMAT_AO5,
     skewb: FORMAT_AO5,
     sq1: FORMAT_AO5,
+    fto: FORMAT_AO5,
 });
 
 const BLD_EVENTS = new Set(["333bf", "444bf", "555bf", "333mbf"]);

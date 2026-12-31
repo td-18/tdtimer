@@ -1,4 +1,4 @@
-// 页面导航与魔方项目下拉（WCA 全部 17 个项目）
+// 页面导航与魔方项目下拉（WCA 全部 18 个项目）
 import { pList, state } from "./state.js";
 
 export function initNav() {

@@ -1,4 +1,4 @@
-// 模拟比赛：可选 WCA 项目（除 FTO），线下计时器 / 网站在线计时两套流程。
+// 模拟比赛：可选全 WCA 官方项目（含 FTO），线下计时器 / 网站在线计时两套流程。
 import { isFormControl } from "./state.js";
 import { safeLS, saveWithRetry, useDatabase, updateArrays } from "./storage.js";
 import { renderFlatCube } from "./flatCubeView.js";

@@ -12,6 +12,8 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
   - `vendor/cstimer-scramble/`（四阶三子阶段求解器原始文件）
   - `src/scramble/wca/puzzles/444/three-phase-worker.js`（运行时 classic worker）
   - `src/scramble/wca/puzzles/444/three-phase-solver.js`（离线生成 / 基准适配）
+  - `src/scramble/wca/puzzles/fto/solver.js`、`src/scramble/wca/puzzles/fto/mathlib.js`
+    （FTO 三阶段启发式求解器与最小 mathlib 子集，移植并做 ESM 包装 / 裁剪）
 - 说明：
   - `vendor/cstimer-scramble/` 原样保存 csTimer 中 `isaac.js`、`min2phase.js`、
     `mathlib.js`、`scramble_333_edit.js`、`scramble_444.js`。
@@ -19,6 +21,8 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
     离线生成由 `three-phase-solver.js` 用 `vm.runInThisContext` 加载。
   - 本地修改仅包括：Node / worker 加载 shim、导出适配；
     求解算法本身未修改。
+  - FTO 求解器来自 csTimer `src/js/solver/ftocta.js` 与 `lib/mathlib.js`，
+    仅做 ESM 包装、去掉测试入口并裁剪所需 mathlib 函数；求解算法未修改。
   - 对应源码可从上述仓库获取；本项目也随附完整
     `vendor/cstimer-scramble/`。
 
@@ -115,6 +119,13 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
   - 一步大类卡片的 LS 状态 facelets 按 CubeRoot `categoryCardFacelets` 的规则生成；
   - `tools/lsll-zbls-keys.json` 是 CubeRoot 开源的 ZBLS/LSLL case 对应表
     （`core/packages/client/lib/lsll/zbls_algs.json`），用于两步列表和 case 定位。
+- FTO 说明：`data/cuberoot.js` 的 `fto` 分组收录 CubeRoot FTO 八套公式
+  （L2C 50 / LBT 79 / 1LP 11 / TCP 18 / 1L3T 179 / PF 10 / TL 5 / LT 3，共 355 题、
+  493 条公式；1L3T 的 `1.E.1` 为还原参考、无公式）。同题多公式保存为
+  `[题名, 主公式, 全部公式]`，主公式用于状态缩略图与训练出题。原表出处
+  （LowCubes / Raul Low、《FTO后二中心公式》、《FTO-LBT-2026-beta4》、《FTO-COLBT》、
+  《一图流速通FTO-1LP-4.0》、《一图流速通FTO-TCP-5.0》、Hakuken's TCP、L3T 2.8、
+  FTO-1L3T-2026-beta6.2 等）按 CubeRoot 登记。
 - 转载与授权说明：
   - 按 CubeRoot Pro 的会员特权说明，本人以 CubeRoot Pro 年度会员身份，
     从 CubeRoot 处转载公式库至本站。

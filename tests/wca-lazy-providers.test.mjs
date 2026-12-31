@@ -1,6 +1,6 @@
 // @guard-registry
 // 按需加载（feat/lazy-providers-prefetch）回归：
-// 1) 注册时 11 个项目都能同步回答 capabilities（不加载实现体）
+// 1) 注册时 12 个项目都能同步回答 capabilities（不加载实现体）
 // 2) 只有被请求的项目才加载，其余保持未加载
 // 3) 加载后 meta 换成真实对象（tableBuildMs 等运行期字段可读）
 
@@ -16,11 +16,11 @@ import {
 import { getProvider, clearProviders } from "../src/scramble/wca/providers.js";
 import { getEvent } from "../src/scramble/wca/events.js";
 
-test("注册时 11 个项目可同步读 algorithm，且都不加载实现体", () => {
+test("注册时 12 个项目可同步读 algorithm，且都不加载实现体", () => {
     clearProviders();
     const ids = registerBuiltinProviders();
 
-    assert.equal(ids.length, 11);
+    assert.equal(ids.length, 12);
     assert.deepEqual([...ids].sort(), [...listBuiltinProviderIds()].sort());
 
     for (const id of ids) {

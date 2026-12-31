@@ -130,6 +130,7 @@ function buildTree(srcFiles) {
                 puzzleBranch("666", "666 六阶", "复用 bigcube provider"),
                 puzzleBranch("777", "777 七阶", "复用 bigcube provider"),
                 puzzleBranch("minx", "minx 五魔方", "随机状态"),
+                puzzleBranch("fto", "fto FTO", "启发式随机状态"),
             ]),
             board("business", "公式 · 训练", "公式库、按需加载与专项训练", "formula", [
                 node("formula-entry.js", "公式页装配", "formula", null, { file: "src/formula-entry.js" }),
@@ -160,6 +161,7 @@ function buildTree(srcFiles) {
                     node("skewbFlatView.js", "Skewb 打乱平面图（贴纸级几何模拟）", "formula", null, { file: "src/skewbFlatView.js" }),
                     node("pyraFlatView.js", "Pyraminx 打乱平面图（四面展开）", "formula", null, { file: "src/pyraFlatView.js" }),
                     node("minxFlatView.js", "Megaminx 打乱平面图（十二面展开）", "formula", null, { file: "src/minxFlatView.js" }),
+                    node("ftoFlatView.js", "FTO 打乱平面图（八面展开）", "formula", null, { file: "src/ftoFlatView.js" }),
                     node("puzzleIcons.js", "WCA 项目图标", "formula", null, { file: "src/puzzleIcons.js" }),
                 ]),
             ]),

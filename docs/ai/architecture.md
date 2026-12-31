@@ -36,7 +36,7 @@ formula.html          公式入口：公式库浏览
 training.html         训练广场：公式训练 + 专项训练项目卡片，进入后计时 / 记录
 tutorial.html         教程入口：层先 / CFOP / 桥式 / NxN / 异形理论、交互演示与训练入口
 fmc.html              FMC 训练：EO / DR / HTR 分步识别与即时正确率
-competition.html      模拟比赛：全 WCA（除 FTO），线下 / 线上计时；多盲 bo1
+competition.html      模拟比赛：全 WCA（含 FTO），线下 / 线上计时；多盲 bo1
 event-assist.html     赛事辅助：近官方生成大字展示与导出核对
 zbll.html             ZB 编码页：状态出码 + 出码向导 + 全量编码表
 zbll-guide.html       ZB 编码逻辑说明页（静态）
@@ -53,7 +53,7 @@ arch-map.css          架构与依赖页专用样式，只被 arch.html 引用
 tutorial.css          教程页专用样式，只被 tutorial.html 引用
 formulas.js           公式数据，挂到 window.FormulaDB
 data/
-  cuberoot.js         CubeRoot 公式数据
+  cuberoot.js         CubeRoot 公式数据（三阶 / 二阶 / FTO Bencisco 8 套）
   cuberoot-bld.js     CubeRoot 三盲三循环公式库（角 378 / 棱 440，tools/build-cuberoot-bld.mjs 生成）
   lsll.js             LSLL 两步数据与分类元数据
   lbl.js              层先法七步基础公式，挂进 FormulaDB["3x3"] 的「层先」分组
@@ -64,6 +64,7 @@ data/
   roux-slot-fast-formulas.js 桥式五槽高 TPS 多备选公式表（每状态最多 5 条；tools/build-roux-slot-fast-formulas.mjs 生成）
   roux-slot-alg-sets.js 桥式四槽可背诵成套公式（F2L 41 按转体映射 + 抽块触发；tools/build-roux-slot-alg-sets.mjs 生成）
   roux-lse-1.js       桥式 LSE-1 的 181 条非平凡基准公式（182 规范类去掉已还原类，仅 M/U）
+  roux-cmll-eo.js     桥式 CMLL 控 EO / 保 EO 公式数据（覆盖全部 42 个 CMLL 态）
   arch-map.js         「架构与依赖」数据快照，由 tools/build-arch-map.mjs 生成
   lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
   333-reference-pdb/  参考口径三张投影表（角排列+朝向 88,179,840；双六棱+朝向各 42,577,920）
@@ -92,7 +93,7 @@ src/
   twistyView.js       cubing.js 3D 异步加载与平面图降级
   algInverse.js       不依赖 CDN 的公式求逆
   lsllLoader.js       一步 LSLL 大类文件按需加载
-  state.js            全局状态、17 个项目列表、常量、兜底公式
+  state.js            全局状态、18 个项目列表、常量、兜底公式
   storage.js          IndexedDB 事务、旧数组迁移、存储冲突检查、失败重试与备份读写
   backup.js           全量成绩备份 JSON 格式、校验、下载与导入编排
   stats.js            WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩、近窗与按日汇总
@@ -141,6 +142,7 @@ src/
   skewbFlatView.js    Skewb 打乱平面图：贴纸级几何模拟 + 六面展开
   pyraFlatView.js     Pyraminx 打乱平面图：四面展开（角尖/棱/菱形格）
   minxFlatView.js     Megaminx 打乱平面图：贴纸级几何模拟 + 十二面展开
+  ftoFlatView.js      FTO 打乱平面图：贴纸级几何模拟 + 八面展开
   puzzleIcons.js      WCA 项目图标
   scramble/wca/       本地 WCA 打乱引擎
   solver/             求解器：公式候选生成 + 任意起止完整解
@@ -189,8 +191,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (63)
-  algInverse.js  algNotation.js  archMap.js  aufTraining.js  aufTrainingUI.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  fiveTraining.js  fiveTrainingUI.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  fourTraining.js  fourTrainingUI.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  rouxCategories.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  theme.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  tutorial-entry.js  tutorialDemo.js  tutorialModel.js  twistyView.js  ui.js
+src/ (64)
+  algInverse.js  algNotation.js  archMap.js  aufTraining.js  aufTrainingUI.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  fiveTraining.js  fiveTrainingUI.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  fourTraining.js  fourTrainingUI.js  ftoFlatView.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  rouxCategories.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  theme.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  tutorial-entry.js  tutorialDemo.js  tutorialModel.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/fmc/ (1)
@@ -221,6 +223,8 @@ src/scramble/wca/puzzles/bigcube/ (2)
   provider.js  random.js
 src/scramble/wca/puzzles/clock/ (2)
   clock.js  provider.js
+src/scramble/wca/puzzles/fto/ (4)
+  fto.js  mathlib.js  provider.js  solver.js
 src/scramble/wca/puzzles/ (2)
   index.js  scaffold.js
 src/scramble/wca/puzzles/lib/ (1)
@@ -342,14 +346,14 @@ src/zbll/ (3)
   ZIP 读取只抽取 `Interchange/*.json`（缺 JSON 时回退 JSONP）；有密码时按
   TNoodle 的 ZipCrypto 解锁。不解析 PDF，也不打开嵌套的电脑展示 PDF 压缩包。
 - 能力 B：页内生成近官方打乱包（复用本地 WCA worker）；底层仍为 Interchange
-  结构，默认可复制但不在主界面展示源码。覆盖官方 17 项；盲拧 / 多盲走随机朝向；
-  四阶只接受三子阶段求解器结果，不用公开池。
-- 有本地状态模型的项目会做还原核对；五魔等无模型项目只做记法校验。
+  结构，默认可复制但不在主界面展示源码。覆盖官方 18 项（含 FTO）；盲拧 / 多盲走随机朝向；
+  四阶只接受三子阶段求解器结果，不用公开池；FTO 走本地启发式随机状态。
+- 有本地状态模型的项目会做还原核对（含 FTO）；五魔等无模型项目只做记法校验。
   电脑展示 PDF 用浏览器内置阅读器打开，加密 PDF 由阅读器索取口令。
 
 ### 模拟比赛
 
-- 页面：`competition.html`，首页第 5 个入口；可选全 WCA 官方项目（除 FTO），
+- 页面：`competition.html`，首页第 5 个入口；可选全 WCA 官方项目（含 FTO），
   先选项目与计时方式再开始。多盲另选魔方数量（2–66）。
 - 赛制：速拧类 ao5；六阶 / 七阶 / 最少步 mo3；三 / 四 / 五阶盲拧 bo3；
   多盲 bo1。最少步只填 HTM 步数（1–80），禁用线上计时；开始计时前不提供打乱，
@@ -384,10 +388,19 @@ src/zbll/ (3)
 - `state.pList` 的 `local` 字段决定是否走本地引擎；没有 `local` 的项目
   （如三阶盲拧、多盲）走 cubing.js。
 - 本地引擎：`src/scramble/wca/`，worker 中按项目 provider 求随机状态，
-  超时或失败时回退 cubing.js。
+  超时或失败时回退 cubing.js。FTO provider 用 csTimer 三阶段启发式随机状态求解，
+  非最优；首次建表约 1–2 s，单条约 0.4–4 s。
 - 请求带序号（`genToken`），快速切项目 / 连点 next 时丢弃过期结果。
 - 计时页的六面平面展开图按 WCA 朝向显示：白顶黄底、绿前蓝后、红右橙左。
   面字母和打乱状态不变，只把 U / D 的显示颜色对调；公式库和训练页仍为黄顶。
+- FTO 打乱平面图由 `ftoFlatView.js` 自渲染：八面体每面 9 张贴纸（3 角 / 3 棱 /
+  3 中心），状态口径与本地 FTO 模型一致（面序 U F BR BL D B R L）；支持 8 个面转、
+  `2X` 切片与小写宽层（`u` / `bl` 等，宽层 = 面转 + 切片且同向 120°），与 cubing.js
+  FTO 记法一致；社区 `Uw` / `Us` 等旧写法抛错降级为占位，不影响计时。外观参考 cstimer：
+  两个并排正方形各放绕一个顶点的四个面，每面是直角在中心的等腰直角三角形。
+  展示位由 `styles.css` 末尾的 FTO 专用样式放宽（桌面 `min(100%, 460px)`、竖屏占满
+  列宽、横屏按 `min(100%, 96vh)` 封顶），只在渲染出 FTO 平面图时生效
+  （`renderFlatCube` 打 `data-flat-layout="fto-net"`），其他项目不受影响。
 - 训练题不由计时页的打乱模块生成，见下文“训练”。
 
 ### 公式库
@@ -399,6 +412,7 @@ src/zbll/ (3)
 - 状态与缩略图：由公式反推状态，平面图 / 3D 按分类规则选择；
   SQ1 使用自绘缩略图；缩略图进入视口前不创建 3D 场景。
 - cubing.js 的 `twisty-player` 异步加载；失败时显示平面状态图。
+- FTO 公式来自 CubeRoot 的 Bencisco 八套（L2C / LBT / 1LP / TCP / 1L3T / PF / TL / LT，355 题 493 条公式）；同题多公式以第三列保存全部备选、主公式用于状态缩略图与训练出题，展示与训练前由 `algNotation.js` 把转体、宽层 / 中层与 S / H 宏换算成 cubing.js 可识别的固定朝向记法；原始数据保持只读。
 - 分页只用于 LSLL；其他分类一次展示全部状态。
 - 详细绘制规则见 [`../formula-thumbnails.md`](../formula-thumbnails.md)。
 
@@ -485,7 +499,12 @@ src/zbll/ (3)
   只做理论、演示与训练跳转，不写成绩；课程进度存本机
   `td_tutorial_progress_v1`，不进全量备份。
 - 内容：`data/tutorial-lessons.js` 定义层先 / CFOP / 桥式 / NxN / 异形五条路线
-  （NxN 含二阶 / 四阶 / 五阶 / 六阶，异形含五魔方 / 金字塔 / 斜转 / SQ1）；
+  （NxN 含二阶 / 四阶 / 五阶 / 六阶，异形含五魔方 / 金字塔 / 斜转 / SQ1 / FTO）；
+  FTO 入门九节课按 Bencisco 流程（块型记号、白色中心、两组白角、侧中心、最后白角、
+  顶层三对、两步收尾）、层先法与进阶识别选式（L2C / LBT / 1LP / TCP / 1L3T）组织，
+  演示公式引用现有 `FormulaDB.fto` 分类或示例动作，训练入口跳到 Bencisco 分类；
+  二阶课程覆盖 Ortega、CLL 与 EG、EG 进阶（EG1 / EG2 / LEG-1）、TEG（TCLL+ / TCLL- / TEG2+）
+  与 LS1–LS9，公式演示和训练入口直接引用现有 `FormulaDB` 分类；
   每节课含目标、要点、步骤、常见错误、公式演示与对应训练目标。课程中的
   CFOP、桥式、高阶异形公式只按分类引用 `FormulaDB`，不复制公式；层先引用
   `data/lbl.js`，2-Look OLL 角朝向引用 `data/cfop-2look.js`。
@@ -842,7 +861,7 @@ node tools/fetch-lsll-full.mjs ap am f
 
 | 术语 | 含义 |
 | --- | --- |
-| WCA | World Cube Association，17 个官方项目 |
+| WCA | World Cube Association，18 个官方项目（含 FTO） |
 | eventId | WCA 事件 id，如 `333`、`pyra`、`sq1` |
 | local | 本地打乱引擎 id，与 eventId 基本一致，金字塔为 `pyra` |
 | mo3 / aoN | 3 次平均 / N 次去最好最差平均 |

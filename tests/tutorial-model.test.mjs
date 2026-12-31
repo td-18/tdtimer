@@ -60,7 +60,13 @@ test("NxN 与异形路线按具体项目筛选课程", () => {
     const pick = (track, project) => filterTutorialLessons(track, project).map((lesson) => lesson.id);
     assert.equal(bigcube.name, "NxN");
     assert.deepEqual(bigcube.filters.map((item) => item.name), ["二阶", "四阶", "五阶", "六阶"]);
-    assert.deepEqual(pick(bigcube, "2x2"), ["var-222-ortega", "var-222-cll"]);
+    assert.deepEqual(pick(bigcube, "2x2"), [
+        "var-222-ortega",
+        "var-222-cll",
+        "var-222-eg",
+        "var-222-teg",
+        "var-222-ls",
+    ]);
     assert.deepEqual(pick(bigcube, "4x4"), [
         "big-444-centers",
         "big-444-edges",
@@ -79,11 +85,22 @@ test("NxN 与异形路线按具体项目筛选课程", () => {
     assert.deepEqual(pick(bigcube, "6x6"), ["var-666"]);
     assert.equal(filterTutorialLessons(bigcube, "").length, bigcube.lessons.length);
     assert.equal(filterTutorialLessons(bigcube, "unknown").length, bigcube.lessons.length);
-    assert.deepEqual(variants.filters.map((item) => item.name), ["五魔方", "金字塔", "斜转", "SQ1"]);
+    assert.deepEqual(variants.filters.map((item) => item.name), ["五魔方", "金字塔", "斜转", "SQ1", "FTO"]);
     assert.deepEqual(pick(variants, "megaminx"), ["var-megaminx"]);
     assert.deepEqual(pick(variants, "pyraminx"), ["var-pyraminx"]);
     assert.deepEqual(pick(variants, "skewb"), ["var-skewb"]);
     assert.deepEqual(pick(variants, "sq1"), ["var-sq1-basic", "var-sq1-adv"]);
+    assert.deepEqual(pick(variants, "fto"), [
+        "var-fto-basics",
+        "var-fto-white-center",
+        "var-fto-white-triples",
+        "var-fto-side-centers",
+        "var-fto-last-white",
+        "var-fto-pair-formation",
+        "var-fto-two-look",
+        "var-fto-layer-by-layer",
+        "var-fto-speed",
+    ]);
     assert.equal(resolveTutorialProject(variants, "sq1"), "sq1");
     assert.equal(resolveTutorialProject(variants, "nope"), "");
     const lbl = TUTORIAL_LESSONS.tracks.find((track) => track.id === "lbl");
@@ -146,7 +163,7 @@ test("每节课都能解析到演示公式，且公式可被 3D 记法规范化"
         assert.ok(formulas.length > 0, `${track.id}/${lesson.id} 没有演示公式`);
         const puzzleKey = lesson.formulaRefs && lesson.formulaRefs[0]
             ? lesson.formulaRefs[0].puzzle
-            : "3x3";
+            : (lesson.formulas && lesson.formulas[0] && lesson.formulas[0].puzzle) || "3x3";
         for (const formula of formulas) {
             const normalized = normalizeFormulaAlg(puzzleKey, formula.alg);
             assert.ok(normalized.length > 0, `${lesson.id}/${formula.name} 公式为空`);

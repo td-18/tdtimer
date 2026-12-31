@@ -2067,3 +2067,30 @@ twisty-player[data-td-fallback] {
 .tutorialEvidenceCard strong { font-size: 14px; }
 .tutorialEvidenceValue { font-size: 13px; font-weight: 700; color: var(--color-accent); }
 .tutorialEvidenceCard p { margin: 0; font-size: 13px; color: var(--color-muted); line-height: 1.45; }
+
+/* ===== FTO 打乱平面图专用样式 =====
+   八面展开图约 2.3:1，比其他项目的方形 / 六面图宽得多；沿用方形展示位会被压得很小。
+   只在实际渲染出 FTO 平面图时（.flatCubeStage[data-flat-layout="fto-net"]）放宽展示位，
+   其余项目完全不受影响。 */
+#timer .tdb-viewer:has(.flatCubeStage[data-flat-layout="fto-net"]) {
+    width: min(100%, 460px);
+    height: auto;
+    min-height: 0;
+}
+.flatCubeStage[data-flat-layout="fto-net"] svg { max-height: none; }
+
+@media (max-width: 768px) {
+    /* 竖屏单列：占满列宽 */
+    #timer .tdb-viewer:has(.flatCubeStage[data-flat-layout="fto-net"]) {
+        width: 100%;
+        max-width: 460px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    /* 横屏右栏：宽度按视口高度封顶（图高约为宽度的 0.44 倍），避免把历史挤出首屏 */
+    #timer .tdb-viewer:has(.flatCubeStage[data-flat-layout="fto-net"]) {
+        width: min(100%, 96vh);
+        max-width: none;
+    }
+}

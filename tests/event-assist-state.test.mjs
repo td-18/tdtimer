@@ -22,6 +22,11 @@ test("金字塔与魔表可做状态核对", () => {
     assert.equal(checkScrambleState("clock", "UR1+ DR2- U3+ y2 U1-").status, "passed");
 });
 
+test("FTO 可做状态核对", () => {
+    assert.equal(checkScrambleState("fto", "R U F' BR").status, "passed");
+    assert.equal(checkScrambleState("fto", "R R'").status, "failed");
+});
+
 test("五魔暂无完整状态证明时仍尽量还原", () => {
     const result = checkScrambleState("minx", "R++ D-- U R-- D++ U'");
     assert.equal(["passed", "failed", "unsupported"].includes(result.status), true);

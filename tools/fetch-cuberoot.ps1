@@ -72,8 +72,11 @@ $sets = [ordered]@{
         @("L2E", "l2e")
     )
     "fto" = @(
-        @("1L3T", "1l3t"),
+        @("L2C", "l2c"),
+        @("LBT", "lbt"),
+        @("1LP", "1lp"),
         @("TCP", "tcp"),
+        @("1L3T", "1l3t"),
         @("PF", "pf"),
         @("TL", "tl"),
         @("LT", "lt")
@@ -179,29 +182,50 @@ foreach ($puzzle in $sets.Keys) {
         }
 
         $caseParts = New-Object System.Collections.Generic.List[string]
-        $sortedCases = $json.cases | Sort-Object { [regex]::Replace($_.name, '\d+', { param($m) $m.Value.PadLeft(6, '0') }) }
-        foreach ($c in $sortedCases) {
-            $raw = $null
-            if ($c.algs -and $c.algs.Count -gt 0 -and $c.algs[0].Count -gt 0) {
-                $raw = $c.algs[0][0].alg
-            }
-            if (-not $raw) { continue }
-
-            if ($puzzle -eq "3x3" -or $puzzle -eq "2x2") {
-                $alg = Clean-Alg $raw
-                $total++
-                $badTokens = @($alg.Split(' ') | Where-Object { $_ -ne '' -and $_ -notmatch $tokenRe })
-                if ($badTokens.Count -gt 0) {
-                    $invalid++
-                    if ($invalidSamples.Count -lt 30) { $invalidSamples.Add("$puzzle/$slug $($c.name): $alg") }
-                    continue
+        if ($puzzle -eq "fto") {
+            # FTO 保留接口顺序与同题多条备选公式；无公式的参考题跳过。
+            foreach ($c in $json.cases) {
+                $algs = New-Object System.Collections.Generic.List[string]
+                foreach ($group in $c.algs) {
+                    foreach ($item in $group) {
+                        $alg = Clean-Alg-Generic $item.alg $puzzle
+                        if ($alg -and (-not $algs.Contains($alg))) { $algs.Add($alg) }
+                    }
                 }
-            } else {
-                $alg = Clean-Alg-Generic $raw $puzzle
-                if (-not $alg) { continue }
+                if ($algs.Count -eq 0) { continue }
                 $total++
+                if ($algs.Count -gt 1) {
+                    $algParts = @($algs | ForEach-Object { '"' + (Esc $_) + '"' })
+                    $caseParts.Add('["' + (Esc $c.name) + '","' + (Esc $algs[0]) + '",[' + ($algParts -join ',') + ']]')
+                } else {
+                    $caseParts.Add('["' + (Esc $c.name) + '","' + (Esc $algs[0]) + '"]')
+                }
             }
-            $caseParts.Add('["' + (Esc $c.name) + '","' + (Esc $alg) + '"]')
+        } else {
+            $sortedCases = $json.cases | Sort-Object { [regex]::Replace($_.name, '\d+', { param($m) $m.Value.PadLeft(6, '0') }) }
+            foreach ($c in $sortedCases) {
+                $raw = $null
+                if ($c.algs -and $c.algs.Count -gt 0 -and $c.algs[0].Count -gt 0) {
+                    $raw = $c.algs[0][0].alg
+                }
+                if (-not $raw) { continue }
+
+                if ($puzzle -eq "3x3" -or $puzzle -eq "2x2") {
+                    $alg = Clean-Alg $raw
+                    $total++
+                    $badTokens = @($alg.Split(' ') | Where-Object { $_ -ne '' -and $_ -notmatch $tokenRe })
+                    if ($badTokens.Count -gt 0) {
+                        $invalid++
+                        if ($invalidSamples.Count -lt 30) { $invalidSamples.Add("$puzzle/$slug $($c.name): $alg") }
+                        continue
+                    }
+                } else {
+                    $alg = Clean-Alg-Generic $raw $puzzle
+                    if (-not $alg) { continue }
+                    $total++
+                }
+                $caseParts.Add('["' + (Esc $c.name) + '","' + (Esc $alg) + '"]')
+            }
         }
         $setParts.Add('"' + (Esc $label) + '":[' + ($caseParts -join ',') + ']')
         Write-Host ("{0}/{1} {2}: {3} cases" -f $puzzle, $slug, $label, $json.cases.Count)

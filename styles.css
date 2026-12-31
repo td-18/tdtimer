@@ -571,15 +571,14 @@ twisty-player[data-td-fallback] {
 .trainerPanel select:disabled { opacity: 0.55; cursor: not-allowed;}
 .trainerPanel button:disabled { opacity: 0.5; cursor: not-allowed;}
 
-
 /* ===== 训练广场：公式训练与专项训练入口 ===== */
 .training-plaza { max-width: 860px; margin: 0 auto 20px; }
 .training-plaza-grid {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
 }
 .special-training-option {
-    width: 100%; margin-top: 12px; padding: 18px;
-    display: flex; flex-direction: column; gap: 8px; text-align: left;
+    width: 100%; margin-top: 14px; padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 6px; text-align: left;
     border: 1px solid var(--color-green-02); border-radius: 12px;
     background: var(--color-green-01); color: var(--color-muted); cursor: pointer;
 }
@@ -1874,10 +1873,12 @@ twisty-player[data-td-fallback] {
     .ea-scramble { min-height: 80px; padding: 12px 8px; font-size: clamp(20px, 5vh, 34px); }
     .ea-pdf-frame { min-height: min(480px, 66dvh); }
     .zbll-table-wrap { max-height: calc(100dvh - 100px); }
+}
+
 /* ===== 专项训练：四阶 Yau 体系 ===== */
 .fourTraining { max-width: 880px; }
 .fourTraining [hidden] { display: none; }
-.fourTabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 14px; }
+.fourTabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 18px; }
 .fourTabBtn {
     padding: 9px 16px; border: 1px solid var(--color-border); border-radius: 999px;
     background: var(--color-blue-01); color: var(--color-muted);
@@ -1886,7 +1887,7 @@ twisty-player[data-td-fallback] {
 .fourTabBtn.active {
     border-color: var(--color-accent); background: var(--color-accent); color: var(--color-surface);
 }
-.fourPanel { display: flex; flex-direction: column; gap: 14px; }
+.fourPanel { display: flex; flex-direction: column; gap: 18px; }
 .fourScrambleRow { display: flex; gap: 10px; align-items: stretch; }
 .fourScrambleBox {
     flex: 1; min-width: 0; padding: 12px 14px; border: 1px dashed var(--color-accent);
@@ -1943,8 +1944,17 @@ twisty-player[data-td-fallback] {
 .fourClockHint {
     margin: 0; color: var(--color-dim); font-size: 13px; font-weight: 700; text-align: center;
 }
-.fourActionRow { display: flex; justify-content: center; }
-.fourInlineBtn { margin: 0; padding: 10px 26px; }
+.fourActionRow { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fourPrimaryBtn {
+    padding: 10px 22px; border: 1px solid var(--color-accent); border-radius: 10px;
+    background: var(--color-accent); color: var(--color-surface);
+    font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.fourPrimaryBtn:hover { filter: brightness(1.06); }
+.fourPrimaryBtn.running {
+    border-color: var(--color-danger); background: var(--color-danger); color: var(--color-surface);
+}
+.fourInlineBtn { margin: 0; padding: 10px 22px; }
 .fourHint { margin: 0; color: var(--color-muted); font-size: 13px; line-height: 1.6; font-weight: 700; }
 .fourResultCard, .fourHistoryCard, .fourSessionCard {
     padding: 16px; border: 1px solid var(--color-border); border-radius: 14px;
@@ -2006,8 +2016,9 @@ twisty-player[data-td-fallback] {
 .fourStatItem.active { border-color: var(--color-accent); background: var(--color-blue-07); }
 .fourParityBars { display: flex; flex-direction: column; gap: 10px; }
 .fourParityControl { align-items: stretch; }
-#fourParityRecognizePanel, #fourParityTimedPanel {
-    display: flex; flex-direction: column; gap: 10px; align-items: stretch;
+#fourParityRecognizePanel, #fourParityTimedPanel,
+#fiveEndgameRecognizePanel, #fiveEndgameTimedPanel {
+    display: flex; flex-direction: column; gap: 12px; align-items: stretch;
 }
 .fourParityOptions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .fourOptionBtn {

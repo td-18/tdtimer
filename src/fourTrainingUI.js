@@ -66,6 +66,7 @@ export function initFourTrainingUI() {
     const splitCubeEl = panel.querySelector("#fourSplitCube");
     const splitProgressEl = panel.querySelector("#fourSplitProgress");
     const splitClockBtn = panel.querySelector("#btnFourSplitClock");
+    const splitActionBtn = panel.querySelector("#btnFourSplitAction");
     const splitClockHint = panel.querySelector("#fourSplitClockHint");
     const splitResetBtn = panel.querySelector("#btnFourSplitReset");
     const newScrambleBtn = panel.querySelector("#btnFourNewScramble");
@@ -80,6 +81,7 @@ export function initFourTrainingUI() {
     const drillHintEl = panel.querySelector("#fourDrillHint");
     const drillCubeEl = panel.querySelector("#fourDrillCube");
     const drillClockBtn = panel.querySelector("#btnFourDrillClock");
+    const drillActionBtn = panel.querySelector("#btnFourDrillAction");
     const drillClockHint = panel.querySelector("#fourDrillClockHint");
     const drillNextBtn = panel.querySelector("#btnFourDrillNext");
     const drillFeedbackEl = panel.querySelector("#fourDrillFeedback");
@@ -98,6 +100,7 @@ export function initFourTrainingUI() {
     const parityFeedbackEl = panel.querySelector("#fourParityFeedback");
     const parityTimedResultEl = panel.querySelector("#fourParityTimedResult");
     const parityClockBtn = panel.querySelector("#btnFourParityClock");
+    const parityActionBtn = panel.querySelector("#btnFourParityAction");
     const parityClockHint = panel.querySelector("#fourParityClockHint");
     const parityNextBtn = panel.querySelector("#btnFourParityNext");
 
@@ -194,6 +197,18 @@ export function initFourTrainingUI() {
         if (!splitClockBtn) return;
         splitClockBtn.textContent = formatTime(splitElapsedMs());
         splitClockBtn.classList.toggle("running", split.phase === "running");
+        if (splitActionBtn) {
+            const isRunning = split.phase === "running";
+            splitActionBtn.classList.toggle("running", isRunning);
+            if (isRunning) {
+                const nextStage = YAU_STAGES[split.stageIndex + 1];
+                splitActionBtn.textContent = nextStage ? `切到下一段（${nextStage.short}）` : "完成最后一段";
+            } else if (split.phase === "done") {
+                splitActionBtn.textContent = "再来一把";
+            } else {
+                splitActionBtn.textContent = `开始第 1 段（${YAU_STAGES[0].short}）`;
+            }
+        }
         if (!splitClockHint) return;
         if (split.phase === "running") {
             const stage = YAU_STAGES[split.stageIndex];
@@ -363,6 +378,10 @@ export function initFourTrainingUI() {
             drillClockBtn.textContent = formatTime(ms);
             drillClockBtn.classList.toggle("running", drill.running);
         }
+        if (drillActionBtn) {
+            drillActionBtn.textContent = drill.running ? "停止计时" : "开始计时";
+            drillActionBtn.classList.toggle("running", drill.running);
+        }
         if (!drillClockHint) return;
         if (drill.running) {
             drillClockHint.textContent = "计时中：点击或按空格停止";
@@ -501,6 +520,10 @@ export function initFourTrainingUI() {
                 : (parity.timedShownMs ?? 0);
             parityClockBtn.textContent = formatTime(ms);
             parityClockBtn.classList.toggle("running", parity.timedRunning);
+        }
+        if (parityActionBtn) {
+            parityActionBtn.textContent = parity.timedRunning ? "停止计时" : "开始计时";
+            parityActionBtn.classList.toggle("running", parity.timedRunning);
         }
         if (!parityClockHint) return;
         if (parity.timedRunning) {
@@ -786,6 +809,7 @@ export function initFourTrainingUI() {
     if (newScrambleBtn) newScrambleBtn.onclick = setSplitScramble;
     if (splitResetBtn) splitResetBtn.onclick = () => resetSplitAttempt(true);
     if (splitClockBtn) splitClockBtn.onclick = splitTap;
+    if (splitActionBtn) splitActionBtn.onclick = splitTap;
     if (clearHistoryBtn) {
         clearHistoryBtn.onclick = () => {
             clearSplitHistory();
@@ -797,6 +821,7 @@ export function initFourTrainingUI() {
         button.onclick = () => setDrillStage(button.dataset.fourDrillStage);
     });
     if (drillClockBtn) drillClockBtn.onclick = drillTap;
+    if (drillActionBtn) drillActionBtn.onclick = drillTap;
     if (drillNextBtn) drillNextBtn.onclick = nextDrillQuestion;
 
     parityModeButtons.forEach((button) => {
@@ -806,6 +831,7 @@ export function initFourTrainingUI() {
         button.onclick = () => toggleParityType(button.dataset.fourParityType);
     });
     if (parityClockBtn) parityClockBtn.onclick = parityTimedTap;
+    if (parityActionBtn) parityActionBtn.onclick = parityTimedTap;
     if (parityNextBtn) parityNextBtn.onclick = nextParityQuestion;
 
     // 捕获阶段先于主页计时器的空格监听，避免四阶专项的空格被普通计时器吞掉。

@@ -276,7 +276,10 @@
                     <div id="fourSplitProgress" class="fourStageBar" aria-label="Yau 六阶段进度"></div>
                     <button type="button" id="btnFourSplitClock" class="fourBigClock" aria-label="Yau 分段计时">0.00</button>
                     <p id="fourSplitClockHint" class="fourClockHint">点击或按空格开始第 1 段（F2C）</p>
-                    <button type="button" id="btnFourSplitReset" class="fourSecondaryBtn">重置本次</button>
+                    <div class="fourActionRow">
+                        <button type="button" id="btnFourSplitAction" class="fourPrimaryBtn">开始计时</button>
+                        <button type="button" id="btnFourSplitReset" class="fourSecondaryBtn">重置本次</button>
+                    </div>
                 </div>
             </div>
 
@@ -316,6 +319,7 @@
                     <button type="button" id="btnFourDrillClock" class="fourBigClock" aria-label="阶段专项计时">0.00</button>
                     <p id="fourDrillClockHint" class="fourClockHint">点击或按空格开始/停止</p>
                     <div class="fourActionRow">
+                        <button type="button" id="btnFourDrillAction" class="fourPrimaryBtn">开始计时</button>
                         <button type="button" id="btnFourDrillNext" class="sixNextBtn fourInlineBtn">下一题</button>
                     </div>
                     <p id="fourDrillFeedback" class="fourFeedback" aria-live="polite"></p>
@@ -361,6 +365,9 @@
                         <p id="fourParityTimedStats" class="fourSessionLine">本次会话：完成 0 次 · 最近 - · 均时 -</p>
                         <button type="button" id="btnFourParityClock" class="fourBigClock" aria-label="奇偶衔接计时">0.00</button>
                         <p id="fourParityClockHint" class="fourClockHint">点击或按空格开始/停止</p>
+                        <div class="fourActionRow">
+                            <button type="button" id="btnFourParityAction" class="fourPrimaryBtn">开始计时</button>
+                        </div>
                         <p id="fourParityTimedResult" class="fourFeedback" aria-live="polite"></p>
                     </div>
                     <div class="fourActionRow">
@@ -405,7 +412,10 @@
                     <div id="fiveSplitProgress" class="fourStageBar" aria-label="Redux / Freeslice 六阶段进度"></div>
                     <button type="button" id="btnFiveSplitClock" class="fourBigClock" aria-label="Redux / Freeslice 分段计时">0.00</button>
                     <p id="fiveSplitClockHint" class="fourClockHint">点击或按空格开始第 1 段（F2C）</p>
-                    <button type="button" id="btnFiveSplitReset" class="fourSecondaryBtn">重置本次</button>
+                    <div class="fourActionRow">
+                        <button type="button" id="btnFiveSplitAction" class="fourPrimaryBtn">开始计时</button>
+                        <button type="button" id="btnFiveSplitReset" class="fourSecondaryBtn">重置本次</button>
+                    </div>
                 </div>
             </div>
 
@@ -445,6 +455,7 @@
                     <button type="button" id="btnFiveDrillClock" class="fourBigClock" aria-label="阶段专项计时">0.00</button>
                     <p id="fiveDrillClockHint" class="fourClockHint">点击或按空格开始/停止</p>
                     <div class="fourActionRow">
+                        <button type="button" id="btnFiveDrillAction" class="fourPrimaryBtn">开始计时</button>
                         <button type="button" id="btnFiveDrillNext" class="sixNextBtn fourInlineBtn">下一题</button>
                     </div>
                     <p id="fiveDrillFeedback" class="fourFeedback" aria-live="polite"></p>
@@ -490,6 +501,9 @@
                         <p id="fiveEndgameTimedStats" class="fourSessionLine">本次会话：完成 0 次 · 最近 - · 均时 -</p>
                         <button type="button" id="btnFiveEndgameClock" class="fourBigClock" aria-label="末棱衔接计时">0.00</button>
                         <p id="fiveEndgameClockHint" class="fourClockHint">点击或按空格开始/停止</p>
+                        <div class="fourActionRow">
+                            <button type="button" id="btnFiveEndgameAction" class="fourPrimaryBtn">开始计时</button>
+                        </div>
                         <p id="fiveEndgameTimedResult" class="fourFeedback" aria-live="polite"></p>
                     </div>
                     <div class="fourActionRow">

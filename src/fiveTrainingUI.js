@@ -67,6 +67,7 @@ export function initFiveTrainingUI() {
     const splitCubeEl = panel.querySelector("#fiveSplitCube");
     const splitProgressEl = panel.querySelector("#fiveSplitProgress");
     const splitClockBtn = panel.querySelector("#btnFiveSplitClock");
+    const splitActionBtn = panel.querySelector("#btnFiveSplitAction");
     const splitClockHint = panel.querySelector("#fiveSplitClockHint");
     const splitResetBtn = panel.querySelector("#btnFiveSplitReset");
     const newScrambleBtn = panel.querySelector("#btnFiveNewScramble");
@@ -81,6 +82,7 @@ export function initFiveTrainingUI() {
     const drillHintEl = panel.querySelector("#fiveDrillHint");
     const drillCubeEl = panel.querySelector("#fiveDrillCube");
     const drillClockBtn = panel.querySelector("#btnFiveDrillClock");
+    const drillActionBtn = panel.querySelector("#btnFiveDrillAction");
     const drillClockHint = panel.querySelector("#fiveDrillClockHint");
     const drillNextBtn = panel.querySelector("#btnFiveDrillNext");
     const drillFeedbackEl = panel.querySelector("#fiveDrillFeedback");
@@ -99,6 +101,7 @@ export function initFiveTrainingUI() {
     const endgameFeedbackEl = panel.querySelector("#fiveEndgameFeedback");
     const endgameTimedResultEl = panel.querySelector("#fiveEndgameTimedResult");
     const endgameClockBtn = panel.querySelector("#btnFiveEndgameClock");
+    const endgameActionBtn = panel.querySelector("#btnFiveEndgameAction");
     const endgameClockHint = panel.querySelector("#fiveEndgameClockHint");
     const endgameNextBtn = panel.querySelector("#btnFiveEndgameNext");
 
@@ -195,6 +198,18 @@ export function initFiveTrainingUI() {
         if (!splitClockBtn) return;
         splitClockBtn.textContent = formatTime(splitElapsedMs());
         splitClockBtn.classList.toggle("running", split.phase === "running");
+        if (splitActionBtn) {
+            const isRunning = split.phase === "running";
+            splitActionBtn.classList.toggle("running", isRunning);
+            if (isRunning) {
+                const nextStage = FIVE_REDUX_STAGES[split.stageIndex + 1];
+                splitActionBtn.textContent = nextStage ? `切到下一段（${nextStage.short}）` : "完成最后一段";
+            } else if (split.phase === "done") {
+                splitActionBtn.textContent = "再来一把";
+            } else {
+                splitActionBtn.textContent = `开始第 1 段（${FIVE_REDUX_STAGES[0].short}）`;
+            }
+        }
         if (!splitClockHint) return;
         if (split.phase === "running") {
             const stage = FIVE_REDUX_STAGES[split.stageIndex];
@@ -364,6 +379,10 @@ export function initFiveTrainingUI() {
             drillClockBtn.textContent = formatTime(ms);
             drillClockBtn.classList.toggle("running", drill.running);
         }
+        if (drillActionBtn) {
+            drillActionBtn.textContent = drill.running ? "停止计时" : "开始计时";
+            drillActionBtn.classList.toggle("running", drill.running);
+        }
         if (!drillClockHint) return;
         if (drill.running) {
             drillClockHint.textContent = "计时中：点击或按空格停止";
@@ -502,6 +521,10 @@ export function initFiveTrainingUI() {
                 : (endgame.timedShownMs ?? 0);
             endgameClockBtn.textContent = formatTime(ms);
             endgameClockBtn.classList.toggle("running", endgame.timedRunning);
+        }
+        if (endgameActionBtn) {
+            endgameActionBtn.textContent = endgame.timedRunning ? "停止计时" : "开始计时";
+            endgameActionBtn.classList.toggle("running", endgame.timedRunning);
         }
         if (!endgameClockHint) return;
         if (endgame.timedRunning) {
@@ -788,6 +811,7 @@ export function initFiveTrainingUI() {
     if (newScrambleBtn) newScrambleBtn.onclick = setSplitScramble;
     if (splitResetBtn) splitResetBtn.onclick = () => resetSplitAttempt(true);
     if (splitClockBtn) splitClockBtn.onclick = splitTap;
+    if (splitActionBtn) splitActionBtn.onclick = splitTap;
     if (clearHistoryBtn) {
         clearHistoryBtn.onclick = () => {
             clearFiveSplitHistory();
@@ -799,6 +823,7 @@ export function initFiveTrainingUI() {
         button.onclick = () => setDrillStage(button.dataset.fiveDrillStage);
     });
     if (drillClockBtn) drillClockBtn.onclick = drillTap;
+    if (drillActionBtn) drillActionBtn.onclick = drillTap;
     if (drillNextBtn) drillNextBtn.onclick = nextDrillQuestion;
 
     endgameModeButtons.forEach((button) => {
@@ -808,6 +833,7 @@ export function initFiveTrainingUI() {
         button.onclick = () => toggleEndgameType(button.dataset.fiveEndgameType);
     });
     if (endgameClockBtn) endgameClockBtn.onclick = endgameTimedTap;
+    if (endgameActionBtn) endgameActionBtn.onclick = endgameTimedTap;
     if (endgameNextBtn) endgameNextBtn.onclick = nextEndgameQuestion;
 
     // 捕获阶段先于主页计时器的空格监听，避免五阶专项的空格被普通计时器吞掉。

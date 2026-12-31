@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-31",
     "srcCount": 165,
-    "srcLoc": 41956,
+    "srcLoc": 42008,
     "testCount": 111,
     "guardCount": 21,
     "lockDeps": 138
@@ -2257,7 +2257,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/fiveTrainingUI.js",
-      "size": 32882,
+      "size": 34344,
       "out": [
         "src/fiveTraining.js",
         "src/flatCubeView.js",
@@ -2358,7 +2358,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/fourTrainingUI.js",
-      "size": 32343,
+      "size": 33781,
       "out": [
         "src/fourTraining.js",
         "src/flatCubeView.js",

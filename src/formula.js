@@ -484,6 +484,14 @@ function buildFormulaUI() {
             groupTab.appendChild(groupBtn);
         });
 
+        if (puzzleKey === "3x3") {
+            const rouxLink = document.createElement("a");
+            rouxLink.href = "bridge.html";
+            rouxLink.className = "groupTabLink";
+            rouxLink.textContent = "桥式";
+            groupTab.appendChild(rouxLink);
+        }
+
         if (puzzleKey === "sq1") {
             const topBar = document.createElement("div");
             topBar.className = "sq1TopBar";

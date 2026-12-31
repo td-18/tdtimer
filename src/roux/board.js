@@ -18,8 +18,12 @@ import { ROUX_SLOTS } from "./slotDefs.js";
 import { listRouxLsFastCases, listRouxNonStandardFastCases, listRouxSlotFastCases } from "./slots.js";
 import { parseBridgeQuery } from "../tutorialModel.js";
 import { ROUX_LSE_1_ROWS } from "../../data/roux-lse-1.js";
+import { ROUX_CMLL_EO_CONTROL_ROWS, ROUX_CMLL_EO_PRESERVE_ROWS } from "../../data/roux-cmll-eo.js";
 
 const LSE_1_CAT = "LSE-1";
+const CMLL_EO_CONTROL_CAT = "CMLL 控 EO";
+const CMLL_EO_PRESERVE_CAT = "CMLL 保 EO";
+const CMLL_EO_CORNERS = Object.freeze([0, 1, 2, 3]); // 顶层四角
 // LSE-1 / EO4A 只看 LSE 六棱：UR / UF / UL / UB / DF / DB；角块、E 层棱与底棱全部隐藏。
 const LSE_EDGES = Object.freeze([0, 1, 2, 3, 5, 7]);
 // 双桥 / SBLS 只看桥块棱：DR / DL / FR / FL / BL / BR（去掉全部 LSE 六棱，含 M 棱与顶层棱）。
@@ -108,6 +112,13 @@ const SELECTOR_MENU_DEFS = Object.freeze([
         label: "C-LS",
         title: "C-LS-F / C-LS-B",
         children: Object.freeze(["C-LS-F", "C-LS-B"]),
+    }),
+    Object.freeze({
+        level: "advanced",
+        key: "CMLL-EO",
+        label: "CMLL+EO",
+        title: "CMLL 控 EO / CMLL 保 EO",
+        children: Object.freeze([CMLL_EO_CONTROL_CAT, CMLL_EO_PRESERVE_CAT]),
     }),
 ]);
 
@@ -233,7 +244,10 @@ function rawRows(categoryKey) {
 
 function registerRouxLse1LookRows() {
     const db = window.FormulaDB && window.FormulaDB["3x3"];
-    if (db) db[LSE_1_CAT] = ROUX_LSE_1_ROWS;
+    if (!db) return;
+    db[LSE_1_CAT] = ROUX_LSE_1_ROWS;
+    db[CMLL_EO_CONTROL_CAT] = ROUX_CMLL_EO_CONTROL_ROWS;
+    db[CMLL_EO_PRESERVE_CAT] = ROUX_CMLL_EO_PRESERVE_ROWS;
 }
 
 function clearNode(node) {
@@ -382,6 +396,9 @@ function selectorEntries() {
         const rows = categoryRows(key);
         const entry = { key, level: "advanced", short: key, title: key, trainKey: key, rows, count: rows.length };
         if (key === LSE_1_CAT) entry.mask = createEdgesMask(LSE_EDGES);
+        if (key === CMLL_EO_CONTROL_CAT || key === CMLL_EO_PRESERVE_CAT) {
+            entry.mask = createPiecesMask(CMLL_EO_CORNERS, LSE_EDGES);
+        }
         if (key === "SBLS") entry.mask = createPiecesMask(SBLS_CORNERS, BRIDGE_EDGES);
         entries.push(entry);
     }

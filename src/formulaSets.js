@@ -17,7 +17,7 @@ export const RENAMED_CATS = {
 // 桥式板块分类：分基础 / 进阶；从通用三阶公式库与训练分组中移出，统一在 bridge.html 展示与训练。
 export const ROUX_CATEGORY_GROUPS = Object.freeze({
     basic: Object.freeze(["2-Look CMLL", "EO4A"]),
-    advanced: Object.freeze(["CMLL", "OH CMLL", "SBLS", "LSE-EOLR", "LSE-1"]),
+    advanced: Object.freeze(["CMLL", "OH CMLL", "CMLL 控 EO", "CMLL 保 EO", "SBLS", "LSE-EOLR", "LSE-1"]),
 });
 export const ROUX_CATS = Object.freeze([
     ...ROUX_CATEGORY_GROUPS.basic,

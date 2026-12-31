@@ -730,7 +730,7 @@ twisty-player[data-td-fallback] {
 }
 
 .groupTab { display: flex; gap: 8px; margin-bottom: 4px; justify-content: center; flex-wrap: wrap;}
-.groupTab button { padding: 7px 18px; border: 1px solid var(--color-border); background: var(--color-blue-01); color: var(--color-ink); border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer;}
+.groupTab button, .groupTab a.groupTabLink { padding: 7px 18px; border: 1px solid var(--color-border); background: var(--color-blue-01); color: var(--color-ink); border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;}
 .groupTab button.active { background: var(--color-accent); color: var(--color-surface); border-color: var(--color-accent);}
 
 .subTab { display: flex; gap: 6px; margin: 12px 0; padding-top: 12px; border-top: 1px dashed var(--color-blue-14); flex-wrap: wrap;}

@@ -14,6 +14,7 @@ import {
 import { listRouxSlotFastCases, listRouxSlotTableCases } from "../src/roux/slots.js";
 import { getFormulaFamilies } from "../src/formulaFamilies.js";
 import { ROUX_LSE_1_ROWS } from "../data/roux-lse-1.js";
+import { ROUX_CMLL_EO_CONTROL_ROWS, ROUX_CMLL_EO_PRESERVE_ROWS } from "../data/roux-cmll-eo.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -22,19 +23,21 @@ function loadCubeRoot() {
     vm.runInNewContext(readFileSync(path.join(repoRoot, "data/cuberoot.js"), "utf8"), sandbox);
     const db = sandbox.window.CubeRootDB["3x3"];
     db["LSE-1"] = ROUX_LSE_1_ROWS;
+    db["CMLL 控 EO"] = ROUX_CMLL_EO_CONTROL_ROWS;
+    db["CMLL 保 EO"] = ROUX_CMLL_EO_PRESERVE_ROWS;
     return db;
 }
 
-test("桥式基础 / 进阶分类覆盖 CMLL、LSE 等七个套且数据都存在", () => {
+test("桥式基础 / 进阶分类覆盖 CMLL、CMLL+EO、LSE 等九个套且数据都存在", () => {
     assert.deepEqual(
         [...ROUX_CATEGORY_GROUPS.basic],
         ["2-Look CMLL", "EO4A"]
     );
     assert.deepEqual(
         [...ROUX_CATEGORY_GROUPS.advanced],
-        ["CMLL", "OH CMLL", "SBLS", "LSE-EOLR", "LSE-1"]
+        ["CMLL", "OH CMLL", "CMLL 控 EO", "CMLL 保 EO", "SBLS", "LSE-EOLR", "LSE-1"]
     );
-    assert.equal(ROUX_CATS.length, 7);
+    assert.equal(ROUX_CATS.length, 9);
     const db = loadCubeRoot();
     for (const key of ROUX_CATS) {
         assert.ok(Array.isArray(db[key]) && db[key].length > 0, `缺少桥式分类数据：${key}`);

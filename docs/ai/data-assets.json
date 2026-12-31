@@ -194,7 +194,8 @@
         "tools/build-roux-slot-formulas.mjs",
         "tools/build-roux-slot-alg-sets.mjs",
         "tools/build-roux-slot-fast-formulas.mjs",
-        "data/roux-lse-1.js"
+        "data/roux-lse-1.js",
+        "data/roux-cmll-eo.js"
       ],
       "reuseWhen": "需要补或替换双桥槽位最短公式时改 tools/build-roux-slot-formulas.mjs 重跑；需要补或替换可背诵成套公式时改 tools/build-roux-slot-alg-sets.mjs 重跑；需要每状态多条可高速执行的备选公式时改 tools/build-roux-slot-fast-formulas.mjs 重跑；需要补 LSE-1 基准公式时从规范类表重新导出 data/roux-lse-1.js，不手改公式；单条覆盖可经 solveRouxSlot 的 formulas 入口注入。",
       "doNotRebuild": "不要另存第二份槽位公式表或成套公式，也不要手改 data/roux-slot-formulas.js / data/roux-slot-alg-sets.js / data/roux-slot-fast-formulas.js；不要恢复运行时槽内搜索作为默认路径。",
@@ -231,6 +232,14 @@
           "size": 14405,
           "sha256": "788002ac2c79df230925b230ea40a60239d5548930dc03ceaf5131170b1ad132",
           "note": "由规范类基准表导出整理；EO 家族为 EO0 / 0/2 / 1/1 / 2 Adj/0 / 2 Opp/0 / 2 Adj/2 / 2 Opp/2 / 3/1 / 4/0 / All 6，不手工改单条公式。"
+        },
+        {
+          "path": "data/roux-cmll-eo.js",
+          "purpose": "桥式 CMLL 控 EO（42 态，每态 2–3 条不同 EO 效果公式）与 CMLL 保 EO（42 态，保持 6 棱 EO）公式表",
+          "source": "handwritten",
+          "size": 10796,
+          "sha256": "69de50136fdf15a3fce09069e1e173d85ea5d5d980b67e7dc6139573d6131cf4",
+          "note": "由 CubeRoot 既有 CMLL / COLL / OH CMLL / PLL / OLLCP 组合经 src/roux/stages.js 块级验算生成；校验见 tests/roux-cmll-eo.test.mjs。"
         }
       ]
     },

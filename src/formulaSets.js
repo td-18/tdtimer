@@ -47,7 +47,9 @@ export const GROUP_DEFS = {
         { name: "奇偶", cats: ["OLL Parity", "PLL Parity", "PLL + Parity"] },
     ],
     "5x5": [
-        { name: "中心与棱", cats: ["L2C", "L2E"] },
+        { name: "中心", cats: ["L2C", "中心技巧"] },
+        { name: "组棱", cats: ["L2E", "Freeslice / L4E"] },
+        { name: "奇偶", cats: ["五阶奇偶"] },
     ],
     "6x6": [
         { name: "中心与棱", cats: ["L2C", "L2E"] },

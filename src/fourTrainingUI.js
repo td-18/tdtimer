@@ -59,6 +59,7 @@ export function initFourTrainingUI() {
         document.getElementById("cornerRecognitionTraining"),
         document.getElementById("dualZbllTraining"),
         document.getElementById("aufTraining"),
+        document.getElementById("fiveTraining"),
     ].filter((element) => element && element !== panel);
 
     const tabButtons = Array.from(panel.querySelectorAll("[data-four-tab]"));

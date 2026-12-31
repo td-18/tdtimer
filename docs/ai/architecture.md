@@ -115,6 +115,8 @@ src/
   aufTrainingUI.js  提前观察 AUF（PLL / ZBLL）界面
   fourTraining.js   四阶 Yau 训练纯逻辑（分段 / 阶段 / 奇偶）
   fourTrainingUI.js 四阶 Yau 训练界面
+  fiveTraining.js   五阶 Redux / Freeslice 训练纯逻辑（分段 / 阶段 / 末棱奇偶）
+  fiveTrainingUI.js 五阶 Redux / Freeslice 训练界面
   fmc-entry.js        FMC 训练页装配
   fmcTraining.js      FMC 分步识别 UI：cubing.js 3D 视图（拖空白切视角）、坏棱按钮、答题与判分
   fmc/stages.js       FMC 阶段判定与出题：EO / DR / HTR 与随机状态生成
@@ -187,8 +189,8 @@ docs/                 项目文档与 AI 文档库
 
 <!-- modules:start -->
 ```text
-src/ (61)
-  algInverse.js  algNotation.js  archMap.js  aufTraining.js  aufTrainingUI.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  fourTraining.js  fourTrainingUI.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  rouxCategories.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  theme.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  tutorial-entry.js  tutorialDemo.js  tutorialModel.js  twistyView.js  ui.js
+src/ (63)
+  algInverse.js  algNotation.js  archMap.js  aufTraining.js  aufTrainingUI.js  backup.js  bld-entry.js  competition-entry.js  competition.js  competitionModel.js  competitionScramble.js  cornerRecognitionTraining.js  cubeThumb.js  dualZbllTraining.js  eventAssist-entry.js  eventAssist.js  eventAssistGenerate.js  eventAssistModel.js  eventAssistState.js  eventAssistZip.js  fiveTraining.js  fiveTrainingUI.js  flatCubeView.js  fmc-entry.js  fmcTraining.js  formula-entry.js  formula.js  formulaFamilies.js  formulaSets.js  fourTraining.js  fourTrainingUI.js  leaveGuard.js  loadGuard.js  lsllLoader.js  main.js  minxFlatView.js  puzzleIcons.js  pyraFlatView.js  recordBackup.js  recordChart.js  records.js  roux-board-entry.js  roux-entry.js  rouxCategories.js  scramble.js  sixStickerTraining.js  skewbFlatView.js  sq1FlatView.js  sq1Thumb.js  state.js  stats.js  storage.js  theme.js  timer-entry.js  timer.js  timerPrefs.js  training-entry.js  training.js  tutorial-entry.js  tutorialDemo.js  tutorialModel.js  twistyView.js  ui.js
 src/bld/ (3)
   commFormulas.js  formulas.js  letterScheme.js
 src/fmc/ (1)
@@ -416,6 +418,13 @@ src/zbll/ (3)
   后者包含 `2-Look OLL`、`2-Look OLL 角`、`2-Look PLL`。
 - 计时器通过回调接入下一步：计时页生成下一把 WCA 打乱，训练页生成下一道训练题。
 - 专项训练包含“六格观察训练”“角块识别”“双面 ZBLL 训练”和“提前观察 AUF 训练”。
+- “四阶 Yau 训练体系”与“五阶 Redux / Freeslice 训练体系”共用专项训练弹窗入口与
+  `.fourTraining` 布局样式，进入后与现有专项训练面板互斥。五阶纯逻辑在
+  `src/fiveTraining.js`：复用 `bigcube/random.js` 的 555 配置生成 60 步完整打乱，
+  提供 Redux / Freeslice 六阶段分段计时（`td_555_redux_splits_v1`，最多 50 条）、
+  F2C / L4C / Freeslice-L4E / 3×3 四类阶段专项，以及 L2E 末棱 / 奇偶识别
+  （none / flip / swap / combo，至少保留 1 类）与衔接计时；界面在
+  `src/fiveTrainingUI.js`，平面图复用 `flatCubeView.js`，公式求逆复用 `algInverse.js`。
 - “六格观察训练”从三阶 PLL 的 21 个位次生成状态，先规范化到 PLL 公式卡方向，
   再随机顺时针旋转 0–3 次；只显示 4、3 或 2 个相邻侧面的顶层贴纸。
 - 图形以黄色 3×3 顶面为中心，只在外圈绘制可见侧面的顶行。
@@ -898,4 +907,3 @@ node tools/fetch-lsll-full.mjs ap am f
 - 10k 池发布校验：10,000 条唯一、10 片、最大 46,041 B，全部贴纸模型校验
   30.68 s；`bench-444-pool.mjs 1000` 为 median 0.03 ms、p95 0.06 ms、
   heap 15 MB、RSS 59.2 MB。
-

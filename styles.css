@@ -2013,3 +2013,10 @@ twisty-player[data-td-fallback] {
     .fourTabs { gap: 6px; }
     .fourTabBtn { flex: 1 1 auto; padding: 9px 10px; font-size: 13px; }
 }
+/* 五阶训练沿用四阶布局，仅补充长标签换行与六段进度宽度。 */
+.fiveTraining .fourTabBtn { white-space: normal; }
+.fiveTraining .fourStageStep { min-width: 52px; }
+@media (max-width: 640px) {
+    .fiveTraining .fourTabBtn { font-size: 12px; }
+    .fiveTraining .fourStageStep { min-width: 46px; }
+}

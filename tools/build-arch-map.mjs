@@ -149,6 +149,8 @@ function buildTree(srcFiles) {
                 node("aufTrainingUI.js", "提前观察 AUF（PLL / ZBLL）界面", "formula", null, { file: "src/aufTrainingUI.js" }),
                 node("fourTraining.js", "四阶 Yau 训练纯逻辑（分段 / 阶段 / 奇偶）", "formula", null, { file: "src/fourTraining.js" }),
                 node("fourTrainingUI.js", "四阶 Yau 训练界面", "formula", null, { file: "src/fourTrainingUI.js" }),
+                node("fiveTraining.js", "五阶 Redux / Freeslice 训练纯逻辑（分段 / 阶段 / 末棱奇偶）", "formula", null, { file: "src/fiveTraining.js" }),
+                node("fiveTrainingUI.js", "五阶 Redux / Freeslice 训练界面", "formula", null, { file: "src/fiveTrainingUI.js" }),
                 node("视图模块", "缩略图、平面图与 3D 降级", "formula", [
                     node("cubeThumb.js", "平面缩略图 / 六面展开 / 贴纸模拟", "formula", null, { file: "src/cubeThumb.js" }),
                     node("flatCubeView.js", "本地六面平面展开图", "formula", null, { file: "src/flatCubeView.js" }),

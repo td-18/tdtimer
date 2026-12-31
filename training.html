@@ -351,6 +351,135 @@
         </div>
     </section>
 
+    <section id="fiveTraining" class="sixStickerTraining fourTraining fiveTraining" aria-labelledby="fiveTrainingTitle" hidden>
+        <div class="sixStickerHeader">
+            <div>
+                <p class="sixStickerEyebrow">专项训练</p>
+                <h2 id="fiveTrainingTitle">五阶 Redux / Freeslice 训练</h2>
+                <p>覆盖 Redux / Freeslice 6 阶段分段计时（自动找瓶颈）、4 阶段专项出题计时与 L2E 末棱 / 奇偶识别衔接训练。</p>
+            </div>
+            <button type="button" id="btnExitFiveTraining" class="sixStickerExit">返回普通训练</button>
+        </div>
+
+        <div class="fourTabs" role="tablist" aria-label="五阶训练模式">
+            <button type="button" id="fiveTabSplit" class="fourTabBtn active" data-five-tab="split"
+                role="tab" aria-selected="true" aria-controls="fiveSplitPanel">分段计时</button>
+            <button type="button" id="fiveTabDrill" class="fourTabBtn" data-five-tab="drill"
+                role="tab" aria-selected="false" aria-controls="fiveDrillPanel">阶段专项</button>
+            <button type="button" id="fiveTabEndgame" class="fourTabBtn" data-five-tab="endgame"
+                role="tab" aria-selected="false" aria-controls="fiveEndgamePanel">末棱与奇偶专项</button>
+        </div>
+
+        <div id="fiveSplitPanel" class="fourPanel" data-five-panel="split" role="tabpanel" aria-labelledby="fiveTabSplit">
+            <div class="fourScrambleRow">
+                <div class="fourScrambleBox">
+                    <p class="fourScrambleLabel">当前五阶打乱</p>
+                    <p id="fiveSplitScramble" class="fourScrambleText"></p>
+                </div>
+                <button type="button" id="btnFiveNewScramble" class="fourSecondaryBtn">换一条</button>
+            </div>
+
+            <div class="fourSplitTop">
+                <div id="fiveSplitCube" class="fourFlatCube"></div>
+                <div class="fourSplitControl">
+                    <div id="fiveSplitProgress" class="fourStageBar" aria-label="Redux / Freeslice 六阶段进度"></div>
+                    <button type="button" id="btnFiveSplitClock" class="fourBigClock" aria-label="Redux / Freeslice 分段计时">0.00</button>
+                    <p id="fiveSplitClockHint" class="fourClockHint">点击或按空格开始第 1 段（F2C）</p>
+                    <button type="button" id="btnFiveSplitReset" class="fourSecondaryBtn">重置本次</button>
+                </div>
+            </div>
+
+            <div class="fourResultCard">
+                <h3>本把结果</h3>
+                <p id="fiveSplitTotal" class="fourResultTotal">尚未完成一次分段计时</p>
+                <p id="fiveSplitBottleneck" class="fourBottleneck" hidden></p>
+                <div id="fiveSplitBreakdown" class="fourBreakdown"></div>
+            </div>
+
+            <div class="fourHistoryCard">
+                <div class="fourHistoryHead">
+                    <h3>历史汇总</h3>
+                    <button type="button" id="btnFiveClearHistory" class="fourSecondaryBtn">清空记录</button>
+                </div>
+                <p id="fiveSplitHistorySummary" class="fourHistorySummary">总把数 0 · 均时 - · 长期瓶颈 -</p>
+            </div>
+        </div>
+
+        <div id="fiveDrillPanel" class="fourPanel" data-five-panel="drill" role="tabpanel" aria-labelledby="fiveTabDrill" hidden>
+            <div id="fiveDrillStageBar" class="dualClassRow" role="group" aria-label="选择专项阶段">
+                <button type="button" class="active" data-five-drill-stage="f2c" aria-pressed="true">F2C 前两中心</button>
+                <button type="button" data-five-drill-stage="l4c" aria-pressed="false">L4C 后四中心</button>
+                <button type="button" data-five-drill-stage="edges" aria-pressed="false">Freeslice / L4E 组棱</button>
+                <button type="button" data-five-drill-stage="stage333" aria-pressed="false">3×3 阶段</button>
+            </div>
+
+            <div class="fourScrambleBox">
+                <p class="fourScrambleLabel">阶段专项打乱</p>
+                <p id="fiveDrillScramble" class="fourScrambleText"></p>
+            </div>
+            <p id="fiveDrillHint" class="fourHint"></p>
+
+            <div class="fourDrillBody">
+                <div id="fiveDrillCube" class="fourFlatCube"></div>
+                <div class="fourDrillControl">
+                    <button type="button" id="btnFiveDrillClock" class="fourBigClock" aria-label="阶段专项计时">0.00</button>
+                    <p id="fiveDrillClockHint" class="fourClockHint">点击或按空格开始/停止</p>
+                    <div class="fourActionRow">
+                        <button type="button" id="btnFiveDrillNext" class="sixNextBtn fourInlineBtn">下一题</button>
+                    </div>
+                    <p id="fiveDrillFeedback" class="fourFeedback" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <div class="fourSessionCard">
+                <h3>本阶段会话统计</h3>
+                <p id="fiveDrillCurrentStats" class="fourSessionLine"></p>
+                <div id="fiveDrillAllStats" class="fourSessionGrid"></div>
+            </div>
+        </div>
+
+        <div id="fiveEndgamePanel" class="fourPanel" data-five-panel="endgame" role="tabpanel" aria-labelledby="fiveTabEndgame" hidden>
+            <div class="fourParityBars">
+                <div id="fiveEndgameModeBar" class="dualClassRow" role="group" aria-label="末棱与奇偶子模式">
+                    <button type="button" class="active" data-five-endgame-mode="recognize" aria-pressed="true">类型识别</button>
+                    <button type="button" data-five-endgame-mode="timed" aria-pressed="false">衔接计时</button>
+                </div>
+                <div id="fiveEndgameFilterBar" class="dualClassRow" role="group" aria-label="末棱与奇偶类型筛选">
+                    <button type="button" class="active" data-five-endgame-type="none" aria-pressed="true">常规 L2E（无奇偶）</button>
+                    <button type="button" class="active" data-five-endgame-type="flip" aria-pressed="true">单棱翻棱奇偶（Edge Parity）</button>
+                    <button type="button" class="active" data-five-endgame-type="swap" aria-pressed="true">翼棱对换（Wing Swap）</button>
+                    <button type="button" class="active" data-five-endgame-type="combo" aria-pressed="true">复合末棱（Flip + Swap）</button>
+                </div>
+            </div>
+            <p class="fourHint">末棱 / 奇偶类型可多选切换，至少保留 1 类；修改筛选会立即换题。</p>
+
+            <div class="fourScrambleBox">
+                <p class="fourScrambleLabel">末棱 / 奇偶打乱</p>
+                <p id="fiveEndgameScramble" class="fourScrambleText"></p>
+            </div>
+
+            <div class="fourParityBody">
+                <div id="fiveEndgameCube" class="fourFlatCube"></div>
+                <div class="fourParityControl">
+                    <div id="fiveEndgameRecognizePanel">
+                        <p id="fiveEndgameRecognizeStats" class="fourSessionLine">连对 0 · 正确 0/0 (0%)</p>
+                        <div id="fiveEndgameOptions" class="fourParityOptions" role="group" aria-label="末棱与奇偶类型选项"></div>
+                        <p id="fiveEndgameFeedback" class="fourFeedback" aria-live="polite"></p>
+                    </div>
+                    <div id="fiveEndgameTimedPanel" hidden>
+                        <p id="fiveEndgameTimedStats" class="fourSessionLine">本次会话：完成 0 次 · 最近 - · 均时 -</p>
+                        <button type="button" id="btnFiveEndgameClock" class="fourBigClock" aria-label="末棱衔接计时">0.00</button>
+                        <p id="fiveEndgameClockHint" class="fourClockHint">点击或按空格开始/停止</p>
+                        <p id="fiveEndgameTimedResult" class="fourFeedback" aria-live="polite"></p>
+                    </div>
+                    <div class="fourActionRow">
+                        <button type="button" id="btnFiveEndgameNext" class="sixNextBtn fourInlineBtn" hidden>下一题</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <div id="trainBar">
         <span id="trainBarText">训练中</span>
         <button type="button" id="btnExitTrain">退出训练</button>
@@ -481,6 +610,10 @@
             <button type="button" id="btnStartFourTraining" class="special-training-option">
                 <strong>四阶 Yau 训练体系</strong>
                 <span>覆盖 Yau 6 阶段分段计时（自动找瓶颈）、4 阶段专项出题计时与 OLL/PLL 奇偶识别衔接训练。</span>
+            </button>
+            <button type="button" id="btnStartFiveTraining" class="special-training-option">
+                <strong>五阶 Redux / Freeslice 训练体系</strong>
+                <span>覆盖 Redux / Freeslice 6 阶段分段计时（自动找瓶颈）、4 阶段专项出题计时与 L2E 末棱 / 奇偶识别衔接训练。</span>
             </button>
         </div>
     </div>

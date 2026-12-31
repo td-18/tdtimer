@@ -4,6 +4,7 @@
 window.FormulaDB = window.CubeRootDB || {};
 window.FormulaDB["2x2"] = window.FormulaDB["2x2"] || {};
 window.FormulaDB["4x4"] = window.FormulaDB["4x4"] || {};
+window.FormulaDB["5x5"] = window.FormulaDB["5x5"] || {};
 
 // LSLL：两步（ZBLS + ZBLL/PLL 第二眼）与一步（全量 579,368 条最优解）。
 // 一步公式按 41 个大类拆到 data/lsll-one-step/，打开公式库时按需加载。
@@ -69,4 +70,42 @@ window.FormulaDB["4x4"]["PLL + Parity"] = [
     ["T + Parity", "R U R' U' R' F R2 U' R' U' R U R' F' 2R2 U2 2R2 Uw2 2R2 Uw2"],
     ["Y + Parity", "F R U' R' U' R U R' F' R U R' U' R' F R F' 2R2 U2 2R2 Uw2 2R2 Uw2"],
     ["保角翻棱", "Rw U2 Rw U2 Rw' F2 Rw' F2 Lw' U2 Lw U2 Rw U2 Rw' U2 Rw'"],
+];
+
+// 5x5 Redux / Freeslice：保留 CubeRoot 的 L2C / L2E，补充中心、组棱与奇偶技巧。
+window.FormulaDB["5x5"]["中心技巧"] = [
+    ["右中心单点换", "Rw U2 Rw' U2 Rw' F2 Rw"],
+    ["左中心单点换", "Lw' U2 Lw U2 Lw F2 Lw'"],
+    ["换条 上右", "Rw U Rw' U' Rw U2 Rw'"],
+    ["换条 上左", "Lw' U' Lw U Lw' U2 Lw"],
+    ["对角换 正", "Rw U2 Rw2 F' Rw"],
+    ["对角换 逆", "Rw' F Rw2 U2 Rw'"],
+    ["L 形三循环", "F Rw' F Rw F' Rw U2 Rw'"],
+    ["T 形换位", "Rw U' Rw2 F' Rw"],
+    ["中心避让 白黄", "Rw U Rw' U' Rw' F2 Rw"],
+    ["中心避让 绿蓝", "Lw' U' Lw U Lw F2 Lw'"],
+];
+
+window.FormulaDB["5x5"]["Freeslice / L4E"] = [
+    ["原地翻棱 正", "R U R' F R' F' R"],
+    ["原地翻棱 逆", "R' F R F' R U' R'"],
+    ["底槽组棱 R 侧", "R U R' F R' F' R U' R'"],
+    ["底槽组棱 L 侧", "L' U' L F' L F L' U L"],
+    ["顶槽组棱 U 调整", "U R U R' F R' F' R U'"],
+    ["Freeslice 换翼 正", "Rw U R' U' Rw'"],
+    ["Freeslice 换翼 逆", "Rw U R U' Rw'"],
+    ["L4E 翼棱对换", "Rw2 F2 U2 Rw2 U2 F2 Rw2"],
+    ["L4E 最后两棱收尾", "Uw' R U R' F R' F' R Uw"],
+    ["L4E 双翼归位", "Rw' U2 Rw2 U2 Rw U2 Rw' U2 Rw U2 Rw2 U2 Rw'"],
+];
+
+window.FormulaDB["5x5"]["五阶奇偶"] = [
+    ["单棱翻棱 Edge Parity", "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 3Rw' U2 Rw U2 Rw' U2 Rw'"],
+    ["单棱翻棱 顺手变体", "Rw U2 Rw2 U2 Rw' U2 Rw U2 Rw' U2 Rw2 U2 Rw"],
+    ["单棱翻棱 反向", "Rw' U2 Rw2 U2 Rw U2 Rw' U2 Rw U2 Rw2 U2 Rw'"],
+    ["单棱翻棱 保棱版", "Rw U2 Rw U2 Rw' F2 Rw' F2 Lw' U2 Lw U2 Rw U2 Rw' U2 Rw'"],
+    ["翼棱对换 Wing Swap", "Rw2 F2 U2 Rw2 U2 F2 Rw2"],
+    ["翼棱对换 反向", "Rw2 B2 U2 Rw2 U2 B2 Rw2"],
+    ["复合末棱 Flip + Swap", "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 3Rw' U2 Rw U2 Rw' U2 Rw' Rw2 F2 U2 Rw2 U2 F2 Rw2"],
+    ["复合末棱 顺手版", "Rw U2 Rw2 U2 Rw' U2 Rw U2 Rw' U2 Rw2 U2 Rw Rw2 F2 U2 Rw2 U2 F2 Rw2"],
 ];

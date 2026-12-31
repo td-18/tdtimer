@@ -2,16 +2,16 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-30",
-    "srcCount": 163,
-    "srcLoc": 40657,
-    "testCount": 110,
+    "generated": "2026-12-31",
+    "srcCount": 165,
+    "srcLoc": 42022,
+    "testCount": 111,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 163 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 165 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1035,6 +1035,24 @@ export const ARCH_MAP_DATA = {
             }
           },
           {
+            "label": "fiveTraining.js",
+            "note": "五阶 Redux / Freeslice 训练纯逻辑（分段 / 阶段 / 末棱奇偶）",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/fiveTraining.js"
+            }
+          },
+          {
+            "label": "fiveTrainingUI.js",
+            "note": "五阶 Redux / Freeslice 训练界面",
+            "kind": "formula",
+            "children": null,
+            "meta": {
+              "file": "src/fiveTrainingUI.js"
+            }
+          },
+          {
             "label": "视图模块",
             "note": "缩略图、平面图与 3D 降级",
             "kind": "formula",
@@ -2010,7 +2028,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/algInverse.js",
       "size": 739,
       "out": [],
-      "inDegree": 10
+      "inDegree": 11
     },
     {
       "file": "src/algNotation.js",
@@ -2226,6 +2244,28 @@ export const ARCH_MAP_DATA = {
       "inDegree": 1
     },
     {
+      "file": "src/fiveTraining.js",
+      "size": 17238,
+      "out": [
+        "src/algInverse.js",
+        "src/scramble/wca/puzzles/bigcube/random.js",
+        "src/state.js",
+        "src/stats.js",
+        "src/storage.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/fiveTrainingUI.js",
+      "size": 33485,
+      "out": [
+        "src/fiveTraining.js",
+        "src/flatCubeView.js",
+        "src/leaveGuard.js"
+      ],
+      "inDegree": 1
+    },
+    {
       "file": "src/flatCubeView.js",
       "size": 3397,
       "out": [
@@ -2235,7 +2275,7 @@ export const ARCH_MAP_DATA = {
         "src/pyraFlatView.js",
         "src/minxFlatView.js"
       ],
-      "inDegree": 9
+      "inDegree": 10
     },
     {
       "file": "src/fmc-entry.js",
@@ -2298,7 +2338,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formulaSets.js",
-      "size": 4764,
+      "size": 4881,
       "out": [],
       "inDegree": 4
     },
@@ -2318,7 +2358,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/fourTrainingUI.js",
-      "size": 32897,
+      "size": 32946,
       "out": [
         "src/fourTraining.js",
         "src/flatCubeView.js",
@@ -2430,7 +2470,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/leaveGuard.js",
       "size": 3847,
       "out": [],
-      "inDegree": 7
+      "inDegree": 8
     },
     {
       "file": "src/loadGuard.js",
@@ -2843,7 +2883,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/scramble/wca/puzzles/bigcube/random.js",
       "size": 2114,
       "out": [],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/scramble/wca/puzzles/clock/clock.js",
@@ -3320,19 +3360,19 @@ export const ARCH_MAP_DATA = {
       "file": "src/state.js",
       "size": 4392,
       "out": [],
-      "inDegree": 16
+      "inDegree": 17
     },
     {
       "file": "src/stats.js",
       "size": 18329,
       "out": [],
-      "inDegree": 7
+      "inDegree": 8
     },
     {
       "file": "src/storage.js",
       "size": 22318,
       "out": [],
-      "inDegree": 10
+      "inDegree": 11
     },
     {
       "file": "src/theme.js",
@@ -3378,7 +3418,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training-entry.js",
-      "size": 2024,
+      "size": 2104,
       "out": [
         "src/rouxCategories.js",
         "src/timer.js",
@@ -3389,6 +3429,7 @@ export const ARCH_MAP_DATA = {
         "src/dualZbllTraining.js",
         "src/aufTrainingUI.js",
         "src/fourTrainingUI.js",
+        "src/fiveTrainingUI.js",
         "src/flatCubeView.js",
         "src/state.js",
         "src/timerPrefs.js",
@@ -3499,7 +3540,7 @@ export const ARCH_MAP_DATA = {
     ],
     [
       "src/state.js",
-      16
+      17
     ],
     [
       "src/cubeThumb.js",
@@ -3510,20 +3551,20 @@ export const ARCH_MAP_DATA = {
       14
     ],
     [
+      "src/algInverse.js",
+      11
+    ],
+    [
       "src/scramble/wca/rng.js",
       11
     ],
     [
-      "src/algInverse.js",
-      10
-    ],
-    [
       "src/storage.js",
-      10
+      11
     ],
     [
       "src/flatCubeView.js",
-      9
+      10
     ],
     [
       "src/scramble/wca/events.js",
@@ -3534,12 +3575,12 @@ export const ARCH_MAP_DATA = {
       9
     ],
     [
-      "src/algNotation.js",
-      7
+      "src/leaveGuard.js",
+      8
     ],
     [
-      "src/leaveGuard.js",
-      7
+      "src/stats.js",
+      8
     ]
   ]
 };

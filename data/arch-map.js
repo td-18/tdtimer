@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2026-12-31",
     "srcCount": 165,
-    "srcLoc": 42022,
+    "srcLoc": 41956,
     "testCount": 111,
     "guardCount": 21,
     "lockDeps": 138
@@ -39,7 +39,7 @@ export const ARCH_MAP_DATA = {
           },
           {
             "label": "training.html",
-            "note": "训练页 → src/training-entry.js",
+            "note": "训练广场 → src/training-entry.js",
             "kind": "pages",
             "children": null
           },
@@ -2054,7 +2054,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/aufTrainingUI.js",
-      "size": 32986,
+      "size": 32848,
       "out": [
         "src/aufTraining.js",
         "src/state.js",
@@ -2153,7 +2153,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/cornerRecognitionTraining.js",
-      "size": 19051,
+      "size": 18105,
       "out": [
         "src/twistyView.js",
         "src/state.js",
@@ -2169,7 +2169,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/dualZbllTraining.js",
-      "size": 40544,
+      "size": 40215,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
@@ -2257,7 +2257,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/fiveTrainingUI.js",
-      "size": 33485,
+      "size": 32882,
       "out": [
         "src/fiveTraining.js",
         "src/flatCubeView.js",
@@ -2358,7 +2358,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/fourTrainingUI.js",
-      "size": 32946,
+      "size": 32343,
       "out": [
         "src/fourTraining.js",
         "src/flatCubeView.js",
@@ -3051,7 +3051,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/sixStickerTraining.js",
-      "size": 13422,
+      "size": 12657,
       "out": [
         "src/cubeThumb.js",
         "src/algInverse.js",
@@ -3418,7 +3418,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training-entry.js",
-      "size": 2104,
+      "size": 2286,
       "out": [
         "src/rouxCategories.js",
         "src/timer.js",
@@ -3439,7 +3439,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training.js",
-      "size": 11917,
+      "size": 12627,
       "out": [
         "src/state.js",
         "src/formulaSets.js",
@@ -3479,7 +3479,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/tutorialModel.js",
-      "size": 7613,
+      "size": 7628,
       "out": [
         "src/algInverse.js",
         "src/formulaSets.js"

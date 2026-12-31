@@ -156,9 +156,6 @@ export function pllObservationSVG(question, size = 360) {
 }
 
 export function initSixStickerTrainingUI() {
-    const modal = document.getElementById("specialTrainingModal");
-    const openBtn = document.getElementById("btnSpecialTrain");
-    const closeBtn = document.getElementById("btnCloseSpecialTrainingModal");
     const startBtn = document.getElementById("btnStartSixSticker");
     const panel = document.getElementById("sixStickerTraining");
     const exitBtn = document.getElementById("btnExitSixSticker");
@@ -175,9 +172,8 @@ export function initSixStickerTrainingUI() {
     const restartBtn = document.getElementById("btnSixRoundRestart");
     const resultExitBtn = document.getElementById("btnSixRoundExit");
     const normalBlocks = [
-        document.querySelector(".trainerPanel"),
-        document.getElementById("trainBar"),
-        document.querySelector(".timer-layout"),
+        document.getElementById("trainingPlaza"),
+        document.getElementById("formulaTraining"),
     ].filter(Boolean);
 
     const cases = getPllCases();
@@ -187,11 +183,6 @@ export function initSixStickerTrainingUI() {
     let roundIndex = 0;
     let roundCorrect = 0;
     let roundAnswered = false;
-
-    const closeModal = () => {
-        modal.classList.remove("show");
-        openBtn.setAttribute("aria-expanded", "false");
-    };
 
     const updateRoundStats = () => {
         const answeredCount = roundAnswered ? roundIndex + 1 : roundIndex;
@@ -268,7 +259,6 @@ export function initSixStickerTrainingUI() {
     };
 
     const showSpecial = () => {
-        closeModal();
         normalBlocks.forEach((block) => { block.hidden = true; });
         panel.hidden = false;
         setVisibleFaces(4);
@@ -277,7 +267,7 @@ export function initSixStickerTrainingUI() {
     const hideSpecial = () => {
         panel.hidden = true;
         resultModal.classList.remove("show");
-        normalBlocks.forEach((block) => { block.hidden = false; });
+        normalBlocks.forEach((block) => { block.hidden = block.id !== "trainingPlaza"; });
     };
 
     // 答题进行中需确认；结果页已完成本轮，可直接离开。
@@ -289,16 +279,7 @@ export function initSixStickerTrainingUI() {
 
     registerLeaveGuard(isSixRoundActive);
 
-    openBtn.onclick = () => {
-        modal.classList.add("show");
-        openBtn.setAttribute("aria-expanded", "true");
-        startBtn.focus();
-    };
-    closeBtn.onclick = closeModal;
-    modal.onclick = (event) => {
-        if (event.target === modal) closeModal();
-    };
-    // 结果弹窗是完整遮罩：点遮罩或按 Escape 都应结束本轮并回到训练页。
+    // 结果弹窗是完整遮罩：点遮罩或按 Escape 都应结束本轮并回到训练广场。
     resultModal.addEventListener("click", (event) => {
         if (event.target === resultModal) hideSpecial();
     });
@@ -319,11 +300,7 @@ export function initSixStickerTrainingUI() {
     });
     document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
-        if (resultModal.classList.contains("show")) {
-            hideSpecial();
-            return;
-        }
-        if (modal.classList.contains("show")) closeModal();
+        if (resultModal.classList.contains("show")) hideSpecial();
     });
 
     if (!cases.length) {

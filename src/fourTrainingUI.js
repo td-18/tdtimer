@@ -42,17 +42,14 @@ function formatPercent(ratio) {
 }
 
 export function initFourTrainingUI() {
-    const modal = document.getElementById("specialTrainingModal");
     const startBtn = document.getElementById("btnStartFourTraining");
-    const closeBtn = document.getElementById("btnCloseSpecialTrainingModal");
     const panel = document.getElementById("fourTraining");
     const exitBtn = document.getElementById("btnExitFourTraining");
-    if (!modal || !startBtn || !panel || !exitBtn) return;
+    if (!startBtn || !panel || !exitBtn) return;
 
     const normalBlocks = [
-        document.querySelector(".trainerPanel"),
-        document.getElementById("trainBar"),
-        document.querySelector(".timer-layout"),
+        document.getElementById("trainingPlaza"),
+        document.getElementById("formulaTraining"),
     ].filter(Boolean);
     const otherPanels = [
         document.getElementById("sixStickerTraining"),
@@ -149,12 +146,6 @@ export function initFourTrainingUI() {
         timedBestMs: null,
         timedTotalMs: 0,
     };
-
-    function closeModal() {
-        modal.classList.remove("show");
-        const trigger = document.getElementById("btnSpecialTrain");
-        if (trigger) trigger.setAttribute("aria-expanded", "false");
-    }
 
     function drillStageMeta(stageId) {
         return FOUR_DRILL_STAGES.find((stage) => stage.id === stageId) || FOUR_DRILL_STAGES[0];
@@ -736,7 +727,6 @@ export function initFourTrainingUI() {
     }
 
     function showSpecial() {
-        closeModal();
         savedVisibility = new Map();
         [...normalBlocks, ...otherPanels].forEach((element) => {
             savedVisibility.set(element, element.hidden);
@@ -788,10 +778,6 @@ export function initFourTrainingUI() {
 
     startBtn.onclick = showSpecial;
     exitBtn.onclick = leaveFourIfConfirmed;
-    if (closeBtn) closeBtn.addEventListener("click", closeModal);
-    modal.addEventListener("click", (event) => {
-        if (event.target === modal) closeModal();
-    });
 
     tabButtons.forEach((button) => {
         button.onclick = () => setActiveTab(button.dataset.fourTab);

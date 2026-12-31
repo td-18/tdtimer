@@ -116,16 +116,14 @@ function buildPlaybackGridSVG(step, wrongMode = false) {
 }
 
 export function initAufTrainingUI() {
-    const modal = document.getElementById("specialTrainingModal");
     const openBtn = document.getElementById("btnStartAufTraining");
     const panel = document.getElementById("aufTraining");
     const exitBtn = document.getElementById("btnExitAuf");
-    if (!modal || !openBtn || !panel || !exitBtn) return;
+    if (!openBtn || !panel || !exitBtn) return;
 
     const normalBlocks = [
-        document.querySelector(".trainerPanel"),
-        document.getElementById("trainBar"),
-        document.querySelector(".timer-layout"),
+        document.getElementById("trainingPlaza"),
+        document.getElementById("formulaTraining"),
     ].filter(Boolean);
 
     const titleEl = panel.querySelector("#aufTitle");
@@ -704,7 +702,6 @@ export function initAufTrainingUI() {
     };
 
     const openPanel = () => {
-        modal.classList.remove("show");
         normalBlocks.forEach((el) => { el.hidden = true; });
         panel.hidden = false;
         renderSetBar();
@@ -717,7 +714,7 @@ export function initAufTrainingUI() {
     const closePanel = () => {
         stopPlayback();
         panel.hidden = true;
-        normalBlocks.forEach((el) => { el.hidden = false; });
+        normalBlocks.forEach((el) => { el.hidden = el.id !== "trainingPlaza"; });
     };
 
     openBtn.onclick = openPanel;

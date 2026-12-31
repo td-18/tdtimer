@@ -388,12 +388,10 @@ export function ensureMin2Phase(timeoutMs = 15000) {
 }
 
 export async function initDualZbllTrainingUI() {
-    const modal = document.getElementById("specialTrainingModal");
-    const openBtn = document.getElementById("btnSpecialTrain");
     const startBtn = document.getElementById("btnStartDualZbll");
     const panel = document.getElementById("dualZbllTraining");
     const exitBtn = document.getElementById("btnExitDualZbll");
-    if (!modal || !startBtn || !panel || !exitBtn) return;
+    if (!startBtn || !panel || !exitBtn) return;
 
     const classButtons = Array.from(panel.querySelectorAll("[data-dual-cls]"));
     const modeButtons = Array.from(panel.querySelectorAll("[data-dual-mode]"));
@@ -421,9 +419,8 @@ export async function initDualZbllTrainingUI() {
     const notice = panel.querySelector("#dualNotice");
 
     const normalBlocks = [
-        document.querySelector(".trainerPanel"),
-        document.getElementById("trainBar"),
-        document.querySelector(".timer-layout"),
+        document.getElementById("trainingPlaza"),
+        document.getElementById("formulaTraining"),
     ].filter(Boolean);
 
     startBtn.disabled = true;
@@ -854,14 +851,8 @@ export async function initDualZbllTrainingUI() {
         applyScope();
     };
 
-    const closeModal = () => {
-        modal.classList.remove("show");
-        if (openBtn) openBtn.setAttribute("aria-expanded", "false");
-    };
-
     const showSpecial = () => {
         if (!snapshot) return alert("无法读取双 ZBLL 训练数据，请检查浏览器存储后刷新页面。");
-        closeModal();
         normalBlocks.forEach((block) => { block.hidden = true; });
         panel.hidden = false;
         session.scrambles = 0;
@@ -892,7 +883,7 @@ export async function initDualZbllTrainingUI() {
     const hideSpecial = () => {
         abortClock();
         panel.hidden = true;
-        normalBlocks.forEach((block) => { block.hidden = false; });
+        normalBlocks.forEach((block) => { block.hidden = block.id !== "trainingPlaza"; });
     };
 
     // 已离开开始页（跑题 / 结算 / 成绩）时视为进行中。

@@ -9,7 +9,7 @@
 | --- | --- | --- | --- |
 | `index.html` | `TDtimer` | 生产 | 首页：上下两组功能入口 |
 | `timer.html` | `TDtimer · 计时` | 生产 | 计时、蓝牙、设置 |
-| `training.html` | `TDtimer · 训练` | 生产 | 分组训练与专项训练 |
+| `training.html` | `TDtimer · 训练广场` | 生产 | 训练广场：公式训练与专项训练项目入口 |
 | `tutorial.html` | `TDtimer · 教程` | 生产 | 四条学习路线：理论、交互演示与对应训练入口 |
 | `fmc.html` | `TDtimer · FMC 训练` | 生产 | FMC 分步识别与训练：EO 找坏棱、DR 条件判断、HTR / 假 HTR 分类 |
 | `competition.html` | `TDtimer · 模拟比赛` | 生产 | 全 WCA（除 FTO）模拟比赛；多盲 bo1 |

@@ -33,7 +33,7 @@
 index.html            首页：上下两组功能入口，组间横线分隔
 timer.html            计时入口：计时、蓝牙、设置
 formula.html          公式入口：公式库浏览
-training.html         训练入口：现有分组 / 套训练 + 计时记录
+training.html         训练广场：公式训练 + 专项训练项目卡片，进入后计时 / 记录
 tutorial.html         教程入口：层先 / CFOP / 桥式 / 高阶 / 异形理论、交互演示与训练入口
 fmc.html              FMC 训练：EO / DR / HTR 分步识别与即时正确率
 competition.html      模拟比赛：全 WCA（除 FTO），线下 / 线上计时；多盲 bo1
@@ -266,8 +266,9 @@ src/zbll/ (3)
   额外预加载四阶 provider 模块和 200 条首把池，不加载 vendor 或建表。
 - 公式页加载 `data/cuberoot.js`、`data/lsll.js`、`formulas.js`、`data/lbl.js`、
   `data/cfop-2look.js` 和公式浏览模块，不加载计时、成绩或蓝牙。
-- 训练页加载公式数据（含 `data/lbl.js`、`data/cfop-2look.js`）、训练、计时和成绩，
-  不加载 WCA worker；训练题由公式求逆生成。
+- 训练广场加载公式数据（含 `data/lbl.js`、`data/cfop-2look.js`）、训练、计时和成绩，
+  不加载 WCA worker；训练题由公式求逆生成。首屏直接排列训练项目卡片（公式训练与各专项训练），
+  选中后收起广场显示对应训练面板，返回时回到广场。
 - 教程页加载 `data/cuberoot.js`、`formulas.js`、`data/lbl.js`、`data/cfop-2look.js`、
   `data/tutorial-lessons.js` 与 `src/tutorial-entry.js`（`tutorialModel.js` / `tutorialDemo.js`），
   不加载计时、成绩或 WCA worker；切换桥式路线时才按需加载 `rouxCategories.js` 注册逐槽分类，
@@ -410,21 +411,23 @@ src/zbll/ (3)
   `window.LSLLDB.families` 元数据，未加载的族也参与选族。全量加载入口仍保留，
   供显式需要全部公式的路径使用。
 - 训练题从当前分组 / 套随机公式生成，通过 `algInverse.js` 求逆作为打乱。
-- 训练页用一个连续页面选择分组、启动训练、计时和记录成绩；功能页之间不再提供跳转按钮。
+- 训练广场首屏直接排列「公式训练」与专项训练卡片；公式训练进入后选择分组 / 套、
+  启动训练、计时和记录成绩，专项训练进入后收起广场，返回按钮回到广场；功能页之间不再提供跳转按钮。
 - 训练成绩继续使用 `td_records_<puzzle>_<group>[_<cat>]`，计时规则与普通计时相同。
-- 训练页支持 URL 预选参数 `?puzzle=&group=&cat=&autostart=1`（由 `tutorialModel.js`
-  的 `parseTrainingQuery` 解析）；桥式页支持 `?view=training&cat=`（`parseBridgeQuery`），
-  用于教程「对应训练」直达对应分组 / 分类。训练页新增「层先」与「CFOP 入门」分组，
+- 训练广场支持 URL 预选参数 `?puzzle=&group=&cat=&autostart=1`（由 `tutorialModel.js`
+  的 `parseTrainingQuery` 解析，直接进入公式训练并预选 / 自动开始）；桥式页支持 `?view=training&cat=`（`parseBridgeQuery`），
+  用于教程「对应训练」直达对应分组 / 分类。公式训练含「层先」与「CFOP 入门」分组，
   后者包含 `2-Look OLL`、`2-Look OLL 角`、`2-Look PLL`。
 - 计时器通过回调接入下一步：计时页生成下一把 WCA 打乱，训练页生成下一道训练题。
 - 专项训练包含“六格观察训练”“角块识别”“双面 ZBLL 训练”和“提前观察 AUF 训练”。
-- “四阶 Yau 训练体系”与“五阶 Redux / Freeslice 训练体系”共用专项训练弹窗入口与
+- “四阶 Yau 训练体系”与“五阶 Redux / Freeslice 训练体系”共用训练广场卡片入口与
   `.fourTraining` 布局样式，进入后与现有专项训练面板互斥。五阶纯逻辑在
   `src/fiveTraining.js`：复用 `bigcube/random.js` 的 555 配置生成 60 步完整打乱，
   提供 Redux / Freeslice 六阶段分段计时（`td_555_redux_splits_v1`，最多 50 条）、
   F2C / L4C / Freeslice-L4E / 3×3 四类阶段专项，以及 L2E 末棱 / 奇偶识别
   （none / flip / swap / combo，至少保留 1 类）与衔接计时；界面在
   `src/fiveTrainingUI.js`，平面图复用 `flatCubeView.js`，公式求逆复用 `algInverse.js`。
+- 六格观察、角块识别、双面 ZBLL 与 AUF 等专项面板与公式训练互斥，退出后回到训练广场。
 - “六格观察训练”从三阶 PLL 的 21 个位次生成状态，先规范化到 PLL 公式卡方向，
   再随机顺时针旋转 0–3 次；只显示 4、3 或 2 个相邻侧面的顶层贴纸。
 - 图形以黄色 3×3 顶面为中心，只在外圈绘制可见侧面的顶行。
@@ -458,7 +461,7 @@ src/zbll/ (3)
   成绩写入独立的 `td_dualzbll_*` 键，不写 `td_records_*`；DNF 和偏慢 case
   会提高出题权重。
 - “提前观察 AUF（PLL / ZBLL）训练”在 `src/aufTraining.js`（纯逻辑与本地偏好）与
-  `src/aufTrainingUI.js`（界面），从训练页「专项训练」进入，不写计时成绩。
+  `src/aufTrainingUI.js`（界面），从训练广场卡片进入，不写计时成绩。
   提供 PLL 21 题与 ZBLL 7 大类 472 题（按大类折叠勾选题池）；三种模式为判断
   不动贴纸、前面顶排三贴纸 + 中心色判断 AUF、完整 3D 测速。每题的答案与分步
   出题后题干与来源栏只显示题型提示和当前使用原公式 / 自定义公式，不显示 case 名称与

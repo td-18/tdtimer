@@ -59,13 +59,27 @@ function readTrainGroup() {
     return { puzzle: value.slice(0, sep), group: value.slice(sep + 1) };
 }
 
+export function showFormulaTrainingView() {
+    const plaza = document.getElementById("trainingPlaza");
+    const formula = document.getElementById("formulaTraining");
+    if (plaza) plaza.hidden = true;
+    if (formula) formula.hidden = false;
+}
+
+function showTrainingPlaza() {
+    const plaza = document.getElementById("trainingPlaza");
+    const formula = document.getElementById("formulaTraining");
+    if (plaza) plaza.hidden = false;
+    if (formula) formula.hidden = true;
+}
+
 function syncTrainUI() {
     const mode = state.trainMode;
     const groupSel = document.getElementById("trainGroupSelect");
     const setSel = document.getElementById("trainSetSelect");
     const startBtn = document.getElementById("btnStartTrain");
     const stopBtn = document.getElementById("btnStopTrain");
-    const specialBtn = document.getElementById("btnSpecialTrain");
+    const backBtn = document.getElementById("btnBackToPlaza");
     const bar = document.getElementById("trainBar");
 
     if (mode) {
@@ -75,7 +89,7 @@ function syncTrainUI() {
         setSel.disabled = true;
         startBtn.style.display = "none";
         stopBtn.style.display = "inline-block";
-        specialBtn.style.display = "none";
+        if (backBtn) backBtn.style.display = "none";
 
         const puzzleName = getPuzzleMeta(mode[0]).short;
         const scope = mode[2] || "整个分组";
@@ -88,7 +102,7 @@ function syncTrainUI() {
         startBtn.style.display = "inline-block";
         startBtn.disabled = true;
         stopBtn.style.display = "none";
-        specialBtn.style.display = "inline-block";
+        if (backBtn) backBtn.style.display = "inline-block";
         bar.classList.remove("show");
     }
 }
@@ -235,6 +249,7 @@ export async function startTraining(puzzle, group, cat = "") {
         return false;
     }
 
+    showFormulaTrainingView();
     syncTrainUI();
     renderHist();
     return true;
@@ -248,6 +263,7 @@ export function stopTraining() {
     state.scramble = "";
     syncTrainUI();
     renderHist();
+    showTrainingPlaza();
 
     const cube = document.getElementById("scrambleCube");
     if (cube) {
@@ -285,6 +301,7 @@ export function initTrainingUI(options = {}) {
         const groupValue = `${query.puzzle}|${query.group}`;
         const hasGroup = Array.from(groupSel.options).some((option) => option.value === groupValue);
         if (hasGroup) {
+            showFormulaTrainingView();
             groupSel.value = groupValue;
             fillSetOptions(query.puzzle, query.group, query.cat);
             startBtn.disabled = false;
@@ -324,6 +341,8 @@ export function initTrainingUI(options = {}) {
     };
     document.getElementById("btnStopTrain").onclick = leaveIfConfirmed;
     document.getElementById("btnExitTrain").onclick = leaveIfConfirmed;
+    const backBtn = document.getElementById("btnBackToPlaza");
+    if (backBtn) backBtn.onclick = leaveIfConfirmed;
     registerLeaveGuard(isFormulaTrainingActive, {
         onConfirmStart: pauseForLeaveConfirm,
     });

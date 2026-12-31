@@ -570,21 +570,31 @@ twisty-player[data-td-fallback] {
 .trainerPanel select { padding: 9px 14px; max-width: 200px; font-size: 14px; font-weight: bold; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-blue-01); color: var(--color-ink); cursor: pointer;}
 .trainerPanel select:disabled { opacity: 0.55; cursor: not-allowed;}
 .trainerPanel button:disabled { opacity: 0.5; cursor: not-allowed;}
-.trainerPanel button.special-train-btn {
-    border-color: var(--color-green-02); background: var(--color-green-01); color: var(--color-green-03);
-}
 
-/* ===== 专项训练：六格 PLL 观察 ===== */
-.special-training-card { max-width: 430px; }
+
+/* ===== 训练广场：公式训练与专项训练入口 ===== */
+.training-plaza { max-width: 860px; margin: 0 auto 20px; }
+.training-plaza-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
 .special-training-option {
     width: 100%; margin-top: 12px; padding: 18px;
     display: flex; flex-direction: column; gap: 8px; text-align: left;
     border: 1px solid var(--color-green-02); border-radius: 12px;
     background: var(--color-green-01); color: var(--color-muted); cursor: pointer;
 }
-.special-training-option:hover { border-color: var(--color-green-02); background: var(--color-green-01); }
+.training-plaza-grid .special-training-option { margin-top: 0; height: 100%; }
+.special-training-option:hover { border-color: var(--color-green-03); filter: brightness(1.08); }
 .special-training-option strong { color: var(--color-green-03); font-size: 18px; }
 .special-training-option span { font-size: 13px; line-height: 1.6; }
+.trainerPanel button.back-to-plaza-btn {
+    border-color: var(--color-green-02); background: var(--color-green-01); color: var(--color-green-03);
+}
+@media (max-width: 640px) {
+    .training-plaza-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== 专项训练：六格 PLL 观察 ===== */
 .sixStickerTraining {
     max-width: 760px; margin: 0 auto; padding: 22px;
     border: 1px solid var(--color-blue-15); border-radius: 18px;

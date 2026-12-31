@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no,viewport-fit=cover">
 <script>try{var t=localStorage.getItem("td_theme_v1");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}document.documentElement.style.colorScheme=document.documentElement.dataset.theme;</script>
-<title>TDtimer · 训练</title>
+<title>TDtimer · 训练广场</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="styles.css">
@@ -16,23 +16,43 @@
 </head>
 <body>
 <header class="app-header">
-    <a class="module-exit" href="index.html" aria-label="退出训练并返回首页">← 退出</a>
-    <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · 训练</span></span>
+    <a class="module-exit" href="index.html" aria-label="退出训练广场并返回首页">← 退出</a>
+    <span class="brand"><span class="brand-name">TDtimer</span><span class="brand-section"> · 训练广场</span></span>
 </header>
 
 <main class="page">
-    <div class="trainerPanel">
-        <span class="trainer-label">分组训练</span>
-        <select id="trainGroupSelect" aria-label="选择训练分组">
-            <option value="">选择分组</option>
-        </select>
-        <select id="trainSetSelect" aria-label="选择训练套" disabled>
-            <option value="">整个分组</option>
-        </select>
-        <button type="button" id="btnStartTrain" disabled>开始训练</button>
-        <button type="button" id="btnStopTrain" class="stop-btn">停止训练</button>
-        <button type="button" id="btnSpecialTrain" class="special-train-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="specialTrainingModal">专项训练</button>
-    </div>
+    <section id="trainingPlaza" class="training-plaza" aria-label="训练广场">
+        <div class="training-plaza-grid">
+            <button type="button" id="btnStartFormulaTraining" class="special-training-option">
+                <strong>公式训练</strong>
+                <span>按项目分组与公式套出题，公式求逆作为打乱；覆盖层先、CFOP、LSLL 与各高阶、异形项目，计时与成绩沿用训练记录。</span>
+            </button>
+            <button type="button" id="btnStartSixSticker" class="special-training-option">
+                <strong>六格观察训练</strong>
+                <span>从三阶 PLL 中出题，按 4 / 3 / 2 个可见侧面识别公式名称；八选一，顺转、逆转和两次转向随机。</span>
+            </button>
+            <button type="button" id="btnStartCornerRecognition" class="special-training-option">
+                <strong>角块识别</strong>
+                <span>3D 三阶魔方在 8 个角位间随机高亮一个角块，其余颜色隐藏；BLD 角位自动转到顶前左，再从下方 8 个角块中选出正确的一个。</span>
+            </button>
+            <button type="button" id="btnStartDualZbll" class="special-training-option">
+                <strong>双面 ZBLL 训练</strong>
+                <span>一把打乱同时装进顶层与底层各一个 ZBLL case，中层不动、上下层互不混色；图上标编码，两种计时模式，自动排队减少重复。</span>
+            </button>
+            <button type="button" id="btnStartAufTraining" class="special-training-option">
+                <strong>提前观察 AUF（PLL / ZBLL）</strong>
+                <span>支持三阶 21 个 PLL 与 7 大类折叠选择的 ZBLL，提供三种模式（不动贴纸 / 三贴纸+中心色 / 完整 3D 测速），实时算答案并支持分步高亮回放。</span>
+            </button>
+            <button type="button" id="btnStartFourTraining" class="special-training-option">
+                <strong>四阶 Yau 训练体系</strong>
+                <span>覆盖 Yau 6 阶段分段计时（自动找瓶颈）、4 阶段专项出题计时与 OLL/PLL 奇偶识别衔接训练。</span>
+            </button>
+            <button type="button" id="btnStartFiveTraining" class="special-training-option">
+                <strong>五阶 Redux / Freeslice 训练体系</strong>
+                <span>覆盖 Redux / Freeslice 6 阶段分段计时（自动找瓶颈）、4 阶段专项出题计时与 L2E 末棱 / 奇偶识别衔接训练。</span>
+            </button>
+        </div>
+    </section>
 
     <section id="sixStickerTraining" class="sixStickerTraining" aria-labelledby="sixStickerTitle" hidden>
         <div class="sixStickerHeader">
@@ -41,7 +61,7 @@
                 <h2 id="sixStickerTitle">六格观察训练</h2>
                 <p>观察可见侧面的顶行，选择对应的三阶 PLL 公式名称。每轮 21 题，每次会随机顺时针旋转 0–3 次改变方向。</p>
             </div>
-            <button type="button" id="btnExitSixSticker" class="sixStickerExit">返回普通训练</button>
+            <button type="button" id="btnExitSixSticker" class="sixStickerExit">返回训练广场</button>
         </div>
 
         <div class="sixFaceModes" role="group" aria-label="观察面数">
@@ -70,7 +90,7 @@
                 <h2 id="cornerRecognitionTitle">角块识别</h2>
                 <p>观察 3D 魔方中高亮的角块，根据可见颜色判断它是哪个角块。角位在 8 个位置间轮换，BLD 时魔方转到顶前左；其余贴纸不渲染，中心块颜色可开关。</p>
             </div>
-            <button type="button" id="btnExitCornerRecognition" class="sixStickerExit">返回普通训练</button>
+            <button type="button" id="btnExitCornerRecognition" class="sixStickerExit">返回训练广场</button>
         </div>
 
         <div class="sixFaceModes cornerModes" role="group" aria-label="中心块显示">
@@ -96,7 +116,7 @@
                 <p class="sixStickerEyebrow">专项训练</p>
                 <h2 id="dualZbllTitle">双面 ZBLL 训练</h2>
             </div>
-            <button type="button" id="btnExitDualZbll" class="sixStickerExit">返回普通训练</button>
+            <button type="button" id="btnExitDualZbll" class="sixStickerExit">返回训练广场</button>
         </div>
 
         <p id="dualNotice" class="sixStickerFeedback" role="status" aria-live="polite"></p>
@@ -229,7 +249,7 @@
                 <h2 id="fourTrainingTitle">四阶 Yau 训练</h2>
                 <p>覆盖 Yau 6 阶段分段计时（自动找瓶颈）、4 阶段专项出题计时与 OLL/PLL 奇偶识别衔接训练。</p>
             </div>
-            <button type="button" id="btnExitFourTraining" class="sixStickerExit">返回普通训练</button>
+            <button type="button" id="btnExitFourTraining" class="sixStickerExit">返回训练广场</button>
         </div>
 
         <div class="fourTabs" role="tablist" aria-label="四阶训练模式">
@@ -358,7 +378,7 @@
                 <h2 id="fiveTrainingTitle">五阶 Redux / Freeslice 训练</h2>
                 <p>覆盖 Redux / Freeslice 6 阶段分段计时（自动找瓶颈）、4 阶段专项出题计时与 L2E 末棱 / 奇偶识别衔接训练。</p>
             </div>
-            <button type="button" id="btnExitFiveTraining" class="sixStickerExit">返回普通训练</button>
+            <button type="button" id="btnExitFiveTraining" class="sixStickerExit">返回训练广场</button>
         </div>
 
         <div class="fourTabs" role="tablist" aria-label="五阶训练模式">
@@ -480,6 +500,20 @@
         </div>
     </section>
 
+    <section id="formulaTraining" class="formulaTraining" aria-label="公式训练" hidden>
+    <div class="trainerPanel">
+        <span class="trainer-label">公式训练</span>
+        <select id="trainGroupSelect" aria-label="选择训练分组">
+            <option value="">选择分组</option>
+        </select>
+        <select id="trainSetSelect" aria-label="选择训练套" disabled>
+            <option value="">整个分组</option>
+        </select>
+        <button type="button" id="btnStartTrain" disabled>开始训练</button>
+        <button type="button" id="btnStopTrain" class="stop-btn">停止训练</button>
+        <button type="button" id="btnBackToPlaza" class="back-to-plaza-btn">返回训练广场</button>
+    </div>
+
     <div id="trainBar">
         <span id="trainBarText">训练中</span>
         <button type="button" id="btnExitTrain">退出训练</button>
@@ -550,6 +584,7 @@
             </div>
         </div>
     </div>
+    </section>
 
     <div id="detailModal">
         <button class="detail-close" id="closeDetailBtn">×</button>
@@ -587,37 +622,6 @@
         </div>
     </div>
 
-    <div id="specialTrainingModal" class="modal-card-overlay" role="dialog" aria-modal="true" aria-labelledby="specialTrainingTitle">
-        <div class="modal-card special-training-card">
-            <button type="button" class="modal-card-close" id="btnCloseSpecialTrainingModal" aria-label="关闭专项训练">×</button>
-            <h3 id="specialTrainingTitle">专项训练</h3>
-            <button type="button" id="btnStartSixSticker" class="special-training-option">
-                <strong>六格观察训练</strong>
-                <span>从三阶 PLL 中出题，按 4 / 3 / 2 个可见侧面识别公式名称；八选一，顺转、逆转和两次转向随机。</span>
-            </button>
-            <button type="button" id="btnStartCornerRecognition" class="special-training-option">
-                <strong>角块识别</strong>
-                <span>3D 三阶魔方在 8 个角位间随机高亮一个角块，其余颜色隐藏；BLD 角位自动转到顶前左，再从下方 8 个角块中选出正确的一个。</span>
-            </button>
-            <button type="button" id="btnStartDualZbll" class="special-training-option">
-                <strong>双面 ZBLL 训练</strong>
-                <span>一把打乱同时装进顶层与底层各一个 ZBLL case，中层不动、上下层互不混色；图上标编码，两种计时模式，自动排队减少重复。</span>
-            </button>
-            <button type="button" id="btnStartAufTraining" class="special-training-option">
-                <strong>提前观察 AUF（PLL / ZBLL）</strong>
-                <span>支持三阶 21 个 PLL 与 7 大类折叠选择的 ZBLL，提供三种模式（不动贴纸 / 三贴纸+中心色 / 完整 3D 测速），实时算答案并支持分步高亮回放。</span>
-            </button>
-            <button type="button" id="btnStartFourTraining" class="special-training-option">
-                <strong>四阶 Yau 训练体系</strong>
-                <span>覆盖 Yau 6 阶段分段计时（自动找瓶颈）、4 阶段专项出题计时与 OLL/PLL 奇偶识别衔接训练。</span>
-            </button>
-            <button type="button" id="btnStartFiveTraining" class="special-training-option">
-                <strong>五阶 Redux / Freeslice 训练体系</strong>
-                <span>覆盖 Redux / Freeslice 6 阶段分段计时（自动找瓶颈）、4 阶段专项出题计时与 L2E 末棱 / 奇偶识别衔接训练。</span>
-            </button>
-        </div>
-    </div>
-
     <div id="sixResultModal" class="modal-card-overlay" role="dialog" aria-modal="true" aria-labelledby="sixResultTitle">
         <div class="modal-card six-result-card">
             <p class="sixStickerEyebrow">21 题完成</p>
@@ -626,7 +630,7 @@
             <p id="sixResultDetail" class="sixResultDetail">答对 0 / 21</p>
             <div class="sixResultActions">
                 <button type="button" id="btnSixRoundRestart" class="sixResultPrimary">再来一轮</button>
-                <button type="button" id="btnSixRoundExit" class="sixResultSecondary">返回普通训练</button>
+                <button type="button" id="btnSixRoundExit" class="sixResultSecondary">返回训练广场</button>
             </div>
         </div>
     </div>

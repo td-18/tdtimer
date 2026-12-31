@@ -61,7 +61,7 @@ function buildTree(srcFiles) {
                 node("index.html", "首页：上下两组功能入口", "pages", null),
                 node("timer.html", "计时页 → src/timer-entry.js", "pages", null),
                 node("formula.html", "公式页 → src/formula-entry.js", "pages", null),
-                node("training.html", "训练页 → src/training-entry.js", "pages", null),
+                node("training.html", "训练广场 → src/training-entry.js", "pages", null),
                 node("tutorial.html", "教程页 → src/tutorial-entry.js", "pages", null),
                 node("fmc.html", "FMC 训练页 → src/fmc-entry.js", "pages", null),
                 node("competition.html", "模拟比赛 → src/competition-entry.js", "pages", null),

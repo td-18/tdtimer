@@ -131,7 +131,7 @@ function encodeQuery(params) {
     return search.toString();
 }
 
-// 教程按钮 → 训练页 / 桥式页地址。普通训练页带 autostart=1 进入后直接开始。
+// 教程按钮 → 训练广场 / 桥式页地址。训练广场的公式训练带 autostart=1 进入后直接开始。
 export function buildTutorialTrainingUrl(target) {
     if (!target || !validTraining(target)) return "";
     if (target.bridge) {

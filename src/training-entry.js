@@ -3,7 +3,7 @@ import { initTimer } from "./timer.js";
 
 registerRouxGeneratedCategories();
 import { initRecordsUI } from "./records.js";
-import { initTrainingUI, nextTrainingScramble, stopTraining } from "./training.js";
+import { initTrainingUI, nextTrainingScramble, showFormulaTrainingView, stopTraining } from "./training.js";
 import { initSixStickerTrainingUI } from "./sixStickerTraining.js";
 import { initCornerRecognitionTrainingUI } from "./cornerRecognitionTraining.js";
 import { initDualZbllTrainingUI } from "./dualZbllTraining.js";
@@ -39,6 +39,9 @@ renderFlatCube(cube, {
 document.getElementById("newScrambleBtn").onclick = () => {
     if (state.trainMode) nextTrainingScramble();
 };
+
+const startFormulaBtn = document.getElementById("btnStartFormulaTraining");
+if (startFormulaBtn) startFormulaBtn.onclick = () => showFormulaTrainingView();
 
 function bindPrefSwitch(id, key) {
     const button = document.getElementById(id);

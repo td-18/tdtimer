@@ -312,12 +312,9 @@ function createCornerPlayer(question, showCenters) {
 }
 
 export function initCornerRecognitionTrainingUI() {
-    const modal = document.getElementById("specialTrainingModal");
-    const openBtn = document.getElementById("btnSpecialTrain");
-    const closeBtn = document.getElementById("btnCloseSpecialTrainingModal");
     const startBtn = document.getElementById("btnStartCornerRecognition");
     const panel = document.getElementById("cornerRecognitionTraining");
-    if (!modal || !startBtn || !panel) return;
+    if (!startBtn || !panel) return;
 
     const exitBtn = document.getElementById("btnExitCornerRecognition");
     const centersBtn = document.getElementById("btnCornerCenters");
@@ -329,9 +326,8 @@ export function initCornerRecognitionTrainingUI() {
     const accuracy = document.getElementById("cornerAccuracy");
     const sixPanel = document.getElementById("sixStickerTraining");
     const normalBlocks = [
-        document.querySelector(".trainerPanel"),
-        document.getElementById("trainBar"),
-        document.querySelector(".timer-layout"),
+        document.getElementById("trainingPlaza"),
+        document.getElementById("formulaTraining"),
     ].filter(Boolean);
 
     let picker = createCornerQuestionPicker();
@@ -342,11 +338,6 @@ export function initCornerRecognitionTrainingUI() {
     let answered = 0;
     let correctCount = 0;
     let locked = false;
-
-    const closeModal = () => {
-        modal.classList.remove("show");
-        if (openBtn) openBtn.setAttribute("aria-expanded", "false");
-    };
 
     const updateStats = () => {
         progress.textContent = `已答 ${answered} 题`;
@@ -458,7 +449,6 @@ export function initCornerRecognitionTrainingUI() {
     };
 
     const showSpecial = () => {
-        closeModal();
         normalBlocks.forEach((block) => { block.hidden = true; });
         if (sixPanel) sixPanel.hidden = true;
         panel.hidden = false;
@@ -472,7 +462,7 @@ export function initCornerRecognitionTrainingUI() {
     const hideSpecial = () => {
         renderToken += 1;
         panel.hidden = true;
-        normalBlocks.forEach((block) => { block.hidden = false; });
+        normalBlocks.forEach((block) => { block.hidden = block.id !== "trainingPlaza"; });
     };
 
     const isCornerTrainingActive = () => !panel.hidden;
@@ -487,21 +477,6 @@ export function initCornerRecognitionTrainingUI() {
     if (exitBtn) exitBtn.onclick = leaveSpecialIfConfirmed;
     nextBtn.onclick = renderQuestion;
     if (centersBtn) centersBtn.onclick = () => setCenters(!showCenters);
-
-    if (openBtn) {
-        openBtn.addEventListener("click", () => {
-            modal.classList.add("show");
-            openBtn.setAttribute("aria-expanded", "true");
-            startBtn.focus();
-        });
-    }
-    if (closeBtn) closeBtn.addEventListener("click", closeModal);
-    modal.addEventListener("click", (event) => {
-        if (event.target === modal) closeModal();
-    });
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && modal.classList.contains("show")) closeModal();
-    });
 
     setCenters(true);
 }

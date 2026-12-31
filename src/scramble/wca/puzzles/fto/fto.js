@@ -3,6 +3,7 @@
 // FTO 随机状态与记号辅助。
 // 面序沿用 csTimer / WCA FTO 记法：U F BR BL D B R L（每个面顺/逆 120°）。
 // 同时支持 cubing.js 口径的切片 2X（2U）与小写宽层 x（u / bl），宽层 = 面转 + 切片。
+// 随机状态仍由面转求解器给出；输出前把若干面转改写成等价的宽层 + 切片。
 
 import { ftosolver } from "./solver.js";
 
@@ -137,6 +138,48 @@ export function invertFtoTokens(tokens) {
     ));
 }
 
+function faceNameOf(token) {
+    return token.endsWith("'") ? token.slice(0, -1) : token;
+}
+
+function isFaceToken(token) {
+    return FACE_INDEX.has(faceNameOf(token));
+}
+
+// U = u 2U'，U' = u' 2U。改写后状态不变，打乱文本会出现切片和宽层。
+export function expandFtoFaceToken(token) {
+    const face = faceNameOf(token);
+    if (!FACE_INDEX.has(face)) {
+        throw new Error(`非法 FTO 面转: ${token}`);
+    }
+    const wide = face.toLowerCase();
+    return token.endsWith("'") ? [`${wide}'`, `2${face}`] : [wide, `2${face}'`];
+}
+
+export function rewriteFtoScrambleNotation(tokens, intFn, expandCount = 3) {
+    const faceIndexes = [];
+    tokens.forEach((token, index) => {
+        if (isFaceToken(token)) faceIndexes.push(index);
+    });
+    if (!faceIndexes.length) return tokens.slice();
+
+    const chosen = new Set();
+    const pool = faceIndexes.slice();
+    const target = Math.min(expandCount, pool.length);
+    while (chosen.size < target) {
+        const pick = intFn(pool.length);
+        chosen.add(pool[pick]);
+        pool.splice(pick, 1);
+    }
+
+    const rewritten = [];
+    tokens.forEach((token, index) => {
+        if (chosen.has(index)) rewritten.push(...expandFtoFaceToken(token));
+        else rewritten.push(token);
+    });
+    return rewritten;
+}
+
 export function moveCubeForToken(token) {
     const cube = MOVE_CUBES.get(token);
     if (!cube) {
@@ -190,8 +233,8 @@ export function generateRandomFtoScramble(intFn, options = {}) {
             retries++;
             continue;
         }
-        const tokens = tokenizeFtoAlg(detail.scramble);
-        if (tokens.length < minLength) {
+        const faceTokens = tokenizeFtoAlg(detail.scramble);
+        if (faceTokens.length < minLength) {
             retries++;
             continue;
         }
@@ -200,6 +243,13 @@ export function generateRandomFtoScramble(intFn, options = {}) {
         const solvedState = applyFtoTokens(detail.fc, tokenizeFtoAlg(detail.solution));
         if (!isUniformFtoFacelet(solvedState.toFaceCube())) {
             throw new Error("FTO 打乱求解校验失败：求解结果未还原");
+        }
+
+        const tokens = rewriteFtoScrambleNotation(faceTokens, intFn);
+        const faceState = applyFtoTokens(new FtoCubie(), faceTokens);
+        const rewrittenState = applyFtoTokens(new FtoCubie(), tokens);
+        if (!faceState.isEqual(rewrittenState)) {
+            throw new Error("FTO 打乱切片 / 宽层改写改变了状态");
         }
 
         // 独立复算：从复原态应用打乱，再应用逆序列应回到复原态。

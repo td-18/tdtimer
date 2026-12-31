@@ -7,6 +7,7 @@ import { sq1ThumbSVG, sq1OrientationSVG, sq1PiecesFromAlg } from "./sq1Thumb.js"
 import { puzzleIconHTML } from "./puzzleIcons.js";
 import { invertAlg } from "./algInverse.js";
 import { decorateTwistyElement, loadTwisty } from "./twistyView.js";
+import { ftoScrambleSVG } from "./ftoFlatView.js";
 import { loadLsllOneStepFamily, lsllOneStepFamilies, lsllOneStepTotal } from "./lsllLoader.js";
 import { deleteAufCustomAlg, loadAufAlgPrefs, loadAufCustomAlgs, saveAufAlgPref, saveAufCustomAlg } from "./aufTraining.js";
 
@@ -954,7 +955,8 @@ function makeTwistyPlayer(puzzleType, setup, alg, options = {}) {
     player.setAttribute("autoplay", "false");
     decorateTwistyElement(player, {
         puzzle: puzzleType,
-        alg: alg || setup || "",
+        // FTO 详情初始状态是 setup；降级平面图要画打乱态，而不是公式做完后的状态。
+        alg: puzzleType === "fto" ? (setup || alg || "") : (alg || setup || ""),
         label: "公式状态平面图",
     });
     return player;
@@ -1036,6 +1038,17 @@ function renderCaseGrid(raw, containerDiv, puzzleKey, puzzleType, catKey, option
             });
         } else if (displayAlg) {
             lazyMountThumb(thumb, () => {
+                if (puzzleKey === "fto") {
+                    try {
+                        thumb.innerHTML = ftoScrambleSVG(invertAlg(displayAlg), 160, {
+                            label: `${name} 状态`,
+                        });
+                    } catch {
+                        thumb.textContent = "状态";
+                        thumb.classList.add("caseStateThumbEmpty");
+                    }
+                    return;
+                }
                 const stateFacelets = applyAlgToFaceletsForPuzzle(puzzleKey, invertAlg(displayAlg));
                 const thumbSide = () => {
                     const order = Math.round(Math.sqrt(stateFacelets.length / 6));

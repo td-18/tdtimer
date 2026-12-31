@@ -21,6 +21,15 @@ test("非 2–7 阶有公式时不退回完整魔方", () => {
     }
 });
 
+test("FTO 降级平面图按切片和宽层绘制", () => {
+    const solved = fallbackSVGFor("fto", "");
+    const moved = fallbackSVGFor("fto", "u 2U'");
+    assert.match(solved, /data-layout="fto-net"/);
+    assert.match(moved, /data-layout="fto-net"/);
+    assert.notEqual(moved, solved, "FTO 降级图没有反映宽层和切片");
+    assert.equal(fallbackSVGFor("fto", "Uw"), "", "社区 Uw 写法不应画出假状态");
+});
+
 test("无公式时完整网图仍可作为复原态", () => {
     const svg = fallbackSVGFor("skewb", "");
     assert.match(svg, /^<svg/);

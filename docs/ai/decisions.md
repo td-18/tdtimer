@@ -18,6 +18,30 @@
 - 相关文件：
 ```
 
+## 2026-12-31 FTO 公式状态卡片改用八面平面图
+
+- 状态：已采纳
+- 背景：计时和训练的 FTO 平面图已能绘制切片 / 宽层，但公式库状态卡片仍用 3D 缩略图，3D 降级也不画 FTO 平面图。用户要求把记法应用到平面图。
+- 决定：
+  - `src/formula.js` 的 FTO 状态卡片改为 `ftoScrambleSVG(公式逆序)`，不再为每张卡片创建 3D 场景。
+  - `src/twistyView.js` 的 3D 降级对 FTO 改画同一张八面图；详情初始状态用 setup，避免画成公式做完后的状态。
+  - 复用检索「fto」「平面」命中 cube-views；只扩展既有平面图与公式卡片，不新建模块。
+- 影响：公式库 FTO 状态卡显示八面展开图，含 `2X` 与小写宽层；详情演示仍是 3D。
+- 验证：`node --test tests/fto-flat-view.test.mjs tests/puzzle-image-fallback-guard.test.mjs` 22/22；`npm run lint`、`npm run knip`、`npm run docs:check` 通过。浏览器实测 L2C 50 张与 1L3T 179 张状态卡都画出八面图，42-02 含宽层 `f'`，390px 宽度无横向溢出，控制台无报错。
+- 相关文件：`src/formula.js`、`src/twistyView.js`、`styles.css`、`tests/puzzle-image-fallback-guard.test.mjs`、`tests/fto-flat-view.test.mjs`、`docs/formula-thumbnails.md`、`docs/ai/architecture.md`、`data/arch-map.js`。
+
+## 2026-12-31 FTO 本地打乱输出切片 / 宽层
+
+- 状态：已采纳
+- 背景：记法校验、状态模型与平面图已接受 `2U` 与小写宽层，但本地随机状态打乱仍只输出 8 面转。用户确认生成结果也要写出切片 / 宽层。
+- 决定：
+  - 继续用现有三阶段面转求解器求随机状态，不改求解器动作集。
+  - `src/scramble/wca/puzzles/fto/fto.js` 在输出前用同一随机源挑选 3 个面转，按 `U = u 2U'`、`U' = u' 2U` 改写成宽层 + 切片，并复核改写前后状态一致。
+  - 复用检索关键词「fto」「scramble」命中 scramble-engine；只扩展既有 FTO provider 辅助函数，不新建模块。
+- 影响：计时页、模拟比赛、赛事辅助的本地 FTO 打乱文本会出现 `2X` 与小写宽层；成绩键与状态模型不变。打乱大约比改写前长 3 步。
+- 验证：`node --test tests/*.test.mjs` 724 通过、0 失败、11 跳过；`npm run lint`、`npm run knip`、`npm run docs:check` 通过。浏览器实测计时页与赛事辅助生成的 FTO 打乱含 `2X` 与小写宽层，八面展开图正常，控制台无报错。
+- 相关文件：`src/scramble/wca/puzzles/fto/fto.js`、`src/scramble/wca/puzzles/fto/README.md`、`tests/wca-fto.test.mjs`、`README.md`、`docs/ai/architecture.md`、`data/arch-map.js`。
+
 ## 2026-12-31 FTO 打乱支持切片 / 宽层记法
 
 - 状态：已采纳

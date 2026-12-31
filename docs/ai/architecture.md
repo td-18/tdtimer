@@ -681,7 +681,7 @@ src/zbll/ (3)
     自己的返回栏接管。公式区不加说明性注释，只保留选择按钮、标题、数量和公式 / 状态图。
   - `renderFormulaList` 的 `options` 透传给状态列表：`introTitle` / `introNote` 改标题行文案，
     `intro: false` 不画标题行，`mask`（`createPairMask` / `createPiecesMask` 生成的角棱遮罩）与
-    `cameraLongitude` 让缩略图和演示只给指定块上色并转到指定一侧；`rowView(row, index)` 可按
+    `cameraLongitude` 让缩略图和演示只给指定块上色并转到指定一侧（四槽各偏 15°：FL −30° / BL −120° / FR 30° / BR 150°，让外侧主色更靠近画面中心）；`rowView(row, index)` 可按
     状态返回各自的 `{ mask, cameraLongitude }`（桥式 LS 分类按槽位混排时使用）。公式库原有调用
     不带 `options`，行为不变。
   - 双桥槽位（FL / BL / FR / BR）：已并入基础组逐状态入口，不再单独提供

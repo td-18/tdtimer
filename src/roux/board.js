@@ -47,11 +47,12 @@ const SLOT_TRAIN_KEYS = Object.freeze({
     "sb-rb": "RB 槽公式",
 });
 // 槽位缩略图与演示的相机经度：转到槽位所在的一侧，BL / BR 在背面，默认视角看不到。
+// 各槽再偏 15°，让外侧主色更靠近画面中心：FL / FR 看绿，BL / BR 看蓝。
 const SLOT_CAMERA_LONGITUDE = Object.freeze({
-    "fb-fl": -45,
-    "fb-lb": -135,
-    "sb-fr": 45,
-    "sb-rb": 135,
+    "fb-fl": -30,
+    "fb-lb": -120,
+    "sb-fr": 30,
+    "sb-rb": 150,
 });
 // 四槽按桥归组：左桥（FL + BL）、右桥（FR + BR）；key 沿用旧训练记录键。
 const BRIDGE_GROUP_DEFS = Object.freeze([

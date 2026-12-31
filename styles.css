@@ -584,6 +584,13 @@ twisty-player[data-td-fallback] {
     background: var(--color-green-01); color: var(--color-muted); cursor: pointer;
 }
 .training-plaza-grid .special-training-option { margin-top: 0; height: 100%; }
+#btnStartFormulaTraining {
+    grid-column: 1 / -1; padding: 22px;
+    border-width: 2px; border-color: var(--color-green-03);
+    box-shadow: 0 0 0 1px var(--color-green-02), 0 8px 24px rgba(15, 35, 65, 0.18);
+}
+#btnStartFormulaTraining strong { font-size: 22px; }
+#btnStartFormulaTraining span { font-size: 14px; }
 .special-training-option:hover { border-color: var(--color-green-03); filter: brightness(1.08); }
 .special-training-option strong { color: var(--color-green-03); font-size: 18px; }
 .special-training-option span { font-size: 13px; line-height: 1.6; }

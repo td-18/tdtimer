@@ -60,7 +60,13 @@ test("NxN 与异形路线按具体项目筛选课程", () => {
     const pick = (track, project) => filterTutorialLessons(track, project).map((lesson) => lesson.id);
     assert.equal(bigcube.name, "NxN");
     assert.deepEqual(bigcube.filters.map((item) => item.name), ["二阶", "四阶", "五阶", "六阶"]);
-    assert.deepEqual(pick(bigcube, "2x2"), ["var-222-ortega", "var-222-cll"]);
+    assert.deepEqual(pick(bigcube, "2x2"), [
+        "var-222-ortega",
+        "var-222-cll",
+        "var-222-eg",
+        "var-222-teg",
+        "var-222-ls",
+    ]);
     assert.deepEqual(pick(bigcube, "4x4"), [
         "big-444-centers",
         "big-444-edges",

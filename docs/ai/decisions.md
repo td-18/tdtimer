@@ -2199,6 +2199,17 @@
 - 验证：桥式相关测试、lint / knip / docs:check 通过；浏览器实测左桥与 SBLS 状态卡只显示对应块。
 - 相关文件：`src/roux/board.js`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`data/arch-map.js`。
 
+## 2026-12-31 教程二阶路线补充 EG / TEG / LS1–LS9
+
+- 状态：已采纳
+- 背景：教程 NxN 路线筛选到二阶时只有 Ortega 与 CLL/EG 两节课，用户要求加入 EG、TEG、LS1–LS9。
+- 决定：
+  - `data/tutorial-lessons.js` 在 NxN 二阶课程下新增 `var-222-eg`（EG1 / EG2 / LEG1）、`var-222-teg`（TCLL+ / TCLL- / TEG2+）与 `var-222-ls`（LS1–LS9）三节课，公式演示与训练入口直接引用现有 `FormulaDB` 分类与训练分组，不新增公式数据或模块。
+  - 复用检索关键词「二阶 / EG」命中 formula-training 能力与公式表领域；只扩展教程数据，不改公式库、训练、计时与分类规则。
+  - 同步 `tests/tutorial-model.test.mjs` 的 2x2 课程顺序断言、`docs/ai/data-assets.json` 体积 / SHA-256、`README.md` 与 `docs/ai/architecture.md`。
+- 验证：`node --test tests/tutorial-model.test.mjs tests/data-asset-guard.test.mjs` 15/15 通过；`npm run lint` 通过；浏览器实测 2x2 筛选下三节新课展示、公式演示与训练入口正常，`training.html?puzzle=2x2&group=LS&cat=LS9&autostart=1` 预选成功，控制台 0 报错；`npm run docs:check` 因并行未提交的 `src/formulaSets.js` / `src/puzzleIcons.js` 导致 `data/arch-map.js` 快照漂移而未通过，本次未改 `src/` 与 `arch-map.js`。
+- 相关文件：`data/tutorial-lessons.js`、`tests/tutorial-model.test.mjs`、`docs/ai/data-assets.json`、`docs/ai/architecture.md`、`docs/ai/decisions.md`、`README.md`。
+
 ## 2026-12-30 EO4A 精简 3D 显示
 
 - 状态：已采纳

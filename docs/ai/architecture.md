@@ -486,6 +486,8 @@ src/zbll/ (3)
   `td_tutorial_progress_v1`，不进全量备份。
 - 内容：`data/tutorial-lessons.js` 定义层先 / CFOP / 桥式 / NxN / 异形五条路线
   （NxN 含二阶 / 四阶 / 五阶 / 六阶，异形含五魔方 / 金字塔 / 斜转 / SQ1）；
+  二阶课程覆盖 Ortega、CLL 与 EG、EG 进阶（EG1 / EG2 / LEG-1）、TEG（TCLL+ / TCLL- / TEG2+）
+  与 LS1–LS9，公式演示和训练入口直接引用现有 `FormulaDB` 分类；
   每节课含目标、要点、步骤、常见错误、公式演示与对应训练目标。课程中的
   CFOP、桥式、高阶异形公式只按分类引用 `FormulaDB`，不复制公式；层先引用
   `data/lbl.js`，2-Look OLL 角朝向引用 `data/cfop-2look.js`。

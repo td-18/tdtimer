@@ -129,8 +129,8 @@
           "path": "data/tutorial-lessons.js",
           "purpose": "五条学习路线（层先 / CFOP / 桥式 / NxN / 异形）的课程标题、理论要点、公式引用与训练目标；NxN、异形另含项目筛选（filters）与课程归属（project）",
           "source": "handwritten",
-          "size": 70988,
-          "sha256": "d2002708065f517aaea26f5030eee69103c685aa4c6c1b011513c8925d4ccc76"
+          "size": 77832,
+          "sha256": "ccb6785987493569a1b7a3f1efb2f1d86348554321fb0e48fba8ee5c43ff7575"
         },
         {
           "path": "data/lbl.js",

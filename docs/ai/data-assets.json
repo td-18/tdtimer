@@ -76,7 +76,7 @@
       "doNotRebuild": "不要为单个页面或训练模式复制公式数据；不要另建分类元数据，家族与分组规则在 src/formulaFamilies.js / src/formulaSets.js。",
       "variants": [
         {
-          "path": "data/cuberoot.js",
+          "path": "data/cuberoot/cuberoot.js",
           "purpose": "CubeRoot 三阶 / 二阶 / FTO 公式库，挂到 window.FormulaDB；FTO 收 L2C / LBT / 1LP / TCP / 1L3T / PF / TL / LT 共 355 题、493 条公式，多公式题以 [题名, 主公式, 全部公式] 存放",
           "source": "generated",
           "generator": "tools/fetch-cuberoot.ps1",
@@ -84,20 +84,27 @@
           "sha256": "93b4740a95c5ce6beba5158996a5a7571df0851ac316c44cf3a3494db1db5d56"
         },
         {
-          "path": "data/lsll.js",
+          "path": "data/cuberoot/lsll.js",
           "purpose": "一步 LSLL 的分类元数据与 window.LSLLDB.families",
           "source": "generated",
           "generator": "tools/fetch-lsll-full.mjs",
-          "size": 43128,
-          "sha256": "9667a3b58563a6c68e80f6866ab8a509c33506e2b9bb8aaf2e7b49d6299bb452",
-          "note": "families[] 与 data/lsll-one-step/*.js 的文件集合由 tests/data-ledger-drift.test.mjs 双向校验。"
+          "size": 43506,
+          "sha256": "8a596576de7419f9e42234c9be51ec6865a571bdec7d119625f01c3f86a1e59c",
+          "note": "families[] 与 data/cuberoot/lsll-one-step/*.js 的文件集合由 tests/data-ledger-drift.test.mjs 双向校验。"
         },
         {
-          "path": "data/lsll-one-step/*.js",
+          "path": "data/cuberoot/lsll-one-step/*.js",
           "purpose": "一步 LSLL 的 41 个大类文件，按族按需加载",
           "source": "generated",
           "generator": "tools/fetch-lsll-full.mjs",
           "note": "拆分结构直接影响首屏体积，不要合并成单个大文件。"
+        },
+        {
+          "path": "data/cuberoot/LICENSE.md",
+          "purpose": "CubeRoot 公式数据目录的独立版权与不可二次分发声明（不适用 GPL，fork 须删除本目录）",
+          "source": "handwritten",
+          "size": 1333,
+          "sha256": "a480b8ff9ac64313fa5c5891f99d3ce41740147663796bf01b8e69869970c521"
         }
       ]
     },
@@ -169,7 +176,7 @@
       "doNotRebuild": "不要重新抓一遍 CubeRoot 或另存一份换算后的公式表；换算与验证在 tools/build-cuberoot-bld.mjs。",
       "variants": [
         {
-          "path": "data/cuberoot-bld.js",
+          "path": "data/cuberoot/cuberoot-bld.js",
           "purpose": "CubeRoot 三循环公式库（角 378 / 棱 440），带面片模型验证结果",
           "source": "generated",
           "generator": "tools/build-cuberoot-bld.mjs",

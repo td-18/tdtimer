@@ -53,9 +53,12 @@ arch-map.css          架构与依赖页专用样式，只被 arch.html 引用
 tutorial.css          教程页专用样式，只被 tutorial.html 引用
 formulas.js           公式数据，挂到 window.FormulaDB
 data/
-  cuberoot.js         CubeRoot 公式数据（三阶 / 二阶 / FTO Bencisco 8 套）
-  cuberoot-bld.js     CubeRoot 三盲三循环公式库（角 378 / 棱 440，tools/build-cuberoot-bld.mjs 生成）
-  lsll.js             LSLL 两步数据与分类元数据
+  cuberoot/           CubeRoot 版权隔离目录（不适用 GPL，详见 data/cuberoot/LICENSE.md；fork 须删除）
+    cuberoot.js       CubeRoot 公式数据（三阶 / 二阶 / FTO Bencisco 8 套）
+    cuberoot-bld.js   CubeRoot 三盲三循环公式库（角 378 / 棱 440，tools/build-cuberoot-bld.mjs 生成）
+    lsll.js           LSLL 两步数据与分类元数据
+    lsll-one-step/    一步 LSLL 的 41 个大类文件，按需加载
+    LICENSE.md        CubeRoot 公式数据独立许可与禁止二次分发声明
   lbl.js              层先法七步基础公式，挂进 FormulaDB["3x3"] 的「层先」分组
   cfop-2look.js       从 OLL 21–27 派生的 2-Look OLL 角朝向分类
   tutorial-lessons.js 教程四条路线的课程内容、公式引用与训练目标
@@ -66,7 +69,6 @@ data/
   roux-lse-1.js       桥式 LSE-1 的 181 条非平凡基准公式（182 规范类去掉已还原类，仅 M/U）
   roux-cmll-eo.js     桥式 CMLL 控 EO / 保 EO 公式数据（覆盖全部 42 个 CMLL 态）
   arch-map.js         「架构与依赖」数据快照，由 tools/build-arch-map.mjs 生成
-  lsll-one-step/      一步 LSLL 的 41 个大类文件，按需加载
   333-reference-pdb/  参考口径三张投影表（角排列+朝向 88,179,840；双六棱+朝向各 42,577,920）
   333-symmetry-pdb/   对称压缩角表（位图 + 4-bit 距离 + manifest / SHA-256）
   333-native-opt/     cube48opt H48 Opt1–Opt5（本地生成；`.dat` 不入库；页面已接 Opt1–Opt5）
@@ -268,17 +270,17 @@ src/zbll/ (3)
 - 计时页在 HTML 中低优先级 `modulepreload` 打乱 worker 启动包，首把打乱
   直接复用缓存；各项目 provider 仍在选中项目时按需加载。首屏后 600 ms
   额外预加载四阶 provider 模块和 200 条首把池，不加载 vendor 或建表。
-- 公式页加载 `data/cuberoot.js`、`data/lsll.js`、`formulas.js`、`data/lbl.js`、
+- 公式页加载 `data/cuberoot/cuberoot.js`、`data/cuberoot/lsll.js`、`formulas.js`、`data/lbl.js`、
   `data/cfop-2look.js` 和公式浏览模块，不加载计时、成绩或蓝牙。
 - 训练广场加载公式数据（含 `data/lbl.js`、`data/cfop-2look.js`）、训练、计时和成绩，
   不加载 WCA worker；训练题由公式求逆生成。首屏直接排列训练项目卡片（公式训练与各专项训练），
   选中后收起广场显示对应训练面板，返回时回到广场。
-- 教程页加载 `data/cuberoot.js`、`formulas.js`、`data/lbl.js`、`data/cfop-2look.js`、
+- 教程页加载 `data/cuberoot/cuberoot.js`、`formulas.js`、`data/lbl.js`、`data/cfop-2look.js`、
   `data/tutorial-lessons.js` 与 `src/tutorial-entry.js`（`tutorialModel.js` / `tutorialDemo.js`），
   不加载计时、成绩或 WCA worker；切换桥式路线时才按需加载 `rouxCategories.js` 注册逐槽分类，
   3D 演示进入视口后才加载 cubing.js（5 秒超时降级平面图）。
 - FMC 训练页只加载 `src/fmc-entry.js`、`fmcTraining.js`、`fmc/stages.js` 与三阶块模型，不加载计时、成绩或 WCA worker；3D 视图按需加载 cubing.js `twisty-player`（CDN 超时 5 秒或失败时用 `cubeNetSVG` 降级为三阶六面完整平面展开图 54 格），出题在本地用随机转动生成状态，不写 localStorage。
-- 盲拧页加载编码、公式数据（含 `data/cuberoot-bld.js`）与本地块模型，不加载
+- 盲拧页加载编码、公式数据（含 `data/cuberoot/cuberoot-bld.js`）与本地块模型，不加载
   计时、成绩或 WCA worker；公式查询的 3D 预览按需加载 cubing.js twisty（CDN
   5 秒超时降级平面图），未点击预览时不发起。
 - 架构与依赖页只加载 `data/arch-map.js` 快照和 `src/archMap.js`，不加载公式、计时、
@@ -290,7 +292,7 @@ src/zbll/ (3)
   `roux/slots.js`、`roux/algSets.js`、`roux/moves.js`、`roux/slotDefs.js`、
   `data/roux-slot-formulas.js`、`data/roux-slot-alg-sets.js` 与三阶块模型，不加载其他
   公式数据、计时、成绩、WCA worker 或 cubing.js；不写 localStorage。
-- 桥式板块页 `bridge.html` 加载 `data/cuberoot.js`、`formulas.js`、`src/roux-board-entry.js`
+- 桥式板块页 `bridge.html` 加载 `data/cuberoot/cuberoot.js`、`formulas.js`、`src/roux-board-entry.js`
   （`roux/board.js`、`roux/algSets.js`、`roux/slots.js`、`data/roux-slot-alg-sets.js`、
   `data/roux-slot-formulas.js`、`data/roux-slot-fast-formulas.js`、`data/roux-lse-1.js`）以及计时 / 成绩
   共用模块；公式视图按逐状态公式 / 基础 / 进阶切换（进阶含 E/C-LS 与 `非标-F` / `非标-B`
@@ -406,8 +408,8 @@ src/zbll/ (3)
 
 ### 公式库
 
-- 数据来源：`window.FormulaDB`（`data/cuberoot.js`）、`data/lsll.js`、
-  `data/lsll-one-step/*.js`。
+- 数据来源：`window.FormulaDB`（`data/cuberoot/cuberoot.js`）、`data/cuberoot/lsll.js`、
+  `data/cuberoot/lsll-one-step/*.js`。
 - 浏览结构：状态卡 → 公式 + 3D 演示；详情页只显示一个 3D 图，公式在右侧竖列，
   点击哪条公式就只切到哪条公式的演示；三级 / 二阶部分分类多一层家族。
 - 状态与缩略图：由公式反推状态，平面图 / 3D 按分类规则选择；
@@ -545,7 +547,7 @@ src/zbll/ (3)
   用户提交对应字母串后，参考答案除循环外按双字母拆对，挂接三循环公式。
 - 公式块使用 `src/bld/formulas.js` 的静态数据，只放已验证作用范围的基础公式与
   缓冲 A(UF) 的棱块彳亍；角块彳亍（旧缓冲 D(ULB) 条目）已由三循环公式库取代。
-  另接入 `data/cuberoot-bld.js` 的三循环公式库（CubeRoot `comm-corner` 378 组 +
+  另接入 `data/cuberoot/cuberoot-bld.js` 的三循环公式库（CubeRoot `comm-corner` 378 组 +
   `comm-edge` 440 组），由 `tools/build-cuberoot-bld.mjs` 抓取并在面片模型上
   逐条验证、换算彳亍编码（角块缓冲 J(URF)、棱块缓冲 A(UF)），经
   `src/bld/commFormulas.js` 转成同构条目并入公式查询列表，筛选分类为 角 / 棱。
@@ -736,7 +738,7 @@ src/zbll/ (3)
     `2 Opp / 0`、`2 Adj / 2`、`2 Opp / 2`、`3 / 1`、`4 / 0`、`All 6`；状态名为
     `EO 家族 · 错棱位置 · 置换环`，`formulaFamilies.js` 为 `LSE-1` 配同一套家族顺序。
     `board.js` 初始化时把该表注册为 `FormulaDB["3x3"]["LSE-1"]`，
-    不写入 `data/cuberoot.js`，通用公式库仍按桥式分类过滤。LSE-1 家族卡、状态卡与公式详情
+    不写入 `data/cuberoot/cuberoot.js`，通用公式库仍按桥式分类过滤。LSE-1 家族卡、状态卡与公式详情
     统一用 `createEdgesMask([0,1,2,3,5,7])`，3D 只保留待还原六棱（UR / UF / UL / UB / DF / DB），
     角块、E 层棱与底棱全部隐藏。
   - 左桥 / 右桥公式 3D 用 `createPiecesMask([4,5,6,7], [4,6,8,9,10,11])`：只保留底层四角与
@@ -749,7 +751,7 @@ src/zbll/ (3)
     包含四个槽位、底棱、左桥 / 右桥与 4 个 LS 逐状态公式（打乱只用状态的主解公式求逆）。
   - 通用公式库与通用训练不再展示桥式分类：`formulaSets.js` 导出 `ROUX_CATEGORY_GROUPS`
     / `ROUX_CATS`，`normalizeCategories("3x3", data)` 默认过滤，`{ includeRoux: true }`
-    才包含；桥式 CubeRoot 分类数据仍在 `data/cuberoot.js`，LSE-1 在 `data/roux-lse-1.js`。
+    才包含；桥式 CubeRoot 分类数据仍在 `data/cuberoot/cuberoot.js`，LSE-1 在 `data/roux-lse-1.js`。
 - 量化开发工具页：`roux.html`，装配在 `src/roux-entry.js`；不加入首页板块，不写成绩或 localStorage。
 - 记号与步数：`src/roux/moves.js` 在现有 18 面转外补齐 `M / E / S`，共 27 个基础动作；
   宽层（`r / l / u / d / f / b`）和转体（`x / y / z`）按标准规则展开成基础动作，但 STM
@@ -812,7 +814,7 @@ src/zbll/ (3)
 - localStorage 既有 key 与字段语义。
 - 统计规则、观察罚时规则（改动前必须确认）。
 - cubing.js 失败时的本地兜底路径。
-- `data/lsll-one-step/` 的按类拆分结构（会直接影响首屏体积）。
+- `data/cuberoot/lsll-one-step/` 的按类拆分结构（会直接影响首屏体积）。
 
 ## 常用命令
 

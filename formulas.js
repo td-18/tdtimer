@@ -1,5 +1,5 @@
 // 公式数据分两层：
-//   1. data/cuberoot.js —— 从 CubeRoot API 导入的全量数据（每个 case 取热度最高的公式）
+//   1. data/cuberoot/cuberoot.js —— 从 CubeRoot API 导入的全量数据（每个 case 取热度最高的公式）
 //   2. 本文件 —— 手工校对过的套，同名套会整体覆盖导入数据
 window.FormulaDB = window.CubeRootDB || {};
 window.FormulaDB["2x2"] = window.FormulaDB["2x2"] || {};
@@ -7,7 +7,7 @@ window.FormulaDB["4x4"] = window.FormulaDB["4x4"] || {};
 window.FormulaDB["5x5"] = window.FormulaDB["5x5"] || {};
 
 // LSLL：两步（ZBLS + ZBLL/PLL 第二眼）与一步（全量 579,368 条最优解）。
-// 一步公式按 41 个大类拆到 data/lsll-one-step/，打开公式库时按需加载。
+// 一步公式按 41 个大类拆到 data/cuberoot/lsll-one-step/，打开公式库时按需加载。
 if (window.LSLLDB) {
     window.FormulaDB["3x3"] = window.FormulaDB["3x3"] || {};
     window.FormulaDB["3x3"]["LSLL 两步"] = window.LSLLDB["两步"] || [];

@@ -28,7 +28,7 @@ function loadFormulaDB() {
     const ctx = { window: {} };
     ctx.window.window = ctx.window;
     vm.createContext(ctx);
-    for (const file of ["data/cuberoot.js", "data/lsll.js", "formulas.js", "data/lbl.js", "data/cfop-2look.js"]) {
+    for (const file of ["data/cuberoot/cuberoot.js", "data/cuberoot/lsll.js", "formulas.js", "data/lbl.js", "data/cfop-2look.js"]) {
         vm.runInContext(readFileSync(path.join(repoRoot, file), "utf8"), ctx);
     }
     return ctx.window;

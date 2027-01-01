@@ -1,5 +1,5 @@
 // CubeRoot 三盲三循环公式库数据回归：
-// 1. data/cuberoot-bld.js 条数 / 字母格式 / 记法合法性；
+// 1. data/cuberoot/cuberoot-bld.js 条数 / 字母格式 / 记法合法性；
 // 2. 每条公式在面片模型上实际执行，净效果必须是含缓冲贴纸的三循环，
 //    且推导字母与数据一致（与 tools/build-cuberoot-bld.mjs 同一套推导）；
 // 3. src/bld/commFormulas.js 能把数据转成与 BLD_FORMULAS 同构的条目。
@@ -16,7 +16,7 @@ import {
 } from "../src/bld/letterScheme.js";
 
 function loadDb() {
-    const source = readFileSync(new URL("../data/cuberoot-bld.js", import.meta.url), "utf8");
+    const source = readFileSync(new URL("../data/cuberoot/cuberoot-bld.js", import.meta.url), "utf8");
     const sandbox = { window: {} };
     new Function("window", source)(sandbox.window);
     return sandbox.window.CubeRootBLD;

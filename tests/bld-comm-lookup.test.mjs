@@ -15,7 +15,7 @@ import {
 } from "../src/bld/letterScheme.js";
 
 function loadDb() {
-    const source = readFileSync(new URL("../data/cuberoot-bld.js", import.meta.url), "utf8");
+    const source = readFileSync(new URL("../data/cuberoot/cuberoot-bld.js", import.meta.url), "utf8");
     const sandbox = { window: {} };
     new Function("window", source)(sandbox.window);
     return sandbox.window.CubeRootBLD;

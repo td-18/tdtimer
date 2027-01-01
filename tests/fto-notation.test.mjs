@@ -19,7 +19,7 @@ test("FTO 旧 Bencisco 记法换算为 cubing.js 支持的固定朝向记法", (
 });
 
 test("全部 FTO 公式换算后只剩 cubing.js FTO 记法", () => {
-    const source = readFileSync(new URL("../data/cuberoot.js", import.meta.url), "utf8");
+    const source = readFileSync(new URL("../data/cuberoot/cuberoot.js", import.meta.url), "utf8");
     const sandbox = { window: {} };
     vm.runInNewContext(source, sandbox);
     const fto = sandbox.window.CubeRootDB.fto;

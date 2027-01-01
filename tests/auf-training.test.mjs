@@ -15,7 +15,7 @@ import {
 } from "../src/aufTraining.js";
 
 function loadCubeRootDB() {
-    const source = fs.readFileSync(new URL("../data/cuberoot.js", import.meta.url), "utf8");
+    const source = fs.readFileSync(new URL("../data/cuberoot/cuberoot.js", import.meta.url), "utf8");
     const sandbox = { window: {} };
     vm.runInNewContext(source, sandbox);
     return sandbox.window.CubeRootDB;

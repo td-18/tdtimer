@@ -105,9 +105,9 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
 ## CubeRoot 公式数据
 
 - 来源：https://cuberoot.me / `https://api.cuberoot.me`
-- 数据位置：`data/cuberoot.js`、`data/cuberoot-bld.js`、`data/lsll.js`、`data/lsll-one-step/*.js`
+- 数据位置：`data/cuberoot/cuberoot.js`、`data/cuberoot/cuberoot-bld.js`、`data/cuberoot/lsll.js`、`data/cuberoot/lsll-one-step/*.js`（目录内附 `data/cuberoot/LICENSE.md`）
 - 生成脚本：`tools/fetch-cuberoot.ps1`、`tools/build-cuberoot-bld.mjs`、`tools/fetch-lsll.ps1`
-- 三盲三循环公式库（`data/cuberoot-bld.js`）：取自 CubeRoot `/v1/alg/sets/3x3/comm-corner`
+- 三盲三循环公式库（`data/cuberoot/cuberoot-bld.js`）：取自 CubeRoot `/v1/alg/sets/3x3/comm-corner`
   与 `/v1/alg/sets/3x3/comm-edge`；每条公式在本项目面片模型上逐条验证并换算为
   彳亍编码（角块缓冲 J(URF)、棱块缓冲 A(UF)），验证与推导由生成脚本和
   `tests/bld-cuberoot-data.test.mjs` 双重回归。
@@ -119,7 +119,7 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
   - 一步大类卡片的 LS 状态 facelets 按 CubeRoot `categoryCardFacelets` 的规则生成；
   - `tools/lsll-zbls-keys.json` 是 CubeRoot 开源的 ZBLS/LSLL case 对应表
     （`core/packages/client/lib/lsll/zbls_algs.json`），用于两步列表和 case 定位。
-- FTO 说明：`data/cuberoot.js` 的 `fto` 分组收录 CubeRoot FTO 八套公式
+- FTO 说明：`data/cuberoot/cuberoot.js` 的 `fto` 分组收录 CubeRoot FTO 八套公式
   （L2C 50 / LBT 79 / 1LP 11 / TCP 18 / 1L3T 179 / PF 10 / TL 5 / LT 3，共 355 题、
   493 条公式；1L3T 的 `1.E.1` 为还原参考、无公式）。同题多公式保存为
   `[题名, 主公式, 全部公式]`，主公式用于状态缩略图与训练出题。原表出处
@@ -130,10 +130,11 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
   - 按 CubeRoot Pro 的会员特权说明，本人以 CubeRoot Pro 年度会员身份，
     从 CubeRoot 处转载公式库至本站。
   - CubeRoot Pro 仅允许会员转载，本站无二次下发的权利；该限制仅针对
-    CubeRoot 公式库内容，项目自有代码仍按 GPL-3.0-only 分发。
+    CubeRoot 公式库内容（已独立隔离在 `data/cuberoot/`，详见 `data/cuberoot/LICENSE.md`，
+    fork 时须删除整个 `data/cuberoot/` 目录），项目自有代码仍按 GPL-3.0-only 分发。
   - 了解具体公式与 CubeRoot 官方说明，请查看
     https://cuberoot.me/zh/membership
-- 说明：`data/cuberoot.js` 是从 CubeRoot API 导入的公式数据；
+- 说明：`data/cuberoot/cuberoot.js` 是从 CubeRoot API 导入的公式数据；
   `formulas.js` 中另有项目作者手工校对的公式。
 
 ## TNoodle
@@ -153,7 +154,7 @@ TDtimer 以 **GPL-3.0-only** 分发。完整许可证见根目录 `LICENSE`。
 
 ## 其他
 
-- `data/cuberoot.js`、`formulas.js` 中的公式文本可能包含第三方作者提交的算法；
+- `data/cuberoot/cuberoot.js`、`formulas.js` 中的公式文本可能包含第三方作者提交的算法；
   如后续发现需要单独署名的来源，请补充到本文件。
 
 ## 项目版权

@@ -1,6 +1,6 @@
 // 公式库项目元数据与「仅用于展示」的记法转换。
 //
-// 重要：这里不修改 window.FormulaDB / data/cuberoot.js 中的原始公式。
+// 重要：这里不修改 window.FormulaDB / data/cuberoot/cuberoot.js 中的原始公式。
 // CubeRoot 各项目使用自己的记法（例如 SQ1 的 (1,0)/、五魔方的 R-、斜转的 S/H），
 // 展示或训练时才转换成 cubing.js / twisty-player 能接受的写法；
 // 转换不了的公式由展示层给出提示，而不是写回数据。

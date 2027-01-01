@@ -1,4 +1,4 @@
-// 生成 data/cuberoot-bld.js：三盲角块 / 棱块三循环公式库。
+// 生成 data/cuberoot/cuberoot-bld.js：三盲角块 / 棱块三循环公式库。
 //
 // 数据来源：CubeRoot 公开接口
 //   https://api.cuberoot.me/v1/alg/sets/3x3/comm-corner （378 组，对应站内 3BLD 公式库“角块”）
@@ -26,7 +26,7 @@ import {
 } from "../src/bld/letterScheme.js";
 
 const ROOT = new URL("..", import.meta.url);
-const OUT_PATH = new URL("data/cuberoot-bld.js", ROOT);
+const OUT_PATH = new URL("data/cuberoot/cuberoot-bld.js", ROOT);
 const CACHE_DIR = join(process.env.TEMP || "/tmp", "tdtimer-cuberoot-bld-cache");
 const OFFLINE = process.argv.includes("--offline");
 

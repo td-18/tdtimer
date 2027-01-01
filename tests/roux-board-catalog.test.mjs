@@ -20,7 +20,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 
 function loadCubeRoot() {
     const sandbox = { window: {} };
-    vm.runInNewContext(readFileSync(path.join(repoRoot, "data/cuberoot.js"), "utf8"), sandbox);
+    vm.runInNewContext(readFileSync(path.join(repoRoot, "data/cuberoot/cuberoot.js"), "utf8"), sandbox);
     const db = sandbox.window.CubeRootDB["3x3"];
     db["LSE-1"] = ROUX_LSE_1_ROWS;
     db["CMLL 控 EO"] = ROUX_CMLL_EO_CONTROL_ROWS;

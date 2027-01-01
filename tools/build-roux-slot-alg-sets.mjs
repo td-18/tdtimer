@@ -1,7 +1,7 @@
 // 生成桥式四槽的成套可背诵公式数据 data/roux-slot-alg-sets.js
 //
 // 用法：node tools/build-roux-slot-alg-sets.mjs
-// 基础套来自 data/cuberoot.js 的 F2L 41 条（CubeRoot 公式库），按绕 y 轴转体
+// 基础套来自 data/cuberoot/cuberoot.js 的 F2L 41 条（CubeRoot 公式库），按绕 y 轴转体
 // 映射到 FL / LB / FR / RB 四个槽位；另登记把底层/异槽块抽到顶层的触发公式。
 // 输出是确定性的：同一份源码重复生成应得到逐字节相同的文件。
 
@@ -53,12 +53,12 @@ const TRIGGERS = Object.freeze({
 });
 
 function loadF2L() {
-    const source = fs.readFileSync(path.join(ROOT, "data/cuberoot.js"), "utf8");
+    const source = fs.readFileSync(path.join(ROOT, "data/cuberoot/cuberoot.js"), "utf8");
     const sandbox = { window: {} };
     vm.runInNewContext(source, sandbox);
     const rows = sandbox.window.CubeRootDB?.["3x3"]?.F2L;
     if (!Array.isArray(rows) || rows.length !== 41) {
-        throw new Error("data/cuberoot.js 中的 F2L 应为 41 条");
+        throw new Error("data/cuberoot/cuberoot.js 中的 F2L 应为 41 条");
     }
     return rows.map(([name, alg]) => ({ name: String(name), alg: String(alg) }));
 }
@@ -115,7 +115,7 @@ function main() {
     };
     const header = [
         "// 由 tools/build-roux-slot-alg-sets.mjs 生成，请勿手改。",
-        "// 基础公式来自 data/cuberoot.js 的 F2L 41 条（CubeRoot 公式库），",
+        "// 基础公式来自 data/cuberoot/cuberoot.js 的 F2L 41 条（CubeRoot 公式库），",
         "// 按绕 y 轴转体映射到桥式四槽；triggers 为底层/异槽块抽到顶层的触发公式。",
         "export const ROUX_SLOT_ALG_SETS = Object.freeze(",
     ].join("\n");

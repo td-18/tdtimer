@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const source = readFileSync(new URL("../data/lsll.js", import.meta.url), "utf8");
+const source = readFileSync(new URL("../data/cuberoot/lsll.js", import.meta.url), "utf8");
 const sandbox = { window: {} };
 vm.runInNewContext(source, sandbox);
 const db = sandbox.window.LSLLDB;
@@ -23,7 +23,7 @@ test("LSLL data exposes two-step formulas and 41 one-step families", () => {
     for (const family of db.families) {
         assert.match(family.key, /^(?:[A-Z][+-]?|[STF])$/, family.key);
         assert.match(family.slug, /^[a-z]+$/, family.slug);
-        assert.match(family.file, /^data\/lsll-one-step\/[a-z]+\.js$/, family.file);
+        assert.match(family.file, /^data\/cuberoot\/lsll-one-step\/[a-z]+\.js$/, family.file);
         assert.ok(Number.isInteger(family.count) && family.count > 0, family.key);
         assert.match(family.facelets, /^[urfdlbo]{54}$/, family.key);
         assert.ok(!keys.has(family.key), family.key);
@@ -68,7 +68,7 @@ test("every one-step family file matches its metadata count", () => {
 });
 
 test("two-step second-look names all have ZBLL/PLL formulas", () => {
-    const source = readFileSync(new URL("../data/cuberoot.js", import.meta.url), "utf8");
+    const source = readFileSync(new URL("../data/cuberoot/cuberoot.js", import.meta.url), "utf8");
     const sandbox = { window: {} };
     vm.runInNewContext(source, sandbox);
     const cubeRoot = sandbox.window.CubeRootDB["3x3"];

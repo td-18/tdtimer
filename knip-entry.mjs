@@ -15,9 +15,9 @@ import "./src/zbll/main.js";
 import "./src/theme.js";
 
 import "./formulas.js";
-import "./data/cuberoot.js";
-import "./data/cuberoot-bld.js";
-import "./data/lsll.js";
+import "./data/cuberoot/cuberoot.js";
+import "./data/cuberoot/cuberoot-bld.js";
+import "./data/cuberoot/lsll.js";
 import "./data/lbl.js";
 import "./data/cfop-2look.js";
 import "./data/tutorial-lessons.js";

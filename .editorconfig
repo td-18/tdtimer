@@ -31,10 +31,10 @@ indent_size = 2
 trim_trailing_whitespace = false
 
 # 既有生成数据保持原字节，不强制补末尾换行。
-[data/cuberoot.js]
+[data/cuberoot/cuberoot.js]
 insert_final_newline = false
 
-[data/lsll.js]
+[data/cuberoot/lsll.js]
 insert_final_newline = false
 
 [data/scramble-pools/444-first/manifest.json]

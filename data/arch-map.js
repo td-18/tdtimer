@@ -2,7 +2,7 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2026-12-31",
+    "generated": "2027-01-01",
     "srcCount": 170,
     "srcLoc": 44465,
     "testCount": 115,
@@ -1871,13 +1871,13 @@ export const ARCH_MAP_DATA = {
         "kind": "data",
         "children": [
           {
-            "label": "data/cuberoot.js",
+            "label": "data/cuberoot/cuberoot.js",
             "note": "CubeRoot 公式数据",
             "kind": "data",
             "children": null
           },
           {
-            "label": "data/lsll.js",
+            "label": "data/cuberoot/lsll.js",
             "note": "LSLL 两步数据与分类元数据",
             "kind": "data",
             "children": null
@@ -1901,7 +1901,7 @@ export const ARCH_MAP_DATA = {
             "children": null
           },
           {
-            "label": "data/lsll-one-step/",
+            "label": "data/cuberoot/lsll-one-step/",
             "note": "41 个族文件，按需加载",
             "kind": "data",
             "children": null
@@ -2084,7 +2084,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/algNotation.js",
-      "size": 8842,
+      "size": 8851,
       "out": [],
       "inDegree": 7
     },
@@ -2137,7 +2137,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/bld/commFormulas.js",
-      "size": 10457,
+      "size": 10475,
       "out": [
         "src/algInverse.js",
         "src/cubeThumb.js",

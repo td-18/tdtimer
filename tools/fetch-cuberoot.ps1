@@ -1,4 +1,4 @@
-﻿# 从 CubeRoot API 重新拉取公式，生成 data/cuberoot.js
+﻿# 从 CubeRoot API 重新拉取公式，生成 data/cuberoot/cuberoot.js
 # 用法：在仓库根目录执行 powershell -ExecutionPolicy Bypass -File tools/fetch-cuberoot.ps1
 # 盲拧、魔表、单手项目暂不拉取；其余项目按 CubeRoot 现有套导入。
 param(
@@ -8,7 +8,7 @@ $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $root = Split-Path -Parent $PSScriptRoot
-$outPath = Join-Path $root "data\cuberoot.js"
+$outPath = Join-Path $root "data\cuberoot\cuberoot.js"
 New-Item -ItemType Directory -Force -Path (Join-Path $root "data") | Out-Null
 
 $sets = [ordered]@{

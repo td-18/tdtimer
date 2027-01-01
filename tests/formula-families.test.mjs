@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 import { getFormulaFamilies } from "../src/formulaFamilies.js";
 
-const source = readFileSync(new URL("../data/cuberoot.js", import.meta.url), "utf8");
+const source = readFileSync(new URL("../data/cuberoot/cuberoot.js", import.meta.url), "utf8");
 const sandbox = { window: {} };
 vm.runInNewContext(source, sandbox);
 const db = sandbox.window.CubeRootDB;

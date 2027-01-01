@@ -2,7 +2,7 @@
 //
 // 数据由 tools/build-cuberoot-bld.mjs 生成：每条都在面片模型上实际执行验证过，
 // 字母为本项目彳亍编码（角块缓冲 J(URF)、棱块缓冲 A(UF)，黄顶红前），
-// 与 data/cuberoot-bld.js 的头部说明一致。
+// 与 data/cuberoot/cuberoot-bld.js 的头部说明一致。
 // 行格式：[letters, alg, extra]，extra：twist = 带扭角，flip = 带翻棱，"" = 纯块三循环。
 //
 // 字母对查找：合法目标对（异块、非缓冲块其他贴纸）在库中双向齐全（角 378 / 棱 440）。
@@ -72,7 +72,7 @@ function buildCommFormulas(db = loadDb()) {
 }
 
 // 与 src/bld/formulas.js 的 BLD_FORMULAS 同构，直接拼进公式查询列表。
-// 页面在 script 里先加载 data/cuberoot-bld.js；Node 测试需先挂 window.CubeRootBLD。
+// 页面在 script 里先加载 data/cuberoot/cuberoot-bld.js；Node 测试需先挂 window.CubeRootBLD。
 export const BLD_COMM_FORMULAS = buildCommFormulas();
 
 const CORNER_BY_LETTERS = new Map();

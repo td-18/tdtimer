@@ -131,8 +131,9 @@ AI / 多 agent 协作约定见 [`AGENTS.md`](./AGENTS.md)，
 - 4x4 求解器来自 csTimer（GPLv3）。
 - cubing.js 通过 CDN 动态加载（MPL-2.0 OR GPL-3.0-or-later）。
 - CubeRoot / 魔方根公式库按 CubeRoot Pro 会员特权转载：本人以年度会员身份
-  从 CubeRoot 处转载公式库至本站；CubeRoot Pro 仅允许会员转载，本站无二次
-  下发公式库的权利。该限制仅针对公式库内容，项目自有代码仍按 GPL-3.0-only
+  从 CubeRoot 处转载公式库至本站；CubeRoot 公式内容仅限本站展示，不可二次分发，
+  已隔离在 [`data/cuberoot/`](./data/cuberoot/LICENSE.md)（不适用 GPL-3.0-only，
+  fork 时请先删除该目录）。该限制仅针对公式库内容，项目自有代码仍按 GPL-3.0-only
   分发。具体公式与 CubeRoot 官方说明见
   <https://cuberoot.me/zh/membership>。
 

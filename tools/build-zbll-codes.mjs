@@ -1,9 +1,9 @@
 // 生成 data/zbll-codes.js：把 CubeRoot 的 ZBLL 公式还原成状态并编码。
 // 用法：node tools/build-zbll-codes.mjs
-// 只读 data/cuberoot.js，不联网。
+// 只读 data/cuberoot/cuberoot.js，不联网。
 //
 // 整个流程只有 5 步，照着看就能懂：
-//   1. 读公式：data/cuberoot.js 里 472 条 ZBLL 公式
+//   1. 读公式：data/cuberoot/cuberoot.js 里 472 条 ZBLL 公式
 //   2. 还原状态：公式是“把状态还原”，所以对复原魔方做逆公式，得到初始状态
 //   3. 检查合法：前两层没动、顶层四角四棱都在顶层、棱朝向正确
 //   4. 编码：状态 → 类 + 角码 + 棱码（细节在 src/zbll/code.js）
@@ -15,7 +15,7 @@ import { invertAlg } from "../src/algInverse.js";
 import { caseFacelets, readState, isZbllState, canonicalize } from "../src/zbll/code.js";
 
 const ROOT = new URL("../", import.meta.url);
-const DB_PATH = new URL("data/cuberoot.js", ROOT);
+const DB_PATH = new URL("data/cuberoot/cuberoot.js", ROOT);
 const OUT_PATH = new URL("data/zbll-codes.js", ROOT);
 
 globalThis.window = {};
@@ -95,7 +95,7 @@ for (const item of cases) {
 }
 
 const body = `// 自动生成，请勿手改：node tools/build-zbll-codes.mjs
-// ZBLL 编码表：由 data/cuberoot.js 的公式取逆还原状态后编码。
+// ZBLL 编码表：由 data/cuberoot/cuberoot.js 的公式取逆还原状态后编码。
 window.ZBLLCodeDB = ${JSON.stringify({
     version: 1,
     generatedAt: new Date().toISOString().slice(0, 10),

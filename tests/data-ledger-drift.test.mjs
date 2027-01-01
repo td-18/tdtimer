@@ -1,7 +1,7 @@
 // @guard-registry
 // 守卫：数据台账与磁盘数据文件双向一致。
 // 1) data/scramble-pools/444*/manifest.json 与 *.bin 分片：声明、文件、大小、SHA-256。
-// 2) data/lsll.js 的 families[] 与 data/lsll-one-step/*.js：文件集合双向一致。
+// 2) data/cuberoot/lsll.js 的 families[] 与 data/cuberoot/lsll-one-step/*.js：文件集合双向一致。
 // 内容级校验仍由 tools/verify-444-pool.mjs 与 tests/lsll-data.test.mjs 负责，
 // 这里只保证“台账改了、文件没跟上”这类漂移会在测试期直接失败。
 
@@ -18,8 +18,8 @@ const POOLS = [
     { label: "444", dir: "data/scramble-pools/444" },
     { label: "444-first", dir: "data/scramble-pools/444-first" },
 ];
-const LSLL_DATA = "data/lsll.js";
-const LSLL_DIR = "data/lsll-one-step";
+const LSLL_DATA = "data/cuberoot/lsll.js";
+const LSLL_DIR = "data/cuberoot/lsll-one-step";
 
 function readRepoFile(relPath) {
     return readFileSync(path.join(repoRoot, relPath), "utf8");

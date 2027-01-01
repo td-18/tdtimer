@@ -99,6 +99,7 @@ src/
   state.js            全局状态、18 个项目列表、常量、兜底公式
   storage.js          IndexedDB 事务、旧数组迁移、存储冲突检查、失败重试与备份读写
   backup.js           全量成绩备份 JSON 格式、校验、下载与导入编排
+  rawExport.js        紧急排障导出：原样导出 localStorage / IndexedDB / pending（不可导入）
   stats.js            WCA 时间规则：+2 / DNF、mo3 / aoN、最佳成绩、近窗与按日汇总
   records.js          成绩存取、列表、详情、+2 / DNF / 删除、当前分组备份与补录
   recordBackup.js     当前成绩分组的备份校验、去重与补录时间解析

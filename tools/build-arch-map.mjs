@@ -251,6 +251,7 @@ function buildTree(srcFiles) {
             board("storage", "本机存储与备份", "IndexedDB 成绩主库 · localStorage 设置 / 偏好 · 全量备份导入导出", "data", [
                 node("storage.js", "IndexedDB 事务、旧数组迁移、保存重试与备份读写", "data", null, { file: "src/storage.js" }),
                 node("backup.js", "全量成绩备份 JSON 格式、校验与导入导出", "data", null, { file: "src/backup.js" }),
+                node("rawExport.js", "紧急排障导出：原样导出 localStorage / IndexedDB / pending（不可导入）", "data", null, { file: "src/rawExport.js" }),
                 node("timerPrefs.js", "观察、隐藏数字与提示音偏好", "data", null, { file: "src/timerPrefs.js" }),
             ]),
             board("storage", "数据文件", "公式、打乱池等静态数据，按页面边界按需加载", "data", [

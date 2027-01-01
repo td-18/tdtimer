@@ -3,6 +3,7 @@ import { initNav, initPuzzleDropdown } from "./ui.js";
 import { initTimer } from "./timer.js";
 import {
     finishBackupImport,
+    getPendingRecordsSnapshot,
     hasUnsavedRecords,
     initRecordsUI,
     prepareBackupImport,
@@ -24,6 +25,11 @@ import {
     parseBackupDocument,
     summarizeBackup,
 } from "./backup.js";
+import {
+    collectRawExportDocument,
+    downloadRawExportDocument,
+    rawExportFilename,
+} from "./rawExport.js";
 import { writeBackupPayload } from "./storage.js";
 import "./theme.js";
 import "./offlineNotice.js";
@@ -215,6 +221,62 @@ importBackupFile?.addEventListener("change", async () => {
         if (pendingSnapshot !== null) finishBackupImport({ restoreSnapshot: pendingSnapshot });
         setBackupStatus(error?.message || "导入失败", { error: true });
         importBackupBtn.disabled = false;
+    }
+});
+
+const exportRawDataBtn = document.getElementById("exportRawDataBtn");
+let lastRawExportObjectUrl = null;
+
+function setRawExportStatus(text, { error = false } = {}) {
+    const status = document.getElementById("rawExportStatus");
+    if (!status) return;
+    if (!text) {
+        status.hidden = true;
+        status.textContent = "";
+        return;
+    }
+    status.hidden = false;
+    status.textContent = text;
+    status.style.color = error ? "var(--color-red-05)" : "var(--color-neutral-08)";
+}
+
+exportRawDataBtn?.addEventListener("click", async () => {
+    exportRawDataBtn.disabled = true;
+    try {
+        const doc = await collectRawExportDocument({
+            getPendingRecords: getPendingRecordsSnapshot,
+        });
+        const name = rawExportFilename();
+        const previousUrl = lastRawExportObjectUrl;
+        const { url } = downloadRawExportDocument(doc, name);
+        lastRawExportObjectUrl = url;
+        const status = document.getElementById("rawExportStatus");
+        if (status) {
+            const lsCount = Object.keys(doc.localStorage || {}).length;
+            const dbCount = Object.keys(doc.indexedDB?.databases || {}).length;
+            const pendingCount = Object.values(doc.pendingRecords || {}).reduce(
+                (sum, rows) => sum + (Array.isArray(rows) ? rows.length : 0),
+                0,
+            );
+            status.hidden = false;
+            status.style.color = "var(--color-neutral-08)";
+            status.replaceChildren();
+            status.append(
+                document.createTextNode(
+                    `已准备 ${name}（仅排障导出，不可导入）：${lsCount} 项 localStorage · ${dbCount} 个 IndexedDB 库 · ${pendingCount} 条未写入成绩。若未自动下载，`,
+                ),
+            );
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = name;
+            link.textContent = "点此保存";
+            status.append(link);
+        }
+        if (previousUrl) URL.revokeObjectURL(previousUrl);
+    } catch (error) {
+        setRawExportStatus(error?.message || "原始数据导出失败", { error: true });
+    } finally {
+        exportRawDataBtn.disabled = false;
     }
 });
 

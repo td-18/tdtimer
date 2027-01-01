@@ -21,6 +21,7 @@
         "src/stats.js",
         "src/storage.js",
         "src/backup.js",
+        "src/rawExport.js",
         "src/state.js",
         "src/ui.js"
       ],

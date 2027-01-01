@@ -231,6 +231,14 @@
                 <input type="file" id="importBackupFile" accept="application/json,.json" hidden>
                 <p id="backupStatus" class="setting-status" hidden></p>
             </div>
+            <div class="setting-item setting-item-stack">
+                <span>排障导出</span>
+                <p class="setting-hint">原样导出本机 localStorage、IndexedDB 与内存中未写入成绩，仅用于排障或数据抢救，不可导入回本站。</p>
+                <div class="setting-actions">
+                    <button type="button" id="exportRawDataBtn" class="setting-action-btn">导出全部原始数据（排障用）</button>
+                </div>
+                <p id="rawExportStatus" class="setting-status" hidden></p>
+            </div>
         </div>
     </div>
 

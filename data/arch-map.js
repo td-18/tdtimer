@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2027-01-01",
-    "srcCount": 171,
-    "srcLoc": 44594,
-    "testCount": 116,
+    "srcCount": 172,
+    "srcLoc": 44889,
+    "testCount": 117,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 171 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 172 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1863,6 +1863,15 @@ export const ARCH_MAP_DATA = {
             }
           },
           {
+            "label": "rawExport.js",
+            "note": "紧急排障导出：原样导出 localStorage / IndexedDB / pending（不可导入）",
+            "kind": "data",
+            "children": null,
+            "meta": {
+              "file": "src/rawExport.js"
+            }
+          },
+          {
             "label": "timerPrefs.js",
             "note": "观察、隐藏数字与提示音偏好",
             "kind": "data",
@@ -2589,6 +2598,12 @@ export const ARCH_MAP_DATA = {
       "inDegree": 1
     },
     {
+      "file": "src/rawExport.js",
+      "size": 7795,
+      "out": [],
+      "inDegree": 1
+    },
+    {
       "file": "src/recordBackup.js",
       "size": 5411,
       "out": [],
@@ -2604,7 +2619,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/records.js",
-      "size": 22617,
+      "size": 22790,
       "out": [
         "src/state.js",
         "src/storage.js",
@@ -3493,7 +3508,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer-entry.js",
-      "size": 8693,
+      "size": 11085,
       "out": [
         "src/state.js",
         "src/ui.js",
@@ -3503,6 +3518,7 @@ export const ARCH_MAP_DATA = {
         "src/flatCubeView.js",
         "src/timerPrefs.js",
         "src/backup.js",
+        "src/rawExport.js",
         "src/storage.js",
         "src/hardware/ui.js"
       ],

@@ -55,6 +55,14 @@ function snapshotPendingQueues() {
     return [...pending.entries()].map(([key, rows]) => [key, rows.map((row) => ({ ...row }))]);
 }
 
+export function getPendingRecordsSnapshot() {
+    const out = {};
+    for (const [key, rows] of snapshotPendingQueues()) {
+        out[key] = rows;
+    }
+    return out;
+}
+
 function refreshChart(records) {
     renderRecordChart(document.getElementById("recordChart"), records);
 }

@@ -1,4 +1,5 @@
 // 教程板块页面装配：路线 / 课程目录、理论内容、交互演示与训练入口。
+import "./offlineNotice.js";
 import { TUTORIAL_LESSONS } from "../data/tutorial-lessons.js";
 import { getTwistyPuzzle } from "./algNotation.js";
 import { safeLS } from "./storage.js";

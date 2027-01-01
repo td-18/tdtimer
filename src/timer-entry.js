@@ -26,6 +26,7 @@ import {
 } from "./backup.js";
 import { writeBackupPayload } from "./storage.js";
 import "./theme.js";
+import "./offlineNotice.js";
 
 window.onerror = function (msg) {
     console.log("防崩捕获:", msg);

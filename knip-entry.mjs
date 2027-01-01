@@ -13,6 +13,7 @@ import "./src/training-entry.js";
 import "./src/tutorial-entry.js";
 import "./src/zbll/main.js";
 import "./src/theme.js";
+import "./src/offlineNotice.js";
 
 import "./formulas.js";
 import "./data/cuberoot/cuberoot.js";

@@ -1,4 +1,5 @@
 // 桥式量化开发工具页装配：P0 解法分段量化 + P1 双桥逐槽公式生成。
+import "./offlineNotice.js";
 
 import { measureRouxSolution } from "./roux/stages.js";
 import { getRouxSlotAlgSet } from "./roux/algSets.js";

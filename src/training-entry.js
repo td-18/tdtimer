@@ -1,3 +1,4 @@
+import "./offlineNotice.js";
 import { registerRouxGeneratedCategories } from "./rouxCategories.js";
 import { initTimer } from "./timer.js";
 

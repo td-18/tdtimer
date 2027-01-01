@@ -77,6 +77,7 @@ function buildTree(srcFiles) {
                 node("archMap.js", "架构与依赖页装配与渲染", "pages", null, { file: "src/archMap.js" }),
                 node("leaveGuard.js", "训练 / 比赛进行中离开确认与 beforeunload", "pages", null, { file: "src/leaveGuard.js" }),
                 node("theme.js", "全站深浅主题：默认深色、偏好存储与切换按钮", "pages", null, { file: "src/theme.js" }),
+                node("offlineNotice.js", "全站离线与 cubing.js CDN 失败页顶提示条", "pages", null, { file: "src/offlineNotice.js" }),
             ]),
             board("business", "计时 · 成绩", "状态机、记录、统计与界面装配", "timer", [
                 node("timer-entry.js", "计时页装配", "timer", null, { file: "src/timer-entry.js" }),

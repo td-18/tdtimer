@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2027-01-01",
-    "srcCount": 170,
-    "srcLoc": 44465,
-    "testCount": 115,
+    "srcCount": 171,
+    "srcLoc": 44594,
+    "testCount": 116,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 170 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 171 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -143,6 +143,15 @@ export const ARCH_MAP_DATA = {
             "children": null,
             "meta": {
               "file": "src/theme.js"
+            }
+          },
+          {
+            "label": "offlineNotice.js",
+            "note": "全站离线与 cubing.js CDN 失败页顶提示条",
+            "kind": "pages",
+            "children": null,
+            "meta": {
+              "file": "src/offlineNotice.js"
             }
           }
         ],
@@ -2090,7 +2099,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/archMap.js",
-      "size": 22423,
+      "size": 22452,
       "out": [],
       "inDegree": 0
     },
@@ -2126,7 +2135,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/bld-entry.js",
-      "size": 25342,
+      "size": 25371,
       "out": [
         "src/bld/letterScheme.js",
         "src/bld/formulas.js",
@@ -2161,7 +2170,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/competition-entry.js",
-      "size": 72,
+      "size": 101,
       "out": [
         "src/competition.js"
       ],
@@ -2236,7 +2245,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/eventAssist-entry.js",
-      "size": 72,
+      "size": 101,
       "out": [
         "src/eventAssist.js"
       ],
@@ -2333,7 +2342,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/fmc-entry.js",
-      "size": 76,
+      "size": 105,
       "out": [
         "src/fmcTraining.js"
       ],
@@ -2360,7 +2369,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/formula-entry.js",
-      "size": 64,
+      "size": 93,
       "out": [
         "src/formula.js"
       ],
@@ -2559,6 +2568,12 @@ export const ARCH_MAP_DATA = {
       "inDegree": 1
     },
     {
+      "file": "src/offlineNotice.js",
+      "size": 3281,
+      "out": [],
+      "inDegree": 2
+    },
+    {
       "file": "src/puzzleIcons.js",
       "size": 747,
       "out": [],
@@ -2601,7 +2616,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux-board-entry.js",
-      "size": 67,
+      "size": 96,
       "out": [
         "src/roux/board.js"
       ],
@@ -2609,7 +2624,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/roux-entry.js",
-      "size": 13394,
+      "size": 13423,
       "out": [
         "src/roux/stages.js",
         "src/roux/algSets.js",
@@ -2695,12 +2710,13 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/scramble.js",
-      "size": 9801,
+      "size": 9886,
       "out": [
         "src/state.js",
         "src/scramble/wca/index.js",
         "src/scramble/wca/legacy.js",
-        "src/flatCubeView.js"
+        "src/flatCubeView.js",
+        "src/offlineNotice.js"
       ],
       "inDegree": 1
     },
@@ -3477,7 +3493,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/timer-entry.js",
-      "size": 8664,
+      "size": 8693,
       "out": [
         "src/state.js",
         "src/ui.js",
@@ -3513,7 +3529,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/training-entry.js",
-      "size": 2286,
+      "size": 2315,
       "out": [
         "src/rouxCategories.js",
         "src/timer.js",
@@ -3551,7 +3567,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/tutorial-entry.js",
-      "size": 16598,
+      "size": 16627,
       "out": [
         "src/algNotation.js",
         "src/storage.js",
@@ -3583,11 +3599,12 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/twistyView.js",
-      "size": 5299,
+      "size": 5399,
       "out": [
         "src/loadGuard.js",
         "src/cubeThumb.js",
-        "src/ftoFlatView.js"
+        "src/ftoFlatView.js",
+        "src/offlineNotice.js"
       ],
       "inDegree": 7
     },
@@ -3619,7 +3636,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/zbll/main.js",
-      "size": 31941,
+      "size": 31971,
       "out": [
         "src/cubeThumb.js",
         "src/scramble/wca/puzzles/lib/perm.js",

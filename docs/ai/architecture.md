@@ -77,6 +77,7 @@ data/
 src/
   timer-entry.js      计时页装配
   theme.js            全站深浅主题：默认深色，读写 td_theme_v1 偏好并绑定切换按钮
+  offlineNotice.js    全站离线与 cubing.js CDN 失败页顶提示条（恢复联网自动隐藏）
   competition-entry.js 模拟比赛页装配
   competition.js      模拟比赛状态机、观察、计时与成绩卡
   competitionModel.js 比赛赛制 / 时间与步数解析 / ao5·mo3·bo3·bo1 / 历史归一化

@@ -1,4 +1,5 @@
 // 盲拧页装配：编码表、排列循环编码练习与公式查询（含三循环公式库 / 3D 预览）。
+import "./offlineNotice.js";
 
 import {
     CORNER_BUFFER_FACELET,

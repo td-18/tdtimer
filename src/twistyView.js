@@ -1,6 +1,7 @@
 import { settleWithin } from "./loadGuard.js";
 import { applyAlgToFaceletsForPuzzle, cubeThumbSVG } from "./cubeThumb.js";
 import { ftoScrambleSVG } from "./ftoFlatView.js";
+import { notifyCdnFailed } from "./offlineNotice.js";
 
 const TWISTY_URL = "https://cdn.cubing.net/v0/js/cubing/twisty";
 const ICON_CSS_URL = "https://cdn.cubing.net/v0/css/@cubing/icons/css";
@@ -20,6 +21,7 @@ let loading = null;
 
 function setStatus(next) {
     status = next;
+    if (next === "failed") notifyCdnFailed();
     if (typeof document === "undefined") return;
     document.querySelectorAll("twisty-player[data-td-fallback]").forEach((el) => {
         if (next === "ready") {

@@ -3,6 +3,7 @@ import { state, fData, randomOf } from "./state.js";
 import { getScrambleService } from "./scramble/wca/index.js";
 import { loadLegacyScrambleModule } from "./scramble/wca/legacy.js";
 import { renderFlatCube } from "./flatCubeView.js";
+import { notifyCdnFailed } from "./offlineNotice.js";
 
 let randomScrambleForEvent = null;
 let libFailed = false;
@@ -34,6 +35,7 @@ export function loadCubing() {
         } catch (e) {
             console.log("cubing.js 加载失败，使用本地打乱", e);
             libFailed = true;
+            notifyCdnFailed();
         } finally {
             libSettled = true;
         }

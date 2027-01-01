@@ -1,6 +1,7 @@
 // 「架构与依赖」板块：把 data/arch-map.js 的快照渲染成板块级架构导图与依赖清单。
 // 纯前端、无外部依赖；数据由 tools/build-arch-map.mjs 生成。
 
+import "./offlineNotice.js";
 import { ARCH_MAP_DATA } from "../data/arch-map.js";
 
 const DATA = ARCH_MAP_DATA;

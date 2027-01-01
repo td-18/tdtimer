@@ -3,6 +3,7 @@
 // 状态来源：公式、编码、编码表、或手动填涂。
 // 显示：顶面 / 前面颜色按 WCA 官方配色切换；方向只改观察角度。
 // 位置显示（中文 / 官方字母）只改 <main> 上的 data-pos，两套标签由 CSS 切换。
+import "../offlineNotice.js";
 import { cubeThumbSVG, applyAlgToFacelets, normalizeYellowTop } from "../cubeThumb.js";
 import { permutationParity } from "../scramble/wca/puzzles/lib/perm.js";
 import {

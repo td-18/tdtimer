@@ -52,6 +52,32 @@ import { findShortestVerifiedUpperBound } from "./upperBound.js";
 const DEFAULT_NODE_LIMIT = 5_000_000;
 const DEFAULT_TIME_LIMIT_MS = 5000;
 
+// 浏览器 Worker 常驻模式下的原生 H48 表与引擎缓存，避免每次搜索重复下载/校验大表与重建线程池。
+// 仅在 request.cacheEngine === true 时启用；Node 单测直接调 runOptimalSearch 默认不缓存，避免 worker_threads 驻留。
+const nativeH48Cache = {
+    variant: 0,
+    pdb: null,
+    parallelEngine: null,
+    parallelThreadsKey: null,
+    wasmEngine: null,
+};
+
+export async function disposeNativeH48Cache() {
+    const parallel = nativeH48Cache.parallelEngine;
+    nativeH48Cache.variant = 0;
+    nativeH48Cache.pdb = null;
+    nativeH48Cache.parallelEngine = null;
+    nativeH48Cache.parallelThreadsKey = null;
+    nativeH48Cache.wasmEngine = null;
+    if (parallel) {
+        try {
+            await parallel.dispose();
+        } catch {
+            // 释放线程池异常不阻断清理
+        }
+    }
+}
+
 // 对称压缩角表 / 参考三表 / 原生 Opt：按需 fetch，manifest 校验长度与 SHA-256。
 const SYMMETRY_PDB_BASE = new URL("../../../data/333-symmetry-pdb/", import.meta.url);
 const REFERENCE_PDB_BASE = new URL("../../../data/333-reference-pdb/", import.meta.url);
@@ -483,29 +509,46 @@ export async function runOptimalSearch(request, signal, postProgress) {
         }
     }
 
+    const cacheEngine = Boolean(request.cacheEngine);
     let nativeH48Pdb = null;
     let nativeH48Query = null;
     let nativeH48Error = null;
     let nativeH48Variant = null;
+    let reusedNativeH48Cache = false;
     const requestedNative = Number(request.nativeH48Opt);
     if (Number.isInteger(requestedNative) && requestedNative >= 1 && requestedNative <= 5) {
         nativeH48Variant = requestedNative;
-        postProgress?.({ phase: "native-h48", variant: nativeH48Variant });
-        try {
-            nativeH48Pdb = await loadNativeH48Pdb(fetchNativeH48File, nativeH48Variant, {
-                verifyChecksum: true,
-            });
+        if (cacheEngine && nativeH48Cache.variant === nativeH48Variant && nativeH48Cache.pdb) {
+            nativeH48Pdb = nativeH48Cache.pdb;
             nativeH48Query = nativeH48Pdb.query;
-        } catch (error) {
-            nativeH48Error = error.message;
-            nativeH48Pdb = null;
-            nativeH48Query = null;
-            postProgress?.({
-                phase: "native-h48-failed",
-                variant: nativeH48Variant,
-                error: nativeH48Error,
-            });
+            reusedNativeH48Cache = true;
+        } else {
+            if (cacheEngine && nativeH48Cache.variant !== nativeH48Variant) {
+                await disposeNativeH48Cache();
+            }
+            postProgress?.({ phase: "native-h48", variant: nativeH48Variant });
+            try {
+                nativeH48Pdb = await loadNativeH48Pdb(fetchNativeH48File, nativeH48Variant, {
+                    verifyChecksum: true,
+                });
+                nativeH48Query = nativeH48Pdb.query;
+                if (cacheEngine) {
+                    nativeH48Cache.variant = nativeH48Variant;
+                    nativeH48Cache.pdb = nativeH48Pdb;
+                }
+            } catch (error) {
+                nativeH48Error = error.message;
+                nativeH48Pdb = null;
+                nativeH48Query = null;
+                postProgress?.({
+                    phase: "native-h48-failed",
+                    variant: nativeH48Variant,
+                    error: nativeH48Error,
+                });
+            }
         }
+    } else if (cacheEngine && nativeH48Cache.variant !== 0) {
+        await disposeNativeH48Cache();
     }
 
     const assembled = assembleExperimentHtmBound(tables, {
@@ -519,6 +562,7 @@ export async function runOptimalSearch(request, signal, postProgress) {
     if (signal?.aborted) return cancelledResult();
 
     // 上界候选与搜索共用同一套下界；没有增强层时退回基础 HTM 下界。
+    postProgress?.({ phase: "upper-bound" });
     const upperBoundQuery = assembled.lowerBound
         ?? ((cube) => htmLowerBound(cube, tables));
     const upper = findShortestVerifiedUpperBound(start, tables, upperBoundQuery, {
@@ -578,21 +622,52 @@ export async function runOptimalSearch(request, signal, postProgress) {
     );
     let nativeH48ParallelEngine = null;
     let nativeH48WasmEngine = null;
+    const requestedThreadsKey = Number.isInteger(request.nativeH48Threads) && request.nativeH48Threads > 0
+        ? request.nativeH48Threads
+        : "auto";
     if (useNativeH48Fast && request.nativeH48Wasm !== false && !controller.signal.aborted) {
         if (request.nativeH48Parallel !== false) {
-            try {
-                nativeH48ParallelEngine = await createNativeH48ParallelEngine(nativeH48Pdb, {
-                    threads: request.nativeH48Threads ?? null,
-                });
-            } catch {
-                nativeH48ParallelEngine = null;
+            if (
+                cacheEngine
+                && nativeH48Cache.parallelEngine
+                && nativeH48Cache.variant === nativeH48Variant
+                && nativeH48Cache.parallelThreadsKey === requestedThreadsKey
+            ) {
+                nativeH48ParallelEngine = nativeH48Cache.parallelEngine;
+            } else {
+                if (cacheEngine && nativeH48Cache.parallelEngine) {
+                    const prev = nativeH48Cache.parallelEngine;
+                    nativeH48Cache.parallelEngine = null;
+                    nativeH48Cache.parallelThreadsKey = null;
+                    await prev.dispose();
+                }
+                postProgress?.({ phase: "engine-init", mode: "parallel", variant: nativeH48Variant });
+                try {
+                    nativeH48ParallelEngine = await createNativeH48ParallelEngine(nativeH48Pdb, {
+                        threads: request.nativeH48Threads ?? null,
+                    });
+                    if (cacheEngine && nativeH48ParallelEngine) {
+                        nativeH48Cache.parallelEngine = nativeH48ParallelEngine;
+                        nativeH48Cache.parallelThreadsKey = requestedThreadsKey;
+                    }
+                } catch {
+                    nativeH48ParallelEngine = null;
+                }
             }
         }
         if (!nativeH48ParallelEngine) {
-            try {
-                nativeH48WasmEngine = await createNativeH48WasmEngine(nativeH48Pdb);
-            } catch {
-                nativeH48WasmEngine = null;
+            if (cacheEngine && nativeH48Cache.wasmEngine && nativeH48Cache.variant === nativeH48Variant) {
+                nativeH48WasmEngine = nativeH48Cache.wasmEngine;
+            } else {
+                postProgress?.({ phase: "engine-init", mode: "wasm", variant: nativeH48Variant });
+                try {
+                    nativeH48WasmEngine = await createNativeH48WasmEngine(nativeH48Pdb);
+                    if (cacheEngine && nativeH48WasmEngine) {
+                        nativeH48Cache.wasmEngine = nativeH48WasmEngine;
+                    }
+                } catch {
+                    nativeH48WasmEngine = null;
+                }
             }
         }
     }
@@ -661,7 +736,9 @@ export async function runOptimalSearch(request, signal, postProgress) {
                             });
     } finally {
         signal?.removeEventListener("abort", forwardAbort);
-        if (nativeH48ParallelEngine) await nativeH48ParallelEngine.dispose();
+        if (nativeH48ParallelEngine && (!cacheEngine || nativeH48ParallelEngine !== nativeH48Cache.parallelEngine)) {
+            await nativeH48ParallelEngine.dispose();
+        }
     }
 
     if (budgetStop && searchResult.reason === "cancelled") {
@@ -709,6 +786,8 @@ export async function runOptimalSearch(request, signal, postProgress) {
         usedNativeH48FastSearch: useNativeH48Fast,
         usedNativeH48Wasm: Boolean(nativeH48ParallelEngine || nativeH48WasmEngine),
         usedNativeH48Threads: nativeH48ParallelEngine ? nativeH48ParallelEngine.threads : (nativeH48WasmEngine ? 1 : 0),
+        reusedNativeH48Cache,
+        nodesPerSec: settled.elapsedMs > 0 ? Math.round((settled.nodes * 1000) / settled.elapsedMs) : 0,
         boundLayers: assembled.layers,
     };
 }
@@ -722,15 +801,25 @@ if (typeof self !== "undefined") {
             controllers.get(id)?.abort();
             return;
         }
+        if (type === "dispose") {
+            for (const controller of controllers.values()) controller.abort();
+            await disposeNativeH48Cache();
+            self.postMessage({ id, type: "disposed" });
+            return;
+        }
         if (type !== "search") return;
 
         const controller = new AbortController();
         controllers.set(id, controller);
         try {
             self.postMessage({ id, type: "progress", data: { phase: "tables" } });
-            const result = await runOptimalSearch(request, controller.signal, (data) => {
-                self.postMessage({ id, type: "progress", data });
-            });
+            const result = await runOptimalSearch(
+                { cacheEngine: true, ...request },
+                controller.signal,
+                (data) => {
+                    self.postMessage({ id, type: "progress", data });
+                },
+            );
             self.postMessage({ id, type: "result", data: result });
         } catch (error) {
             self.postMessage({ id, type: "error", error: error.message });

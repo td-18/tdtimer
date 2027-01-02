@@ -161,6 +161,7 @@ src/
     cases.js          公式与状态互转
     llcases.js        顶层状态类别（OLL / PLL / COLL / ELL）
     selftest.js       solver.html 自检
+    threeByThreeUI.js solver.html 三阶求解器面板交互（HTM 最优 / 完整解 / DR / 候选与 Worker 缓存）
     twoByTwo.js       二阶多解 IDA*、动作集限定与手感/公式特征筛选
     twoByTwoMethods.js 二阶分阶段/方法向求解（一面 / 一层 / Ortega / CLL / EG）
     twoByTwoUI.js     solver.html 二阶求解器面板交互
@@ -245,8 +246,8 @@ src/scramble/wca/puzzles/skewb/ (3)
   cubie.js  provider.js  tables.js
 src/scramble/wca/puzzles/sq1/ (2)
   provider.js  sq1.js
-src/solver/ (13)
-  bidirectional.js  capacity.js  cases.js  complete.js  dr.js  filter.js  index.js  llcases.js  moveset.js  selftest.js  twoByTwo.js  twoByTwoMethods.js  twoByTwoUI.js
+src/solver/ (14)
+  bidirectional.js  capacity.js  cases.js  complete.js  dr.js  filter.js  index.js  llcases.js  moveset.js  selftest.js  threeByThreeUI.js  twoByTwo.js  twoByTwoMethods.js  twoByTwoUI.js
 src/solver/optimal/ (22)
   cornerPermutationOrientationPdb.js  cornerPermutationPdb.js  cornerThreePositionEoPdb.js  jointPdb.js  jointPdbShards.js  layeredBound.js  lowerBound.js  nativeH48Parallel.js  nativeH48ParallelWorker.js  nativeH48Pdb.js  nativeH48Search.js  referencePdbData.js  referencePdbShards.js  search.js  searchBudget.js  shardedTable.js  sixEdgePermutationOrientationPdb.js  sixEdgePermutationPdb.js  symmetryCornerPdb.js  symmetryCornerShards.js  upperBound.js  worker.js
 src/zbll/ (3)

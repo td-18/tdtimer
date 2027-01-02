@@ -20,7 +20,7 @@
 | `zbll-guide.html` | `TDtimer · ZB 编码逻辑` | 生产 | ZB 编码逻辑说明 |
 | `arch.html` | `TDtimer · 架构与依赖` | 生产 | 分层架构导图、依赖清单与技术栈分工，首页固定排最后 |
 | `bridge.html` | `TDtimer · 桥式` | 生产 | 桥式板块：公式（顶部选择双桥四槽与基础 / 进阶分类）与训练 |
-| `solver.html` | `求解 · TDtimer` | 开发 | 公式候选生成器 |
+| `solver.html` | `求解 · TDtimer` | 生产 | 求解板块：三阶（HTM 最优 / 完整解 / DR / 候选）与二阶（多解 / 方法向） |
 | `roux.html` | `桥式量化 · TDtimer` | 开发 | 桥式解法分段量化与双桥逐槽公式生成 |
 | `sq1-preview.html` | `SQ1 3D 缩略图预览` | 开发 | SQ1 3D 调试预览 |
 | `tools/alg-search-check.html` | `求解器自检` | 开发 | 求解器冒烟检查 |

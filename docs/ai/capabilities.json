@@ -190,12 +190,13 @@
         "src/solver/cases.js",
         "src/solver/llcases.js",
         "src/solver/selftest.js",
+        "src/solver/threeByThreeUI.js",
         "src/solver/twoByTwo.js",
         "src/solver/twoByTwoMethods.js",
         "src/solver/twoByTwoUI.js"
       ],
       "dataDomains": [],
-      "singleSource": "三阶入口职责分离：generateCandidates（族内限长）/ solveBetween（任意完整解）/ solveToDR（到 G1），动作集与化简在 moveset.js；二阶多解与手感筛选在 twoByTwo.js，分阶段/方法向求解在 twoByTwoMethods.js，页面交互在 twoByTwoUI.js。",
+      "singleSource": "三阶入口职责分离：generateCandidates（族内限长）/ solveBetween（任意完整解）/ solveToDR（到 G1），动作集与化简在 moveset.js，页面交互在 threeByThreeUI.js（接入原生 H48 / WASM SIMD128 多线程最优求解与 Worker 缓存）；二阶多解与手感筛选在 twoByTwo.js，分阶段/方法向求解在 twoByTwoMethods.js，页面交互在 twoByTwoUI.js。",
       "reuseWhen": "新需求先判断属于哪一类产出，复用对应入口；搜索结果统一用块模型复核。",
       "doNotRebuild": "不要把候选生成、完整解与 DR 合成一个 API，也不要另写动作化简或第二套二阶距离表。"
     },

@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2027-01-02",
-    "srcCount": 178,
-    "srcLoc": 47754,
-    "testCount": 119,
+    "srcCount": 179,
+    "srcLoc": 48736,
+    "testCount": 120,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 178 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 179 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1654,6 +1654,15 @@ export const ARCH_MAP_DATA = {
             }
           },
           {
+            "label": "threeByThreeUI.js",
+            "note": "solver.html 三阶求解器面板交互（HTM 最优 / 完整解 / DR / 候选）",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/threeByThreeUI.js"
+            }
+          },
+          {
             "label": "twoByTwo.js",
             "note": "二阶多解 IDA*、动作集限定与手感特征筛选",
             "kind": "solver",
@@ -2888,7 +2897,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 31
+      "inDegree": 32
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -2900,7 +2909,7 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/puzzles/333/tables.js",
         "src/scramble/wca/puzzles/333/search.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/scramble/wca/puzzles/333/search.js",
@@ -3303,7 +3312,7 @@ export const ARCH_MAP_DATA = {
       "file": "src/solver/filter.js",
       "size": 1921,
       "out": [],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/solver/index.js",
@@ -3318,7 +3327,7 @@ export const ARCH_MAP_DATA = {
         "src/solver/complete.js",
         "src/solver/dr.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/solver/llcases.js",
@@ -3398,7 +3407,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/nativeH48Parallel.js",
-      "size": 19927,
+      "size": 20028,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/solver/optimal/nativeH48Pdb.js"
@@ -3510,7 +3519,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/worker.js",
-      "size": 30081,
+      "size": 34087,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/tables.js",
@@ -3544,6 +3553,18 @@ export const ARCH_MAP_DATA = {
         "src/solver/capacity.js",
         "src/solver/llcases.js",
         "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/solver/threeByThreeUI.js",
+      "size": 39497,
+      "out": [
+        "src/scramble/wca/puzzles/333/provider.js",
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/solver/index.js",
+        "src/solver/filter.js",
+        "src/solver/selftest.js"
       ],
       "inDegree": 0
     },
@@ -3773,7 +3794,7 @@ export const ARCH_MAP_DATA = {
   "topDepended": [
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      31
+      32
     ],
     [
       "src/state.js",

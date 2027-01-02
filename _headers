@@ -12,3 +12,7 @@
 
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
+
+/solver.html
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless

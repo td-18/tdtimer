@@ -222,6 +222,7 @@ function buildTree(srcFiles) {
                 node("cases.js", "公式与状态互转", "solver", null, { file: "src/solver/cases.js" }),
                 node("llcases.js", "OLL / PLL / COLL / ELL 类别", "solver", null, { file: "src/solver/llcases.js" }),
                 node("selftest.js", "solver.html 自检", "solver", null, { file: "src/solver/selftest.js" }),
+                node("threeByThreeUI.js", "solver.html 三阶求解器面板交互（HTM 最优 / 完整解 / DR / 候选）", "solver", null, { file: "src/solver/threeByThreeUI.js" }),
                 node("twoByTwo.js", "二阶多解 IDA*、动作集限定与手感特征筛选", "solver", null, { file: "src/solver/twoByTwo.js" }),
                 node("twoByTwoMethods.js", "二阶分阶段/方法向求解（一面 / 一层 / Ortega / CLL / EG）", "solver", null, { file: "src/solver/twoByTwoMethods.js" }),
                 node("twoByTwoUI.js", "solver.html 二阶求解器面板交互", "solver", null, { file: "src/solver/twoByTwoUI.js" }),

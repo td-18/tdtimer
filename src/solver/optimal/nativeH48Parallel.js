@@ -419,6 +419,8 @@ export async function createNativeH48ParallelEngine(pdb, {
 
                 // 极浅层（bound < 4）直接主线程单核跑完，省去线程唤醒开销。
                 if (bound < 4) {
+                    Atomics.store(ctrl, CTRL_STOP, 0);
+                    exports.set_stop_flag(0);
                     const remainingBudget = Math.max(1, Math.min(0xffff_fffe, nodeLimit - totalNodes));
                     const outcome = exports.search_depth(
                         bound,

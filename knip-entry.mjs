@@ -25,18 +25,8 @@ import "./data/tutorial-lessons.js";
 import "./data/zbll-codes.js";
 
 // solver.html 内联模块
-import {
-    COMMON_FAMILIES,
-    generateCandidates,
-    resolveStartState,
-    resolveStatePair,
-    solveBetween,
-    solveToDR,
-} from "./src/solver/index.js";
-import { applyFilter } from "./src/solver/filter.js";
-import { runSelfTest } from "./src/solver/selftest.js";
+import { initThreeByThreeSolverUI } from "./src/solver/threeByThreeUI.js";
 import { initTwoByTwoSolverUI } from "./src/solver/twoByTwoUI.js";
-import { invertMoves, movesToString, stringToMoves } from "./src/scramble/wca/puzzles/333/cubie.js";
 
 // tools/*.html 内联模块
 import {
@@ -81,18 +71,8 @@ import "./src/scramble/wca/worker.js";
 import "./src/scramble/wca/puzzles/444/three-phase-worker.js";
 
 void [
-    COMMON_FAMILIES,
-    generateCandidates,
-    resolveStartState,
-    resolveStatePair,
-    solveBetween,
-    solveToDR,
-    applyFilter,
-    runSelfTest,
+    initThreeByThreeSolverUI,
     initTwoByTwoSolverUI,
-    invertMoves,
-    movesToString,
-    stringToMoves,
     PROTOCOL_VERSION,
     ScrambleService,
     getEvent,

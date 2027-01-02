@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2027-01-02",
-    "srcCount": 175,
-    "srcLoc": 46444,
-    "testCount": 118,
+    "srcCount": 176,
+    "srcLoc": 46829,
+    "testCount": 119,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 175 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 176 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1517,6 +1517,15 @@ export const ARCH_MAP_DATA = {
                 }
               },
               {
+                "label": "nativeH48Search.js",
+                "note": "原生 H48 纯 JS 20 字节快路径与正逆双查表 IDA*",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/nativeH48Search.js"
+                }
+              },
+              {
                 "label": "symmetryCornerPdb.js",
                 "note": "对称压缩角表：16 对称转移、位图 rank 查询与按需加载校验",
                 "kind": "solver",
@@ -2861,7 +2870,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 29
+      "inDegree": 30
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -3371,9 +3380,18 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/nativeH48Pdb.js",
-      "size": 15883,
+      "size": 21696,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/solver/optimal/nativeH48Search.js",
+      "size": 8005,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/solver/optimal/nativeH48Pdb.js"
       ],
       "inDegree": 1
     },
@@ -3459,7 +3477,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/worker.js",
-      "size": 27105,
+      "size": 27952,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/tables.js",
@@ -3469,6 +3487,7 @@ export const ARCH_MAP_DATA = {
         "src/solver/optimal/layeredBound.js",
         "src/solver/optimal/lowerBound.js",
         "src/solver/optimal/nativeH48Pdb.js",
+        "src/solver/optimal/nativeH48Search.js",
         "src/solver/optimal/referencePdbData.js",
         "src/solver/optimal/referencePdbShards.js",
         "src/solver/optimal/shardedTable.js",
@@ -3720,7 +3739,7 @@ export const ARCH_MAP_DATA = {
   "topDepended": [
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      29
+      30
     ],
     [
       "src/state.js",

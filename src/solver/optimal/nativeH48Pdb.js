@@ -12,7 +12,7 @@
 // Opt3–Opt5：orientationBits = 档位；坐标 LUT 偏移与 Opt2 同为 96；
 // small-memory 文件更长（888,224），但坐标只读前 816,952 字节。
 
-import { CubieCube } from "../../scramble/wca/puzzles/333/cubie.js";
+import { CubieCube, getMoveCubes } from "../../scramble/wca/puzzles/333/cubie.js";
 
 export const NATIVE_H48_VARIANTS = Object.freeze({
     1: Object.freeze({
@@ -211,6 +211,7 @@ export function createNativeH48CoordTables(smallBytes, variant = 1) {
         const offset = 189_856 + delta + 20 * index;
         return Uint8Array.from(small.subarray(offset, offset + 20));
     });
+    const symmetriesFlat = Uint8Array.from(small.subarray(189_856 + delta, 189_856 + delta + 48 * 20));
     const symmetryInverse = Uint8Array.from(small.subarray(195_792 + delta, 195_840 + delta));
     if (symmetryInverse.some((value) => value >= 48)) {
         throw new RangeError(`${meta.label} symmetryInverse 非法`);
@@ -248,47 +249,74 @@ export function createNativeH48CoordTables(smallBytes, variant = 1) {
         orientationBits: meta.orientationBits,
         cornerClass,
         symmetries,
+        symmetriesFlat,
         symmetryInverse,
         separation8,
         separation12,
     };
 }
 
-/** 原生坐标：Opt1 为 orbit；Opt2+ 按 orientationBits 打包高位 EO。 */
+/** 原生坐标：Opt1 为 orbit；Opt2+ 按 orientationBits 打包高位 EO（纯 32 位无符号运算，无 BigInt 分配）。 */
 export function nativeH48Index(coords, corners, edges) {
-    let co = 0;
-    let pow = 1;
-    let mask = 0;
-    for (let i = 0; i < 8; i++) {
-        const corner = corners[i];
-        if (i < 7) {
-            co += (corner >> 3) * pow;
-            pow *= 3;
-        }
-        mask |= ((corner >> 2) & 1) << i;
-    }
+    const c0 = corners[0];
+    const c1 = corners[1];
+    const c2 = corners[2];
+    const c3 = corners[3];
+    const c4 = corners[4];
+    const c5 = corners[5];
+    const c6 = corners[6];
+    const c7 = corners[7];
+
+    const co = (c0 >> 3)
+        + (c1 >> 3) * 3
+        + (c2 >> 3) * 9
+        + (c3 >> 3) * 27
+        + (c4 >> 3) * 81
+        + (c5 >> 3) * 243
+        + (c6 >> 3) * 729;
+    const mask = ((c0 >> 2) & 1)
+        | (((c1 >> 2) & 1) << 1)
+        | (((c2 >> 2) & 1) << 2)
+        | (((c3 >> 2) & 1) << 3)
+        | (((c4 >> 2) & 1) << 4)
+        | (((c5 >> 2) & 1) << 5)
+        | (((c6 >> 2) & 1) << 6)
+        | (((c7 >> 2) & 1) << 7);
+
     const entry = coords.cornerClass[co * 70 + coords.separation8[mask & 127]];
     const symmetryIndex = entry & 63;
-    const symmetry = coords.symmetries[symmetryIndex];
-    const inverse = coords.symmetries[coords.symmetryInverse[symmetryIndex]];
+    const symFlat = coords.symmetriesFlat;
+    const symBase = symmetryIndex * 20 + 8;
+    const invBase = coords.symmetryInverse[symmetryIndex] * 20 + 8;
 
     let outer = 0;
     let inner = 0;
     let innerPosition = 0;
     let eo = 0;
-    const withEo = coords.orientationBits > 0;
-    for (let position = 0; position < 12; position++) {
-        const source = symmetry[8 + position] >> 1;
-        const identity = edges[source] >> 1;
-        const transformed = inverse[8 + identity] >> 1;
-        if (withEo) {
-            const flip = (edges[source] ^ symmetry[8 + position] ^ inverse[8 + identity]) & 1;
-            eo |= flip << position;
+    const bits = coords.orientationBits;
+    if (bits > 0) {
+        for (let position = 0; position < 12; position++) {
+            const symByte = symFlat[symBase + position];
+            const edgeByte = edges[symByte >> 1];
+            const invByte = symFlat[invBase + (edgeByte >> 1)];
+            eo |= ((edgeByte ^ symByte ^ invByte) & 1) << position;
+            const transformed = invByte >> 1;
+            if (transformed & 8) outer |= 1 << position;
+            else {
+                inner |= ((transformed >> 2) & 1) << innerPosition;
+                innerPosition += 1;
+            }
         }
-        if (transformed & 8) outer |= 1 << position;
-        else {
-            inner |= ((transformed >> 2) & 1) << innerPosition;
-            innerPosition += 1;
+    } else {
+        for (let position = 0; position < 12; position++) {
+            const symByte = symFlat[symBase + position];
+            const edgeByte = edges[symByte >> 1];
+            const transformed = symFlat[invBase + (edgeByte >> 1)] >> 1;
+            if (transformed & 8) outer |= 1 << position;
+            else {
+                inner |= ((transformed >> 2) & 1) << innerPosition;
+                innerPosition += 1;
+            }
         }
     }
 
@@ -296,26 +324,119 @@ export function nativeH48Index(coords, corners, edges) {
         + coords.separation8[inner & 127] * 512
         + coords.separation12[outer & 2047]) >>> 0;
 
-    const bits = coords.orientationBits;
     if (bits === 0) return orbit;
-    // 上游只保留 11 位 EO（parity 使第 12 位冗余）；不掩码时 bit11 会与
-    // (orbit&~511)<<bits 的低位重叠，导致坐标别名与不可采纳下界。
+    // 上游只保留 11 位 EO（parity 使第 12 位冗余）；Opt2–Opt5 最大索引 < 2^32，可直接 32 位无符号打包。
     const eo11 = eo & 2047;
-    // ((orbit & ~511) << bits) | ((eo11 >> (11-bits)) << 9) | (orbit & 511)
-    return Number(
-        ((BigInt(orbit) & ~511n) << BigInt(bits))
-        | (BigInt(eo11 >> (11 - bits)) << 9n)
-        | BigInt(orbit & 511),
-    );
+    return (((orbit & ~511) << bits) | ((eo11 >> (11 - bits)) << 9) | (orbit & 511)) >>> 0;
 }
 
 /** 2-bit 打包距离：码 0 读组首词低 4 bit，否则 base+code。 */
 export function nativeH48Decode(words, index, maxBound) {
-    const wordIndex = Number(BigInt(index) >> 4n);
-    const shift = Number(BigInt(index) & 15n) * 2;
+    const wordIndex = index >>> 4;
+    const shift = (index & 15) << 1;
     const code = (words[wordIndex] >>> shift) & 3;
     if (code === 0) return words[wordIndex & ~3] & 15;
     return code + maxBound - 3;
+}
+
+// 角朝向加法查表：index = baseByte (0..23) + twistShift (0 / 8 / 16)，结果仍在 0..23。
+const CORNER_ADD_TWIST = new Uint8Array(40);
+for (let c = 0; c < 24; c++) {
+    const piece = c & 7;
+    const co = c >> 3;
+    CORNER_ADD_TWIST[c] = c;
+    CORNER_ADD_TWIST[c + 8] = (((co + 1) % 3) << 3) | piece;
+    CORNER_ADD_TWIST[c + 16] = (((co + 2) % 3) << 3) | piece;
+}
+
+// 角朝向取逆查表：0->0, 1->2, 2->1（左移 3 位）。
+const CORNER_INV_CO = new Uint8Array([0, 16, 8]);
+
+let NATIVE_MOVE_TABLES = null;
+
+/** 预计算 18 个 HTM 动作在原生 20 字节空间中的置换与朝向增量表。 */
+export function getNativeMoveTables() {
+    if (NATIVE_MOVE_TABLES) return NATIVE_MOVE_TABLES;
+    const moveCubes = getMoveCubes();
+    const moveCount = moveCubes.length;
+    const cornerPerm = new Uint8Array(moveCount * 8);
+    const cornerTwist = new Uint8Array(moveCount * 8);
+    const edgePerm = new Uint8Array(moveCount * 12);
+    const edgeFlip = new Uint8Array(moveCount * 12);
+    const tmpC = new Uint8Array(8);
+    const tmpE = new Uint8Array(12);
+
+    for (let m = 0; m < moveCount; m++) {
+        cubieToNativeBytes(moveCubes[m], tmpC, tmpE);
+        const cOff = m * 8;
+        const eOff = m * 12;
+        for (let i = 0; i < 8; i++) {
+            cornerPerm[cOff + i] = tmpC[i] & 7;
+            cornerTwist[cOff + i] = (tmpC[i] >> 3) << 3;
+        }
+        for (let i = 0; i < 12; i++) {
+            edgePerm[eOff + i] = tmpE[i] >> 1;
+            edgeFlip[eOff + i] = tmpE[i] & 1;
+        }
+    }
+
+    NATIVE_MOVE_TABLES = Object.freeze({
+        cornerPerm,
+        cornerTwist,
+        edgePerm,
+        edgeFlip,
+        cornerAddTwist: CORNER_ADD_TWIST,
+    });
+    return NATIVE_MOVE_TABLES;
+}
+
+/** 在原生 20 字节表示上直接执行单个 HTM 动作：dst = src · move。 */
+export function applyNativeMove(srcC, srcE, move, dstC, dstE, moveTables = getNativeMoveTables()) {
+    const { cornerPerm, cornerTwist, edgePerm, edgeFlip, cornerAddTwist } = moveTables;
+    const cOff = move * 8;
+    dstC[0] = cornerAddTwist[srcC[cornerPerm[cOff]] + cornerTwist[cOff]];
+    dstC[1] = cornerAddTwist[srcC[cornerPerm[cOff + 1]] + cornerTwist[cOff + 1]];
+    dstC[2] = cornerAddTwist[srcC[cornerPerm[cOff + 2]] + cornerTwist[cOff + 2]];
+    dstC[3] = cornerAddTwist[srcC[cornerPerm[cOff + 3]] + cornerTwist[cOff + 3]];
+    dstC[4] = cornerAddTwist[srcC[cornerPerm[cOff + 4]] + cornerTwist[cOff + 4]];
+    dstC[5] = cornerAddTwist[srcC[cornerPerm[cOff + 5]] + cornerTwist[cOff + 5]];
+    dstC[6] = cornerAddTwist[srcC[cornerPerm[cOff + 6]] + cornerTwist[cOff + 6]];
+    dstC[7] = cornerAddTwist[srcC[cornerPerm[cOff + 7]] + cornerTwist[cOff + 7]];
+
+    const eOff = move * 12;
+    dstE[0] = srcE[edgePerm[eOff]] ^ edgeFlip[eOff];
+    dstE[1] = srcE[edgePerm[eOff + 1]] ^ edgeFlip[eOff + 1];
+    dstE[2] = srcE[edgePerm[eOff + 2]] ^ edgeFlip[eOff + 2];
+    dstE[3] = srcE[edgePerm[eOff + 3]] ^ edgeFlip[eOff + 3];
+    dstE[4] = srcE[edgePerm[eOff + 4]] ^ edgeFlip[eOff + 4];
+    dstE[5] = srcE[edgePerm[eOff + 5]] ^ edgeFlip[eOff + 5];
+    dstE[6] = srcE[edgePerm[eOff + 6]] ^ edgeFlip[eOff + 6];
+    dstE[7] = srcE[edgePerm[eOff + 7]] ^ edgeFlip[eOff + 7];
+    dstE[8] = srcE[edgePerm[eOff + 8]] ^ edgeFlip[eOff + 8];
+    dstE[9] = srcE[edgePerm[eOff + 9]] ^ edgeFlip[eOff + 9];
+    dstE[10] = srcE[edgePerm[eOff + 10]] ^ edgeFlip[eOff + 10];
+    dstE[11] = srcE[edgePerm[eOff + 11]] ^ edgeFlip[eOff + 11];
+}
+
+/** 在原生 20 字节表示上求逆状态：out = state⁻¹（零分配）。 */
+export function invertNativeBytes(corners, edges, outCorners, outEdges) {
+    for (let i = 0; i < 8; i++) {
+        const v = corners[i];
+        outCorners[v & 7] = CORNER_INV_CO[v >> 3] | i;
+    }
+    for (let i = 0; i < 12; i++) {
+        const v = edges[i];
+        outEdges[v >> 1] = (i << 1) | (v & 1);
+    }
+}
+
+/** 检查原生 20 字节状态是否为复原态。 */
+export function isNativeSolved(corners, edges) {
+    return corners[0] === 0 && corners[1] === 1 && corners[2] === 2 && corners[3] === 3
+        && corners[4] === 4 && corners[5] === 5 && corners[6] === 6 && corners[7] === 7
+        && edges[0] === 0 && edges[1] === 2 && edges[2] === 4 && edges[3] === 6
+        && edges[4] === 8 && edges[5] === 10 && edges[6] === 12 && edges[7] === 14
+        && edges[8] === 16 && edges[9] === 18 && edges[10] === 20 && edges[11] === 22;
 }
 
 /** 校验表长与 XOR（与上游 init_prun 期望一致）。 */
@@ -347,17 +468,35 @@ export function createNativeH48Pdb({ tableBytes, smallBytes, variant = 1 }) {
     const { words, checksum } = verifyNativeH48Table(tableBytes, variant);
     const corners = new Uint8Array(8);
     const edges = new Uint8Array(12);
+    const invCorners = new Uint8Array(8);
+    const invEdges = new Uint8Array(12);
+
+    function queryNative(c, e) {
+        const index = nativeH48Index(coords, c, e);
+        return nativeH48Decode(words, index, meta.maxBound);
+    }
 
     function query(cube) {
         cubieToNativeBytes(cube, corners, edges);
-        const index = nativeH48Index(coords, corners, edges);
-        return nativeH48Decode(words, index, meta.maxBound);
+        return queryNative(corners, edges);
+    }
+
+    function queryDual(cube) {
+        cubieToNativeBytes(cube, corners, edges);
+        const direct = queryNative(corners, edges);
+        if (direct >= meta.maxBound) return direct;
+        invertNativeBytes(corners, edges, invCorners, invEdges);
+        const inv = queryNative(invCorners, invEdges);
+        return inv > direct ? inv : direct;
     }
 
     return {
         variant: meta.id,
         label: meta.label,
+        maxBound: meta.maxBound,
         query,
+        queryNative,
+        queryDual,
         distance: query,
         coords,
         words,

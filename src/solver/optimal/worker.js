@@ -18,6 +18,7 @@ import {
     loadNativeH48Pdb,
     nativeH48BoundLayer,
 } from "./nativeH48Pdb.js";
+import { searchNativeH48Optimal } from "./nativeH48Search.js";
 import { loadReferencePdbTables } from "./referencePdbData.js";
 import {
     createShardedReferencePdbTables,
@@ -478,6 +479,7 @@ export async function runOptimalSearch(request, signal, postProgress) {
         }
     }
 
+    let nativeH48Pdb = null;
     let nativeH48Query = null;
     let nativeH48Error = null;
     let nativeH48Variant = null;
@@ -486,12 +488,13 @@ export async function runOptimalSearch(request, signal, postProgress) {
         nativeH48Variant = requestedNative;
         postProgress?.({ phase: "native-h48", variant: nativeH48Variant });
         try {
-            const pdb = await loadNativeH48Pdb(fetchNativeH48File, nativeH48Variant, {
+            nativeH48Pdb = await loadNativeH48Pdb(fetchNativeH48File, nativeH48Variant, {
                 verifyChecksum: true,
             });
-            nativeH48Query = pdb.query;
+            nativeH48Query = nativeH48Pdb.query;
         } catch (error) {
             nativeH48Error = error.message;
+            nativeH48Pdb = null;
             nativeH48Query = null;
             postProgress?.({
                 phase: "native-h48-failed",
@@ -561,6 +564,14 @@ export async function runOptimalSearch(request, signal, postProgress) {
     ];
     const hasPartialShards = shardRows.some((row) => row.shardsLoaded < row.shardCount);
     const useAsyncSearch = Boolean(assembled.prefetch) && hasPartialShards;
+    const useNativeH48Fast = Boolean(
+        nativeH48Pdb
+        && !useAsyncSearch
+        && !symmetryQuery
+        && !referenceTables
+        && !jointPdb
+        && request.nativeH48FastSearch !== false,
+    );
 
     let searchResult;
     try {
@@ -588,15 +599,24 @@ export async function runOptimalSearch(request, signal, postProgress) {
                     whenIdle: assembled.whenIdle,
                     waitBudgetMs: request.shardWaitBudgetMs,
                 })
-                : searchHtmOptimal(start, {
-                    tables,
-                    lowerBound: assembled.lowerBound,
-                    maxDepth: window.maxDepth,
-                    nodeLimit,
-                    timeLimitMs,
-                    signal: controller.signal,
-                    onProgress,
-                });
+                : useNativeH48Fast
+                    ? searchNativeH48Optimal(start, nativeH48Pdb, {
+                        maxDepth: window.maxDepth,
+                        nodeLimit,
+                        timeLimitMs,
+                        signal: controller.signal,
+                        onProgress,
+                        minStartBound: htmLowerBound(start, tables),
+                    })
+                    : searchHtmOptimal(start, {
+                        tables,
+                        lowerBound: assembled.lowerBound,
+                        maxDepth: window.maxDepth,
+                        nodeLimit,
+                        timeLimitMs,
+                        signal: controller.signal,
+                        onProgress,
+                    });
     } finally {
         signal?.removeEventListener("abort", forwardAbort);
     }
@@ -643,6 +663,7 @@ export async function runOptimalSearch(request, signal, postProgress) {
         usedCpermSlicePdbShards: Boolean(jointShardStats),
         nativeH48Error,
         usedNativeH48Opt: nativeH48Query ? nativeH48Variant : null,
+        usedNativeH48FastSearch: useNativeH48Fast,
         boundLayers: assembled.layers,
     };
 }

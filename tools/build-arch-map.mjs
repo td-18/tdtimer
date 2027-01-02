@@ -206,6 +206,7 @@ function buildTree(srcFiles) {
                     node("jointPdb.js", "cperm × slice 联合投影：坐标、查询与动作指纹", "solver", null, { file: "src/solver/optimal/jointPdb.js" }),
                     node("jointPdbShards.js", "联合表的 Range 分片装配与预算预载", "solver", null, { file: "src/solver/optimal/jointPdbShards.js" }),
                     node("nativeH48Pdb.js", "原生 Opt1–Opt5 2-bit 解码、坐标映射与按需加载校验", "solver", null, { file: "src/solver/optimal/nativeH48Pdb.js" }),
+                    node("nativeH48Search.js", "原生 H48 纯 JS 20 字节快路径与正逆双查表 IDA*", "solver", null, { file: "src/solver/optimal/nativeH48Search.js" }),
                     node("symmetryCornerPdb.js", "对称压缩角表：16 对称转移、位图 rank 查询与按需加载校验", "solver", null, { file: "src/solver/optimal/symmetryCornerPdb.js" }),
                     node("symmetryCornerShards.js", "对称角表的 rank 前缀与位图 / 距离分片查询", "solver", null, { file: "src/solver/optimal/symmetryCornerShards.js" }),
                     node("search.js", "IDA* 搜索实现", "solver", null, { file: "src/solver/optimal/search.js" }),

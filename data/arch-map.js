@@ -4,7 +4,7 @@ export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2027-01-02",
     "srcCount": 178,
-    "srcLoc": 47720,
+    "srcLoc": 47754,
     "testCount": 119,
     "guardCount": 21,
     "lockDeps": 138
@@ -3398,7 +3398,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/nativeH48Parallel.js",
-      "size": 19193,
+      "size": 19927,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/solver/optimal/nativeH48Pdb.js"
@@ -3407,7 +3407,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/nativeH48ParallelWorker.js",
-      "size": 3262,
+      "size": 3729,
       "out": [],
       "inDegree": 0
     },

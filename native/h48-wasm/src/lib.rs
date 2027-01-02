@@ -51,12 +51,18 @@ static mut SYM_INV: [u8; 48] = [0; 48];
 static mut SEP8: [u8; 128] = [0; 128];
 static mut SEP12: [u16; 2048] = [0; 2048];
 
+// 6-bit PEXT L1 查表（4 KB）：消灭 h48_index 中的 8 次位压缩循环。
+static mut PEXT6: [u8; 4096] = [0; 4096];
+static mut POPZERO6: [u8; 64] = [0; 64];
+
 static mut MOVE_C_PERM: [[u8; 16]; MOVE_COUNT] = [[0xff; 16]; MOVE_COUNT];
 static mut MOVE_C_TWIST: [[u8; 16]; MOVE_COUNT] = [[0; 16]; MOVE_COUNT];
 static mut MOVE_E_PERM: [[u8; 16]; MOVE_COUNT] = [[0xff; 16]; MOVE_COUNT];
 static mut MOVE_E_FLIP: [[u8; 16]; MOVE_COUNT] = [[0; 16]; MOVE_COUNT];
 
-static mut SKIP_MOVE: [u8; (MOVE_COUNT + 1) * MOVE_COUNT] = [0; (MOVE_COUNT + 1) * MOVE_COUNT];
+// 预展开每一步 last_move 后允许的合法动作列表，消灭内层 SKIP_MOVE 分支。
+static mut ALLOWED_MOVES: [[u8; MOVE_COUNT]; MOVE_COUNT + 1] = [[0; MOVE_COUNT]; MOVE_COUNT + 1];
+static mut ALLOWED_COUNTS: [usize; MOVE_COUNT + 1] = [0; MOVE_COUNT + 1];
 
 static mut WORKER_SLOTS: [WorkerSlot; MAX_WORKERS] = [const { WorkerSlot::new() }; MAX_WORKERS];
 static STOP_FLAG: AtomicI32 = AtomicI32::new(0);
@@ -169,18 +175,48 @@ pub extern "C" fn init_meta(orientation_bits: u32, max_bound: i32) {
             }
         }
 
-        for mv in 0..MOVE_COUNT {
-            SKIP_MOVE[mv] = 0;
-            let face = mv / 3;
-            for last in 0..MOVE_COUNT {
-                let last_face = last / 3;
-                SKIP_MOVE[(last + 1) * MOVE_COUNT + mv] =
-                    if last_face == face || last_face == face + 3 {
-                        1
-                    } else {
-                        0
-                    };
+        // 预计算 PEXT6 与 POPZERO6（4 KB）
+        for out6 in 0..64usize {
+            let mut zeros = 0u8;
+            for bit in 0..6usize {
+                if (out6 & (1 << bit)) == 0 {
+                    zeros += 1;
+                }
             }
+            POPZERO6[out6] = zeros;
+            for in6 in 0..64usize {
+                let mut packed = 0u8;
+                let mut pos = 0u8;
+                for bit in 0..6usize {
+                    if (out6 & (1 << bit)) == 0 {
+                        if (in6 & (1 << bit)) != 0 {
+                            packed |= 1 << pos;
+                        }
+                        pos += 1;
+                    }
+                }
+                PEXT6[(out6 << 6) | in6] = packed;
+            }
+        }
+
+        // 预计算合法后续动作表（0 表示根节点，1..=18 表示上一步动作 + 1）
+        for mv in 0..MOVE_COUNT {
+            ALLOWED_MOVES[0][mv] = mv as u8;
+        }
+        ALLOWED_COUNTS[0] = MOVE_COUNT;
+
+        for last in 0..MOVE_COUNT {
+            let last_face = last / 3;
+            let mut count = 0usize;
+            for mv in 0..MOVE_COUNT {
+                let face = mv / 3;
+                if last_face == face || last_face == face + 3 {
+                    continue;
+                }
+                ALLOWED_MOVES[last + 1][count] = mv as u8;
+                count += 1;
+            }
+            ALLOWED_COUNTS[last + 1] = count;
         }
     }
 }
@@ -261,7 +297,7 @@ unsafe fn invert_simd(c: v128, e: v128) -> (v128, v128) {
 }
 
 #[inline(always)]
-unsafe fn h48_lookup(c: v128, e: v128) -> i32 {
+unsafe fn h48_index(c: v128, e: v128) -> u32 {
     let ca: [u8; 16] = core::mem::transmute(c);
     let co: usize = ((ca[0] >> 3) as usize)
         + ((ca[1] >> 3) as usize) * 3
@@ -284,32 +320,31 @@ unsafe fn h48_lookup(c: v128, e: v128) -> i32 {
     let piece_ids = u8x16_shr(gathered, 1);
     let inv_bytes = i8x16_swizzle(inv_edg, piece_ids);
 
-    let outer_full = (i8x16_bitmask(i8x16_shl(inv_bytes, 3)) as u32) & 0xfff;
-    let inner_raw = (i8x16_bitmask(i8x16_shl(inv_bytes, 4)) as u32) & 0xfff;
+    let outer_full = (i8x16_bitmask(i8x16_shl(inv_bytes, 3)) as usize) & 0xfff;
+    let inner_raw = (i8x16_bitmask(i8x16_shl(inv_bytes, 4)) as usize) & 0xfff;
 
-    let mut rem = (!outer_full) & 0xfff;
-    let mut inner: u32 = 0;
-    let mut inner_pos: u32 = 0;
-    while rem != 0 {
-        let bit = rem.trailing_zeros();
-        inner |= ((inner_raw >> bit) & 1) << inner_pos;
-        inner_pos += 1;
-        rem &= rem - 1;
-    }
+    let lo_out = outer_full & 63;
+    let hi_out = outer_full >> 6;
+    let inner = (*PEXT6.get_unchecked((lo_out << 6) | (inner_raw & 63)) as usize)
+        | ((*PEXT6.get_unchecked((hi_out << 6) | (inner_raw >> 6)) as usize)
+            << (*POPZERO6.get_unchecked(lo_out) as usize));
 
     let orbit: u32 = (entry >> 6) * EDGE_STRIDE
-        + (*SEP8.get_unchecked((inner & 127) as usize) as u32) * 512
-        + (*SEP12.get_unchecked((outer_full & 2047) as usize) as u32);
+        + (*SEP8.get_unchecked(inner & 127) as u32) * 512
+        + (*SEP12.get_unchecked(outer_full & 2047) as u32);
 
     let bits = ORIENTATION_BITS;
-    let index: u32 = if bits == 0 {
+    if bits == 0 {
         orbit
     } else {
         let eo_vec = i8x16_shl(v128_xor(v128_xor(gathered, sym_edg), inv_bytes), 7);
         let eo11 = (i8x16_bitmask(eo_vec) as u32) & 2047;
         ((orbit & !511) << bits) | ((eo11 >> (11 - bits)) << 9) | (orbit & 511)
-    };
+    }
+}
 
+#[inline(always)]
+unsafe fn h48_decode(index: u32) -> i32 {
     let word_idx = (index >> 4) as usize;
     let shift = (index & 15) << 1;
     let code = ((*TABLE_PTR.add(word_idx)) >> shift) & 3;
@@ -318,6 +353,11 @@ unsafe fn h48_lookup(c: v128, e: v128) -> i32 {
     } else {
         (code as i32) + MAX_BOUND - 3
     }
+}
+
+#[inline(always)]
+unsafe fn h48_lookup(c: v128, e: v128) -> i32 {
+    h48_decode(h48_index(c, e))
 }
 
 struct SearchCtx {
@@ -331,7 +371,43 @@ struct SearchCtx {
     found_len: i32,
 }
 
-unsafe fn dfs(
+#[inline(always)]
+unsafe fn record_solution(ctx: &mut SearchCtx, depth: usize) {
+    let slot = &mut *ctx.slot;
+    let mut i = 0;
+    while i < depth {
+        slot.result_moves[i] = slot.path[i];
+        i += 1;
+    }
+    ctx.found_len = depth as i32;
+}
+
+#[inline(always)]
+unsafe fn check_limits(ctx: &mut SearchCtx) -> bool {
+    if ctx.nodes >= ctx.node_limit {
+        ctx.stop_code = -2;
+        return true;
+    }
+    if (ctx.nodes & 16_383) == 0 {
+        if ctx.check_atomic_stop && STOP_FLAG.load(Ordering::Relaxed) != 0 {
+            ctx.stop_code = -3;
+            return true;
+        }
+        if ctx.check_js_stop && should_stop() != 0 {
+            ctx.stop_code = -3;
+            return true;
+        }
+    }
+    false
+}
+
+/// 已通过本层剪枝的节点展开：
+/// - remaining == 0: 判复原；
+/// - remaining == 1: 平铺检查全部合法一步（免递归、免 DRAM 查表）；
+/// - 2 <= remaining <= MAX_BOUND: 批量算完所有子节点坐标后紧挨着并发读 DRAM，提升内存级并行度（MLP），
+///   且只在 next_remaining >= 2 时对幸存者批量做逆态查表（近叶子层 remaining == 1 免逆态读）。
+/// - remaining > MAX_BOUND: 子节点同样无法被 H48 剪枝，直接递归。
+unsafe fn dfs_pruned(
     ctx: &mut SearchCtx,
     c: v128,
     e: v128,
@@ -339,11 +415,69 @@ unsafe fn dfs(
     remaining: i32,
     last_move: usize,
 ) -> bool {
-    if ctx.nodes >= ctx.node_limit {
+    if remaining == 0 {
+        if is_solved_simd(c, e) {
+            record_solution(ctx, depth);
+            return true;
+        }
+        return false;
+    }
+
+    let moves = ALLOWED_MOVES.get_unchecked(last_move);
+    let count = *ALLOWED_COUNTS.get_unchecked(last_move);
+    let slot = &mut *ctx.slot;
+
+    // 倒数第一层：直接平铺检查最后 1 步，零递归、零查表。
+    if remaining == 1 {
+        let mut i = 0;
+        while i < count {
+            if check_limits(ctx) {
+                return false;
+            }
+            ctx.nodes += 1;
+            let mv = *moves.get_unchecked(i) as usize;
+            let (nc, ne) = apply_move_simd(c, e, mv);
+            if is_solved_simd(nc, ne) {
+                *slot.path.get_unchecked_mut(depth) = mv as u8;
+                record_solution(ctx, depth + 1);
+                return true;
+            }
+            i += 1;
+        }
+        return false;
+    }
+
+    let next_depth = depth + 1;
+    let next_remaining = remaining - 1;
+
+    // 浅层（子节点仍 >= MAX_BOUND）：子节点不可能被 H48 剪枝，直接递归。
+    if next_remaining >= MAX_BOUND {
+        let mut i = 0;
+        while i < count {
+            if check_limits(ctx) {
+                return false;
+            }
+            ctx.nodes += 1;
+            let mv = *moves.get_unchecked(i) as usize;
+            *slot.path.get_unchecked_mut(depth) = mv as u8;
+            let (nc, ne) = apply_move_simd(c, e, mv);
+            if dfs_pruned(ctx, nc, ne, next_depth, next_remaining, mv + 1) {
+                return true;
+            }
+            if ctx.stop_code != 0 {
+                return false;
+            }
+            i += 1;
+        }
+        return false;
+    }
+
+    // 剪枝区（1 <= next_remaining < MAX_BOUND）：批量计算子节点 + 连续 DRAM 查表隐藏延迟。
+    if ctx.nodes + (count as u32) > ctx.node_limit {
         ctx.stop_code = -2;
         return false;
     }
-    if (ctx.nodes & 16_383) == 0 {
+    if ((ctx.nodes ^ (ctx.nodes + (count as u32))) & !16_383) != 0 {
         if ctx.check_atomic_stop && STOP_FLAG.load(Ordering::Relaxed) != 0 {
             ctx.stop_code = -3;
             return false;
@@ -353,65 +487,135 @@ unsafe fn dfs(
             return false;
         }
     }
-    ctx.nodes += 1;
+    ctx.nodes += count as u32;
 
+    let mut child_c = [u8x16_splat(0); MOVE_COUNT];
+    let mut child_e = [u8x16_splat(0); MOVE_COUNT];
+    let mut child_idx = [0u32; MOVE_COUNT];
+    let mut child_h = [0i32; MOVE_COUNT];
+
+    // Phase 1: 纯寄存器 / L1 计算全部子节点状态与查表索引
+    let mut i = 0;
+    while i < count {
+        let mv = *moves.get_unchecked(i) as usize;
+        let (nc, ne) = apply_move_simd(c, e, mv);
+        *child_c.get_unchecked_mut(i) = nc;
+        *child_e.get_unchecked_mut(i) = ne;
+        *child_idx.get_unchecked_mut(i) = h48_index(nc, ne);
+        i += 1;
+    }
+
+    // Phase 2: 紧凑连续读主存，让 CPU 乱序引擎并行发射多路 DRAM 读请求
+    let mut i = 0;
+    while i < count {
+        *child_h.get_unchecked_mut(i) = h48_decode(*child_idx.get_unchecked(i));
+        i += 1;
+    }
+
+    // Phase 3: 筛选正态幸存者；仅在 next_remaining >= 2 时批量做逆态查表
+    let mut surv = [0usize; MOVE_COUNT];
+    let mut surv_count = 0usize;
+    let mut i = 0;
+    while i < count {
+        let h = *child_h.get_unchecked(i);
+        if h <= next_remaining {
+            if h == 0 && is_solved_simd(*child_c.get_unchecked(i), *child_e.get_unchecked(i)) {
+                *slot.path.get_unchecked_mut(depth) = *moves.get_unchecked(i);
+                record_solution(ctx, next_depth);
+                return true;
+            }
+            *surv.get_unchecked_mut(surv_count) = i;
+            surv_count += 1;
+        }
+        i += 1;
+    }
+
+    if surv_count == 0 {
+        return false;
+    }
+
+    if ctx.use_inverse && next_remaining >= 2 {
+        let mut inv_idx = [0u32; MOVE_COUNT];
+        let mut k = 0;
+        while k < surv_count {
+            let idx = *surv.get_unchecked(k);
+            let (ic, ie) = invert_simd(*child_c.get_unchecked(idx), *child_e.get_unchecked(idx));
+            *inv_idx.get_unchecked_mut(k) = h48_index(ic, ie);
+            k += 1;
+        }
+        let mut final_count = 0usize;
+        let mut k = 0;
+        while k < surv_count {
+            if h48_decode(*inv_idx.get_unchecked(k)) <= next_remaining {
+                *surv.get_unchecked_mut(final_count) = *surv.get_unchecked(k);
+                final_count += 1;
+            }
+            k += 1;
+        }
+        surv_count = final_count;
+    }
+
+    // Phase 4: 仅对最终幸存者递归
+    let mut k = 0;
+    while k < surv_count {
+        let idx = *surv.get_unchecked(k);
+        let mv = *moves.get_unchecked(idx) as usize;
+        *slot.path.get_unchecked_mut(depth) = mv as u8;
+        if dfs_pruned(
+            ctx,
+            *child_c.get_unchecked(idx),
+            *child_e.get_unchecked(idx),
+            next_depth,
+            next_remaining,
+            mv + 1,
+        ) {
+            return true;
+        }
+        if ctx.stop_code != 0 {
+            return false;
+        }
+        k += 1;
+    }
+    false
+}
+
+/// 入口辅助：检查起点（或前缀节点）自身是否被剪枝，通过后进入 dfs_pruned。
+unsafe fn dfs_root(
+    ctx: &mut SearchCtx,
+    c: v128,
+    e: v128,
+    depth: usize,
+    remaining: i32,
+    last_move: usize,
+) -> bool {
+    if check_limits(ctx) {
+        return false;
+    }
+    ctx.nodes += 1;
     if remaining == 0 {
         if is_solved_simd(c, e) {
-            let slot = &mut *ctx.slot;
-            let mut i = 0;
-            while i < depth {
-                slot.result_moves[i] = slot.path[i];
-                i += 1;
-            }
-            ctx.found_len = depth as i32;
+            record_solution(ctx, depth);
             return true;
         }
         return false;
     }
-
     if remaining < MAX_BOUND {
         let h = h48_lookup(c, e);
         if h > remaining {
             return false;
         }
         if h == 0 && is_solved_simd(c, e) {
-            let slot = &mut *ctx.slot;
-            let mut i = 0;
-            while i < depth {
-                slot.result_moves[i] = slot.path[i];
-                i += 1;
-            }
-            ctx.found_len = depth as i32;
+            record_solution(ctx, depth);
             return true;
         }
-        if ctx.use_inverse {
+        if ctx.use_inverse && remaining >= 2 {
             let (ic, ie) = invert_simd(c, e);
-            let h_inv = h48_lookup(ic, ie);
-            if h_inv > remaining {
+            if h48_lookup(ic, ie) > remaining {
                 return false;
             }
         }
     }
-
-    let skip_row = last_move * MOVE_COUNT;
-    let next_depth = depth + 1;
-    let next_remaining = remaining - 1;
-    let slot = &mut *ctx.slot;
-    let mut mv = 0;
-    while mv < MOVE_COUNT {
-        if *SKIP_MOVE.get_unchecked(skip_row + mv) == 0 {
-            *slot.path.get_unchecked_mut(depth) = mv as u8;
-            let (nc, ne) = apply_move_simd(c, e, mv);
-            if dfs(ctx, nc, ne, next_depth, next_remaining, mv + 1) {
-                return true;
-            }
-            if ctx.stop_code != 0 {
-                return false;
-            }
-        }
-        mv += 1;
-    }
-    false
+    dfs_pruned(ctx, c, e, depth, remaining, last_move)
 }
 
 /// 供测试与根节点使用：查询 WORKER_SLOTS[0] 起始状态的单向或双向 H48 下界。
@@ -461,7 +665,7 @@ pub extern "C" fn search_depth(
             stop_code: 0,
             found_len: -1,
         };
-        let found = dfs(&mut ctx, c, e, 0, bound, 0);
+        let found = dfs_root(&mut ctx, c, e, 0, bound, 0);
         WORKER_SLOTS[0].last_nodes = ctx.nodes;
         if found {
             ctx.found_len
@@ -473,9 +677,7 @@ pub extern "C" fn search_depth(
     }
 }
 
-/// 多线程并行子任务入口：从 WORKER_SLOTS[0] 的起始状态出发，先执行 (m0, m1) 两步前缀，
-/// 再在 WORKER_SLOTS[worker_id] 私有槽位上搜索剩余 bound - 2 层。
-/// 全程通过 STOP_FLAG 原子标志检查中止，零 JS 回调开销。
+/// 多线程并行 2 步前缀入口（bound >= 4）。
 #[no_mangle]
 pub extern "C" fn search_prefix2(
     worker_id: u32,
@@ -520,7 +722,69 @@ pub extern "C" fn search_prefix2(
             stop_code: 0,
             found_len: -1,
         };
-        let found = dfs(&mut ctx, c2, e2, 2, bound - 2, (m1 as usize) + 1);
+        let found = dfs_root(&mut ctx, c2, e2, 2, bound - 2, (m1 as usize) + 1);
+        slot.last_nodes = ctx.nodes;
+        if found {
+            STOP_FLAG.store(1, Ordering::Relaxed);
+            ctx.found_len
+        } else if ctx.stop_code != 0 {
+            ctx.stop_code
+        } else {
+            -1
+        }
+    }
+}
+
+/// 多线程并行 3 步前缀入口（bound >= 15，约 3,240 个细粒度任务消除尾延迟）。
+#[no_mangle]
+pub extern "C" fn search_prefix3(
+    worker_id: u32,
+    bound: i32,
+    m0: u32,
+    m1: u32,
+    m2: u32,
+    node_limit: u32,
+    use_inverse: i32,
+) -> i32 {
+    unsafe {
+        let idx = (worker_id as usize).min(MAX_WORKERS - 1);
+        let slot = &mut WORKER_SLOTS[idx];
+        slot.last_nodes = 0;
+        if TABLE_PTR.is_null()
+            || TABLE_WORDS == 0
+            || bound < 3
+            || (bound as usize) > MAX_DEPTH
+            || (m0 as usize) >= MOVE_COUNT
+            || (m1 as usize) >= MOVE_COUNT
+            || (m2 as usize) >= MOVE_COUNT
+        {
+            return -1;
+        }
+        if STOP_FLAG.load(Ordering::Relaxed) != 0 {
+            return -3;
+        }
+
+        let c0 = v128_load(WORKER_SLOTS[0].start_c.as_ptr() as *const v128);
+        let e0 = v128_load(WORKER_SLOTS[0].start_e.as_ptr() as *const v128);
+        let (c1, e1) = apply_move_simd(c0, e0, m0 as usize);
+        let (c2, e2) = apply_move_simd(c1, e1, m1 as usize);
+        let (c3, e3) = apply_move_simd(c2, e2, m2 as usize);
+
+        slot.path[0] = m0 as u8;
+        slot.path[1] = m1 as u8;
+        slot.path[2] = m2 as u8;
+
+        let mut ctx = SearchCtx {
+            slot: slot as *mut WorkerSlot,
+            nodes: 0,
+            node_limit,
+            use_inverse: use_inverse != 0,
+            check_js_stop: false,
+            check_atomic_stop: true,
+            stop_code: 0,
+            found_len: -1,
+        };
+        let found = dfs_root(&mut ctx, c3, e3, 3, bound - 3, (m2 as usize) + 1);
         slot.last_nodes = ctx.nodes;
         if found {
             STOP_FLAG.store(1, Ordering::Relaxed);

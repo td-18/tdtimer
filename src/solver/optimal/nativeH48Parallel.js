@@ -18,12 +18,12 @@ const MOVE_COUNT = MOVE_NAMES.length;
 const SHARED_WASM_URL = new URL("./h48-search-shared.wasm", import.meta.url);
 const WORKER_URL = new URL("./nativeH48ParallelWorker.js", import.meta.url);
 
-// 2 MiB 静态区预留（256 KB 线程栈 + ~640 KB 坐标表），表体紧随其后。
-const TABLE_OFFSET = 2 * 1024 * 1024;
+// 3 MiB 静态区预留（1 MiB 线程栈 + ~650 KB 坐标表），表体紧随其后。
+const TABLE_OFFSET = 3 * 1024 * 1024;
 const MAX_WASM_PAGES = 32_768; // 2 GiB，与 --max-memory=2147483648 对齐
 const MAX_WORKERS = 16;
-const STACK_TOP = 262_144;
-const STACK_STRIDE = 8_192;
+const STACK_TOP = 1_048_576;
+const STACK_STRIDE = 32_768;
 
 const CTRL_NEXT_TASK = 0;
 const CTRL_STOP = 1;
@@ -46,7 +46,25 @@ function buildPrefixes2() {
 }
 
 const PREFIXES_2 = buildPrefixes2();
-const PREFIX_COUNT = PREFIXES_2.length / 2;
+const PREFIX2_COUNT = PREFIXES_2.length / 2;
+
+function buildPrefixes3() {
+    const list = [];
+    for (let i = 0; i < PREFIX2_COUNT; i++) {
+        const m0 = PREFIXES_2[i * 2];
+        const m1 = PREFIXES_2[i * 2 + 1];
+        const f1 = Math.floor(m1 / 3);
+        for (let m2 = 0; m2 < MOVE_COUNT; m2++) {
+            const f2 = Math.floor(m2 / 3);
+            if (f1 === f2 || f1 === f2 + 3) continue;
+            list.push(m0, m1, m2);
+        }
+    }
+    return new Uint8Array(list);
+}
+
+const PREFIXES_3 = buildPrefixes3();
+const PREFIX3_COUNT = PREFIXES_3.length / 3;
 
 let cachedSharedWasmModulePromise = null;
 
@@ -166,7 +184,8 @@ async function spawnWorkerPool(count, { wasmModule, memory, ctrlSab }) {
             wasmModule,
             memory,
             ctrlSab,
-            prefixes: PREFIXES_2,
+            prefixes2: PREFIXES_2,
+            prefixes3: PREFIXES_3,
         }));
 
         pool.push({
@@ -435,17 +454,20 @@ export async function createNativeH48ParallelEngine(pdb, {
                 Atomics.store(ctrl, CTRL_STOP, 0);
                 exports.set_stop_flag(0);
 
+                const usePrefix3 = bound >= 15;
+                const taskCount = usePrefix3 ? PREFIX3_COUNT : PREFIX2_COUNT;
                 const remainingBudget = Math.max(1, nodeLimit - totalNodes);
                 const perTaskNodeLimit = Math.max(
                     1,
-                    Math.min(0xffff_fffe, Math.ceil(remainingBudget / Math.min(workerCount, PREFIX_COUNT))),
+                    Math.min(0xffff_fffe, Math.ceil(remainingBudget / Math.min(workerCount, taskCount))),
                 );
 
                 const results = await Promise.all(
                     pool.map((w) => w.request({
                         type: "run-depth",
                         bound,
-                        taskCount: PREFIX_COUNT,
+                        prefixLen: usePrefix3 ? 3 : 2,
+                        taskCount,
                         perTaskNodeLimit,
                         useInverse,
                     })),

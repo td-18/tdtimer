@@ -3,14 +3,15 @@
 
 const CTRL_NEXT_TASK = 0;
 const CTRL_STOP = 1;
-const STACK_TOP = 262_144;
-const STACK_STRIDE = 8_192;
+const STACK_TOP = 1_048_576;
+const STACK_STRIDE = 32_768;
 
 let workerId = 0;
 let exports = null;
 let memory = null;
 let ctrl = null;
-let prefixes = null;
+let prefixes2 = null;
+let prefixes3 = null;
 
 async function handleMessage(msg, post) {
     if (!msg || typeof msg !== "object") return;
@@ -19,7 +20,8 @@ async function handleMessage(msg, post) {
         workerId = msg.workerId;
         memory = msg.memory;
         ctrl = new Int32Array(msg.ctrlSab);
-        prefixes = msg.prefixes;
+        prefixes2 = msg.prefixes2;
+        prefixes3 = msg.prefixes3;
         const instance = await WebAssembly.instantiate(msg.wasmModule, {
             env: {
                 memory,
@@ -35,8 +37,10 @@ async function handleMessage(msg, post) {
     }
 
     if (msg.type === "run-depth") {
-        const { bound, taskCount, perTaskNodeLimit, useInverse } = msg;
+        const { bound, prefixLen, taskCount, perTaskNodeLimit, useInverse } = msg;
         const invFlag = useInverse ? 1 : 0;
+        const use3 = prefixLen === 3;
+        const pref = use3 ? prefixes3 : prefixes2;
         let totalNodes = 0;
         let foundMoves = null;
         let stopCode = 0;
@@ -49,16 +53,24 @@ async function handleMessage(msg, post) {
             const taskIdx = Atomics.add(ctrl, CTRL_NEXT_TASK, 1);
             if (taskIdx >= taskCount) break;
 
-            const m0 = prefixes[taskIdx * 2];
-            const m1 = prefixes[taskIdx * 2 + 1];
-            const ret = exports.search_prefix2(
-                workerId,
-                bound,
-                m0,
-                m1,
-                perTaskNodeLimit >>> 0,
-                invFlag,
-            );
+            const ret = use3
+                ? exports.search_prefix3(
+                    workerId,
+                    bound,
+                    pref[taskIdx * 3],
+                    pref[taskIdx * 3 + 1],
+                    pref[taskIdx * 3 + 2],
+                    perTaskNodeLimit >>> 0,
+                    invFlag,
+                )
+                : exports.search_prefix2(
+                    workerId,
+                    bound,
+                    pref[taskIdx * 2],
+                    pref[taskIdx * 2 + 1],
+                    perTaskNodeLimit >>> 0,
+                    invFlag,
+                );
             totalNodes += exports.worker_last_nodes(workerId) >>> 0;
 
             if (ret >= 0) {

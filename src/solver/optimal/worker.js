@@ -18,6 +18,7 @@ import {
     loadNativeH48Pdb,
     nativeH48BoundLayer,
 } from "./nativeH48Pdb.js";
+import { createNativeH48ParallelEngine } from "./nativeH48Parallel.js";
 import {
     createNativeH48WasmEngine,
     searchNativeH48Optimal,
@@ -575,12 +576,24 @@ export async function runOptimalSearch(request, signal, postProgress) {
         && !jointPdb
         && request.nativeH48FastSearch !== false,
     );
+    let nativeH48ParallelEngine = null;
     let nativeH48WasmEngine = null;
     if (useNativeH48Fast && request.nativeH48Wasm !== false && !controller.signal.aborted) {
-        try {
-            nativeH48WasmEngine = await createNativeH48WasmEngine(nativeH48Pdb);
-        } catch {
-            nativeH48WasmEngine = null;
+        if (request.nativeH48Parallel !== false) {
+            try {
+                nativeH48ParallelEngine = await createNativeH48ParallelEngine(nativeH48Pdb, {
+                    threads: request.nativeH48Threads ?? null,
+                });
+            } catch {
+                nativeH48ParallelEngine = null;
+            }
+        }
+        if (!nativeH48ParallelEngine) {
+            try {
+                nativeH48WasmEngine = await createNativeH48WasmEngine(nativeH48Pdb);
+            } catch {
+                nativeH48WasmEngine = null;
+            }
         }
     }
 
@@ -610,8 +623,8 @@ export async function runOptimalSearch(request, signal, postProgress) {
                     whenIdle: assembled.whenIdle,
                     waitBudgetMs: request.shardWaitBudgetMs,
                 })
-                : nativeH48WasmEngine
-                    ? nativeH48WasmEngine.search(start, {
+                : nativeH48ParallelEngine
+                    ? await nativeH48ParallelEngine.search(start, {
                         maxDepth: window.maxDepth,
                         nodeLimit,
                         timeLimitMs,
@@ -619,8 +632,8 @@ export async function runOptimalSearch(request, signal, postProgress) {
                         onProgress,
                         minStartBound: htmLowerBound(start, tables),
                     })
-                    : useNativeH48Fast
-                        ? searchNativeH48Optimal(start, nativeH48Pdb, {
+                    : nativeH48WasmEngine
+                        ? nativeH48WasmEngine.search(start, {
                             maxDepth: window.maxDepth,
                             nodeLimit,
                             timeLimitMs,
@@ -628,17 +641,27 @@ export async function runOptimalSearch(request, signal, postProgress) {
                             onProgress,
                             minStartBound: htmLowerBound(start, tables),
                         })
-                        : searchHtmOptimal(start, {
-                            tables,
-                            lowerBound: assembled.lowerBound,
-                            maxDepth: window.maxDepth,
-                            nodeLimit,
-                            timeLimitMs,
-                            signal: controller.signal,
-                            onProgress,
-                        });
+                        : useNativeH48Fast
+                            ? searchNativeH48Optimal(start, nativeH48Pdb, {
+                                maxDepth: window.maxDepth,
+                                nodeLimit,
+                                timeLimitMs,
+                                signal: controller.signal,
+                                onProgress,
+                                minStartBound: htmLowerBound(start, tables),
+                            })
+                            : searchHtmOptimal(start, {
+                                tables,
+                                lowerBound: assembled.lowerBound,
+                                maxDepth: window.maxDepth,
+                                nodeLimit,
+                                timeLimitMs,
+                                signal: controller.signal,
+                                onProgress,
+                            });
     } finally {
         signal?.removeEventListener("abort", forwardAbort);
+        if (nativeH48ParallelEngine) await nativeH48ParallelEngine.dispose();
     }
 
     if (budgetStop && searchResult.reason === "cancelled") {
@@ -684,7 +707,8 @@ export async function runOptimalSearch(request, signal, postProgress) {
         nativeH48Error,
         usedNativeH48Opt: nativeH48Query ? nativeH48Variant : null,
         usedNativeH48FastSearch: useNativeH48Fast,
-        usedNativeH48Wasm: Boolean(nativeH48WasmEngine),
+        usedNativeH48Wasm: Boolean(nativeH48ParallelEngine || nativeH48WasmEngine),
+        usedNativeH48Threads: nativeH48ParallelEngine ? nativeH48ParallelEngine.threads : (nativeH48WasmEngine ? 1 : 0),
         boundLayers: assembled.layers,
     };
 }

@@ -3,15 +3,15 @@
 export const ARCH_MAP_DATA = {
   "meta": {
     "generated": "2027-01-02",
-    "srcCount": 176,
-    "srcLoc": 47075,
+    "srcCount": 178,
+    "srcLoc": 47720,
     "testCount": 119,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 176 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 178 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1518,11 +1518,29 @@ export const ARCH_MAP_DATA = {
               },
               {
                 "label": "nativeH48Search.js",
-                "note": "原生 H48 纯 JS 20 字节快路径与正逆双查表 IDA*",
+                "note": "原生 H48 纯 JS 20 字节快路径与单线程 WASM SIMD128 调度",
                 "kind": "solver",
                 "children": null,
                 "meta": {
                   "file": "src/solver/optimal/nativeH48Search.js"
+                }
+              },
+              {
+                "label": "nativeH48Parallel.js",
+                "note": "原生 H48 多线程共享内存并行 IDA* 调度器",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/nativeH48Parallel.js"
+                }
+              },
+              {
+                "label": "nativeH48ParallelWorker.js",
+                "note": "原生 H48 并行子任务 Worker（共享 SharedArrayBuffer）",
+                "kind": "solver",
+                "children": null,
+                "meta": {
+                  "file": "src/solver/optimal/nativeH48ParallelWorker.js"
                 }
               },
               {
@@ -2870,7 +2888,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 30
+      "inDegree": 31
     },
     {
       "file": "src/scramble/wca/puzzles/333/provider.js",
@@ -3379,12 +3397,27 @@ export const ARCH_MAP_DATA = {
       "inDegree": 3
     },
     {
+      "file": "src/solver/optimal/nativeH48Parallel.js",
+      "size": 19193,
+      "out": [
+        "src/scramble/wca/puzzles/333/cubie.js",
+        "src/solver/optimal/nativeH48Pdb.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/solver/optimal/nativeH48ParallelWorker.js",
+      "size": 3262,
+      "out": [],
+      "inDegree": 0
+    },
+    {
       "file": "src/solver/optimal/nativeH48Pdb.js",
       "size": 21696,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js"
       ],
-      "inDegree": 2
+      "inDegree": 3
     },
     {
       "file": "src/solver/optimal/nativeH48Search.js",
@@ -3477,7 +3510,7 @@ export const ARCH_MAP_DATA = {
     },
     {
       "file": "src/solver/optimal/worker.js",
-      "size": 28813,
+      "size": 30081,
       "out": [
         "src/scramble/wca/puzzles/333/cubie.js",
         "src/scramble/wca/puzzles/333/tables.js",
@@ -3487,6 +3520,7 @@ export const ARCH_MAP_DATA = {
         "src/solver/optimal/layeredBound.js",
         "src/solver/optimal/lowerBound.js",
         "src/solver/optimal/nativeH48Pdb.js",
+        "src/solver/optimal/nativeH48Parallel.js",
         "src/solver/optimal/nativeH48Search.js",
         "src/solver/optimal/referencePdbData.js",
         "src/solver/optimal/referencePdbShards.js",
@@ -3739,7 +3773,7 @@ export const ARCH_MAP_DATA = {
   "topDepended": [
     [
       "src/scramble/wca/puzzles/333/cubie.js",
-      30
+      31
     ],
     [
       "src/state.js",

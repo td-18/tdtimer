@@ -25,6 +25,7 @@ import {
     invertNativeBytes,
     isNativeSolved,
 } from "../src/solver/optimal/nativeH48Pdb.js";
+import { createNativeH48ParallelEngine } from "../src/solver/optimal/nativeH48Parallel.js";
 import {
     createNativeH48WasmEngine,
     searchNativeH48Optimal,
@@ -222,5 +223,39 @@ test("WASM SIMD128 引擎在 Opt5 上下界与 JS 逐例一致", { skip: OPT5_SK
         const cube = randomCube((n) => rng.nextInt(n));
         assert.equal(wasm.query(cube, { useInverse: false }), pdb.query(cube));
         assert.equal(wasm.query(cube, { useInverse: true }), pdb.queryDual(cube));
+    }
+});
+
+test("多线程共享内存 WASM 引擎在 Opt1 上与单线程最优解长逐例一致", { skip: OPT1_SKIP }, async () => {
+    const pdb = await loadVariant(1);
+    const engine = await createNativeH48ParallelEngine(pdb, { threads: 4 });
+    assert.ok(engine, "Node 环境应支持 SharedArrayBuffer 多线程 WASM");
+    assert.equal(engine.threads, 4);
+
+    try {
+        const scrambles = [
+            "F' U2 F' L F2 R2 B R D R",
+            "U2 L B2 D' L' B2 L U L2 F",
+            "U2 F2 U2 B2 U' B' R2 B2 D R",
+            "U' L' F' R' D F D2 R2 D2 F",
+        ];
+        for (const scramble of scrambles) {
+            const start = applyMoves(new CubieCube(), stringToMoves(scramble));
+            const single = searchNativeH48Optimal(start, pdb, {
+                maxDepth: 10,
+                nodeLimit: 5_000_000,
+                timeLimitMs: 30_000,
+            });
+            const parallel = await engine.search(start, {
+                maxDepth: 10,
+                nodeLimit: 5_000_000,
+                timeLimitMs: 30_000,
+            });
+            assert.equal(parallel.status, "optimal");
+            assert.equal(parallel.length, single.length, `并行解长应与单线程一致: ${scramble}`);
+            assert.ok(cubesEqual(applyMoves(start, parallel.moves), new CubieCube()));
+        }
+    } finally {
+        await engine.dispose();
     }
 });

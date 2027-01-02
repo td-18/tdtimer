@@ -247,8 +247,8 @@ src/scramble/wca/puzzles/sq1/ (2)
   provider.js  sq1.js
 src/solver/ (13)
   bidirectional.js  capacity.js  cases.js  complete.js  dr.js  filter.js  index.js  llcases.js  moveset.js  selftest.js  twoByTwo.js  twoByTwoMethods.js  twoByTwoUI.js
-src/solver/optimal/ (20)
-  cornerPermutationOrientationPdb.js  cornerPermutationPdb.js  cornerThreePositionEoPdb.js  jointPdb.js  jointPdbShards.js  layeredBound.js  lowerBound.js  nativeH48Pdb.js  nativeH48Search.js  referencePdbData.js  referencePdbShards.js  search.js  searchBudget.js  shardedTable.js  sixEdgePermutationOrientationPdb.js  sixEdgePermutationPdb.js  symmetryCornerPdb.js  symmetryCornerShards.js  upperBound.js  worker.js
+src/solver/optimal/ (22)
+  cornerPermutationOrientationPdb.js  cornerPermutationPdb.js  cornerThreePositionEoPdb.js  jointPdb.js  jointPdbShards.js  layeredBound.js  lowerBound.js  nativeH48Parallel.js  nativeH48ParallelWorker.js  nativeH48Pdb.js  nativeH48Search.js  referencePdbData.js  referencePdbShards.js  search.js  searchBudget.js  shardedTable.js  sixEdgePermutationOrientationPdb.js  sixEdgePermutationPdb.js  symmetryCornerPdb.js  symmetryCornerShards.js  upperBound.js  worker.js
 src/zbll/ (3)
   actions.js  code.js  main.js
 ```

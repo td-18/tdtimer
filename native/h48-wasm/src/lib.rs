@@ -3,6 +3,7 @@
 
 use core::arch::wasm32::*;
 use core::panic::PanicInfo;
+use core::sync::atomic::{AtomicI32, Ordering};
 
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {
@@ -16,8 +17,32 @@ extern "C" {
 
 const MOVE_COUNT: usize = 18;
 const MAX_DEPTH: usize = 24;
+const MAX_WORKERS: usize = 32;
 const CORNER_RAW_COUNT: usize = 70 * 2187; // 153,090
 const EDGE_STRIDE: u32 = 70 * 512; // 35,840
+
+#[repr(C, align(64))]
+struct WorkerSlot {
+    start_c: [u8; 16],
+    start_e: [u8; 16],
+    path: [u8; 32],
+    result_moves: [u8; 32],
+    last_nodes: u32,
+    _pad: [u8; 28],
+}
+
+impl WorkerSlot {
+    const fn new() -> Self {
+        Self {
+            start_c: [0; 16],
+            start_e: [0; 16],
+            path: [0; 32],
+            result_moves: [0; 32],
+            last_nodes: 0,
+            _pad: [0; 28],
+        }
+    }
+}
 
 static mut CORNER_CLASS: [u32; CORNER_RAW_COUNT] = [0; CORNER_RAW_COUNT];
 static mut SYM_EDGES: [[u8; 16]; 48] = [[0xff; 16]; 48];
@@ -33,17 +58,13 @@ static mut MOVE_E_FLIP: [[u8; 16]; MOVE_COUNT] = [[0; 16]; MOVE_COUNT];
 
 static mut SKIP_MOVE: [u8; (MOVE_COUNT + 1) * MOVE_COUNT] = [0; (MOVE_COUNT + 1) * MOVE_COUNT];
 
-static mut START_C: [u8; 16] = [0; 16];
-static mut START_E: [u8; 16] = [0; 16];
-static mut RESULT_MOVES: [u8; 32] = [0; 32];
+static mut WORKER_SLOTS: [WorkerSlot; MAX_WORKERS] = [const { WorkerSlot::new() }; MAX_WORKERS];
+static STOP_FLAG: AtomicI32 = AtomicI32::new(0);
 
 static mut TABLE_PTR: *const u32 = core::ptr::null();
 static mut TABLE_WORDS: usize = 0;
 static mut ORIENTATION_BITS: u32 = 0;
 static mut MAX_BOUND: i32 = 10;
-static mut LAST_NODES: u32 = 0;
-
-static mut PATH: [u8; MAX_DEPTH + 1] = [0; MAX_DEPTH + 1];
 
 #[no_mangle]
 pub extern "C" fn ptr_corner_class() -> *mut u32 {
@@ -91,23 +112,45 @@ pub extern "C" fn ptr_move_e_flip() -> *mut u8 {
 }
 
 #[no_mangle]
+pub extern "C" fn ptr_stop_flag() -> *const AtomicI32 {
+    &STOP_FLAG as *const AtomicI32
+}
+
+#[no_mangle]
+pub extern "C" fn set_stop_flag(value: i32) {
+    STOP_FLAG.store(value, Ordering::Relaxed);
+}
+
+#[no_mangle]
 pub extern "C" fn ptr_start_c() -> *mut u8 {
-    unsafe { START_C.as_mut_ptr() }
+    unsafe { WORKER_SLOTS[0].start_c.as_mut_ptr() }
 }
 
 #[no_mangle]
 pub extern "C" fn ptr_start_e() -> *mut u8 {
-    unsafe { START_E.as_mut_ptr() }
+    unsafe { WORKER_SLOTS[0].start_e.as_mut_ptr() }
 }
 
 #[no_mangle]
 pub extern "C" fn ptr_result_moves() -> *const u8 {
-    unsafe { RESULT_MOVES.as_ptr() }
+    unsafe { WORKER_SLOTS[0].result_moves.as_ptr() }
 }
 
 #[no_mangle]
 pub extern "C" fn last_nodes() -> u32 {
-    unsafe { LAST_NODES }
+    unsafe { WORKER_SLOTS[0].last_nodes }
+}
+
+#[no_mangle]
+pub extern "C" fn ptr_worker_result_moves(worker_id: u32) -> *const u8 {
+    let idx = (worker_id as usize).min(MAX_WORKERS - 1);
+    unsafe { WORKER_SLOTS[idx].result_moves.as_ptr() }
+}
+
+#[no_mangle]
+pub extern "C" fn worker_last_nodes(worker_id: u32) -> u32 {
+    let idx = (worker_id as usize).min(MAX_WORKERS - 1);
+    unsafe { WORKER_SLOTS[idx].last_nodes }
 }
 
 #[no_mangle]
@@ -154,6 +197,14 @@ pub extern "C" fn alloc_table(bytes: u32) -> u32 {
         TABLE_PTR = ptr as *const u32;
         TABLE_WORDS = (bytes as usize) >> 2;
         ptr as u32
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn set_table_region(ptr: u32, bytes: u32) {
+    unsafe {
+        TABLE_PTR = ptr as *const u32;
+        TABLE_WORDS = (bytes as usize) >> 2;
     }
 }
 
@@ -270,11 +321,13 @@ unsafe fn h48_lookup(c: v128, e: v128) -> i32 {
 }
 
 struct SearchCtx {
+    slot: *mut WorkerSlot,
     nodes: u32,
     node_limit: u32,
     use_inverse: bool,
-    check_stop: bool,
-    stop_code: i32, // 0 = ok, -2 = node-limit, -3 = time/cancel
+    check_js_stop: bool,
+    check_atomic_stop: bool,
+    stop_code: i32, // 0 = ok, -2 = node-limit, -3 = time/cancel/other-found
     found_len: i32,
 }
 
@@ -290,17 +343,24 @@ unsafe fn dfs(
         ctx.stop_code = -2;
         return false;
     }
-    if ctx.check_stop && (ctx.nodes & 16_383) == 0 && should_stop() != 0 {
-        ctx.stop_code = -3;
-        return false;
+    if (ctx.nodes & 16_383) == 0 {
+        if ctx.check_atomic_stop && STOP_FLAG.load(Ordering::Relaxed) != 0 {
+            ctx.stop_code = -3;
+            return false;
+        }
+        if ctx.check_js_stop && should_stop() != 0 {
+            ctx.stop_code = -3;
+            return false;
+        }
     }
     ctx.nodes += 1;
 
     if remaining == 0 {
         if is_solved_simd(c, e) {
+            let slot = &mut *ctx.slot;
             let mut i = 0;
             while i < depth {
-                RESULT_MOVES[i] = PATH[i];
+                slot.result_moves[i] = slot.path[i];
                 i += 1;
             }
             ctx.found_len = depth as i32;
@@ -315,9 +375,10 @@ unsafe fn dfs(
             return false;
         }
         if h == 0 && is_solved_simd(c, e) {
+            let slot = &mut *ctx.slot;
             let mut i = 0;
             while i < depth {
-                RESULT_MOVES[i] = PATH[i];
+                slot.result_moves[i] = slot.path[i];
                 i += 1;
             }
             ctx.found_len = depth as i32;
@@ -335,10 +396,11 @@ unsafe fn dfs(
     let skip_row = last_move * MOVE_COUNT;
     let next_depth = depth + 1;
     let next_remaining = remaining - 1;
+    let slot = &mut *ctx.slot;
     let mut mv = 0;
     while mv < MOVE_COUNT {
         if *SKIP_MOVE.get_unchecked(skip_row + mv) == 0 {
-            *PATH.get_unchecked_mut(depth) = mv as u8;
+            *slot.path.get_unchecked_mut(depth) = mv as u8;
             let (nc, ne) = apply_move_simd(c, e, mv);
             if dfs(ctx, nc, ne, next_depth, next_remaining, mv + 1) {
                 return true;
@@ -352,15 +414,15 @@ unsafe fn dfs(
     false
 }
 
-/// 供测试与根节点使用：查询 START_C / START_E 的单向或双向 H48 下界。
+/// 供测试与根节点使用：查询 WORKER_SLOTS[0] 起始状态的单向或双向 H48 下界。
 #[no_mangle]
 pub extern "C" fn query_start(use_inverse: i32) -> i32 {
     unsafe {
         if TABLE_PTR.is_null() || TABLE_WORDS == 0 {
             return -1;
         }
-        let c = v128_load(START_C.as_ptr() as *const v128);
-        let e = v128_load(START_E.as_ptr() as *const v128);
+        let c = v128_load(WORKER_SLOTS[0].start_c.as_ptr() as *const v128);
+        let e = v128_load(WORKER_SLOTS[0].start_e.as_ptr() as *const v128);
         let h = h48_lookup(c, e);
         if use_inverse != 0 && h < MAX_BOUND {
             let (ic, ie) = invert_simd(c, e);
@@ -373,7 +435,7 @@ pub extern "C" fn query_start(use_inverse: i32) -> i32 {
     }
 }
 
-/// 搜索单个迭代深度 bound：
+/// 单线程搜索单个迭代深度 bound：
 /// 返回 >= 0 表示找到解（步数），-1 表示该层无解，-2 节点上限，-3 超时/取消。
 #[no_mangle]
 pub extern "C" fn search_depth(
@@ -383,23 +445,85 @@ pub extern "C" fn search_depth(
     check_stop: i32,
 ) -> i32 {
     unsafe {
-        LAST_NODES = 0;
+        WORKER_SLOTS[0].last_nodes = 0;
         if TABLE_PTR.is_null() || TABLE_WORDS == 0 || bound < 0 || (bound as usize) > MAX_DEPTH {
             return -1;
         }
-        let c = v128_load(START_C.as_ptr() as *const v128);
-        let e = v128_load(START_E.as_ptr() as *const v128);
+        let c = v128_load(WORKER_SLOTS[0].start_c.as_ptr() as *const v128);
+        let e = v128_load(WORKER_SLOTS[0].start_e.as_ptr() as *const v128);
         let mut ctx = SearchCtx {
+            slot: &mut WORKER_SLOTS[0] as *mut WorkerSlot,
             nodes: 0,
             node_limit,
             use_inverse: use_inverse != 0,
-            check_stop: check_stop != 0,
+            check_js_stop: check_stop != 0,
+            check_atomic_stop: false,
             stop_code: 0,
             found_len: -1,
         };
         let found = dfs(&mut ctx, c, e, 0, bound, 0);
-        LAST_NODES = ctx.nodes;
+        WORKER_SLOTS[0].last_nodes = ctx.nodes;
         if found {
+            ctx.found_len
+        } else if ctx.stop_code != 0 {
+            ctx.stop_code
+        } else {
+            -1
+        }
+    }
+}
+
+/// 多线程并行子任务入口：从 WORKER_SLOTS[0] 的起始状态出发，先执行 (m0, m1) 两步前缀，
+/// 再在 WORKER_SLOTS[worker_id] 私有槽位上搜索剩余 bound - 2 层。
+/// 全程通过 STOP_FLAG 原子标志检查中止，零 JS 回调开销。
+#[no_mangle]
+pub extern "C" fn search_prefix2(
+    worker_id: u32,
+    bound: i32,
+    m0: u32,
+    m1: u32,
+    node_limit: u32,
+    use_inverse: i32,
+) -> i32 {
+    unsafe {
+        let idx = (worker_id as usize).min(MAX_WORKERS - 1);
+        let slot = &mut WORKER_SLOTS[idx];
+        slot.last_nodes = 0;
+        if TABLE_PTR.is_null()
+            || TABLE_WORDS == 0
+            || bound < 2
+            || (bound as usize) > MAX_DEPTH
+            || (m0 as usize) >= MOVE_COUNT
+            || (m1 as usize) >= MOVE_COUNT
+        {
+            return -1;
+        }
+        if STOP_FLAG.load(Ordering::Relaxed) != 0 {
+            return -3;
+        }
+
+        let c0 = v128_load(WORKER_SLOTS[0].start_c.as_ptr() as *const v128);
+        let e0 = v128_load(WORKER_SLOTS[0].start_e.as_ptr() as *const v128);
+        let (c1, e1) = apply_move_simd(c0, e0, m0 as usize);
+        let (c2, e2) = apply_move_simd(c1, e1, m1 as usize);
+
+        slot.path[0] = m0 as u8;
+        slot.path[1] = m1 as u8;
+
+        let mut ctx = SearchCtx {
+            slot: slot as *mut WorkerSlot,
+            nodes: 0,
+            node_limit,
+            use_inverse: use_inverse != 0,
+            check_js_stop: false,
+            check_atomic_stop: true,
+            stop_code: 0,
+            found_len: -1,
+        };
+        let found = dfs(&mut ctx, c2, e2, 2, bound - 2, (m1 as usize) + 1);
+        slot.last_nodes = ctx.nodes;
+        if found {
+            STOP_FLAG.store(1, Ordering::Relaxed);
             ctx.found_len
         } else if ctx.stop_code != 0 {
             ctx.stop_code

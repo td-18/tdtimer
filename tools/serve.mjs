@@ -336,6 +336,12 @@ function handle(req, res) {    const method = req.method;
         "Connection": "close",
         "Cache-Control": "no-store",
     };
+    // solver.html 开启跨源隔离以支持 SharedArrayBuffer 多线程原生 H48 求解；
+    // credentialless 不会阻断外链 CDN 降级。
+    if (rel === "solver.html") {
+        headers["Cross-Origin-Opener-Policy"] = "same-origin";
+        headers["Cross-Origin-Embedder-Policy"] = "credentialless";
+    }
 
     let body;
     if (encoding) {

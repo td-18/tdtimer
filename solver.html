@@ -4,12 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <script>try{var t=localStorage.getItem("td_theme_v1");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}document.documentElement.style.colorScheme=document.documentElement.dataset.theme;</script>
-<title>公式候选生成 · TDtimer</title>
+<title>求解 · TDtimer</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
     html{background:var(--color-bg-start)}body{background:linear-gradient(135deg,var(--color-bg-start) 0%,var(--color-surface) 50%,var(--color-bg-end) 100%);color:var(--color-neutral-12);min-height:100vh;min-height:100dvh;padding:max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))}
     .wrap{max-width:780px;margin:0 auto}
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .back-link{font-size:13px;font-weight:700;color:var(--color-accent);text-decoration:none}
+    .back-link:hover{text-decoration:underline}
+    .puzzle-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+    .puzzle-tab{padding:10px 12px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);color:var(--color-ink);font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.5px}
+    .puzzle-tab[aria-selected="true"]{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-surface)}
+    .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .inline-row{display:flex;gap:8px;align-items:center}
+    .inline-row button{width:auto;padding:8px 14px;font-size:13px;white-space:nowrap}
+    .check-inline{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--color-ink);margin:6px 0 0;cursor:pointer}
+    .check-inline input{width:auto}
     h1{font-size:22px;font-weight:800;color:var(--color-ink);margin-bottom:6px;text-align:center;letter-spacing:1px}
     .hint{font-size:13px;color:var(--color-subtle);text-align:center;margin-bottom:18px;line-height:1.6}
     .card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,35,65,0.04)}
@@ -59,7 +70,16 @@
 </head>
 <body>
 <main class="wrap">
-    <h1>公式候选生成</h1>
+    <div class="topbar">
+        <a class="back-link" href="index.html">← 返回首页</a>
+    </div>
+    <h1>魔方求解器</h1>
+    <div class="puzzle-tabs" role="tablist" aria-label="选择阶数">
+        <button type="button" class="puzzle-tab" id="tab333" role="tab" aria-selected="true" aria-controls="panel333">三阶求解 / 候选</button>
+        <button type="button" class="puzzle-tab" id="tab222" role="tab" aria-selected="false" aria-controls="panel222">二阶求解 / 方法</button>
+    </div>
+
+    <div id="panel333" role="tabpanel">
     <p class="hint">生成器只负责“在某个动作族、某个长度内能算出什么”，收不收由下面的筛选决定。<br>
     超出算力的动作族会被跳过或降长度，不会悄悄截断。<br>
     起点 / 目标选类别时，每次点「生成候选」都会重新抽一个成员；没结果就再点一次。</p>
@@ -217,13 +237,152 @@
             <ul class="checks" id="selftestList"></ul>
         </details>
     </section>
+    </div>
+
+    <div id="panel222" role="tabpanel" hidden>
+        <p class="hint">二阶全状态预计算压缩距离表（约 0.89 MiB，离线自动降级现算）：支持枚举全部最短解 / 次优解、动作集限定、手感特征筛选，以及一面 / 一层 / Ortega / CLL / EG 分阶段求解。</p>
+
+        <section class="card">
+            <div class="field">
+                <div class="inline-row" style="justify-content:space-between;margin-bottom:6px">
+                    <label for="s222Scramble" style="margin:0">打乱 / 初始状态（从复原态执行）</label>
+                    <button type="button" id="s222Random" class="secondary">随机二阶打乱</button>
+                </div>
+                <textarea id="s222Scramble" rows="2" spellcheck="false" placeholder="例如：R U2 F' R' U F2 U' R2 F（留空 = 复原态）"></textarea>
+            </div>
+
+            <div class="field grid">
+                <div>
+                    <label for="s222Method">求解模式 / 方法</label>
+                    <select id="s222Method">
+                        <option value="optimal">完整多解（全部最短 / 次优解）</option>
+                        <option value="face">一面（First Face）</option>
+                        <option value="layer">一层（First Layer）</option>
+                        <option value="ortega">Ortega（一面 → OLL → PBL）</option>
+                        <option value="cll">CLL（一层 → 顶层 CLL）</option>
+                        <option value="eg">EG（一面 → EG-0/EG-1/EG-2）</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="s222SortBy">排序偏好</label>
+                    <select id="s222SortBy">
+                        <option value="htm">最短步数（HTM）</option>
+                        <option value="ergonomics">顺手度优先（手感评分）</option>
+                        <option value="qtm">最短转幅（QTM）</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field grid" id="s222StageOptions" hidden>
+                <div>
+                    <label for="s222BottomFace">底面选择</label>
+                    <select id="s222BottomFace"></select>
+                </div>
+                <div>
+                    <label>色中立</label>
+                    <label class="check-inline"><input type="checkbox" id="s222ColorNeutral" checked> 6 色中立（自动选最优底面）</label>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="s222MovesetPreset">动作集预设</label>
+                <select id="s222MovesetPreset">
+                    <option value="URF">&lt;U, R, F&gt;（标准三面，覆盖全状态）</option>
+                    <option value="RU">&lt;R, U&gt;（顺手二面 2-gen）</option>
+                    <option value="RUL">&lt;R, U, L&gt;（左右手三面）</option>
+                    <option value="RUD">&lt;R, U, D&gt;（上下右三面）</option>
+                    <option value="RUFL">&lt;R, U, F, L&gt;（四面无 D/B）</option>
+                    <option value="ALL">&lt;U, R, F, D, L, B&gt;（全六面）</option>
+                    <option value="CUSTOM">自定义勾选</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>允许使用的面</label>
+                <div class="faces" id="s222Faces">
+                    <label><input type="checkbox" value="U" checked> U</label>
+                    <label><input type="checkbox" value="R" checked> R</label>
+                    <label><input type="checkbox" value="F" checked> F</label>
+                    <label><input type="checkbox" value="D"> D</label>
+                    <label><input type="checkbox" value="L"> L</label>
+                    <label><input type="checkbox" value="B"> B</label>
+                </div>
+                <label class="check-inline"><input type="checkbox" id="s222AllowHalf" checked> 允许 180° 双转（如 R2 / U2）</label>
+            </div>
+
+            <div class="field grid">
+                <div>
+                    <label for="s222ExtraDepth">次优容差（比最短多几步）</label>
+                    <select id="s222ExtraDepth">
+                        <option value="0">+0（仅全部最短解）</option>
+                        <option value="1">+1（含次优 1 步）</option>
+                        <option value="2">+2（含次优 2 步）</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="s222Limit">最多枚举条数</label>
+                    <input id="s222Limit" type="number" min="1" max="200" value="30">
+                </div>
+            </div>
+
+            <button type="button" id="s222Run">开始二阶求解</button>
+            <p class="status" id="s222Status"></p>
+        </section>
+
+        <section class="card" id="s222ResultCard" hidden>
+            <div id="s222FilterBox">
+                <div class="field grid-3">
+                    <div>
+                        <label for="s222FilterMaxHtm">筛选：最大步数</label>
+                        <input id="s222FilterMaxHtm" type="number" min="0" max="20" placeholder="不限">
+                    </div>
+                    <div>
+                        <label for="s222FilterMaxDouble">筛选：最多双转数</label>
+                        <input id="s222FilterMaxDouble" type="number" min="0" max="20" placeholder="不限">
+                    </div>
+                    <div>
+                        <label for="s222FilterMaxRegrip">筛选：最大换手分</label>
+                        <input id="s222FilterMaxRegrip" type="number" min="0" max="50" step="0.5" placeholder="不限">
+                    </div>
+                </div>
+                <p class="status" id="s222FilterStatus"></p>
+                <div class="rule"></div>
+            </div>
+            <table>
+                <thead id="s222ResultHead"></thead>
+                <tbody id="s222ResultBody"></tbody>
+            </table>
+        </section>
+    </div>
 </main>
 
 <script type="module">
 import { COMMON_FAMILIES, generateCandidates, resolveStartState, resolveStatePair, solveBetween, solveToDR } from "./src/solver/index.js";
 import { applyFilter } from "./src/solver/filter.js";
 import { runSelfTest } from "./src/solver/selftest.js";
+import { initTwoByTwoSolverUI } from "./src/solver/twoByTwoUI.js";
 import { invertMoves, movesToString, stringToMoves } from "./src/scramble/wca/puzzles/333/cubie.js";
+
+// 三阶 / 二阶模式切换
+const tab333El = document.getElementById("tab333");
+const tab222El = document.getElementById("tab222");
+const panel333El = document.getElementById("panel333");
+const panel222El = document.getElementById("panel222");
+
+function switchPuzzleTab(mode) {
+    const is222 = mode === "222";
+    tab333El.setAttribute("aria-selected", String(!is222));
+    tab222El.setAttribute("aria-selected", String(is222));
+    panel333El.hidden = is222;
+    panel222El.hidden = !is222;
+}
+
+tab333El.addEventListener("click", () => switchPuzzleTab("333"));
+tab222El.addEventListener("click", () => switchPuzzleTab("222"));
+initTwoByTwoSolverUI(panel222El);
+if (new URLSearchParams(location.search).get("puzzle") === "222" || location.hash.slice(1) === "222") {
+    switchPuzzleTab("222");
+}
 
 // 现成案例：data/cuberoot/cuberoot.js 的 PLL 条目（formula 是解法，
 // 初始状态填它的逆，即“产生这个案例的打乱”）

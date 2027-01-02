@@ -73,6 +73,7 @@ data/
   333-symmetry-pdb/   对称压缩角表（位图 + 4-bit 距离 + manifest / SHA-256）
   333-native-opt/     cube48opt H48 Opt1–Opt5（本地生成；`.dat` 不入库；页面已接 Opt1–Opt5）
   333-joint-pdb/      cperm × slice 联合投影表（19,958,400 状态，1 字节/状态 + manifest）
+  222-distance-table/ 二阶全状态 4-bit 紧凑 gzip 距离表（约 0.89 MiB + manifest）
   scramble-pools/     四阶 200 条首把池与 10,000 条故障兜底池
 src/
   timer-entry.js      计时页装配
@@ -160,6 +161,9 @@ src/
     cases.js          公式与状态互转
     llcases.js        顶层状态类别（OLL / PLL / COLL / ELL）
     selftest.js       solver.html 自检
+    twoByTwo.js       二阶多解 IDA*、动作集限定与手感/公式特征筛选
+    twoByTwoMethods.js 二阶分阶段/方法向求解（一面 / 一层 / Ortega / CLL / EG）
+    twoByTwoUI.js     solver.html 二阶求解器面板交互
     optimal/          HTM 最优搜索、分层下界与参考 / 对称 PDB（实验工具）
   roux/               桥式量化：记号、阶段判定与双桥逐槽公式
     moves.js          27 个基础动作、M / E / S 与宽层 / 转体展开、STM 口径与紧凑动作编码
@@ -241,8 +245,8 @@ src/scramble/wca/puzzles/skewb/ (3)
   cubie.js  provider.js  tables.js
 src/scramble/wca/puzzles/sq1/ (2)
   provider.js  sq1.js
-src/solver/ (10)
-  bidirectional.js  capacity.js  cases.js  complete.js  dr.js  filter.js  index.js  llcases.js  moveset.js  selftest.js
+src/solver/ (13)
+  bidirectional.js  capacity.js  cases.js  complete.js  dr.js  filter.js  index.js  llcases.js  moveset.js  selftest.js  twoByTwo.js  twoByTwoMethods.js  twoByTwoUI.js
 src/solver/optimal/ (19)
   cornerPermutationOrientationPdb.js  cornerPermutationPdb.js  cornerThreePositionEoPdb.js  jointPdb.js  jointPdbShards.js  layeredBound.js  lowerBound.js  nativeH48Pdb.js  referencePdbData.js  referencePdbShards.js  search.js  searchBudget.js  shardedTable.js  sixEdgePermutationOrientationPdb.js  sixEdgePermutationPdb.js  symmetryCornerPdb.js  symmetryCornerShards.js  upperBound.js  worker.js
 src/zbll/ (3)

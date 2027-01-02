@@ -2,16 +2,16 @@
 // 「架构与依赖」板块的数据快照；过期时 tests/arch-map-drift.test.mjs 会失败。
 export const ARCH_MAP_DATA = {
   "meta": {
-    "generated": "2027-01-01",
-    "srcCount": 172,
-    "srcLoc": 44889,
-    "testCount": 117,
+    "generated": "2027-01-02",
+    "srcCount": 175,
+    "srcLoc": 46444,
+    "testCount": 118,
     "guardCount": 21,
     "lockDeps": 138
   },
   "tree": {
     "label": "TDtimer",
-    "note": "纯静态 · 无构建 · 原生 ES Module · 172 个 src 模块",
+    "note": "纯静态 · 无构建 · 原生 ES Module · 175 个 src 模块",
     "kind": "root",
     "children": [
       {
@@ -1625,6 +1625,33 @@ export const ARCH_MAP_DATA = {
             "meta": {
               "file": "src/solver/selftest.js"
             }
+          },
+          {
+            "label": "twoByTwo.js",
+            "note": "二阶多解 IDA*、动作集限定与手感特征筛选",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/twoByTwo.js"
+            }
+          },
+          {
+            "label": "twoByTwoMethods.js",
+            "note": "二阶分阶段/方法向求解（一面 / 一层 / Ortega / CLL / EG）",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/twoByTwoMethods.js"
+            }
+          },
+          {
+            "label": "twoByTwoUI.js",
+            "note": "solver.html 二阶求解器面板交互",
+            "kind": "solver",
+            "children": null,
+            "meta": {
+              "file": "src/solver/twoByTwoUI.js"
+            }
           }
         ],
         "layer": "engineering"
@@ -2798,7 +2825,7 @@ export const ARCH_MAP_DATA = {
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js"
       ],
-      "inDegree": 2
+      "inDegree": 4
     },
     {
       "file": "src/scramble/wca/puzzles/222/provider.js",
@@ -2809,16 +2836,16 @@ export const ARCH_MAP_DATA = {
         "src/scramble/wca/puzzles/222/cubie.js",
         "src/scramble/wca/puzzles/222/tables.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/scramble/wca/puzzles/222/tables.js",
-      "size": 6262,
+      "size": 10932,
       "out": [
         "src/scramble/wca/puzzles/lib/perm.js",
         "src/scramble/wca/puzzles/222/cubie.js"
       ],
-      "inDegree": 1
+      "inDegree": 2
     },
     {
       "file": "src/scramble/wca/puzzles/333/analyze.js",
@@ -3464,6 +3491,34 @@ export const ARCH_MAP_DATA = {
         "src/solver/capacity.js",
         "src/solver/llcases.js",
         "src/scramble/wca/puzzles/333/cubie.js"
+      ],
+      "inDegree": 0
+    },
+    {
+      "file": "src/solver/twoByTwo.js",
+      "size": 16526,
+      "out": [
+        "src/scramble/wca/puzzles/222/cubie.js",
+        "src/scramble/wca/puzzles/222/tables.js"
+      ],
+      "inDegree": 2
+    },
+    {
+      "file": "src/solver/twoByTwoMethods.js",
+      "size": 25674,
+      "out": [
+        "src/scramble/wca/puzzles/222/cubie.js",
+        "src/solver/twoByTwo.js"
+      ],
+      "inDegree": 1
+    },
+    {
+      "file": "src/solver/twoByTwoUI.js",
+      "size": 12762,
+      "out": [
+        "src/scramble/wca/puzzles/222/provider.js",
+        "src/solver/twoByTwo.js",
+        "src/solver/twoByTwoMethods.js"
       ],
       "inDegree": 0
     },

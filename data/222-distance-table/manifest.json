@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "puzzle": "222",
+  "encoding": "nibble-le-gzip",
+  "stateCount": 3674160,
+  "maxDepth": 11,
+  "rawByteLength": 1837080,
+  "compressedByteLength": 937144,
+  "rawSha256": "b8abebe77c9829c8d1e242ef6cf42479a64a86be6d39442d9ee5574a3ecf34f1",
+  "compressedSha256": "2196e40265a099bae3dc286adc5d77eb2d22176326be0f01b35f65e1307217f4",
+  "file": "distance.bin.gz"
+}

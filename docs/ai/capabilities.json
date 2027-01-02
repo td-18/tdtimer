@@ -178,7 +178,7 @@
     {
       "id": "solver",
       "title": "求解器",
-      "summary": "候选生成、任意 A→B 完整解与 DR；完整解复用 333 二阶段求解器。",
+      "summary": "三阶候选生成 / 任意 A→B 完整解 / DR，以及二阶多解枚举、动作集限定、手感特征筛选与一面/一层/Ortega/CLL/EG 分阶段求解。",
       "modules": [
         "src/solver/index.js",
         "src/solver/bidirectional.js",
@@ -189,12 +189,15 @@
         "src/solver/filter.js",
         "src/solver/cases.js",
         "src/solver/llcases.js",
-        "src/solver/selftest.js"
+        "src/solver/selftest.js",
+        "src/solver/twoByTwo.js",
+        "src/solver/twoByTwoMethods.js",
+        "src/solver/twoByTwoUI.js"
       ],
       "dataDomains": [],
-      "singleSource": "三个入口职责分离：generateCandidates（族内限长）/ solveBetween（任意完整解）/ solveToDR（到 G1）；动作集与化简在 moveset.js。",
+      "singleSource": "三阶入口职责分离：generateCandidates（族内限长）/ solveBetween（任意完整解）/ solveToDR（到 G1），动作集与化简在 moveset.js；二阶多解与手感筛选在 twoByTwo.js，分阶段/方法向求解在 twoByTwoMethods.js，页面交互在 twoByTwoUI.js。",
       "reuseWhen": "新需求先判断属于哪一类产出，复用对应入口；搜索结果统一用块模型复核。",
-      "doNotRebuild": "不要把候选生成、完整解与 DR 合成一个 API，也不要另写动作化简。"
+      "doNotRebuild": "不要把候选生成、完整解与 DR 合成一个 API，也不要另写动作化简或第二套二阶距离表。"
     },
     {
       "id": "roux",

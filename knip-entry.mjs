@@ -35,6 +35,7 @@ import {
 } from "./src/solver/index.js";
 import { applyFilter } from "./src/solver/filter.js";
 import { runSelfTest } from "./src/solver/selftest.js";
+import { initTwoByTwoSolverUI } from "./src/solver/twoByTwoUI.js";
 import { invertMoves, movesToString, stringToMoves } from "./src/scramble/wca/puzzles/333/cubie.js";
 
 // tools/*.html 内联模块
@@ -67,6 +68,7 @@ import "./tools/benchmark-333-reference-pdb.mjs";
 import "./tools/benchmark-333-lower-bound-scan.mjs";
 import "./tools/benchmark-333-corner-symmetry.mjs";
 import "./tools/build-333-symmetry-shards.mjs";
+import "./tools/build-222-distance-table.mjs";
 import "./tools/build-roux-slot-formulas.mjs";
 import "./tools/build-roux-slot-alg-sets.mjs";
 import "./tools/build-roux-slot-fast-formulas.mjs";
@@ -87,6 +89,7 @@ void [
     solveToDR,
     applyFilter,
     runSelfTest,
+    initTwoByTwoSolverUI,
     invertMoves,
     movesToString,
     stringToMoves,

@@ -219,6 +219,9 @@ function buildTree(srcFiles) {
                 node("cases.js", "公式与状态互转", "solver", null, { file: "src/solver/cases.js" }),
                 node("llcases.js", "OLL / PLL / COLL / ELL 类别", "solver", null, { file: "src/solver/llcases.js" }),
                 node("selftest.js", "solver.html 自检", "solver", null, { file: "src/solver/selftest.js" }),
+                node("twoByTwo.js", "二阶多解 IDA*、动作集限定与手感特征筛选", "solver", null, { file: "src/solver/twoByTwo.js" }),
+                node("twoByTwoMethods.js", "二阶分阶段/方法向求解（一面 / 一层 / Ortega / CLL / EG）", "solver", null, { file: "src/solver/twoByTwoMethods.js" }),
+                node("twoByTwoUI.js", "solver.html 二阶求解器面板交互", "solver", null, { file: "src/solver/twoByTwoUI.js" }),
             ]),
             board("business", "桥式量化", "桥式板块与开发工具：记号、阶段判定、双桥公式、成套公式与训练", "roux", [
                 node("roux-board-entry.js", "桥式板块页装配（公式 / 训练）", "roux", null, { file: "src/roux-board-entry.js" }),

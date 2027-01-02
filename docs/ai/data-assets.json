@@ -48,6 +48,13 @@
           "source": "generated",
           "generator": "tools/generate-444-first-pool.mjs",
           "note": "别为「首把」再造一套池；运行时数据在 src/scramble/wca/puzzles/444/first-pool-data.js。"
+        },
+        {
+          "path": "data/222-distance-table/**",
+          "purpose": "二阶全状态（3,674,160 状态）4-bit 紧凑 gzip 距离表（约 0.89 MiB）与 manifest，用于消除二阶冷启动延迟并服务于打乱与二阶求解器",
+          "source": "generated",
+          "generator": "tools/build-222-distance-table.mjs",
+          "note": "tables.js 优先按环境读取（Node fs+zlib / 浏览器 fetch+DecompressionStream），缺失或离线不支持时无感降级到运行时 BFS。"
         }
       ]
     },

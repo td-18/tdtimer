@@ -16,6 +16,7 @@ data/333-native-opt/**/*.dat
 
 # 工具运行缓存与临时输出
 .tmp/
+native/h48-wasm/target/
 
 # 本地调试日志
 debug.log

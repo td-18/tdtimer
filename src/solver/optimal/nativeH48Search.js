@@ -222,3 +222,228 @@ export function searchNativeH48Optimal(startCube, pdb, options = {}) {
         reason: "max-depth",
     });
 }
+
+const WASM_URL = new URL("./h48-search.wasm", import.meta.url);
+let cachedWasmBytesPromise = null;
+
+async function loadDefaultWasmBytes() {
+    if (cachedWasmBytesPromise) return cachedWasmBytesPromise;
+    cachedWasmBytesPromise = (async () => {
+        if (globalThis.process?.versions?.node) {
+            const { readFile } = await import("node:fs/promises");
+            return new Uint8Array(await readFile(WASM_URL));
+        }
+        const response = await fetch(WASM_URL);
+        if (!response.ok) throw new Error(`加载 h48-search.wasm 失败：HTTP ${response.status}`);
+        return new Uint8Array(await response.arrayBuffer());
+    })().catch((error) => {
+        cachedWasmBytesPromise = null;
+        throw error;
+    });
+    return cachedWasmBytesPromise;
+}
+
+/**
+ * 实例化原生 H48 WASM SIMD128 搜索引擎。
+ * 若运行环境不支持 WASM SIMD128 或线性内存不足，返回 null 以便回退到纯 JS 快路径。
+ */
+export async function createNativeH48WasmEngine(pdb, { wasmBytes = null } = {}) {
+    if (!pdb || !pdb.coords || !pdb.words || !Number.isInteger(pdb.maxBound)) {
+        throw new TypeError("pdb 必须是有效的原生 H48 表对象");
+    }
+    if (typeof WebAssembly === "undefined") return null;
+
+    let stopCheck = null;
+    let instance;
+    try {
+        const bytes = wasmBytes ?? await loadDefaultWasmBytes();
+        const compiled = await WebAssembly.instantiate(bytes, {
+            env: {
+                should_stop: () => (stopCheck && stopCheck() ? 1 : 0),
+            },
+        });
+        instance = compiled.instance;
+    } catch {
+        return null;
+    }
+
+    const exports = instance.exports;
+    const tablePtr = exports.alloc_table(pdb.tableBytes) >>> 0;
+    if (tablePtr === 0) return null;
+
+    const buffer = exports.memory.buffer;
+    const memU8 = new Uint8Array(buffer);
+    const memU16 = new Uint16Array(buffer);
+    const memU32 = new Uint32Array(buffer);
+
+    const { coords } = pdb;
+    const moveTables = getNativeMoveTables();
+
+    memU32.set(coords.cornerClass, (exports.ptr_corner_class() >>> 0) >>> 2);
+
+    const symEdgesBase = exports.ptr_sym_edges() >>> 0;
+    for (let s = 0; s < 48; s++) {
+        const row = coords.symmetries[s];
+        const dst = symEdgesBase + s * 16;
+        for (let p = 0; p < 12; p++) memU8[dst + p] = row[8 + p];
+        for (let p = 12; p < 16; p++) memU8[dst + p] = 0;
+    }
+
+    memU8.set(coords.symmetryInverse, exports.ptr_sym_inv() >>> 0);
+    memU8.set(coords.separation8, exports.ptr_sep8() >>> 0);
+    memU16.set(coords.separation12, (exports.ptr_sep12() >>> 0) >>> 1);
+
+    const moveCPermBase = exports.ptr_move_c_perm() >>> 0;
+    const moveCTwistBase = exports.ptr_move_c_twist() >>> 0;
+    const moveEPermBase = exports.ptr_move_e_perm() >>> 0;
+    const moveEFlipBase = exports.ptr_move_e_flip() >>> 0;
+    for (let m = 0; m < MOVE_COUNT; m++) {
+        const cDst = m * 16;
+        const cSrc = m * 8;
+        for (let i = 0; i < 8; i++) {
+            memU8[moveCPermBase + cDst + i] = moveTables.cornerPerm[cSrc + i];
+            memU8[moveCTwistBase + cDst + i] = moveTables.cornerTwist[cSrc + i];
+        }
+        for (let i = 8; i < 16; i++) {
+            memU8[moveCPermBase + cDst + i] = 0xff;
+            memU8[moveCTwistBase + cDst + i] = 0;
+        }
+        const eDst = m * 16;
+        const eSrc = m * 12;
+        for (let i = 0; i < 12; i++) {
+            memU8[moveEPermBase + eDst + i] = moveTables.edgePerm[eSrc + i];
+            memU8[moveEFlipBase + eDst + i] = moveTables.edgeFlip[eSrc + i];
+        }
+        for (let i = 12; i < 16; i++) {
+            memU8[moveEPermBase + eDst + i] = 0xff;
+            memU8[moveEFlipBase + eDst + i] = 0;
+        }
+    }
+
+    const srcTableBytes = new Uint8Array(pdb.words.buffer, pdb.words.byteOffset, pdb.tableBytes);
+    memU8.set(srcTableBytes, tablePtr);
+    exports.init_meta(coords.orientationBits, pdb.maxBound);
+
+    const startCPtr = exports.ptr_start_c() >>> 0;
+    const startEPtr = exports.ptr_start_e() >>> 0;
+    const resultMovesPtr = exports.ptr_result_moves() >>> 0;
+    const startCView = new Uint8Array(buffer, startCPtr, 16);
+    const startEView = new Uint8Array(buffer, startEPtr, 16);
+    const startCScratch = new Uint8Array(8);
+    const startEScratch = new Uint8Array(12);
+
+    function writeStartCube(cube) {
+        cubieToNativeBytes(cube, startCScratch, startEScratch);
+        startCView.fill(0);
+        startEView.fill(0);
+        startCView.set(startCScratch, 0);
+        startEView.set(startEScratch, 0);
+    }
+
+    function query(cube, { useInverse = true } = {}) {
+        writeStartCube(cube);
+        return exports.query_start(useInverse ? 1 : 0);
+    }
+
+    function search(startCube, options = {}) {
+        const startedAt = now();
+        const maxDepth = options.maxDepth ?? 8;
+        const nodeLimit = options.nodeLimit ?? 5_000_000;
+        const timeLimitMs = options.timeLimitMs ?? 5_000;
+        const useInverse = options.useInverse !== false;
+        const minStartBound = options.minStartBound ?? 0;
+        const signal = options.signal;
+
+        if (!(startCube instanceof CubieCube)) throw new TypeError("startCube 必须是 CubieCube");
+        if (!Number.isInteger(maxDepth) || maxDepth < 0) throw new RangeError("maxDepth 必须是非负整数");
+        if (!Number.isInteger(nodeLimit) || nodeLimit < 1) throw new RangeError("nodeLimit 必须是正整数");
+
+        if (isSolved(startCube)) {
+            return makeResult("optimal", {
+                moves: [],
+                completedDepth: 0,
+                nodes: 0,
+                elapsedMs: now() - startedAt,
+                reason: null,
+            });
+        }
+
+        writeStartCube(startCube);
+        let startBound = exports.query_start(useInverse ? 1 : 0);
+        if (minStartBound > startBound) startBound = minStartBound;
+        if (startBound > maxDepth) {
+            return makeResult("no-solution-within-limit", {
+                moves: null,
+                completedDepth: maxDepth,
+                nodes: 0,
+                elapsedMs: now() - startedAt,
+                reason: "lower-bound-exceeds-max-depth",
+            });
+        }
+
+        const deadline = timeLimitMs > 0 ? startedAt + timeLimitMs : Infinity;
+        const checkStop = Boolean(signal || Number.isFinite(deadline));
+        let totalNodes = 0;
+        let completedDepth = -1;
+
+        stopCheck = checkStop
+            ? () => Boolean(signal?.aborted) || now() >= deadline
+            : null;
+
+        try {
+            for (let bound = startBound; bound <= maxDepth; bound++) {
+                const remainingBudget = Math.max(1, Math.min(0xffff_fffe, nodeLimit - totalNodes));
+                const outcome = exports.search_depth(
+                    bound,
+                    remainingBudget >>> 0,
+                    useInverse ? 1 : 0,
+                    checkStop ? 1 : 0,
+                );
+                totalNodes += exports.last_nodes() >>> 0;
+
+                if (outcome >= 0) {
+                    const moves = Array.from(new Uint8Array(buffer, resultMovesPtr, outcome));
+                    return verifyOptimal(startCube, moves, bound, totalNodes, startedAt);
+                }
+                if (outcome === -2) {
+                    return makeResult("incomplete", {
+                        moves: null,
+                        completedDepth,
+                        nodes: totalNodes,
+                        elapsedMs: now() - startedAt,
+                        reason: "node-limit",
+                    });
+                }
+                if (outcome === -3) {
+                    return makeResult("incomplete", {
+                        moves: null,
+                        completedDepth,
+                        nodes: totalNodes,
+                        elapsedMs: now() - startedAt,
+                        reason: signal?.aborted ? "cancelled" : "time-limit",
+                    });
+                }
+                completedDepth = bound;
+                options.onProgress?.({ completedDepth, nextDepth: bound + 1, nodes: totalNodes });
+            }
+        } finally {
+            stopCheck = null;
+        }
+
+        return makeResult("no-solution-within-limit", {
+            moves: null,
+            completedDepth,
+            nodes: totalNodes,
+            elapsedMs: now() - startedAt,
+            reason: "max-depth",
+        });
+    }
+
+    return {
+        variant: pdb.variant,
+        memoryBytes: buffer.byteLength,
+        query,
+        search,
+    };
+}
+

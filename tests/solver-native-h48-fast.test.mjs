@@ -25,7 +25,10 @@ import {
     invertNativeBytes,
     isNativeSolved,
 } from "../src/solver/optimal/nativeH48Pdb.js";
-import { searchNativeH48Optimal } from "../src/solver/optimal/nativeH48Search.js";
+import {
+    createNativeH48WasmEngine,
+    searchNativeH48Optimal,
+} from "../src/solver/optimal/nativeH48Search.js";
 import { searchHtmOptimal } from "../src/solver/optimal/search.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -169,5 +172,55 @@ test("Opt5 双查表下界在随机态上严格不低于单向且对短路径可
         }
         const cube = applyMoves(new CubieCube(), moves);
         assert.ok(pdb.queryDual(cube) <= 10);
+    }
+});
+
+test("WASM SIMD128 引擎在 Opt1 上与 JS 快路径逐例一致（下界、解长与节点数）", { skip: OPT1_SKIP }, async () => {
+    const pdb = await loadVariant(1);
+    const wasm = await createNativeH48WasmEngine(pdb);
+    assert.ok(wasm, "当前 Node 环境应支持 WASM SIMD128");
+
+    const rng = createSeededRng(20270105);
+    for (let i = 0; i < 100; i++) {
+        const cube = randomCube((n) => rng.nextInt(n));
+        assert.equal(wasm.query(cube, { useInverse: false }), pdb.query(cube));
+        assert.equal(wasm.query(cube, { useInverse: true }), pdb.queryDual(cube));
+    }
+
+    const scrambles = [
+        "F' U2 F' L F2 R2 B R D R",
+        "U2 L B2 D' L' B2 L U L2 F",
+        "U2 F2 U2 B2 U' B' R2 B2 D R",
+        "U' L' F' R' D F D2 R2 D2 F",
+    ];
+    for (const scramble of scrambles) {
+        const start = applyMoves(new CubieCube(), stringToMoves(scramble));
+        const jsRes = searchNativeH48Optimal(start, pdb, {
+            maxDepth: 10,
+            nodeLimit: 5_000_000,
+            timeLimitMs: 30_000,
+        });
+        const wasmRes = wasm.search(start, {
+            maxDepth: 10,
+            nodeLimit: 5_000_000,
+            timeLimitMs: 30_000,
+        });
+        assert.equal(wasmRes.status, "optimal");
+        assert.equal(wasmRes.length, jsRes.length);
+        assert.equal(wasmRes.nodes, jsRes.nodes, `节点数应与 JS 逐例一致: ${scramble}`);
+        assert.ok(cubesEqual(applyMoves(start, wasmRes.moves), new CubieCube()));
+    }
+});
+
+test("WASM SIMD128 引擎在 Opt5 上下界与 JS 逐例一致", { skip: OPT5_SKIP }, async () => {
+    const pdb = await loadVariant(5);
+    const wasm = await createNativeH48WasmEngine(pdb);
+    assert.ok(wasm, "Opt5 应能装入 WASM 线性内存");
+
+    const rng = createSeededRng(20270106);
+    for (let i = 0; i < 100; i++) {
+        const cube = randomCube((n) => rng.nextInt(n));
+        assert.equal(wasm.query(cube, { useInverse: false }), pdb.query(cube));
+        assert.equal(wasm.query(cube, { useInverse: true }), pdb.queryDual(cube));
     }
 });

@@ -1,0 +1,354 @@
+{
+  "generatedAt": "2027-01-02T10:29:36.830Z",
+  "kind": "uniform-randomCube",
+  "samples": 20,
+  "seed": 20261214,
+  "maxDepth": 20,
+  "nodeLimit": 10000000000,
+  "timeLimitMs": 10000,
+  "summary": {
+    "opt5": {
+      "complete": 17,
+      "completeOf": 20,
+      "nodes": 8728214800,
+      "elapsedMs": 93867,
+      "meanElapsedMs": 4693,
+      "meanNodesPerSec": 92985405,
+      "meanCompletedDepth": 17.6,
+      "completedDepthHistogram": {
+        "17": 8,
+        "18": 12
+      },
+      "worstNodes": 944219131,
+      "worstMs": 10015,
+      "lengthsWhenOptimal": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        17,
+        17,
+        17,
+        18,
+        17,
+        18,
+        17,
+        18
+      ]
+    }
+  },
+  "rows": [
+    {
+      "index": 1,
+      "rootBounds": {
+        "opt5": 11
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 18,
+        "completedDepth": 18,
+        "nodes": 186957269,
+        "elapsedMs": 1983.5637159999999,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 2,
+      "rootBounds": {
+        "opt5": 11
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 18,
+        "completedDepth": 18,
+        "nodes": 385541975,
+        "elapsedMs": 4157.927893,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 3,
+      "rootBounds": {
+        "opt5": 12
+      },
+      "opt5": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 17,
+        "nodes": 944219131,
+        "elapsedMs": 10015.409461,
+        "reason": "time-limit",
+        "provenOptimal": false
+      }
+    },
+    {
+      "index": 4,
+      "rootBounds": {
+        "opt5": 12
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 18,
+        "completedDepth": 18,
+        "nodes": 572779945,
+        "elapsedMs": 6130.846051,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 5,
+      "rootBounds": {
+        "opt5": 12
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 18,
+        "completedDepth": 18,
+        "nodes": 424336248,
+        "elapsedMs": 4449.846543,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 6,
+      "rootBounds": {
+        "opt5": 12
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 18,
+        "completedDepth": 18,
+        "nodes": 395346288,
+        "elapsedMs": 4411.721949999999,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 7,
+      "rootBounds": {
+        "opt5": 11
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 18,
+        "completedDepth": 18,
+        "nodes": 210337085,
+        "elapsedMs": 2160.874425999995,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 8,
+      "rootBounds": {
+        "opt5": 9
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 18,
+        "completedDepth": 18,
+        "nodes": 873378251,
+        "elapsedMs": 9590.777877,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 9,
+      "rootBounds": {
+        "opt5": 12
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 18,
+        "completedDepth": 18,
+        "nodes": 160477578,
+        "elapsedMs": 1751.2027850000013,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 10,
+      "rootBounds": {
+        "opt5": 11
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 18,
+        "completedDepth": 18,
+        "nodes": 756259021,
+        "elapsedMs": 8133.547851000003,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 11,
+      "rootBounds": {
+        "opt5": 11
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 17,
+        "completedDepth": 17,
+        "nodes": 154729540,
+        "elapsedMs": 1720.0777710000038,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 12,
+      "rootBounds": {
+        "opt5": 10
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 17,
+        "completedDepth": 17,
+        "nodes": 61815406,
+        "elapsedMs": 652.8419670000003,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 13,
+      "rootBounds": {
+        "opt5": 11
+      },
+      "opt5": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 17,
+        "nodes": 912678020,
+        "elapsedMs": 10003.304779999999,
+        "reason": "time-limit",
+        "provenOptimal": false
+      }
+    },
+    {
+      "index": 14,
+      "rootBounds": {
+        "opt5": 11
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 17,
+        "completedDepth": 17,
+        "nodes": 33733725,
+        "elapsedMs": 330.245333999992,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 15,
+      "rootBounds": {
+        "opt5": 11
+      },
+      "opt5": {
+        "status": "incomplete",
+        "length": null,
+        "completedDepth": 17,
+        "nodes": 930817303,
+        "elapsedMs": 10001.903217999992,
+        "reason": "time-limit",
+        "provenOptimal": false
+      }
+    },
+    {
+      "index": 16,
+      "rootBounds": {
+        "opt5": 12
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 18,
+        "completedDepth": 18,
+        "nodes": 489862165,
+        "elapsedMs": 5100.800522000005,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 17,
+      "rootBounds": {
+        "opt5": 10
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 17,
+        "completedDepth": 17,
+        "nodes": 90666758,
+        "elapsedMs": 1087.3655350000045,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 18,
+      "rootBounds": {
+        "opt5": 11
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 18,
+        "completedDepth": 18,
+        "nodes": 898124381,
+        "elapsedMs": 9521.852111,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 19,
+      "rootBounds": {
+        "opt5": 11
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 17,
+        "completedDepth": 17,
+        "nodes": 41773186,
+        "elapsedMs": 486.87617099999625,
+        "reason": null,
+        "provenOptimal": true
+      }
+    },
+    {
+      "index": 20,
+      "rootBounds": {
+        "opt5": 11
+      },
+      "opt5": {
+        "status": "optimal",
+        "length": 18,
+        "completedDepth": 18,
+        "nodes": 204381525,
+        "elapsedMs": 2175.5170660000003,
+        "reason": null,
+        "provenOptimal": true
+      }
+    }
+  ],
+  "schemes": [
+    {
+      "key": "opt5",
+      "label": "Opt5 + 基础 (parallel-wasm-12t)"
+    }
+  ],
+  "boundStats": null
+}

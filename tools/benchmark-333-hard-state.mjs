@@ -26,6 +26,11 @@ import {
     loadNativeH48Pdb,
     nativeH48BoundLayer,
 } from "../src/solver/optimal/nativeH48Pdb.js";
+import { createNativeH48ParallelEngine } from "../src/solver/optimal/nativeH48Parallel.js";
+import {
+    createNativeH48WasmEngine,
+    searchNativeH48Optimal,
+} from "../src/solver/optimal/nativeH48Search.js";
 import { loadReferencePdbTables } from "../src/solver/optimal/referencePdbData.js";
 import { searchHtmOptimal } from "../src/solver/optimal/search.js";
 
@@ -40,6 +45,8 @@ function parseArgs(argv) {
         timeLimitMs: 0,
         boundOnly: false,
         searchOnly: false,
+        engine: "parallel",
+        threads: null,
         schemes: null,
         outDir: path.resolve("docs/superpowers/data/2026-12-13-hard-state"),
     };
@@ -59,6 +66,8 @@ function parseArgs(argv) {
         else if (arg === "--time-ms") args.timeLimitMs = Number(next());
         else if (arg === "--bound-only") args.boundOnly = true;
         else if (arg === "--search-only") args.searchOnly = true;
+        else if (arg === "--engine") args.engine = next();
+        else if (arg === "--threads") args.threads = Number(next());
         else if (arg === "--schemes") args.schemes = next().split(",").map((s) => s.trim()).filter(Boolean);
         else if (arg === "--out") args.outDir = path.resolve(next());
         else if (arg === "--help" || arg === "-h") {
@@ -70,6 +79,8 @@ function parseArgs(argv) {
   --nodes N           单例节点上限（默认 20000000）
   --max-depth N       最大深度（默认 20）
   --time-ms N         单例墙钟上限，0=不限（默认 0）
+  --engine MODE       原生 Opt 引擎：parallel|wasm|fast|legacy（默认 parallel）
+  --threads N         parallel 引擎线程数（默认自动）
   --schemes a,b,...   子集：base,reference,opt1..opt5,opt2+reference
   --bound-only / --search-only
   --out DIR`);
@@ -98,11 +109,15 @@ function summarizeSearch(rows, key) {
     const picked = rows.map((row) => row[key]);
     const complete = picked.filter((row) => row.status === "optimal");
     const depths = picked.map((row) => row.completedDepth);
+    const totalNodes = picked.reduce((sum, row) => sum + row.nodes, 0);
+    const totalMs = picked.reduce((sum, row) => sum + row.elapsedMs, 0);
     return {
         complete: complete.length,
         completeOf: picked.length,
-        nodes: picked.reduce((sum, row) => sum + row.nodes, 0),
-        elapsedMs: Math.round(picked.reduce((sum, row) => sum + row.elapsedMs, 0)),
+        nodes: totalNodes,
+        elapsedMs: Math.round(totalMs),
+        meanElapsedMs: Math.round(totalMs / picked.length),
+        meanNodesPerSec: totalMs > 0 ? Math.round((totalNodes * 1000) / totalMs) : 0,
         meanCompletedDepth: Number(mean(depths).toFixed(3)),
         completedDepthHistogram: histogram(depths),
         worstNodes: Math.max(...picked.map((row) => row.nodes)),
@@ -111,7 +126,7 @@ function summarizeSearch(rows, key) {
     };
 }
 
-async function loadSchemes(tables, wanted) {
+async function loadSchemes(tables, wanted, { engineMode = "parallel", threads = null, boundOnly = false } = {}) {
     const referenceDir = path.resolve("data/333-reference-pdb");
     const nativeDir = path.resolve("data/333-native-opt");
     const need = new Set(wanted);
@@ -138,56 +153,87 @@ async function loadSchemes(tables, wanted) {
         });
     }
 
-    const nativeCache = new Map();
-    async function nativeQuery(variant) {
-        if (nativeCache.has(variant)) return nativeCache.get(variant);
+    const nativePdbCache = new Map();
+    async function nativePdb(variant) {
+        if (nativePdbCache.has(variant)) return nativePdbCache.get(variant);
         const pdb = await loadNativeH48Pdb(
             (relative) => readFile(path.join(nativeDir, relative)),
             variant,
             { deviceMemoryGiB: 8 },
         );
-        nativeCache.set(variant, pdb.query);
-        return pdb.query;
+        nativePdbCache.set(variant, pdb);
+        return pdb;
     }
 
-    if (need.has("opt1")) {
-        const query = await nativeQuery(1);
+    async function buildNativeScheme(variant) {
+        const pdb = await nativePdb(variant);
         const layered = createLayeredHtmBound({
             layers: [
                 existingTablesBoundLayer(tables),
-                nativeH48BoundLayer(query, "native-h48-opt1"),
+                nativeH48BoundLayer(pdb.query, `native-h48-opt${variant}`),
             ],
         });
-        schemes.push({ key: "opt1", label: "Opt1 + 基础", lowerBound: layered.lowerBound });
+        let runner = null;
+        let engineLabel = "legacy";
+        let engineThreads = 1;
+        let dispose = null;
+
+        if (!boundOnly && engineMode !== "legacy") {
+            if (engineMode === "parallel") {
+                const parallel = await createNativeH48ParallelEngine(pdb, { threads });
+                if (parallel) {
+                    engineLabel = `parallel-wasm-${parallel.threads}t`;
+                    engineThreads = parallel.threads;
+                    dispose = () => parallel.dispose();
+                    runner = (cube, opts) => parallel.search(cube, {
+                        maxDepth: opts.maxDepth,
+                        nodeLimit: opts.nodeLimit,
+                        timeLimitMs: opts.timeLimitMs,
+                        minStartBound: htmLowerBound(cube, tables),
+                    });
+                }
+            }
+            if (!runner && (engineMode === "parallel" || engineMode === "wasm")) {
+                const wasm = await createNativeH48WasmEngine(pdb);
+                if (wasm) {
+                    engineLabel = "wasm-simd128";
+                    runner = (cube, opts) => wasm.search(cube, {
+                        maxDepth: opts.maxDepth,
+                        nodeLimit: opts.nodeLimit,
+                        timeLimitMs: opts.timeLimitMs,
+                        minStartBound: htmLowerBound(cube, tables),
+                    });
+                }
+            }
+            if (!runner) {
+                engineLabel = "fast-js-dual";
+                runner = (cube, opts) => searchNativeH48Optimal(cube, pdb, {
+                    maxDepth: opts.maxDepth,
+                    nodeLimit: opts.nodeLimit,
+                    timeLimitMs: opts.timeLimitMs,
+                    minStartBound: htmLowerBound(cube, tables),
+                });
+            }
+        }
+
+        return {
+            key: `opt${variant}`,
+            label: `Opt${variant} + 基础${engineLabel === "legacy" ? "" : ` (${engineLabel})`}`,
+            engine: engineLabel,
+            threads: engineThreads,
+            lowerBound: layered.lowerBound,
+            search: runner,
+            dispose,
+        };
     }
-    if (need.has("opt2")) {
-        const query = await nativeQuery(2);
-        const layered = createLayeredHtmBound({
-            layers: [
-                existingTablesBoundLayer(tables),
-                nativeH48BoundLayer(query, "native-h48-opt2"),
-            ],
-        });
-        schemes.push({ key: "opt2", label: "Opt2 + 基础", lowerBound: layered.lowerBound });
-    }
-    for (const variant of [3, 4, 5]) {
+
+    for (const variant of [1, 2, 3, 4, 5]) {
         const key = `opt${variant}`;
         if (!need.has(key)) continue;
-        const query = await nativeQuery(variant);
-        const layered = createLayeredHtmBound({
-            layers: [
-                existingTablesBoundLayer(tables),
-                nativeH48BoundLayer(query, `native-h48-opt${variant}`),
-            ],
-        });
-        schemes.push({
-            key,
-            label: `Opt${variant} + 基础`,
-            lowerBound: layered.lowerBound,
-        });
+        schemes.push(await buildNativeScheme(variant));
     }
     if (need.has("opt2+reference")) {
-        const query = await nativeQuery(2);
+        const pdb = await nativePdb(2);
         const layered = createLayeredHtmBound({
             layers: [
                 existingTablesBoundLayer(tables),
@@ -199,7 +245,7 @@ async function loadSchemes(tables, wanted) {
                         edgePdbs: [reference.edgeA, reference.edgeB],
                     }),
                 },
-                nativeH48BoundLayer(query, "native-h48-opt2"),
+                nativeH48BoundLayer(pdb.query, "native-h48-opt2"),
             ],
         });
         schemes.push({
@@ -275,14 +321,16 @@ function mergeSchemeLists(...lists) {
     return [...byKey.values()];
 }
 
-function runSearch(cube, lowerBound, { tables, maxDepth, nodeLimit, timeLimitMs }) {
-    const result = searchHtmOptimal(cube, {
-        tables,
-        lowerBound,
-        maxDepth,
-        nodeLimit,
-        timeLimitMs,
-    });
+async function runSearch(cube, scheme, { tables, maxDepth, nodeLimit, timeLimitMs }) {
+    const result = scheme.search
+        ? await scheme.search(cube, { maxDepth, nodeLimit, timeLimitMs })
+        : searchHtmOptimal(cube, {
+            tables,
+            lowerBound: scheme.lowerBound,
+            maxDepth,
+            nodeLimit,
+            timeLimitMs,
+        });
     assert.equal(result.provenOptimal, result.status === "optimal");
     if (result.moves) assert.ok(isSolved(applyMoves(cube, result.moves)), "解未还原");
     return {
@@ -301,8 +349,12 @@ const defaultSchemes = ["base", "reference", "opt1", "opt2", "opt2+reference"];
 const schemeKeys = args.schemes || defaultSchemes;
 
 const tables = await getTables();
-process.stderr.write(`加载下界方案: ${schemeKeys.join(", ")}\n`);
-const schemes = await loadSchemes(tables, schemeKeys);
+process.stderr.write(`加载下界方案: ${schemeKeys.join(", ")} (engine=${args.engine})\n`);
+const schemes = await loadSchemes(tables, schemeKeys, {
+    engineMode: args.engine,
+    threads: args.threads,
+    boundOnly: args.boundOnly,
+});
 process.stderr.write("下界方案就绪\n");
 
 await mkdir(args.outDir, { recursive: true });
@@ -386,7 +438,7 @@ if (!args.boundOnly) {
         row.rootBounds = rootBounds;
         for (const scheme of schemes) {
             process.stderr.write(`\r搜索 ${index + 1}/${searchCubes.length} ${scheme.key}…`);
-            row[scheme.key] = runSearch(cube, scheme.lowerBound, {
+            row[scheme.key] = await runSearch(cube, scheme, {
                 tables,
                 maxDepth: args.maxDepth,
                 nodeLimit: args.nodeLimit,
@@ -441,3 +493,7 @@ if (!args.boundOnly) {
 report.schemes = mergeSchemeLists(report.boundStats?.schemes, report.search?.schemes, currentSchemes);
 await writeFile(fullPath, `${JSON.stringify(report, null, 2)}\n`);
 process.stderr.write(`已写 ${fullPath}\n`);
+
+for (const scheme of schemes) {
+    if (scheme.dispose) await scheme.dispose();
+}
